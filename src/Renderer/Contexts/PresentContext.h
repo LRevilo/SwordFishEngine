@@ -50,12 +50,18 @@ struct SwapchainContext {
     bool UsingFifo           = false;
 };  
 
+
+
 struct PresentSubmitContext {
-    VkCommandBuffer CommandBuffer           = VK_NULL_HANDLE;
-    VkFence         RenderFinishedFence     = VK_NULL_HANDLE;
-    VkFence         PresentFinishedFence    = VK_NULL_HANDLE;
-    VkSemaphore     RenderFinishedSemaphore = VK_NULL_HANDLE;
-    VkSemaphore     ImageAvailableSemaphore = VK_NULL_HANDLE;
+    VkCommandBuffer CommandBuffer               = VK_NULL_HANDLE;
+    VkFence         CompositeFinishedFence      = VK_NULL_HANDLE;
+    VkSemaphore     CompositeFinishedSemaphore  = VK_NULL_HANDLE;
+    VkSemaphore     ImageAvailableSemaphore     = VK_NULL_HANDLE;
+};
+
+struct SwapchainSync {
+   VkSemaphore ImageAvailableSemaphore  = VK_NULL_HANDLE;
+   VkFence     ImageReleasedFence       = VK_NULL_HANDLE;
 };
 
 // std140 layout pads each uint64_t array element to 16 bytes
@@ -71,12 +77,12 @@ struct PresentContext {
     VkQueue                  Queue                = VK_NULL_HANDLE;
     // --- Swapchain ---
     SwapchainContext CurrentSwapchain;
-
+    std::vector<SwapchainSync> SwapchainSyncObjects;
+    std::vector<PresentSubmitContext> SubmitContexts;
 
     // --- Command infrastructure ---
     VkCommandPool   CommandPool            = VK_NULL_HANDLE;
 
-    PresentSubmitContext SubmitContext;
 
 
     // --- Warp pipeline ---

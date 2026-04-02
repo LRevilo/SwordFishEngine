@@ -1,739 +1,447 @@
-[11:44:46.081405700] [Init   ] [info] Enabled Instance Extensions:
-[11:44:46.081414500] [Init   ] [info]   - VK_KHR_surface
-[11:44:46.081416400] [Init   ] [info]   - VK_KHR_win32_surface
-[11:44:46.081416600] [Init   ] [info]   - VK_EXT_surface_maintenance1
-[11:44:46.081416900] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
-[11:44:46.081417000] [Init   ] [info]   - VK_EXT_debug_utils
-[11:44:46.082674100] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
-[11:44:46.082691000] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
-[11:44:46.082691500] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
-[11:44:46.082692100] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
-[11:44:46.082692300] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
-[11:44:46.082692400] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
-[11:44:46.082706300] [Init   ] [info]   - Queue Support:            PASS
-[11:44:46.082708900] [Init   ] [info]   - Dynamic Rendering:        PASS
-[11:44:46.082709100] [Init   ] [info]   - Maintenance1:             PASS
-[11:44:46.082709600] [Init   ] [info]   - Buffer Device Address:    PASS
-[11:44:46.082709700] [Init   ] [info]   - Shader Int64:             PASS
-[11:44:46.082709900] [Init   ] [info]   - Partially Bound:          PASS
-[11:44:46.082710200] [Init   ] [info]   - Update After Bind:        PASS
-[11:44:46.082710300] [Init   ] [info]   - Runtime Descriptor Array: PASS
-[11:44:46.082710500] [Init   ] [info]   - Dedicated Transfer:       YES
-[11:44:46.082710700] [Init   ] [info]   - Dedicated Compute:        YES
-[11:44:46.082710900] [Init   ] [info]   - Update Unused While Pending: PASS
-[11:44:46.082711000] [Init   ] [info]   - NonUniform Indexing: PASS
-[11:44:46.082713800] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
-[11:44:46.207317800] [Init   ] [info] Queue Configuration:
-[11:44:46.207322100] [Init   ] [info]   RenderQueue:  Family 0, Index 0
-[11:44:46.207323100] [Init   ] [info]   UIQueue:      Family 0, Index 1
-[11:44:46.207323600] [Init   ] [info]   PresentQueue: Family 0, Index 2
-[11:44:46.207324100] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
-[11:44:46.207324500] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
-[11:44:46.459745700] [Init   ] [info] Bindless texture capacity: 4096
-[11:44:46.575040200] [Init   ] [info] Application Initialised
-[11:44:46.577377500] [Present] [info] RenderFinished:0.04 PresentFinished:0.00
-[11:44:46.580518000] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0
-[11:44:46.580526700] [Upload ] [info] LoadGeometry start
-[11:44:46.581086700] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet' - 14556 vertices, 46356 indices, layout: Full
-[11:44:46.581305500] [Upload ] [info] LoadGeometry end
-[11:44:46.581307100] [Upload ] [info] LoadTextures start
-[11:44:46.631788700] [Upload ] [info] [Timing] DecodeTextures assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb: 50.46ms
-[11:44:46.670649500] [Present] [info] RenderFinished:0.06 PresentFinished:0.02
-[11:44:46.674775700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.677029900] [Upload ] [info] [Timing] UploadTextures assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb: 45.23ms
-[11:44:46.677032100] [Upload ] [info] LoadTextures end
-[11:44:46.677033800] [Upload ] [info] LoadMaterials start
-[11:44:46.677034400] [Upload ] [info] LoadMaterials end
-[11:44:46.677036200] [Upload ] [info] LoadHierarchy start
-[11:44:46.677036900] [Upload ] [info] Total gltf nodes: 1
-[11:44:46.677038000] [Upload ] [info] Root nodes found: 1
-[11:44:46.677039600] [Upload ] [info] Total nodes processed: 1
-[11:44:46.677040700] [Upload ] [info] LoadHierarchy end
-[11:44:46.677044100] [Upload ] [info] [Load Times] 
+[18:08:48.185239400] [Init   ] [info] Enabled Instance Extensions:
+[18:08:48.185251400] [Init   ] [info]   - VK_KHR_surface
+[18:08:48.185253200] [Init   ] [info]   - VK_KHR_win32_surface
+[18:08:48.185253500] [Init   ] [info]   - VK_EXT_surface_maintenance1
+[18:08:48.185253800] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+[18:08:48.185254000] [Init   ] [info]   - VK_EXT_debug_utils
+[18:08:48.186491500] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+[18:08:48.186508200] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+[18:08:48.186508700] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+[18:08:48.186509000] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+[18:08:48.186509300] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+[18:08:48.186509500] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+[18:08:48.186524400] [Init   ] [info]   - Queue Support:            PASS
+[18:08:48.186524700] [Init   ] [info]   - Dynamic Rendering:        PASS
+[18:08:48.186527100] [Init   ] [info]   - Maintenance1:             PASS
+[18:08:48.186527600] [Init   ] [info]   - Buffer Device Address:    PASS
+[18:08:48.186527800] [Init   ] [info]   - Shader Int64:             PASS
+[18:08:48.186528100] [Init   ] [info]   - Partially Bound:          PASS
+[18:08:48.186528300] [Init   ] [info]   - Update After Bind:        PASS
+[18:08:48.186528400] [Init   ] [info]   - Runtime Descriptor Array: PASS
+[18:08:48.186528700] [Init   ] [info]   - Dedicated Transfer:       YES
+[18:08:48.186528900] [Init   ] [info]   - Dedicated Compute:        YES
+[18:08:48.186529000] [Init   ] [info]   - Update Unused While Pending: PASS
+[18:08:48.186529200] [Init   ] [info]   - NonUniform Indexing: PASS
+[18:08:48.186531700] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+[18:08:48.314581500] [Init   ] [info] Queue Configuration:
+[18:08:48.314586700] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+[18:08:48.314595000] [Init   ] [info]   UIQueue:      Family 0, Index 1
+[18:08:48.314595500] [Init   ] [info]   PresentQueue: Family 0, Index 2
+[18:08:48.314596000] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+[18:08:48.314596400] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+[18:08:48.537133100] [Init   ] [info] Bindless texture capacity: 4096
+[18:08:48.650880500] [Init   ] [info] Application Initialised
+[18:08:48.652717400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:48.656003500] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0
+[18:08:48.656012600] [Upload ] [info] LoadGeometry start
+[18:08:48.656522800] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet' - 14556 vertices, 46356 indices, layout: Full
+[18:08:48.656697900] [Upload ] [info] LoadGeometry end
+[18:08:48.656698600] [Upload ] [info] LoadTextures start
+[18:08:48.656825700] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.660995100] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.665578700] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:48.669726900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.674240200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.678405200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.682571100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.686826400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.691000900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.695161000] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.699329300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.703589000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.707755400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.708469300] [Upload ] [info] [Timing] DecodeTextures assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb: 51.76ms
+[18:08:48.712289700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.715068800] [Upload ] [info] [Timing] UploadTextures assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb: 6.59ms
+[18:08:48.715070800] [Upload ] [info] LoadTextures end
+[18:08:48.715072000] [Upload ] [info] LoadMaterials start
+[18:08:48.715072500] [Upload ] [info] LoadMaterials end
+[18:08:48.715073200] [Upload ] [info] LoadHierarchy start
+[18:08:48.715074400] [Upload ] [info] Total gltf nodes: 1
+[18:08:48.715075100] [Upload ] [info] Root nodes found: 1
+[18:08:48.715077200] [Upload ] [info] Total nodes processed: 1
+[18:08:48.715078200] [Upload ] [info] LoadHierarchy end
+[18:08:48.715081600] [Upload ] [info] [Load Times] 
  'assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb' : 
- Parse: 3.09ms 
- Geometry: 0.78ms 
- Textures: 95.73ms 
+ Parse: 2.83ms 
+ Geometry: 0.69ms 
+ Textures: 58.37ms 
  Materials: 0.00ms 
  Hierarchy: 0.01ms 
  Skins: 0.00ms 
- Total: 99.61ms
-[11:44:46.677044700] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 6
-[11:44:46.678942600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.682969500] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0
-[11:44:46.682970800] [Upload ] [info] LoadGeometry start
-[11:44:46.682999100] [Upload ] [info] [GltfLoader] Loaded 'Avocado' - 406 vertices, 2046 indices, layout: Full
-[11:44:46.683034100] [Upload ] [info] LoadGeometry end
-[11:44:46.683034400] [Upload ] [info] LoadTextures start
-[11:44:46.683110400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.687553900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.694207500] [Present] [info] RenderFinished:0.03 PresentFinished:2.49
-[11:44:46.696388700] [Present] [info] RenderFinished:0.04 PresentFinished:0.50
-[11:44:46.700540700] [Present] [info] RenderFinished:0.03 PresentFinished:0.50
-[11:44:46.708501000] [Upload ] [info] [Timing] DecodeTextures assets/examples/Avocado/glTF-Binary/Avocado.glb: 25.46ms
-[11:44:46.710895900] [Present] [info] RenderFinished:0.03 PresentFinished:6.68
-[11:44:46.712180800] [Upload ] [info] [Timing] UploadTextures assets/examples/Avocado/glTF-Binary/Avocado.glb: 3.67ms
-[11:44:46.712182800] [Upload ] [info] LoadTextures end
-[11:44:46.712183900] [Upload ] [info] LoadMaterials start
-[11:44:46.712184400] [Upload ] [info] LoadMaterials end
-[11:44:46.712186500] [Upload ] [info] LoadHierarchy start
-[11:44:46.712188000] [Upload ] [info] Total gltf nodes: 1
-[11:44:46.712189100] [Upload ] [info] Root nodes found: 1
-[11:44:46.712191000] [Upload ] [info] Total nodes processed: 1
-[11:44:46.712191900] [Upload ] [info] LoadHierarchy end
-[11:44:46.712195600] [Upload ] [info] [Load Times] 
+ Total: 61.90ms
+[18:08:48.715082200] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 6
+[18:08:48.716451000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.720938900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.721003900] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0
+[18:08:48.721005200] [Upload ] [info] LoadGeometry start
+[18:08:48.721023200] [Upload ] [info] [GltfLoader] Loaded 'Avocado' - 406 vertices, 2046 indices, layout: Full
+[18:08:48.721053600] [Upload ] [info] LoadGeometry end
+[18:08:48.721053900] [Upload ] [info] LoadTextures start
+[18:08:48.725310400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.729475600] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.733648400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.738087300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.742256900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.744795700] [Upload ] [info] [Timing] DecodeTextures assets/examples/Avocado/glTF-Binary/Avocado.glb: 23.74ms
+[18:08:48.746427000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.750421900] [Upload ] [info] [Timing] UploadTextures assets/examples/Avocado/glTF-Binary/Avocado.glb: 5.62ms
+[18:08:48.750424400] [Upload ] [info] LoadTextures end
+[18:08:48.750426100] [Upload ] [info] LoadMaterials start
+[18:08:48.750428100] [Upload ] [info] LoadMaterials end
+[18:08:48.750429200] [Upload ] [info] LoadHierarchy start
+[18:08:48.750429700] [Upload ] [info] Total gltf nodes: 1
+[18:08:48.750431000] [Upload ] [info] Root nodes found: 1
+[18:08:48.750432500] [Upload ] [info] Total nodes processed: 1
+[18:08:48.750433300] [Upload ] [info] LoadHierarchy end
+[18:08:48.750437100] [Upload ] [info] [Load Times] 
  'assets/examples/Avocado/glTF-Binary/Avocado.glb' : 
- Parse: 5.84ms 
- Geometry: 0.06ms 
- Textures: 29.15ms 
+ Parse: 5.83ms 
+ Geometry: 0.05ms 
+ Textures: 29.37ms 
  Materials: 0.00ms 
- Hierarchy: 0.01ms 
+ Hierarchy: 0.00ms 
  Skins: 0.00ms 
- Total: 35.07ms
-[11:44:46.712196300] [Upload ] [info] Asset 'model2' pendingCount set to 6
-[11:44:46.713540400] [Present] [info] RenderFinished:1.62 PresentFinished:0.68
-[11:44:46.718546600] [Present] [info] RenderFinished:0.02 PresentFinished:0.18
-[11:44:46.722541600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.727577900] [Present] [info] RenderFinished:0.03 PresentFinished:0.76
-[11:44:46.728465700] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0
-[11:44:46.728468100] [Upload ] [info] LoadGeometry start
-[11:44:46.728528700] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0' - 1085 vertices, 5556 indices, layout: Full
-[11:44:46.728675400] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0' - 3057 vertices, 3189 indices, layout: Full
-[11:44:46.729224800] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0' - 14536 vertices, 34302 indices, layout: Full
-[11:44:46.729344200] [Upload ] [info] LoadGeometry end
-[11:44:46.729344800] [Upload ] [info] LoadTextures start
-[11:44:46.731017000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.735184700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.746316900] [Present] [info] RenderFinished:0.03 PresentFinished:6.69
-[11:44:46.762990300] [Present] [info] RenderFinished:0.27 PresentFinished:16.09
-[11:44:46.764150800] [Present] [info] RenderFinished:0.04 PresentFinished:0.49
-[11:44:46.767828500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.771996500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.776480200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.776668100] [Upload ] [info] [Timing] DecodeTextures assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb: 47.32ms
-[11:44:46.780647600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.784817000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.788980300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.789324200] [Upload ] [info] [Timing] UploadTextures assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb: 12.65ms
-[11:44:46.789326300] [Upload ] [info] LoadTextures end
-[11:44:46.789327400] [Upload ] [info] LoadMaterials start
-[11:44:46.789328200] [Upload ] [info] LoadMaterials end
-[11:44:46.789330300] [Upload ] [info] LoadHierarchy start
-[11:44:46.789330700] [Upload ] [info] Total gltf nodes: 10
-[11:44:46.789333700] [Upload ] [info] Root nodes found: 1
-[11:44:46.789340600] [Upload ] [info] Total nodes processed: 10
-[11:44:46.789341300] [Upload ] [info] LoadHierarchy end
-[11:44:46.789345500] [Upload ] [info] [Load Times] 
+ Total: 35.26ms
+[18:08:48.750438100] [Upload ] [info] Asset 'model2' pendingCount set to 6
+[18:08:48.750594400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.754836000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.759382200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.763556500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.766992000] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0
+[18:08:48.766994600] [Upload ] [info] LoadGeometry start
+[18:08:48.767040300] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0' - 1085 vertices, 5556 indices, layout: Full
+[18:08:48.767193100] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0' - 3057 vertices, 3189 indices, layout: Full
+[18:08:48.767719200] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0' - 14536 vertices, 34302 indices, layout: Full
+[18:08:48.767731200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.767876300] [Upload ] [info] LoadGeometry end
+[18:08:48.767877900] [Upload ] [info] LoadTextures start
+[18:08:48.771894400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.776346600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.780511700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.785036900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.789212500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.793373300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.797542700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.801712100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.805883900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.810042000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.814307300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.818483800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.821288100] [Upload ] [info] [Timing] DecodeTextures assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb: 53.41ms
+[18:08:48.822652700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.829602500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.833766000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.838941900] [Present] [info] CompositeFinished wait: 0.05ms
+[18:08:48.843037200] [Upload ] [info] [Timing] UploadTextures assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb: 21.74ms
+[18:08:48.843039400] [Upload ] [info] LoadTextures end
+[18:08:48.843040600] [Upload ] [info] LoadMaterials start
+[18:08:48.843041500] [Upload ] [info] LoadMaterials end
+[18:08:48.843043200] [Upload ] [info] LoadHierarchy start
+[18:08:48.843043800] [Upload ] [info] Total gltf nodes: 10
+[18:08:48.843045800] [Upload ] [info] Root nodes found: 1
+[18:08:48.843053900] [Upload ] [info] Total nodes processed: 10
+[18:08:48.843054600] [Upload ] [info] LoadHierarchy end
+[18:08:48.843058900] [Upload ] [info] [Load Times] 
  'assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb' : 
- Parse: 16.12ms 
+ Parse: 16.39ms 
  Geometry: 0.88ms 
- Textures: 59.98ms 
+ Textures: 75.16ms 
  Materials: 0.00ms 
  Hierarchy: 0.01ms 
  Skins: 0.00ms 
- Total: 77.00ms
-[11:44:46.789346100] [Upload ] [info] Asset 'model3' pendingCount set to 6
-[11:44:46.793150200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.797664800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.801846000] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:46.805999400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.809345900] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0
-[11:44:46.809348300] [Upload ] [info] LoadGeometry start
-[11:44:46.810164500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.811978400] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet' - 70074 vertices, 70074 indices, layout: Full
-[11:44:46.812520900] [Upload ] [info] LoadGeometry end
-[11:44:46.812522900] [Upload ] [info] LoadTextures start
-[11:44:46.814630100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.818803200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.823303200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.827465700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.831632200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.835885900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.840053900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.844522400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.848858000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.853017400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.857553900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.861720000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.862413400] [Upload ] [info] [Timing] DecodeTextures assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf: 49.89ms
-[11:44:46.865898700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:46.870515600] [Upload ] [info] [Timing] UploadTextures assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf: 8.10ms
-[11:44:46.870517800] [Upload ] [info] LoadTextures end
-[11:44:46.870519400] [Upload ] [info] LoadMaterials start
-[11:44:46.870520200] [Upload ] [info] LoadMaterials end
-[11:44:46.870521200] [Upload ] [info] LoadHierarchy start
-[11:44:46.870521700] [Upload ] [info] Total gltf nodes: 2
-[11:44:46.870522900] [Upload ] [info] Root nodes found: 2
-[11:44:46.870525100] [Upload ] [info] Total nodes processed: 2
-[11:44:46.870525800] [Upload ] [info] LoadHierarchy end
-[11:44:46.870529100] [Upload ] [info] [Load Times] 
+ Total: 92.46ms
+[18:08:48.843059500] [Upload ] [info] Asset 'model3' pendingCount set to 6
+[18:08:48.843166000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.847332800] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.851502400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.855972000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.860254800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.862754700] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0
+[18:08:48.862757100] [Upload ] [info] LoadGeometry start
+[18:08:48.864419100] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.865407800] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet' - 70074 vertices, 70074 indices, layout: Full
+[18:08:48.866025100] [Upload ] [info] LoadGeometry end
+[18:08:48.866026800] [Upload ] [info] LoadTextures start
+[18:08:48.868588800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.872794500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.876958300] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.881128500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.885573600] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.889744500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.893914500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.898377000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.902538000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.907055700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.911216900] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.915388200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.915435000] [Upload ] [info] [Timing] DecodeTextures assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf: 49.40ms
+[18:08:48.919570500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:48.923828100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.925264800] [Upload ] [info] [Timing] UploadTextures assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf: 9.83ms
+[18:08:48.925267000] [Upload ] [info] LoadTextures end
+[18:08:48.925268100] [Upload ] [info] LoadMaterials start
+[18:08:48.925268700] [Upload ] [info] LoadMaterials end
+[18:08:48.925269400] [Upload ] [info] LoadHierarchy start
+[18:08:48.925271000] [Upload ] [info] Total gltf nodes: 2
+[18:08:48.925273400] [Upload ] [info] Root nodes found: 2
+[18:08:48.925276200] [Upload ] [info] Total nodes processed: 2
+[18:08:48.925277000] [Upload ] [info] LoadHierarchy end
+[18:08:48.925280600] [Upload ] [info] [Load Times] 
  'assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf' : 
- Parse: 19.60ms 
- Geometry: 3.17ms 
- Textures: 58.00ms 
+ Parse: 19.31ms 
+ Geometry: 3.27ms 
+ Textures: 59.24ms 
  Materials: 0.00ms 
  Hierarchy: 0.01ms 
  Skins: 0.00ms 
- Total: 80.78ms
-[11:44:46.870530000] [Upload ] [info] Asset 'model4' pendingCount set to 6
-[11:44:46.873243300] [Render ] [info] [Render] Geometry ready at span [0, 1]
-[11:44:46.873244300] [Render ] [info] [Render] Geometry ready at span [1, 1]
-[11:44:46.873244600] [Render ] [info] [Render] Geometry ready at span [2, 3]
-[11:44:46.873244800] [Render ] [info] [Render] Geometry ready at span [5, 1]
-[11:44:46.873259900] [Render ] [info] RegisterTexture at index 0
-[11:44:46.873262300] [Render ] [info] RegisterTexture at index 1
-[11:44:46.873264000] [Render ] [info] RegisterTexture at index 2
-[11:44:46.873267300] [Render ] [info] RegisterTexture at index 3
-[11:44:46.873271900] [Render ] [info] RegisterTexture at index 4
-[11:44:46.873272200] [Render ] [info] [Render] Textures ready at span [0, 5]
-[11:44:46.873274900] [Render ] [info] RegisterTexture at index 5
-[11:44:46.873276800] [Render ] [info] RegisterTexture at index 6
-[11:44:46.873280600] [Render ] [info] RegisterTexture at index 7
-[11:44:46.873280800] [Render ] [info] [Render] Textures ready at span [5, 3]
-[11:44:46.873282800] [Render ] [info] RegisterTexture at index 8
-[11:44:46.873285000] [Render ] [info] RegisterTexture at index 9
-[11:44:46.873286900] [Render ] [info] RegisterTexture at index 10
-[11:44:46.873288800] [Render ] [info] RegisterTexture at index 11
-[11:44:46.873290900] [Render ] [info] RegisterTexture at index 12
-[11:44:46.873291000] [Render ] [info] [Render] Textures ready at span [8, 5]
-[11:44:46.873292200] [Render ] [info] RegisterTexture at index 13
-[11:44:46.873293600] [Render ] [info] RegisterTexture at index 14
-[11:44:46.873294900] [Render ] [info] RegisterTexture at index 15
-[11:44:46.873296100] [Render ] [info] RegisterTexture at index 16
-[11:44:46.873296300] [Render ] [info] [Render] Textures ready at span [13, 4]
-[11:44:46.873633100] [Present] [info] RenderFinished:3.28 PresentFinished:0.23
-[11:44:46.874061400] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
-[11:44:46.874062700] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
-[11:44:46.874063200] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
-[11:44:46.874063400] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
-[11:44:46.874064100] [App    ] [info] TRS ready, span [0, 1], 1 nodes
-[11:44:46.874064400] [App    ] [info] TRS ready, span [1, 1], 1 nodes
-[11:44:46.874064600] [App    ] [info] TRS ready, span [2, 10], 10 nodes
-[11:44:46.874064800] [App    ] [info] TRS ready, span [12, 2], 2 nodes
-[11:44:46.874065100] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
-[11:44:46.874065400] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
-[11:44:46.874065700] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
-[11:44:46.874065900] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
-[11:44:46.874066100] [App    ] [info] Materials ready, span [0, 1], 1 materials
-[11:44:46.874066400] [App    ] [info] Materials ready, span [1, 1], 1 materials
-[11:44:46.874066600] [App    ] [info] Materials ready, span [2, 3], 3 materials
-[11:44:46.874067000] [App    ] [info] Materials ready, span [5, 1], 1 materials
-[11:44:46.874067600] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
-[11:44:46.874067800] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
-[11:44:46.874069300] [App    ] [info] Asset finalised: 'model2' Type: 15
-[11:44:46.874069600] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
-[11:44:46.874070400] [App    ] [info] Asset finalised: 'model3' Type: 15
-[11:44:46.874070600] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
-[11:44:46.874071300] [App    ] [info] Asset finalised: 'model4' Type: 15
-[11:44:46.874071400] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
-[11:44:46.892822300] [Present] [info] RenderFinished:17.16 PresentFinished:1.09
-[11:44:46.895398700] [Present] [info] RenderFinished:1.04 PresentFinished:1.28
-[11:44:46.897493100] [Present] [info] RenderFinished:0.03 PresentFinished:0.22
-[11:44:46.901772800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.905939000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.910479200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.914660300] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:46.918829300] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:46.923018400] [Present] [info] RenderFinished:0.07 PresentFinished:0.01
-[11:44:46.945579600] [Present] [info] RenderFinished:0.09 PresentFinished:0.39
-[11:44:46.949392200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:46.953547400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.958060600] [Present] [info] RenderFinished:0.02 PresentFinished:0.01
-[11:44:46.962229400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.966410200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.970573400] [Present] [info] RenderFinished:0.02 PresentFinished:0.01
-[11:44:46.974742800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.979200900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.983728600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:46.987905900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.992068300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:46.996239200] [Present] [info] RenderFinished:0.03 PresentFinished:0.02
-[11:44:47.000408000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.004569700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.008737600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.012916800] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.017074800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.021248000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.025447500] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:47.029597200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.033818200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.038410700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.042793700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.046956600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.051147500] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:47.055421300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.060068400] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.064228100] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.068682400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.073260200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.077430600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.081906200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.086069600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.090816500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.095291000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.099464700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.103620700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.107793700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.111954600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.116291000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.120458500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.124955900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.129123800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.133295000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.137459300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.141948700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.146125900] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.150284000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.154454000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.158779400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.162947800] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.167205400] [Present] [info] RenderFinished:0.12 PresentFinished:0.01
-[11:44:47.171483100] [Present] [info] RenderFinished:0.06 PresentFinished:0.01
-[11:44:47.175623000] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.180017300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.184588800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.188775500] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:47.192915000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.197235300] [Present] [info] RenderFinished:0.17 PresentFinished:0.02
-[11:44:47.201253600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.205789100] [Present] [info] RenderFinished:0.05 PresentFinished:0.02
-[11:44:47.209924200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.214102600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.218259500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.222465300] [Present] [info] RenderFinished:0.06 PresentFinished:0.02
-[11:44:47.226670900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.230923300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.235089500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.239250600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.243607300] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.248135100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.252557500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.256721300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.261221400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.265385500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.269553400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.273845300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.278016100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.282179300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.286406200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.290579000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.294741100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.298907800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.303156700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.307320500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.311836200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.316010400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.320179800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.324340600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.329013600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.333187000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.337351200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.341514100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.345685300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.349849000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.354172800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.358338600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.363111200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.367723900] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:47.371872100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.376399300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.380564200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.385069800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.389245100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.393406700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.397579000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.401846300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.406009500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.410196000] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:47.414546900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.418715800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.423184600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.427355800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.431525500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.436041300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.440208200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.444376800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.448563700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.452731100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.457196200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.461367700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.465864200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.470037300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.474521000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.478717800] [Present] [info] RenderFinished:0.06 PresentFinished:0.01
-[11:44:47.482851500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.487024000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.491309000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.495481400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.499643400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.503816500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.508129200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.512297900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.516772600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.520944900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.525391500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.529561700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.533728600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.538292900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.542456200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.546946500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.551570500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.555733800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.559945900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.564120600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.568612000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.573228700] [Present] [info] RenderFinished:0.06 PresentFinished:0.01
-[11:44:47.577370600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.581872900] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:47.586035400] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.590186200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.594624900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.599212500] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.603362500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.607529500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.611705000] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.615865300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.620030700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.624280500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.628443500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.632611500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.636780800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.640944400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.645117100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.649278400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.653547500] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.657712400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.661871300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.666037400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.670463800] [Present] [info] RenderFinished:0.27 PresentFinished:0.02
-[11:44:47.675999700] [Present] [info] RenderFinished:0.03 PresentFinished:0.37
-[11:44:47.686207400] [Present] [info] RenderFinished:0.03 PresentFinished:0.23
-[11:44:47.690153300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.696515600] [Present] [info] RenderFinished:0.03 PresentFinished:2.20
-[11:44:47.700638700] [Present] [info] RenderFinished:0.04 PresentFinished:1.93
-[11:44:47.711033700] [Present] [info] RenderFinished:0.03 PresentFinished:8.17
-[11:44:47.713389600] [Present] [info] RenderFinished:0.05 PresentFinished:1.87
-[11:44:47.717403600] [Present] [info] RenderFinished:0.03 PresentFinished:1.38
-[11:44:47.727684500] [Present] [info] RenderFinished:0.03 PresentFinished:7.17
-[11:44:47.729906800] [Present] [info] RenderFinished:0.11 PresentFinished:1.76
-[11:44:47.734002900] [Present] [info] RenderFinished:0.03 PresentFinished:1.77
-[11:44:47.740230500] [Present] [info] RenderFinished:0.04 PresentFinished:0.40
-[11:44:47.744858100] [Present] [info] RenderFinished:0.03 PresentFinished:0.85
-[11:44:47.748588800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.752759400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.761041600] [Present] [info] RenderFinished:0.03 PresentFinished:3.75
-[11:44:47.761661000] [Present] [info] RenderFinished:0.03 PresentFinished:0.07
-[11:44:47.765783400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.770720100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.777707700] [Present] [info] RenderFinished:0.03 PresentFinished:2.71
-[11:44:47.780007000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.784166300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.788342800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.794591000] [Present] [info] RenderFinished:0.03 PresentFinished:2.10
-[11:44:47.796807800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.800968200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.805137900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.811114600] [Present] [info] RenderFinished:0.03 PresentFinished:1.82
-[11:44:47.813637000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.817806100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.821970700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.827738000] [Present] [info] RenderFinished:0.03 PresentFinished:1.61
-[11:44:47.830413000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.835423500] [Present] [info] RenderFinished:0.54 PresentFinished:0.02
-[11:44:47.844413000] [Present] [info] RenderFinished:0.03 PresentFinished:5.33
-[11:44:47.845716100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.849877500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.854331400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.861031000] [Present] [info] RenderFinished:0.03 PresentFinished:2.54
-[11:44:47.863004000] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.867152300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.871456500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.883984300] [Present] [info] RenderFinished:0.03 PresentFinished:8.37
-[11:44:47.900582100] [Present] [info] RenderFinished:0.07 PresentFinished:16.05
-[11:44:47.901177300] [Present] [info] RenderFinished:0.04 PresentFinished:0.16
-[11:44:47.905607800] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:47.910358100] [Present] [info] RenderFinished:0.15 PresentFinished:0.19
-[11:44:47.914920300] [Present] [info] RenderFinished:0.12 PresentFinished:0.21
-[11:44:47.919216200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.923786300] [Present] [info] RenderFinished:0.08 PresentFinished:0.02
-[11:44:47.927917200] [Present] [info] RenderFinished:0.06 PresentFinished:0.01
-[11:44:47.932359000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.936891800] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.941108800] [Present] [info] RenderFinished:0.07 PresentFinished:0.03
-[11:44:47.945337000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.949512000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.953673200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.957838100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.962722300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.966888500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.971108500] [Present] [info] RenderFinished:0.07 PresentFinished:0.02
-[11:44:47.975226000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.979592000] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:47.983734700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.988151500] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:47.992421800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:47.997094500] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.001617800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.005787000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.010319300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.014481100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.018975100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.023161300] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.027307100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.031474300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.035768400] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.039907000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.044410700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.048592400] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.052745500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.056916600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.061093600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.065251100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.069417900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.073589600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.077755000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.082096000] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:48.086360500] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.090523100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.095119400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.099310800] [Present] [info] RenderFinished:0.03 PresentFinished:0.02
-[11:44:48.103460400] [Present] [info] RenderFinished:0.02 PresentFinished:0.01
-[11:44:48.107644900] [Present] [info] RenderFinished:0.03 PresentFinished:0.02
-[11:44:48.112045800] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:48.116338400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.120499500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.124671400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.128837100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.133002900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.137262900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.141436700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.145601200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.149765100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.153980800] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.158563400] [Present] [info] RenderFinished:0.04 PresentFinished:0.03
-[11:44:48.163323800] [Present] [info] RenderFinished:0.12 PresentFinished:0.01
-[11:44:48.167396400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.171682800] [Present] [info] RenderFinished:0.04 PresentFinished:0.11
-[11:44:48.175932600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.180264700] [Present] [info] RenderFinished:0.17 PresentFinished:0.03
-[11:44:48.184589300] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.188769600] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:48.193206700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.197375300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.201561900] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.205726400] [Present] [info] RenderFinished:0.03 PresentFinished:0.02
-[11:44:48.209942100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.214109200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.218277100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.222443700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.226789600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.231297300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.235465400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.239630200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.244093500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.248256800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.252421300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.256587900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.260755700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.264925600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.269168500] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.273319100] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.277488600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.281655600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.285949400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.290526800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.294702400] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.298868600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.303034900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.307366200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.311668900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.316219000] [Present] [info] RenderFinished:0.07 PresentFinished:0.03
-[11:44:48.320454000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.324969500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.329148700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.333325900] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:48.337607700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.341786200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.345959500] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:48.350116300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.354288700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.358560200] [Present] [info] RenderFinished:0.07 PresentFinished:0.01
-[11:44:48.362778000] [Present] [info] RenderFinished:0.12 PresentFinished:0.01
-[11:44:48.366933100] [Present] [info] RenderFinished:0.11 PresentFinished:0.01
-[11:44:48.371293700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.375459800] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.379994400] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.384155700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.388321300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.392486500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.396657600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.401196800] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.405368200] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.409538000] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.413694900] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.418031600] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.422192900] [Present] [info] RenderFinished:0.04 PresentFinished:0.02
-[11:44:48.426343800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.430726000] [Present] [info] RenderFinished:0.24 PresentFinished:0.02
-[11:44:48.434684600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.438854700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.443019000] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.447184800] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.451353200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.455630200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.460222700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.464850100] [Present] [info] RenderFinished:0.12 PresentFinished:0.02
-[11:44:48.468927800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.473101600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.477530100] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.481700700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.486089000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.490264600] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.494440200] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.498600400] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.502776700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.506924000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.511379200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.515539700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.519712700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.524203200] [Present] [info] RenderFinished:0.05 PresentFinished:0.01
-[11:44:48.528356600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.532526600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.536773100] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.540919000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.545578000] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.549807000] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.553972300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.558345600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.562514900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.566677900] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.570991700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.575146200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.579660700] [Present] [info] RenderFinished:0.04 PresentFinished:0.01
-[11:44:48.583958100] [Present] [info] RenderFinished:0.17 PresentFinished:0.01
-[11:44:48.587984200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.592153200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.596556500] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.600724700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.604890800] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.609327200] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.613506700] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.617664300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.621833300] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.626157600] [Present] [info] RenderFinished:0.03 PresentFinished:0.01
-[11:44:48.635058900] [Present] [info] RenderFinished:3.41 PresentFinished:1.36
-[11:44:48.639651800] [Present] [info] RenderFinished:2.32 PresentFinished:1.56
-[11:44:48.652241900] [Present] [info] RenderFinished:10.83 PresentFinished:1.41
-[11:44:48.673580300] [Present] [info] RenderFinished:19.42 PresentFinished:1.56
-[11:44:48.697490000] [Present] [info] RenderFinished:21.90 PresentFinished:1.59
-[11:44:48.722290500] [Present] [info] RenderFinished:22.87 PresentFinished:1.41
-[11:44:48.750085300] [Present] [info] RenderFinished:25.88 PresentFinished:1.41
-[11:44:48.774043200] [Present] [info] RenderFinished:22.14 PresentFinished:1.34
-[11:44:48.794948000] [Present] [info] RenderFinished:19.17 PresentFinished:1.31
-[11:44:48.816334100] [Present] [info] RenderFinished:19.69 PresentFinished:1.29
-[11:44:48.835511400] [Present] [info] RenderFinished:17.44 PresentFinished:1.35
-[11:44:48.855858700] [Present] [info] RenderFinished:18.62 PresentFinished:1.35
-[11:44:48.875841900] [Present] [info] RenderFinished:18.12 PresentFinished:1.34
-[11:44:48.896504900] [Present] [info] RenderFinished:18.77 PresentFinished:1.49
-[11:44:48.918073500] [Present] [info] RenderFinished:19.76 PresentFinished:1.33
-[11:44:48.938301100] [Present] [info] RenderFinished:18.46 PresentFinished:1.34
-[11:44:48.958655000] [Present] [info] RenderFinished:18.63 PresentFinished:1.34
-[11:44:48.977657200] [Present] [info] RenderFinished:17.28 PresentFinished:1.33
-[11:44:48.996779600] [Present] [info] RenderFinished:17.39 PresentFinished:1.31
-[11:44:49.017288600] [Present] [info] RenderFinished:18.77 PresentFinished:1.34
-[11:44:49.039094600] [Present] [info] RenderFinished:19.95 PresentFinished:1.34
-[11:44:49.066275400] [Present] [info] RenderFinished:25.21 PresentFinished:1.50
-[11:44:49.103882500] [Present] [info] RenderFinished:35.83 PresentFinished:1.32
-[11:44:49.148838800] [Present] [info] RenderFinished:42.99 PresentFinished:1.51
-[11:44:49.195185700] [Present] [info] RenderFinished:44.68 PresentFinished:1.23
-[11:44:49.241779700] [Present] [info] RenderFinished:44.81 PresentFinished:1.35
-[11:44:49.288211200] [Present] [info] RenderFinished:44.57 PresentFinished:1.36
-[11:44:49.334414500] [Present] [info] RenderFinished:44.38 PresentFinished:1.34
-[11:44:49.382401500] [Present] [info] RenderFinished:46.20 PresentFinished:1.33
-[11:44:49.429292000] [Present] [info] RenderFinished:44.93 PresentFinished:1.55
-[11:44:49.475887400] [Present] [info] RenderFinished:44.76 PresentFinished:1.33
-[11:44:49.522052700] [Present] [info] RenderFinished:44.38 PresentFinished:1.34
-[11:44:49.568412000] [Present] [info] RenderFinished:44.60 PresentFinished:1.28
-[11:44:49.616056700] [Present] [info] RenderFinished:45.84 PresentFinished:1.32
-[11:44:49.661990900] [Present] [info] RenderFinished:43.96 PresentFinished:1.52
-[11:44:49.707751900] [Present] [info] RenderFinished:43.96 PresentFinished:1.34
-[11:44:49.755109500] [Present] [info] RenderFinished:45.55 PresentFinished:1.34
-[11:44:49.802495700] [Present] [info] RenderFinished:45.08 PresentFinished:1.78
-[11:44:49.848783200] [Present] [info] RenderFinished:43.90 PresentFinished:1.93
-[11:44:49.894859600] [Present] [info] RenderFinished:43.75 PresentFinished:1.91
-[11:44:49.940468500] [Present] [info] RenderFinished:43.64 PresentFinished:1.47
-[11:44:49.985809900] [Present] [info] RenderFinished:43.57 PresentFinished:1.34
-[11:44:50.032082400] [Present] [info] RenderFinished:44.28 PresentFinished:1.47
-[11:44:50.077922300] [Present] [info] RenderFinished:43.95 PresentFinished:1.35
-[11:44:50.124464200] [Present] [info] RenderFinished:44.63 PresentFinished:1.33
-[11:44:50.170894300] [Present] [info] RenderFinished:44.66 PresentFinished:1.34
-[11:44:50.217564900] [Present] [info] RenderFinished:44.92 PresentFinished:1.32
-[11:44:50.263983600] [Present] [info] RenderFinished:44.63 PresentFinished:1.33
-[11:44:50.309327900] [Present] [info] RenderFinished:43.57 PresentFinished:1.34
-[11:44:50.356520500] [Present] [info] RenderFinished:45.43 PresentFinished:1.32
-[11:44:50.403630300] [Present] [info] RenderFinished:45.33 PresentFinished:1.34
-[11:44:50.450001700] [Present] [info] RenderFinished:44.60 PresentFinished:1.34
-[11:44:50.495796200] [Present] [info] RenderFinished:43.76 PresentFinished:1.53
-[11:44:50.541724400] [Present] [info] RenderFinished:44.06 PresentFinished:1.34
-[11:44:50.588833500] [Present] [info] RenderFinished:45.34 PresentFinished:1.34
-[11:44:50.636152300] [Present] [info] RenderFinished:44.99 PresentFinished:1.81
-[11:44:50.682735300] [Present] [info] RenderFinished:44.78 PresentFinished:1.33
-[11:44:50.729077800] [Present] [info] RenderFinished:44.33 PresentFinished:1.49
-[11:44:50.775101400] [Present] [info] RenderFinished:44.23 PresentFinished:1.35
-[11:44:50.821742900] [Present] [info] RenderFinished:44.80 PresentFinished:1.34
-[11:44:50.866792000] [Present] [info] RenderFinished:43.26 PresentFinished:1.34
-[11:44:50.912352100] [Present] [info] RenderFinished:43.46 PresentFinished:1.56
-[11:44:50.957983300] [Present] [info] RenderFinished:43.84 PresentFinished:1.32
-[11:44:51.003043100] [Present] [info] RenderFinished:43.32 PresentFinished:1.33
-[11:44:51.048091400] [Present] [info] RenderFinished:43.13 PresentFinished:1.50
-[11:44:51.094726000] [Present] [info] RenderFinished:44.81 PresentFinished:1.34
-[11:44:51.140115200] [Present] [info] RenderFinished:43.61 PresentFinished:1.32
-[11:44:51.187306900] [Present] [info] RenderFinished:45.35 PresentFinished:1.33
-[11:44:51.233043700] [Present] [info] RenderFinished:43.97 PresentFinished:1.34
-[11:44:51.278175200] [Present] [info] RenderFinished:43.37 PresentFinished:1.32
-[11:44:51.324344800] [Present] [info] RenderFinished:44.35 PresentFinished:1.32
-[11:44:51.370062300] [Present] [info] RenderFinished:43.96 PresentFinished:1.35
-[11:44:51.416499800] [Present] [info] RenderFinished:44.61 PresentFinished:1.35
-[11:44:51.462145200] [Present] [info] RenderFinished:43.45 PresentFinished:1.53
-[11:44:51.508792400] [Present] [info] RenderFinished:44.88 PresentFinished:1.32
-[11:44:51.552335200] [Present] [info] RenderFinished:41.69 PresentFinished:1.35
-[11:44:51.596278700] [Present] [info] RenderFinished:42.16 PresentFinished:1.33
-[11:44:51.641171900] [Present] [info] RenderFinished:43.08 PresentFinished:1.34
-[11:44:51.688766100] [Present] [info] RenderFinished:45.82 PresentFinished:1.34
-[11:44:51.735931800] [Present] [info] RenderFinished:44.92 PresentFinished:1.80
-[11:44:51.781697600] [Present] [info] RenderFinished:43.22 PresentFinished:1.95
-[11:44:51.824406300] [Present] [info] RenderFinished:40.94 PresentFinished:1.34
-[11:44:51.866329700] [Present] [info] RenderFinished:40.18 PresentFinished:1.34
-[11:44:51.909719900] [Present] [info] RenderFinished:41.59 PresentFinished:1.38
-[11:44:51.955014000] [Present] [info] RenderFinished:43.44 PresentFinished:1.33
-[11:44:51.999208900] [Present] [info] RenderFinished:41.74 PresentFinished:1.93
-[11:44:52.045471400] [Present] [info] RenderFinished:44.34 PresentFinished:1.52
-[11:44:52.091145200] [Present] [info] RenderFinished:43.89 PresentFinished:1.33
-[11:44:52.137382300] [Present] [info] RenderFinished:44.44 PresentFinished:1.35
-[11:44:52.183289000] [Present] [info] RenderFinished:44.03 PresentFinished:1.33
-[11:44:52.228202200] [Present] [info] RenderFinished:43.23 PresentFinished:1.22
-[11:44:52.272988100] [Present] [info] RenderFinished:42.94 PresentFinished:1.34
-[11:44:52.318755300] [Present] [info] RenderFinished:44.03 PresentFinished:1.34
-[11:44:52.363443600] [Present] [info] RenderFinished:42.90 PresentFinished:1.33
-[11:44:52.408090100] [Present] [info] RenderFinished:42.85 PresentFinished:1.35
-[11:44:52.453069400] [Present] [info] RenderFinished:43.10 PresentFinished:1.32
-[11:44:52.497484800] [Present] [info] RenderFinished:42.67 PresentFinished:1.32
-[11:44:52.541509400] [Present] [info] RenderFinished:42.24 PresentFinished:1.34
-[11:44:52.587154800] [Present] [info] RenderFinished:43.88 PresentFinished:1.33
-[11:44:52.631549900] [Present] [info] RenderFinished:42.40 PresentFinished:1.48
-[11:44:52.676062000] [Present] [info] RenderFinished:42.76 PresentFinished:1.33
-[11:44:52.721475200] [Present] [info] RenderFinished:43.45 PresentFinished:1.35
-[11:44:52.765825600] [Present] [info] RenderFinished:42.53 PresentFinished:1.22
-[11:44:52.811274300] [Present] [info] RenderFinished:43.67 PresentFinished:1.34
-[11:44:52.856373900] [Present] [info] RenderFinished:43.34 PresentFinished:1.34
-[11:44:52.900079100] [Present] [info] RenderFinished:41.82 PresentFinished:1.34
-[11:44:52.944036500] [Present] [info] RenderFinished:41.68 PresentFinished:1.79
-[11:44:52.986150800] [Present] [info] RenderFinished:40.33 PresentFinished:1.34
-[11:44:53.031907800] [Present] [info] RenderFinished:43.69 PresentFinished:1.50
-[11:44:53.076807800] [Present] [info] RenderFinished:43.05 PresentFinished:1.35
-[11:44:53.121404000] [Present] [info] RenderFinished:42.80 PresentFinished:1.35
-[11:44:53.167230200] [Present] [info] RenderFinished:44.01 PresentFinished:1.34
-[11:44:53.210630100] [Present] [info] RenderFinished:41.59 PresentFinished:1.33
-[11:44:53.255609300] [Present] [info] RenderFinished:43.17 PresentFinished:1.31
-[11:44:53.299992000] [Present] [info] RenderFinished:42.62 PresentFinished:1.34
-[11:44:53.343629400] [Present] [info] RenderFinished:41.89 PresentFinished:1.33
+ Total: 81.84ms
+[18:08:48.925281300] [Upload ] [info] Asset 'model4' pendingCount set to 6
+[18:08:48.927406400] [Render ] [info] [Render] Geometry ready at span [0, 1]
+[18:08:48.927407700] [Render ] [info] [Render] Geometry ready at span [1, 1]
+[18:08:48.927408100] [Render ] [info] [Render] Geometry ready at span [2, 3]
+[18:08:48.927408300] [Render ] [info] [Render] Geometry ready at span [5, 1]
+[18:08:48.927430000] [Render ] [info] RegisterTexture at index 0
+[18:08:48.927432500] [Render ] [info] RegisterTexture at index 1
+[18:08:48.927435500] [Render ] [info] RegisterTexture at index 2
+[18:08:48.927437800] [Render ] [info] RegisterTexture at index 3
+[18:08:48.927440900] [Render ] [info] RegisterTexture at index 4
+[18:08:48.927441500] [Render ] [info] [Render] Textures ready at span [0, 5]
+[18:08:48.927443800] [Render ] [info] RegisterTexture at index 5
+[18:08:48.927446000] [Render ] [info] RegisterTexture at index 6
+[18:08:48.927447600] [Render ] [info] RegisterTexture at index 7
+[18:08:48.927447800] [Render ] [info] [Render] Textures ready at span [5, 3]
+[18:08:48.927449900] [Render ] [info] RegisterTexture at index 8
+[18:08:48.927451600] [Render ] [info] RegisterTexture at index 9
+[18:08:48.927453800] [Render ] [info] RegisterTexture at index 10
+[18:08:48.927455300] [Render ] [info] RegisterTexture at index 11
+[18:08:48.927457300] [Render ] [info] RegisterTexture at index 12
+[18:08:48.927457400] [Render ] [info] [Render] Textures ready at span [8, 5]
+[18:08:48.927458800] [Render ] [info] RegisterTexture at index 13
+[18:08:48.927460300] [Render ] [info] RegisterTexture at index 14
+[18:08:48.927461700] [Render ] [info] RegisterTexture at index 15
+[18:08:48.927462800] [Render ] [info] RegisterTexture at index 16
+[18:08:48.927463000] [Render ] [info] [Render] Textures ready at span [13, 4]
+[18:08:48.946632000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.950794800] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.951258700] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
+[18:08:48.951260300] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
+[18:08:48.951260600] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
+[18:08:48.951261200] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
+[18:08:48.951261700] [App    ] [info] TRS ready, span [0, 1], 1 nodes
+[18:08:48.951262000] [App    ] [info] TRS ready, span [1, 1], 1 nodes
+[18:08:48.951262300] [App    ] [info] TRS ready, span [2, 10], 10 nodes
+[18:08:48.951262500] [App    ] [info] TRS ready, span [12, 2], 2 nodes
+[18:08:48.951262800] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
+[18:08:48.951263100] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
+[18:08:48.951263300] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
+[18:08:48.951263500] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
+[18:08:48.951263800] [App    ] [info] Materials ready, span [0, 1], 1 materials
+[18:08:48.951264100] [App    ] [info] Materials ready, span [1, 1], 1 materials
+[18:08:48.951264300] [App    ] [info] Materials ready, span [2, 3], 3 materials
+[18:08:48.951264500] [App    ] [info] Materials ready, span [5, 1], 1 materials
+[18:08:48.951265200] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+[18:08:48.951265600] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
+[18:08:48.951267300] [App    ] [info] Asset finalised: 'model2' Type: 15
+[18:08:48.951267400] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
+[18:08:48.951267900] [App    ] [info] Asset finalised: 'model3' Type: 15
+[18:08:48.951268000] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
+[18:08:48.951269200] [App    ] [info] Asset finalised: 'model4' Type: 15
+[18:08:48.951269300] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
+[18:08:48.954968500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.959135400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.963388600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.967554200] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:48.971724000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.975900100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:48.980155200] [Present] [info] CompositeFinished wait: 0.11ms
+[18:08:48.984426400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.000604500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.004775100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.008993500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.013160000] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:49.017677600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.021844800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.026350600] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:49.030523900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.034693200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.039192800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.043354300] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:49.047880300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.052041000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.056209300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.060698000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.064866100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.069393700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.073551200] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:49.077812300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.081981400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.086147200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.090606200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.094763200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.099322100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.103491800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.108033500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.112194800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.116364400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.121417400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.125582500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.129750700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.133920500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.138085400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.142855700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.147134100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.151301100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.155466800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.159675800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.163846800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.168012500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.172264600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.176432800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.180968800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.185547000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.189738400] [Present] [info] CompositeFinished wait: 0.06ms
+[18:08:49.193883500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.198043700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.202202700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.206459200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.210618700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.215132900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.219286300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.223958900] [Present] [info] CompositeFinished wait: 0.11ms
+[18:08:49.228037400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.232523900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.236715600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.241426500] [Present] [info] CompositeFinished wait: 0.53ms
+[18:08:49.245082600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.249653600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.253812500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.257984200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.262239900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.267137500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.271284000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.275544500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.280139700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.284371500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.288536600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.292704200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.297176100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.301340500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.305887700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.310440200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.314623400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.318783900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.322978800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.327140800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.331308700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.335475200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.339645500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.343809900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.348642900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.353671400] [Present] [info] CompositeFinished wait: 0.75ms
+[18:08:49.357129200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.361289100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.365563400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.369733800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.373899300] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.378510500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.382669800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.387223800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.391422700] [Present] [info] CompositeFinished wait: 0.06ms
+[18:08:49.395548600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.399723600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.403883900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.408051700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.412229900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.416388300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.420626200] [Present] [info] CompositeFinished wait: 0.09ms
+[18:08:49.425197500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.429354500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.433520800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.437695000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.441858000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.446789200] [Present] [info] CompositeFinished wait: 0.17ms
+[18:08:49.451264700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.455418200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.459584700] [Present] [info] CompositeFinished wait: 0.01ms
+[18:08:49.464016300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.468602100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.472774300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.477315300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.481482800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.485982500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.490149800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.494328200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.498485900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.502738300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.507305900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.511472900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.515726800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.519892400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.524058300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.528599700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.532765400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.537288400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.541460100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.545624500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.549792300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.553990000] [Present] [info] CompositeFinished wait: 0.05ms
+[18:08:49.558278100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.562484200] [Present] [info] CompositeFinished wait: 0.06ms
+[18:08:49.566657200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.570824600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.575316200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.579768300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.584326800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.588861500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.593028300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.597194600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.601362500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.605528900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.609784800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.613950100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.618118900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.622285500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.626686600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.630875700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.635043000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.639580000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.643742700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.648255400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.652421200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.657210100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.661375200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.665542100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.670012500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.674571800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.679047300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.683208600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.687379500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.691549500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.695716500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.700215700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.704379200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.708551600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.713072200] [Present] [info] CompositeFinished wait: 0.07ms
+[18:08:49.717622900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.721788300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.725957800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.730124900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.734292400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.738457500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.742945600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.747112800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.752096000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.756259900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.760437100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.764611400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.768775300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.772943900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.777491100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.781664900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.785825600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:08:49.790259500] [Present] [info] CompositeFinished wait: 0.12ms
+[18:08:49.794334800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.798711100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:08:49.802872700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:08:49.807027100] [Present] [info] CompositeFinished wait: 0.02ms

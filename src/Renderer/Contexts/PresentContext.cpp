@@ -104,36 +104,68 @@ void CreateCommandPool_(Renderer::PresentContext& ctx, Renderer::DeviceContext& 
 
 void CreateSubmitContext_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
     // Destroy existing
-    auto& sc = ctx.SubmitContext;
-    if (sc.RenderFinishedFence     != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sc.RenderFinishedFence, nullptr);     sc.RenderFinishedFence = VK_NULL_HANDLE; }
-    if (sc.PresentFinishedFence    != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sc.PresentFinishedFence, nullptr);    sc.PresentFinishedFence = VK_NULL_HANDLE; }
-    if (sc.RenderFinishedSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.RenderFinishedSemaphore, nullptr); sc.RenderFinishedSemaphore = VK_NULL_HANDLE; }
-    if (sc.ImageAvailableSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.ImageAvailableSemaphore, nullptr); sc.ImageAvailableSemaphore = VK_NULL_HANDLE; }
+    for (auto& sc : ctx.SubmitContexts) {
+        if (sc.CompositeFinishedFence     != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sc.CompositeFinishedFence, nullptr);         sc.CompositeFinishedFence = VK_NULL_HANDLE; }
+        if (sc.CompositeFinishedSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.CompositeFinishedSemaphore, nullptr); sc.CompositeFinishedSemaphore = VK_NULL_HANDLE; }
+        if (sc.ImageAvailableSemaphore    != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.ImageAvailableSemaphore, nullptr);    sc.ImageAvailableSemaphore = VK_NULL_HANDLE; }
+        if (sc.CommandBuffer != VK_NULL_HANDLE) { vkFreeCommandBuffers(dev.Device, ctx.CommandPool, 1, &sc.CommandBuffer); sc.CommandBuffer = VK_NULL_HANDLE; }
+    }
+    ctx.SubmitContexts.clear();
 
-    VkSemaphoreCreateInfo semInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
-    VkFenceCreateInfo fenceInfo{ VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
+    VkSemaphoreCreateInfo semInfo  { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+    VkFenceCreateInfo     fenceInfo{ VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-    vkCreateSemaphore(dev.Device, &semInfo, nullptr, &sc.ImageAvailableSemaphore);
-    vkCreateSemaphore(dev.Device, &semInfo, nullptr, &sc.RenderFinishedSemaphore);
-    vkCreateFence(dev.Device, &fenceInfo, nullptr, &sc.RenderFinishedFence);
-    vkCreateFence(dev.Device, &fenceInfo, nullptr, &sc.PresentFinishedFence);
-
-    VkCommandBufferAllocateInfo allocInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
-    allocInfo.commandPool        = ctx.CommandPool;
-    allocInfo.level              = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocInfo.commandBufferCount = 1;
-    VK_CHECK(vkAllocateCommandBuffers(dev.Device, &allocInfo, &sc.CommandBuffer));
+    ctx.SubmitContexts.resize(Renderer::FRAME_CONTEXT_COUNT);
+    for (auto& sc : ctx.SubmitContexts) {
+        vkCreateSemaphore(dev.Device, &semInfo,   nullptr, &sc.CompositeFinishedSemaphore);
+        vkCreateSemaphore(dev.Device, &semInfo,   nullptr, &sc.ImageAvailableSemaphore);
+        vkCreateFence    (dev.Device, &fenceInfo, nullptr, &sc.CompositeFinishedFence);
+        VkCommandBufferAllocateInfo allocInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO };
+        allocInfo.commandPool        = ctx.CommandPool;
+        allocInfo.level              = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+        allocInfo.commandBufferCount = 1;
+        VK_CHECK(vkAllocateCommandBuffers(dev.Device, &allocInfo, &sc.CommandBuffer));
+    }
 }
 
 void DestroySubmitContext_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
-    auto& sc = ctx.SubmitContext;
-    if (sc.RenderFinishedFence     != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sc.RenderFinishedFence, nullptr);     sc.RenderFinishedFence = VK_NULL_HANDLE; }
-    if (sc.PresentFinishedFence    != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sc.PresentFinishedFence, nullptr);    sc.PresentFinishedFence = VK_NULL_HANDLE; }
-    if (sc.RenderFinishedSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.RenderFinishedSemaphore, nullptr); sc.RenderFinishedSemaphore = VK_NULL_HANDLE; }
-    if (sc.ImageAvailableSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.ImageAvailableSemaphore, nullptr); sc.ImageAvailableSemaphore = VK_NULL_HANDLE; }
+    for (auto& sc : ctx.SubmitContexts) {
+        if (sc.CompositeFinishedFence     != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sc.CompositeFinishedFence, nullptr);         sc.CompositeFinishedFence = VK_NULL_HANDLE; }
+        if (sc.CompositeFinishedSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.CompositeFinishedSemaphore, nullptr); sc.CompositeFinishedSemaphore = VK_NULL_HANDLE; }
+        if (sc.ImageAvailableSemaphore    != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sc.ImageAvailableSemaphore, nullptr);    sc.ImageAvailableSemaphore = VK_NULL_HANDLE; }
+        if (sc.CommandBuffer != VK_NULL_HANDLE) { vkFreeCommandBuffers(dev.Device, ctx.CommandPool, 1, &sc.CommandBuffer); sc.CommandBuffer = VK_NULL_HANDLE; }
+    }
+    ctx.SubmitContexts.clear();
+} 
+
+
+void CreateSwapchainSyncObjects_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
+    // Destroy existing
+    for (auto& sync : ctx.SwapchainSyncObjects) {
+        if (sync.ImageAvailableSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sync.ImageAvailableSemaphore, nullptr); sync.ImageAvailableSemaphore = VK_NULL_HANDLE; }
+        if (sync.ImageReleasedFence      != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sync.ImageReleasedFence, nullptr);          sync.ImageReleasedFence = VK_NULL_HANDLE; }
+    }
+    ctx.SwapchainSyncObjects.clear();
+
+    VkSemaphoreCreateInfo semInfo  { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+    VkFenceCreateInfo     fenceInfo{ VK_STRUCTURE_TYPE_FENCE_CREATE_INFO };
+    fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+
+    ctx.SwapchainSyncObjects.resize(ctx.CurrentSwapchain.Images.size());
+    for (auto& sync : ctx.SwapchainSyncObjects) {
+        vkCreateSemaphore(dev.Device, &semInfo,   nullptr, &sync.ImageAvailableSemaphore);
+        vkCreateFence    (dev.Device, &fenceInfo, nullptr, &sync.ImageReleasedFence);
+    }
 }
 
+void DestroySwapchainSyncObjects_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
+    for (auto& sync : ctx.SwapchainSyncObjects) {
+        if (sync.ImageAvailableSemaphore != VK_NULL_HANDLE) { vkDestroySemaphore(dev.Device, sync.ImageAvailableSemaphore, nullptr); sync.ImageAvailableSemaphore = VK_NULL_HANDLE; }
+        if (sync.ImageReleasedFence      != VK_NULL_HANDLE) { vkDestroyFence(dev.Device, sync.ImageReleasedFence, nullptr);          sync.ImageReleasedFence = VK_NULL_HANDLE; }
+    }
+    ctx.SwapchainSyncObjects.clear();
+}
 
 void CreateWarpDescriptorInfrastructure_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
     VkDescriptorSetLayoutBinding binding{};
@@ -165,6 +197,10 @@ void CreateWarpDescriptorInfrastructure_(Renderer::PresentContext& ctx, Renderer
         ctx.Deletions.PushFunction([d, p]() { vkDestroyDescriptorPool(d, p, nullptr); });
     }
 }
+
+
+
+
 
 void CreateWarpPipeline_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
     VkPushConstantRange pushConstant{};
@@ -309,8 +345,11 @@ void InitContext(PresentContext& ctx, DeviceContext& dev) {
     });
 
     CreateSwapchain_(ctx, dev);
-    CreateCommandPool_(ctx, dev);
-    CreateSubmitContext_(ctx,dev);
+    CreateCommandPool_(ctx, dev); 
+
+    CreateSubmitContext_(ctx,dev);  
+    CreateSwapchainSyncObjects_(ctx,dev);
+
     CreateWarpDescriptorInfrastructure_(ctx, dev);
     CreateWarpPipeline_(ctx, dev);
     CreateSampler_(ctx, dev);
@@ -319,6 +358,7 @@ void InitContext(PresentContext& ctx, DeviceContext& dev) {
 void DestroyContext(PresentContext& ctx, DeviceContext& dev) {
     LOG("DestroyContext Present");
     DestroySwapchain_(ctx, dev);
+    DestroySwapchainSyncObjects_(ctx,dev);
     DestroySubmitContext_(ctx,dev);
     ctx.Deletions.Flush();
 }
