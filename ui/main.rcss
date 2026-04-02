@@ -1,0 +1,77 @@
+
+body.window {
+    font-family: "Segoe UI";
+    font-size: 16px;
+    width: 400px;
+    height: 250px;
+    background-color: #444444; /* Grey */
+    border: 2px #222222;
+    position: absolute;
+    _top: 150px;
+    _left: 150px;
+} 
+
+.test-image-box {
+    display: block;
+    width: 100px;      /* How wide the image should appear */
+    height: 100px;     /* How tall the image should appear */
+    margin: 10px auto; /* Centers it horizontally with 10px spacing */
+    
+    /* This triggers RmlVulkanRenderInterface::LoadTexture */
+    decorator: image("test.bmp");
+}
+
+#title_bar {
+    display: block;
+    background-color: #ff8800;
+    height: 40px;
+    padding: 5px 10px;
+    cursor: move;
+    /* This enables the Rml::EventId::Drag event */
+    drag: drag;
+    
+}
+
+#title_text {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+#content {
+    padding: 20px;
+    color: #eeeeee;
+}  
+
+
+/* Add them here, after the content container */
+.stat-row {
+    display: block;
+    margin-bottom: 10px;
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.stat-row span {
+    color: #ff8800;
+    font-weight: bold;
+}
+
+
+button {
+    display: inline-block;
+    width: 100px;
+    height: 35px;
+    margin-top: 15px;
+    background-color: #666666;
+    border: 1px #111111;
+    text-align: center;
+    line-height: 30px;
+}
+
+button:hover {
+    background-color: #888888;
+}
+
+button:active {
+    background-color: #0055ff;
+}

@@ -1,0 +1,328 @@
+cmake_minimum_required(VERSION 3.20)
+project(VulkanEngine LANGUAGES C CXX) 
+
+
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE INTERNAL "")
+
+
+
+# Technical Requirement: Retrieve the SDK path from the OS environment
+file(TO_CMAKE_PATH "$ENV{VULKAN_SDK}" CLEAN_VULKAN_SDK)
+
+# Technical Requirement: Validate the path
+if(NOT CLEAN_VULKAN_SDK)
+    message(FATAL_ERROR "VULKAN_SDK environment variable not found.")
+else()
+    message(STATUS "Vulkan SDK found at: ${CLEAN_VULKAN_SDK}")
+endif()
+
+# Technical Requirement: Anchor the search to the SDK version
+set(Vulkan_ROOT ${CLEAN_VULKAN_SDK})
+find_package(Vulkan REQUIRED)
+
+# Find Headers
+find_path(SHADERC_INCLUDE_DIR 
+    NAMES shaderc/shaderc.hpp
+    PATHS "${CLEAN_VULKAN_SDK}/Include"
+    NO_DEFAULT_PATH
+)
+
+# Find Library (ShaderC)
+find_library(SHADERC_LIB 
+    NAMES shaderc_shared
+    PATHS "${CLEAN_VULKAN_SDK}/Lib"
+    NO_DEFAULT_PATH
+)
+
+# Technical Requirement: Find the Vulkan Import Lib
+find_library(VULKAN_LIB 
+    NAMES vulkan-1
+    PATHS "${CLEAN_VULKAN_SDK}/Lib"
+    NO_DEFAULT_PATH
+)
+
+set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+add_subdirectory(vendor/SDL)
+
+
+
+# Force all subsequent add_subdirectory calls to produce static libraries (.lib)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+
+# -------------------------------------------------------------------
+# FREETYPE (Vendor Build)
+# -------------------------------------------------------------------
+# Disable FreeType's own demos and extra utilities to keep build times fast
+set(FT_DISABLE_ZLIB ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_BZIP2 ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_PNG ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_HARFBUZZ ON CACHE BOOL "" FORCE)
+set(FT_DISABLE_BROTLI ON CACHE BOOL "" FORCE)
+add_subdirectory(vendor/freetype)
+set(SKIP_INSTALL_ALL ON)
+
+# We must MANUALLY set these variables because RmlUi calls find_package(Freetype)
+# If these aren't set, RmlUi's script will fail the build immediately.
+set(Freetype_FOUND TRUE CACHE BOOL "" FORCE)
+set(FREETYPE_FOUND TRUE CACHE BOOL "" FORCE)
+set(FREETYPE_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/vendor/freetype/include" CACHE PATH "" FORCE)
+set(FREETYPE_LIBRARIES freetype CACHE STRING "" FORCE)
+
+# Force RmlUi to stay in its own lane
+set(RMLUI_INSTALL OFF CACHE BOOL "" FORCE)
+
+# Map the internal 'freetype' target to the namespaced one RmlUi uses
+if(TARGET freetype AND NOT TARGET Freetype::Freetype)
+    add_library(Freetype::Freetype ALIAS freetype)
+endif()
+
+# -------------------------------------------------------------------
+# RMLUI
+# -------------------------------------------------------------------
+# Force these off to keep the build minimal
+set(RMLUI_SAMPLES OFF CACHE BOOL "" FORCE)
+set(RMLUI_LOTTIE OFF CACHE BOOL "" FORCE) 
+set(RMLUI_LUA_BINDINGS OFF CACHE BOOL "" FORCE)
+
+# Add RmlUi - it will now see 'Freetype_FOUND' is true and skip the search
+add_subdirectory(vendor/RmlUi)
+
+
+# -------------------------------------------------------------------
+# SPDLOG
+# -------------------------------------------------------------------
+set(SPDLOG_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+add_subdirectory(vendor/spdlog)
+
+
+# -------------------------------------------------------------------
+# FastGLTF
+# -------------------------------------------------------------------
+add_subdirectory(vendor/fastgltf)
+
+# -------------------------------------------------------------------
+# libjpeg-turbo
+# -------------------------------------------------------------------
+include(ExternalProject)
+
+set(LIBJPEG_TURBO_INSTALL_DIR "${CMAKE_BINARY_DIR}/libjpeg-turbo-install")
+
+ExternalProject_Add(libjpeg-turbo-ext
+    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo"
+    CMAKE_ARGS
+        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+        -DCMAKE_INSTALL_PREFIX=${LIBJPEG_TURBO_INSTALL_DIR}
+        -DENABLE_SHARED=OFF
+        -DENABLE_STATIC=ON
+        -DWITH_TURBOJPEG=OFF
+    BUILD_BYPRODUCTS
+        "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
+)
+file(MAKE_DIRECTORY "${LIBJPEG_TURBO_INSTALL_DIR}/include")
+add_library(libjpeg-turbo-static STATIC IMPORTED GLOBAL)
+add_dependencies(libjpeg-turbo-static libjpeg-turbo-ext)
+set_target_properties(libjpeg-turbo-static PROPERTIES
+    IMPORTED_LOCATION "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
+    INTERFACE_INCLUDE_DIRECTORIES "${LIBJPEG_TURBO_INSTALL_DIR}/include"
+)
+
+
+# use avx2 for wuffs
+set_source_files_properties(
+    src/Implementation/WuffsHelper.c
+    PROPERTIES COMPILE_FLAGS "/arch:AVX2"
+)
+
+set(LIB_FILES
+    "vendor/volk/volk.c" 
+)
+
+# Automatically handled by script
+set(SRC_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetCommands.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetManager.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetTypes.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/GltfLoader.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/GltfLoader.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/ImageDecoder.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/UploadContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/UploadContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Application.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Application.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Log.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/main.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/MultiRingBuffer.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Platform.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Platform.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/PoolAllocator.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/PoolArray.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/PooledResourceManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/PoolSpan.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ResourceManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/RingBuffer.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadedIndexExchange.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Timer.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/stb_impl.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/vma_impl.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/WuffsHelper.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/WuffsHelper.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Input/Input.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Input/Input.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/GeometryTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/SkinManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/DeviceContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/DeviceContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/PresentContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/PresentContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/RenderContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/RenderContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/UIRenderContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts/UIRenderContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/GeometryManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/GPUTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/RenderConstants.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Renderer.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/RendererTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/RenderUtils.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/RenderUtils.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/ShaderUtils.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/ShaderUtils.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/TextureManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/UIGeometryManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/UITextureManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/BoundingSphereManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Camera.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ComponentInspector.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ComponentRegistry.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ModelInstanceComponent.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ModelInstanceComponent.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/NameComponent.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/PendingComponent.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/TransformComponent.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/TransformComponent.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Entity.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Entity.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/HierarchyManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/SceneContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/SceneContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/SkinJointManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/TRSManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/DocumentManager.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/DocumentManager.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/Elements/ElementRegistry.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/Elements/LiveTextureElement.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/Elements/SliderElement.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/EntityViewer/EntityViewerModel.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/EntityViewer/EntityViewerModel.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/EntityViewer/EntityViewerTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/PerformanceViewer/PerformanceViewerModel.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/PerformanceViewer/PerformanceViewerModel.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/RmlFileInterface.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/RmlFileInterface.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/RmlRenderInterface.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/RmlRenderInterface.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/RmlSystemInterface.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/RmlSystemInterface.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UI.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UI.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIContext.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIContext.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIInputUtils.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIListeners.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIListeners.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIWindowData.h"
+)
+
+add_executable(${PROJECT_NAME}
+    ${SRC_FILES}
+    ${LIB_FILES}
+)
+
+set(LIB_FOLDERS
+    "${Vulkan_INCLUDE_DIRS}"
+    "${SHADERC_INCLUDE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/volk"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/VMA/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/glm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/RmlUi/Include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/freetype/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/stb"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/entt"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/wuffs" 
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo"
+)
+
+# Automatically handled by script
+set(SRC_FOLDERS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Input"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Material"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Contexts"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/Elements"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/EntityViewer"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/PerformanceViewer"
+)
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${SRC_FOLDERS}
+    ${LIB_FOLDERS}
+
+) 
+
+# Linking
+target_link_libraries(${PROJECT_NAME} PRIVATE 
+    SDL3::SDL3
+    ${SHADERC_LIB}
+    rmlui_core 
+    spdlog::spdlog 
+    fastgltf
+    libjpeg-turbo-static
+)
+
+target_compile_definitions(${PROJECT_NAME} PUBLIC 
+    VK_NO_PROTOTYPES
+    VMA_STATIC_VULKAN_FUNCTIONS=0
+    VMA_DYNAMIC_VULKAN_FUNCTIONS=1
+    GLM_ENABLE_EXPERIMENTAL
+    GLM_FORCE_RADIANS
+    GLM_FORCE_DEPTH_ZERO_TO_ONE
+)      
+
+if(WIN32)
+    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+        # 1. Move ONLY the executable, not the entire project tree
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:${PROJECT_NAME}>"
+        "${CMAKE_SOURCE_DIR}/${PROJECT_NAME}.exe"
+        
+        # 2. Copy SDL3.dll to root
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:SDL3-shared>"
+        "${CMAKE_SOURCE_DIR}/SDL3.dll"
+
+        # 3. Copy shaderc_shared.dll to root
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CLEAN_VULKAN_SDK}/Bin/shaderc_shared.dll"
+        "${CMAKE_SOURCE_DIR}/shaderc_shared.dll"
+
+        COMMENT "Manual binary deployment to root to prevent header pollution."
+        VERBATIM
+    )
+endif()

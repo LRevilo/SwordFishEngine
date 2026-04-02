@@ -1,0 +1,49 @@
+.slider-row {
+    margin-top: 8px;
+    display: flex;
+    width: 100%;
+}
+
+.slider-label {
+    flex-shrink: 0;
+    padding-right: 8px;
+    color: #cccccc;
+    font-size: 13px;
+}
+
+.slider-wrap {
+    flex-grow: 1;
+    position: relative;
+}
+
+input.range {
+    width: 100%;
+}
+
+.slider-value {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #fff;
+}
+
+input.range slidertrack {
+    height: 16px;
+    background-color: #363636;
+    border-radius: 2px;
+}
+input.range sliderbar {
+    width: 16px;
+    height: 16px;
+    background-color: #0a97d8;
+    border-radius: 2px;
+}
+input.range sliderbar:hover {
+    background-color: #58abd1;
+}
+input.range sliderbar:active {
+    background-color: #58abd1;
+}

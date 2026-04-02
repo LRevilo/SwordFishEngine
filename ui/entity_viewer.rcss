@@ -1,0 +1,458 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   entity_viewer.rcss
+   Depends on: window_template styles for outer chrome.
+   Defines: everything inside .ev-root
+───────────────────────────────────────────────────────────────────────── */
+
+.ClientArea {
+    min-width:  1dp;
+    min-height: 1dp;
+}
+
+/* Palette */
+ev-root {
+    color:              #d4d0c8;
+    font-family:        mono;
+    font-size:          11dp;
+    background-color:   #1e1e1e;
+}
+
+/* Named colour constants used via inline class variants below */      
+
+scrollbarvertical {
+    width: 12dp;
+}
+
+scrollbarvertical slidertrack {
+    background-color: #252523;
+    width: 12dp;
+}
+
+scrollbarvertical sliderbar {
+    background-color: #555350;
+    width: 12dp;
+    min-height:       20dp;
+}
+
+scrollbarvertical sliderarrowdec,
+scrollbarvertical sliderarrowinc {
+    width: 0dp;
+    height: 0dp;
+}
+
+/* ── Root layout ─────────────────────────────────────────────────────── */
+
+.ev-root {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 100%;   /* now resolves correctly against ClientArea */
+
+    gap: 4dp;
+}
+
+/* ── Panel base ──────────────────────────────────────────────────────── */
+
+.ev-panel {
+    display:        flex;
+    flex-direction: column;
+
+    border-right:   1dp #2c2c2a; 
+    height: 100%;
+}
+
+.ev-panel--entities   { width: 220dp; min-width: 220dp; }
+.ev-panel--components { width: 175dp; min-width: 175dp; }
+.ev-panel--inspector  {
+    flex-grow:    1;
+    border-right: 0dp;
+}
+
+/* ── Panel header ────────────────────────────────────────────────────── */
+
+.ev-panel-header {
+    display:          flex;
+    flex-direction:   row;
+    align-items:      center;
+    padding:          5dp 10dp;
+    background-color: #252523;
+    border-bottom:    1dp #2c2c2a;
+    height:           22dp;
+    flex-shrink:      0;
+}
+
+.ev-panel-title {
+    font-size:      10dp;
+    letter-spacing: 0.08em;
+    color:          #7a7870;
+    text-transform: uppercase;
+    flex-grow:      1;
+}
+
+.ev-panel-count {
+    font-size: 10dp;
+    color:     #4a4845;
+}
+
+/* ── Search bar ──────────────────────────────────────────────────────── */
+
+.ev-search {
+    padding:       5dp 8dp;
+    border-bottom: 1dp #2c2c2a;
+    
+}
+
+.ev-search-input {
+    width:            100%;
+    background-color: #252523;
+    box-sizing:       border-box;
+    border:           1dp #333230;
+    border-radius:    2dp;
+    padding:          3dp 7dp;
+    font-size:        11dp;
+    color:            #d4d0c8;
+}
+
+.ev-search-input:focus {
+    border-color: #2a9d7c;
+}
+
+/* ── Scrollable list body ────────────────────────────────────────────── */
+
+#ev-spacer-top,
+#ev-spacer-bottom {
+    display: block;
+}
+
+.ev-list-body {
+    overflow-y: auto;
+    height:     0;
+    flex-grow:  1;
+}
+
+/* ── Entity items ────────────────────────────────────────────────────── */
+
+.ev-entity-item {
+    display:        flex;
+    flex-direction: row;
+    align-items:    center;
+    padding:        5dp 10dp;
+    border-bottom:  1dp #272725;
+    gap:            6dp;
+    min-width:      0dp;
+}
+
+.ev-entity-item:hover {
+    background-color: #252523;
+}
+
+.ev-entity-item.active {
+    background-color: #252523;
+    border-left:      2dp #2a9d7c;
+    padding-left:     8dp;
+}
+
+.ev-entity-id {
+    color:     #4a4845;
+    font-size: 10dp;
+    min-width: 28dp;
+}
+
+.ev-entity-name {
+    color:    #d4d0c8;
+    font-size: 11dp;
+    flex-grow: 1;
+    min-width: 0dp;
+    overflow:  hidden;
+    white-space: nowrap;
+}
+
+.ev-entity-tag {
+    font-size:        9dp;
+    background-color: #2a2928;
+    color:            #555350;
+    border-radius:    2dp;
+    padding:          1dp 4dp;
+    border:           1dp #333230;
+}
+
+/* ── Component items ─────────────────────────────────────────────────── */
+
+.ev-comp-item {
+    display:        flex;
+    flex-direction: row;
+    align-items:    center;
+    padding:        5dp 10dp;
+    border-bottom:  1dp #272725;
+    gap:            7dp;
+}
+
+.ev-comp-item:hover {
+    background-color: #252523;
+}
+
+.ev-comp-item.active {
+    background-color: #252523;
+    border-left:      2dp #e07b39;
+    padding-left:     8dp;
+}
+
+.ev-comp-dot {
+    width:         6dp;
+    height:        6dp;
+
+    display:       inline-block;
+}
+
+.ev-comp-name {
+    font-size: 11dp;
+    color:     #d4d0c8;
+}
+
+/* ── Breadcrumb ──────────────────────────────────────────────────────── */
+
+.ev-breadcrumb {
+    padding:          5dp 10dp;
+    background-color: #252523;
+    border-bottom:    1dp #2c2c2a;
+    font-size:        10dp;
+    color:            #4a4845;
+    height:           20dp;
+    display:          flex;
+    flex-direction:   row;
+    align-items:      center;
+    gap:              4dp;
+}
+
+.ev-breadcrumb-entity {
+    color: #7a7870;
+}
+
+.ev-breadcrumb-sep {
+    color: #3a3835;
+}
+
+.ev-breadcrumb-comp {
+    color: #2a9d7c;
+}
+
+/* ── Dirty badge ─────────────────────────────────────────────────────── */
+
+.ev-dirty-badge {
+    font-size:        9dp;
+    background-color: #2a1e0a;
+    color:            #e07b39;
+    border-radius:    2dp;
+    padding:          1dp 5dp;
+    border:           1dp #4a3010;
+}
+
+/* ── Action buttons ──────────────────────────────────────────────────── */
+
+.ev-btn-row {
+    display:        flex;
+    flex-direction: row;
+    gap:            6dp;
+    padding:        7dp 10dp;
+    border-bottom:  1dp #272725;
+}
+
+.ev-btn {
+    font-size:        10dp;
+    padding:          3dp 8dp;
+    border-radius:    2dp;
+    border:           1dp #383530;
+    background-color: #252523;
+    color:            #d4d0c8;
+    letter-spacing:   0.04em;
+}
+
+.ev-btn:hover {
+    background-color: #2e2c2a;
+}
+
+.ev-btn:active {
+    background-color: #1e1c1a;
+}
+
+.ev-btn--accent {
+    color:        #2a9d7c;
+    border-color: #1a4a38;
+}
+
+.ev-btn--danger {
+    color:        #c94040;
+    border-color: #4a1a1a;
+}
+
+/* ── Field groups ────────────────────────────────────────────────────── */
+
+.ev-field-group {
+    border-bottom: 1dp #272725;
+}
+
+.ev-group-header {
+    display:          flex;
+    flex-direction:   row;
+    align-items:      center;
+    padding:          5dp 10dp;
+    background-color: #232321;
+    gap:              6dp;
+}
+
+.ev-group-header:hover {
+    background-color: #282624;
+}
+
+.ev-group-chevron {
+    font-size: 10dp;
+    color:     #555350;
+}
+
+.ev-group-chevron.collapsed {
+    /* RmlUi doesn't support CSS transforms on inline text;
+       swap character via data-value in C++ when collapsed state changes */
+    color: #404040;
+}
+
+.ev-group-label {
+    font-size:      10dp;
+    letter-spacing: 0.06em;
+    color:          #7a7870;
+    text-transform: uppercase;
+}
+
+.ev-group-body.hidden {
+    display: none;
+}
+
+/* ── Field rows ──────────────────────────────────────────────────────── */
+.ev-inspector-body {
+    flex-grow:  1;
+    overflow-y: auto;
+}
+.ev-field-row {
+    display:        flex;
+    flex-direction: row;
+    align-items:    center;
+    padding:        4dp 10dp;
+    border-bottom:  1dp #252523;
+    min-height:     22dp;
+}
+
+.ev-field-row:last-child {
+    border-bottom: 0dp;
+}
+
+.ev-field-label {
+    width:       130dp;
+    min-width:   130dp;
+    color:       #7a7870;
+    font-size:   11dp;
+    padding-right: 8dp;
+    display:     flex;
+    flex-direction: row;
+    align-items: center;
+    gap:         4dp;
+}
+
+.ev-field-dirty {
+    font-size: 9dp;
+    color:     #e07b39;
+}
+
+.ev-field-value {
+    flex-grow: 1;
+    display:   flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+/* ── Vec3 inputs ─────────────────────────────────────────────────────── */
+
+.ev-vec3 {
+    display:        flex;
+    flex-direction: row;
+    align-items:    center;
+    gap:            3dp;
+    flex-grow:      1;
+}
+
+.ev-axis {
+    font-size:  9dp;
+    min-width:  8dp;
+    text-align: right;
+}
+
+.ev-axis--x { color: #c94040; }
+.ev-axis--y { color: #2a9d7c; }
+.ev-axis--z { color: #4a90d9; }
+
+/* ── Number input ────────────────────────────────────────────────────── */
+
+.ev-num-input {
+    flex:             1;
+    min-width:        0dp;
+    background-color: transparent;
+    border:           0dp;
+    border-bottom:    1dp #333230;
+    color:            #d4d0c8;
+    font-size:        11dp;
+    padding:          1dp 2dp;
+}
+
+.ev-num-input:focus {
+    border-bottom-color: #2a9d7c;
+}
+
+.ev-num-input--wide {
+    width: 100%;
+    flex:  1;
+}
+
+/* ── Checkbox ────────────────────────────────────────────────────────── */
+
+.ev-checkbox {
+    width:  14dp;
+    height: 14dp;
+}
+
+/* ── Select / enum ───────────────────────────────────────────────────── */
+
+.ev-select {
+    background-color: transparent;
+    border:           0dp;
+    border-bottom:    1dp #333230;
+    color:            #d4d0c8;
+    font-size:        11dp;
+    padding:          1dp 2dp;
+    width:            100%;
+}
+
+.ev-select:focus {
+    border-bottom-color: #2a9d7c;
+}
+
+/* ── Address display ─────────────────────────────────────────────────── */
+
+.ev-address {
+    font-size: 10dp;
+    color:     #2a9d7c;
+}
+
+/* ── Readonly display ────────────────────────────────────────────────── */
+
+.ev-readonly {
+    color:      #555350;
+    font-size:  11dp;
+    font-style: italic;
+}
+
+/* ── Empty / hint text ───────────────────────────────────────────────── */
+
+.ev-empty-hint {
+    padding:    20dp;
+    color:      #3a3835;
+    font-size:  11dp;
+    text-align: center;
+}

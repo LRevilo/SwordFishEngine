@@ -1,0 +1,165 @@
+<rml>
+    <head>
+        <link type="text/template" href="window_template.rml" />
+        <link type="text/rcss" href="entity_viewer.rcss" />
+        <title>Entity Viewer</title>
+    </head>
+    <body template="window">
+        <div class="content-wrapper ev-root" data-model="entity_viewer">
+
+            <!-- ── Entity List ─────────────────────────────────────── -->
+            <div class="ev-panel ev-panel--entities">
+                <div class="ev-panel-header">
+                    <span class="ev-panel-title">entities</span>
+                    <span class="ev-panel-count" data-value="entity_count">0</span>
+                </div>
+
+                <div class="ev-search">
+                    <input id="ev-entity-filter"
+                           type="text"
+                           class="ev-search-input"
+                           placeholder="filter..."
+                           data-value="entity_filter" />
+                </div>
+
+                <div class="ev-list-body" id="ev-entity-list-body" data-event-scroll="on_scroll">
+                    <div id="ev-spacer-top"></div>
+                        <div data-for="e : entities"
+                             class="ev-entity-item"
+                             data-class-active="e.selected"
+                             data-event-click="on_select_entity(e.id)">
+                             <span class="ev-entity-id">#{{e.id}}</span>
+                             <span class="ev-entity-name">{{e.name}}</span>
+                             <span class="ev-entity-tag">{{e.tag}}</span>
+                        </div>
+                    <div id="ev-spacer-bottom"></div>    
+                </div>
+            </div>
+
+            <!-- ── Component List ──────────────────────────────────── -->
+            <div class="ev-panel ev-panel--components">
+                <div class="ev-panel-header">
+                    <span class="ev-panel-title">components</span>
+                </div>
+
+                <div class="ev-list-body">
+                    <p class="ev-empty-hint" data-if="!has_selected_entity">select entity</p>
+
+                    <div data-for="c : components"
+                         class="ev-comp-item"
+                         data-class-active="c.selected"
+                         data-event-click="on_select_component(c.name)">
+                        <span class="ev-comp-dot" data-attr-style="c.dot_style"></span>
+                        <span class="ev-comp-name">{{c.name}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Inspector ───────────────────────────────────────── -->
+            <div class="ev-panel ev-panel--inspector">
+                <div class="ev-panel-header">
+                    <span class="ev-panel-title">inspector</span>
+                    <span class="ev-dirty-badge" data-if="has_dirty_fields">dirty</span>
+                </div>
+
+                <div class="ev-breadcrumb">
+                    <span class="ev-breadcrumb-entity" data-value="breadcrumb_entity">...</span>
+                    <span class="ev-breadcrumb-sep" data-if="has_selected_component"> › </span>
+                    <span class="ev-breadcrumb-comp" data-value="breadcrumb_component"></span>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="ev-btn-row" data-if="has_selected_component">
+                    <button class="ev-btn ev-btn--accent"
+                            data-event-click="on_flush_dirty">flush dirty</button>
+                    <button class="ev-btn"
+                            data-event-click="on_revert_component">revert</button>
+                    <button class="ev-btn ev-btn--danger"
+                            data-event-click="on_remove_component">remove</button>
+                </div>
+
+                <p class="ev-empty-hint" data-if="!has_selected_component">select a component</p>
+
+                <!-- Field groups --> 
+                <div class="ev-inspector-body">
+                    <div data-for="g : field_groups" class="ev-field-group">
+
+                        <div class="ev-group-header"
+                             data-event-click="on_toggle_group">
+                            <span class="ev-group-chevron" data-class-collapsed="g.collapsed">-</span>
+                            <span class="ev-group-label">{{g.label}}</span>
+                        </div>
+
+                        <div class="ev-group-body" data-class-hidden="g.collapsed">
+
+                            <div data-for="f : g.fields" class="ev-field-row">
+                                <span class="ev-field-label">
+                                    <span data-value="f.key">{{f.key}}</span>
+                                    <span class="ev-field-dirty" data-if="f.dirty">-</span>
+                                </span>                                                                                                                                  
+
+                                <span class="ev-field-value">
+
+                                    <!-- vec3 -->
+                                    <span data-if="f.type == 'vec3'" class="ev-vec3">
+                                        <span class="ev-axis ev-axis--x">X</span>
+                                        <input type="number" class="ev-num-input"
+                                               data-value="f.x" step="0.01"
+                                               data-event-change="on_field_change" />
+                                        <span class="ev-axis ev-axis--y">Y</span>
+                                        <input type="number" class="ev-num-input"
+                                               data-value="f.y" step="0.01"
+                                               data-event-change="on_field_change" />
+                                        <span class="ev-axis ev-axis--z">Z</span>
+                                        <input type="number" class="ev-num-input"
+                                               data-value="f.z" step="0.01"
+                                               data-event-change="on_field_change" />
+                                    </span>
+
+                                    <!-- number -->
+                                    <input data-if="f.type == 'number'"
+                                           type="number" class="ev-num-input ev-num-input--wide"
+                                           data-value="f.value" step="any"
+                                           data-event-change="on_field_change" />
+
+                                    <!-- bool -->
+                                    <input data-if="f.type == 'bool'"
+                                           type="checkbox" class="ev-checkbox"
+                                           data-checked="f.bool_value"
+                                           data-event-change="on_field_change" />
+
+                                    <!-- enum / select -->
+                                    <select data-if="f.type == 'enum'"
+                                            class="ev-select"
+                                            data-value="f.value"
+                                            data-event-change="on_field_change">
+                                        <option data-for="opt : f.options"
+                                                data-value="opt.value"
+                                                data-attr-value="opt.value">
+                                        </option>
+                                    </select>
+
+                                    <!-- address (non-editable hex) -->
+                                    <span data-if="f.type == 'address'"
+                                          class="ev-address"
+                                          data-value="f.value">0x0</span>
+
+                                    <!-- readonly -->
+                                    <span data-if="f.type == 'readonly'"
+                                          class="ev-readonly"
+                                          data-value="f.value">—</span>
+
+                                </span>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>    
+                <!-- /field_groups -->
+
+            </div>
+            <!-- /inspector -->
+
+        </div>
+    </body>
+</rml>

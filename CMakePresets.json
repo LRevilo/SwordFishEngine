@@ -1,0 +1,16 @@
+{
+    "version": 3,
+    "configurePresets": [
+      {
+        "name": "Default",
+        "displayName": "Default Config",
+        "description": "Build Configuration",
+        "binaryDir": "${sourceDir}/build",
+        "generator": "Ninja",
+        "cacheVariables": {
+          "CMAKE_BUILD_TYPE": "Debug",
+          "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+        }
+      }
+    ]
+  }

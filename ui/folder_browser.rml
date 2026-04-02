@@ -1,0 +1,72 @@
+<rml>
+    <head>
+        <link type="text/rcss" href="folder_browser.rcss"/>
+        <title>Folder Browser</title>
+    </head>
+    
+    <body data-model="FolderBrowserRegistry">
+
+        <div class="Window" data-for="instance : instances"
+        data-style-left="instance.window.x + 'px'"
+        data-style-top="instance.window.y + 'px'"
+        data-style-width="instance.window.w + 'px'"
+        data-style-height="instance.window.h + 'px'"
+        data-style-z-index="instance.window.z">
+    
+            <div id="Header"
+                 data-event-drag="drag_window(instance.id)"
+                 data-event-dragstart="drag_window(instance.id)"
+                 data-event-mousedown="mouse_down(instance.id)">
+
+    
+                <span id="Title">Folder Browser</span>
+    
+                <div id="PathContainer">
+                    <span id="CurrentPath">
+                        {{instance.current_path}}
+                    </span>
+                </div>
+            </div>
+            <div class="handle n" 
+                data-event-dragstart="resize_window(instance.id, 'n')" 
+                data-event-drag="resize_window(instance.id, 'n')"></div>
+            <div class="handle s" 
+                data-event-dragstart="resize_window(instance.id, 's')" 
+                data-event-drag="resize_window(instance.id, 's')"></div>
+            <div class="handle e" 
+                data-event-dragstart="resize_window(instance.id, 'e')" 
+                data-event-drag="resize_window(instance.id, 'e')"></div>
+            <div class="handle w" 
+                data-event-dragstart="resize_window(instance.id, 'w')" 
+                data-event-drag="resize_window(instance.id, 'w')"></div>
+
+            <div class="handle nw" 
+                data-event-dragstart="resize_window(instance.id, 'nw')" 
+                data-event-drag="resize_window(instance.id, 'nw')"></div>
+            <div class="handle ne" 
+                data-event-dragstart="resize_window(instance.id, 'ne')" 
+                data-event-drag="resize_window(instance.id, 'ne')"></div>
+            <div class="handle sw" 
+                data-event-dragstart="resize_window(instance.id, 'sw')" 
+                data-event-drag="resize_window(instance.id, 'sw')"></div>
+            <div class="handle se" 
+                data-event-dragstart="resize_window(instance.id, 'se')" 
+                data-event-drag="resize_window(instance.id, 'se')"></div>
+            <div id="FileView">
+                <div class="FileRow"
+                     data-for="file : instance.files">
+    
+                    <div class="Icon"
+                         data-class-Directory="file.is_directory"
+                         data-class-File="!file.is_directory">
+                    </div>
+    
+                    <span class="FileName">{file.name}</span>
+                </div>
+            </div>
+    
+        </div>
+    
+    </body>
+    </rml>
+    

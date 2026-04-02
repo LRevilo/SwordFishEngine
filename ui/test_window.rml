@@ -1,0 +1,21 @@
+<rml>
+    <head>
+        <link type="text/template" href="window_template.rml" />
+        <link type="text/rcss" href="test_window.rcss" />
+        <link type="text/rcss" href="elements/slider.rcss" />
+        <title>Tool Window</title>
+    </head>
+    <body template="window">
+        <div class="content-wrapper">
+            <h1>Test Window</h1>
+            <p class="description">This window uses a template for the chrome and custom RCSS for this content. (beans)</p>
+            <button id="test_btn" class="action-button">Execute Action</button>
+            <p class="status-text">Status: Ready</p> 
+
+            <slider label="My Value" min="0" max="100" value="50" step="1" />
+
+
+            
+        </div>
+    </body>
+</rml>

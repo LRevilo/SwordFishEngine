@@ -1,0 +1,28 @@
+<rml>
+    <head>
+        <link type="text/rcss" href="test_overlay.rcss"/>
+    </head>
+    <body>
+        <!-- Fixed anchor: top-left -->
+        <div id="top-left">TL</div>
+    
+        <!-- Fixed anchor: bottom-right -->
+        <div id="bottom-right">BR</div>
+    
+        <!-- Relative size: centered panel, 50% width, 25% height -->
+        <div id="center-panel">
+            <p>Relative Panel</p>
+        </div>
+    
+        <!-- Full width bar docked to bottom -->
+        <div id="bottom-bar">
+            <p>Bottom Bar</p>
+        </div> 
+
+        <div id="bottom-right-square">
+            <p>Hello</p>
+        </div>
+
+        
+    </body>
+    </rml>

@@ -1,0 +1,29 @@
+<rml>
+    <head>
+        <title>Main Window</title>
+        <link type="text/rcss" href="main.rcss"/>
+    </head>
+    <body class="window">
+        <div id="title_bar" onmousedown="drag">
+            <span id="title_text">Application Window</span>
+        </div>
+        
+        <div id="content">
+            <p>This is a simple grey UI.</p>
+            <div class="test-image-box"></div>
+             
+            <div class="stat-row" data-model="stats">
+                FPS: <span>{{fps}}</span>
+            </div>  
+            
+            <div class="stat-row">
+                Frame Time: <span data-text="stats.frame_time">0.0</span>
+            </div>
+            
+            <div class="stat-row">
+                Status: <span data-text="stats.message">Waiting...</span>
+            </div>
+            <button id="action_button">Action</button>
+        </div>
+    </body>
+</rml>

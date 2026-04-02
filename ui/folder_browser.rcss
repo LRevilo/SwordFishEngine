@@ -1,0 +1,146 @@
+body {
+    font-family: "Segoe UI";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 15px;
+    color: #eeeeee;
+    margin: 0px;
+    padding: 0px;
+}
+
+.Window {
+    position: absolute;
+    background-color: #2b2b2b;
+    border:  1px #444444;
+    display: block; 
+    min-width: 200px;
+    min-height: 150px;
+}
+.handle { position: absolute; drag: drag; z-index: 0; pointer-events: auto; background-color: #fbff0100;}
+
+.handle.n { top: -6px; left: 4px; right: 4px; height: 8px; cursor: ns-resize; }
+.handle.s { bottom: -6px; left: 4px; right: 4px; height: 8px; cursor: ns-resize;}
+.handle.e { right: -6px; top: 4px; bottom: 4px; width: 8px; cursor: ew-resize;}
+.handle.w { left: -6px; top: 4px; bottom: 4px; width: 8px; cursor: ew-resize;}
+
+.handle.nw { top: -6px; left: -6px; width: 10px; height: 10px; cursor: nwse-resize;}
+.handle.ne { top: -6px; right: -6px; width: 10px; height: 10px; cursor: nesw-resize;}
+.handle.sw { bottom: -6px; left: -6px; width: 10px; height: 10px; cursor: nesw-resize;}
+.handle.se { bottom: -6px; right: -6px; width: 10px; height: 10px; cursor: nwse-resize;}
+
+#Header {
+    background-color: #333333;
+    padding: 10px;
+    border-bottom: 1px #444444;
+    display: block;
+    cursor: move;
+    /* Added drag property to enable event generation */
+    drag: drag; 
+}
+
+#Title {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+#PathContainer {
+    background-color: #1a1a1a;
+    padding: 5px;
+    border: 1px #444444;
+    display: block;
+    cursor: ibeam;
+}
+
+#CurrentPath {
+    font-size: 13px;
+    color: #aaaaaa;
+}
+
+#FileView {
+    display: block;
+    height: 260px;
+    overflow-y: scroll;
+    background-color: #222222;
+    margin: 10px;
+    position: relative;
+}
+
+.FileRow {
+    display: block;
+    padding: 5px 10px;
+}
+
+.FileRow:hover {
+    background-color: #3b3b3b;
+}
+
+.FileRow.Selected {
+    background-color: #4a90e2;
+    color: #ffffff;
+}
+
+.Icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+}
+
+.Icon.Directory {
+    background-color: #f1c40f;
+}
+
+.Icon.File {
+    background-color: #ecf0f1;
+}
+
+#Footer {
+    padding: 10px;
+    text-align: right;
+    display: block;
+}
+
+button {
+    display: inline-block;
+    padding: 5px 15px;
+    margin-left: 10px;
+    background-color: #444444;
+    border: 1px #555555;
+    color: #ffffff;
+}
+
+button:hover {
+    background-color: #555555;
+}
+
+#SelectButton {
+    background-color: #57c960;
+}
+
+#SelectButton:hover {
+    background-color: #447057;
+}
+
+scrollbarvertical {
+    width: 12px;
+}
+
+scrollbarvertical track {
+    background-color: #333333;
+}
+
+scrollbarvertical thumb {
+    background-color: #555555;
+}
+
+scrollbarvertical thumb:hover {
+    background-color: #666666;
+}
+
+scrollbarvertical sliderarrowdec,
+scrollbarvertical sliderarrowinc {
+    width: 0px;
+    height: 0px;
+}

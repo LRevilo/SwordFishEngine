@@ -1,0 +1,138 @@
+{
+    "version": 1.1,
+    "properties": [
+      {
+        "name": "cursor",
+        "description": "Defines the cursor to display while hovering over the element."
+      },
+      {
+        "name": "caret-color",
+        "description": "Sets the color of the text input cursor.",
+        "values": [ { "name": "auto" } ]
+      },
+      {
+        "name": "box-sizing",
+        "description": "Determines how widths and heights are calculated.",
+        "values": [ { "name": "content-box" }, { "name": "border-box" } ]
+      },
+      {
+        "name": "pointer-events",
+        "description": "Disregard mouse input events on this and descending elements.",
+        "values": [ { "name": "auto" }, { "name": "none" } ]
+      },
+      {
+        "name": "overscroll-behavior",
+        "description": "Controls how a scroll action is passed up the scroll chain.",
+        "values": [ { "name": "auto" }, { "name": "contain" } ]
+      },
+      {
+        "name": "drag",
+        "description": "Controls the generation of events as the mouse begins a drag.",
+        "values": [
+          { "name": "none" },
+          { "name": "drag" },
+          { "name": "drag-drop" },
+          { "name": "block" },
+          { "name": "clone" }
+        ]
+      },
+      {
+        "name": "tab-index",
+        "description": "Controls the generation of a tab order.",
+        "values": [ { "name": "none" }, { "name": "auto" } ]
+      },
+      {
+        "name": "nav-up",
+        "description": "Focus movement for the up arrow key.",
+        "values": [ { "name": "none" }, { "name": "auto" } ]
+      },
+      {
+        "name": "nav-right",
+        "description": "Focus movement for the right arrow key.",
+        "values": [ { "name": "none" }, { "name": "auto" } ]
+      },
+      {
+        "name": "nav-down",
+        "description": "Focus movement for the down arrow key.",
+        "values": [ { "name": "none" }, { "name": "auto" } ]
+      },
+      {
+        "name": "nav-left",
+        "description": "Focus movement for the left arrow key.",
+        "values": [ { "name": "none" }, { "name": "auto" } ]
+      },
+      {
+        "name": "nav",
+        "description": "Shorthand for all directional navigation properties.",
+        "values": [
+          { "name": "none" },
+          { "name": "auto" },
+          { "name": "horizontal" },
+          { "name": "vertical" }
+        ]
+      },
+      {
+        "name": "focus",
+        "description": "Controls whether or not an element can receive focus.",
+        "values": [ { "name": "none" }, { "name": "auto" } ]
+      },
+      {
+        "name": "scrollbar-margin",
+        "description": "Sets the margin around scrollbars.",
+        "values": [ { "name": "0px" } ]
+      },
+      {
+        "name": "decorator",
+        "description": "Assigns one or more decorators to the element.",
+        "values": [ { "name": "none" } ]
+      },
+      {
+        "name": "font-effect",
+        "description": "Assigns one or more font effects to the element.",
+        "values": [ { "name": "none" } ]
+      },
+      {
+        "name": "fill-image",
+        "description": "Specifies the fill image for progress elements."
+      },
+      {
+        "name": "image-color",
+        "description": "Applies a colour tint to an image or decorator.",
+        "values": [ { "name": "white" } ]
+      },
+      {
+        "name": "clip",
+        "description": "Controls interaction with ancestor clipping regions.",
+        "values": [ { "name": "auto" }, { "name": "none" }, { "name": "always" } ]
+      },
+      {
+        "name": "mask-image",
+        "description": "Specifies a mask image rendered using decorators.",
+        "values": [ { "name": "none" } ]
+      },
+      {
+        "name": "inset",
+        "description": "Shorthand property for top, right, bottom, and left."
+      },
+      {
+        "name": "perspective",
+        "description": "Defines the distance between the z=0 plane and the user."
+      },
+      {
+        "name": "perspective-origin",
+        "description": "Defines the vanishing point for the perspective property."
+      }
+    ],
+    "globalAttributes": [
+      { "name": "onshow" }, { "name": "onhide" }, { "name": "onresize" },
+      { "name": "onscroll" }, { "name": "onfocus" }, { "name": "onblur" },
+      { "name": "onclick" }, { "name": "ondblclick" }, { "name": "onmousedown" },
+      { "name": "onmouseup" }, { "name": "onmouseover" }, { "name": "onmouseout" },
+      { "name": "onmousemove" }, { "name": "onmousewheel" }, { "name": "onkeydown" },
+      { "name": "onkeyup" }, { "name": "ontextinput" }, { "name": "ondragstart" },
+      { "name": "ondrag" }, { "name": "ondragover" }, { "name": "ondragdrop" },
+      { "name": "ondragout" }, { "name": "ondragend" }, { "name": "onchange" },
+      { "name": "onsubmit" }, { "name": "ontabchange" }, { "name": "onanimationend" },
+      { "name": "ontransitionend" }
+    ]
+  }

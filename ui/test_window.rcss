@@ -1,0 +1,52 @@
+ /* Container for the body content */
+ .content-wrapper {
+    padding: 10px;
+    display: block;
+}
+
+h1 {
+    display: block;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #ffffff;
+}
+
+.description {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 15px;
+    color: #cccccc;
+}
+
+/* Custom button styling */
+.action-button {
+    display: inline-block;
+    padding: 8px 15px;
+    background-color: #4a90e2;
+    border: 1px #357abd;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.action-button:hover {
+    background-color: #357abd;
+}
+
+.action-button:active {
+    background-color: #2a5f96;
+}
+
+.status-text {
+    display: block;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #888888;
+}       
+
+
+
+
+
+

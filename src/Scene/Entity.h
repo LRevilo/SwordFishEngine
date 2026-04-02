@@ -1,0 +1,60 @@
+#pragma once
+#include <entt.hpp>
+#include "SceneContext.h"
+
+struct Entity;
+struct TRSNode;
+
+template<typename T, typename... Args>
+concept HasOnAdd = requires(Entity& e, Args&&... args) {
+    { T::OnAdd(e, std::forward<Args>(args)...) } -> std::same_as<T*>;
+};
+
+
+struct Entity
+{
+    entt::entity  ID    { entt::null };
+    SceneContext* Scene { nullptr };
+
+
+    template<typename T, typename... Args>
+    T* Add(Args&&... args)
+    {
+        if constexpr (HasOnAdd<T, Args...>)
+        {
+            return T::OnAdd(*this, std::forward<Args>(args)...);
+        }
+        else
+        {
+            return &Scene->Entities.emplace<T>(ID, std::forward<Args>(args)...);
+        }
+    }
+
+    template<typename T>
+    T& Get()
+    {
+        return Scene->Entities.get<T>(ID);
+    }
+
+    template<typename T>
+    bool Has()
+    {
+        return Scene->Entities.all_of<T>(ID);
+    }
+
+    template<typename T>
+    void Remove()
+    {
+        Scene->Entities.remove<T>(ID);
+    }   
+
+
+    void SetPosition(const glm::vec3& position);
+    void SetRotation(const glm::quat& rotation);
+    void SetScale(const glm::vec3& scale);
+    void SetTransform(const glm::mat4& transform); 
+    void SetTransform(const TRSNode& trs);
+
+
+
+};

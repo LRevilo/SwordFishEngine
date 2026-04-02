@@ -1,0 +1,21 @@
+<template name="window" content="client_area">
+    <head>
+        <link type="text/rcss" href="window_template.rcss"/>
+    </head>
+    <body class="Window" onmousedown="focus_window">
+        <div class="Header" ondragstart="drag_window" ondrag="drag_window">
+            <span id="title_text" class="Title">Window</span>
+        </div>
+    
+        <div id="client_area" class="ClientArea"></div>
+    
+        <div class="handle n"  resizer="n"  ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle s"  resizer="s"  ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle e"  resizer="e"  ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle w"  resizer="w"  ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle se" resizer="se" ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle sw" resizer="sw" ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle ne" resizer="ne" ondragstart="resize_window" ondrag="resize_window"></div>
+        <div class="handle nw" resizer="nw" ondragstart="resize_window" ondrag="resize_window"></div>
+    </body>
+</template>
