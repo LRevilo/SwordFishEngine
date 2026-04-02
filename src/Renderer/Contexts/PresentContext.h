@@ -55,13 +55,13 @@ struct SwapchainContext {
 struct PresentSubmitContext {
     VkCommandBuffer CommandBuffer               = VK_NULL_HANDLE;
     VkFence         CompositeFinishedFence      = VK_NULL_HANDLE;
-    VkSemaphore     CompositeFinishedSemaphore  = VK_NULL_HANDLE;
     VkSemaphore     ImageAvailableSemaphore     = VK_NULL_HANDLE;
 };
 
 struct SwapchainSync {
-   VkSemaphore ImageAvailableSemaphore  = VK_NULL_HANDLE;
-   VkFence     ImageReleasedFence       = VK_NULL_HANDLE;
+    VkSemaphore ImageAvailableSemaphore     = VK_NULL_HANDLE; // keeping for now
+    VkFence     ImageReleasedFence          = VK_NULL_HANDLE;
+    VkSemaphore CompositeFinishedSemaphore  = VK_NULL_HANDLE;
 };
 
 // std140 layout pads each uint64_t array element to 16 bytes
@@ -74,14 +74,18 @@ struct PaddedAddress
 
 struct PresentContext {
 
-    VkQueue                  Queue                = VK_NULL_HANDLE;
+    VkQueue Queue     = VK_NULL_HANDLE;
     // --- Swapchain ---
     SwapchainContext CurrentSwapchain;
     std::vector<SwapchainSync> SwapchainSyncObjects;
     std::vector<PresentSubmitContext> SubmitContexts;
 
+
+    VkSemaphore PresentTimeline = VK_NULL_HANDLE; 
+
+    
     // --- Command infrastructure ---
-    VkCommandPool   CommandPool            = VK_NULL_HANDLE;
+    VkCommandPool   CommandPool = VK_NULL_HANDLE;
 
 
 
@@ -137,8 +141,11 @@ void Submit(
     VkCommandBuffer cmd,
     const std::vector<VkSemaphore>& waitSems,
     const std::vector<uint64_t>& waitValues,
-    VkSemaphore signalSem,
-    VkFence signalFence);
+    VkSemaphore signalBinarySem,
+    VkFence signalFence,
+    const std::vector<VkSemaphore>& signalTimelineSems,
+    const std::vector<uint64_t>& signalTimelineValues
+    );
 
 void PresentFrame(
     PresentContext& ctx,

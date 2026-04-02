@@ -898,16 +898,15 @@ void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
                             renderedFrame->Frame.Extent.height != height;
     if (colorNeedsResize) { 
 
-        uint64_t waitValue = renderedFrame->FrameSyncID;
+        std::vector<VkSemaphore> waitSems   = { ctx.TimelineSemaphore,       renderedFrame->PresentDoneTimeline };
+        std::vector<uint64_t>    waitValues = { renderedFrame->FrameSyncID,   renderedFrame->PresentDoneSyncID   };
 
         VkSemaphoreWaitInfo waitInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO };
-        waitInfo.sType          = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO;
-        waitInfo.semaphoreCount = 1;
-        waitInfo.pSemaphores    = &ctx.TimelineSemaphore;
-        waitInfo.pValues        = &waitValue;
-
-
+        waitInfo.semaphoreCount = (uint32_t)waitSems.size();
+        waitInfo.pSemaphores    = waitSems.data();
+        waitInfo.pValues        = waitValues.data();
         vkWaitSemaphores(dev.Device, &waitInfo, UINT64_MAX);
+
 
 
         VkFormat format = renderedFrame->Frame.Format;

@@ -129,7 +129,9 @@ void Application::Initialise() {
     EntityViewer::InitModel(UICtx, UICtx.EVModel, &SceneCtx);
  
     SDL_RaiseWindow(Window);
-    SDL_AddEventWatch(ResizeEventWatcher, this);
+    SDL_AddEventWatch(ResizeEventWatcher, this);     
+
+    
 
 
 
@@ -212,6 +214,21 @@ void Application::Initialise() {
 
             VkWriteDescriptorSet writes[] = { sceneWrite, uiWrite };
             vkUpdateDescriptorSets(DeviceCtx.Device, 2, writes, 0, nullptr);
+
+            // Create PresentDoneTimeline semaphore for each slot.
+            // The present thread signals this after compositing this slot.
+            // The render/UI threads wait on this before resizing/destroying the image.
+            // Initial value is 0 — render thread waits for PresentDoneSyncID which starts at 0,
+            // meaning the first resize must wait for at least one present to complete.
+            VkSemaphoreTypeCreateInfo timelineType{ VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO };
+            timelineType.semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE;
+            timelineType.initialValue  = 0;
+            VkSemaphoreCreateInfo semInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+            semInfo.pNext = &timelineType;
+            vkCreateSemaphore(DeviceCtx.Device, &semInfo, nullptr, &SceneFrameSlots[i].PresentDoneTimeline);
+            vkCreateSemaphore(DeviceCtx.Device, &semInfo, nullptr, &UIFrameSlots[i].PresentDoneTimeline);
+            SceneFrameSlots[i].PresentDoneSyncID = 0;
+            UIFrameSlots[i].PresentDoneSyncID    = 0;
         }
     });
 
@@ -635,12 +652,16 @@ void Application::UIRenderLoop() {
         }
         uint64_t tFenceEnd = Timer::GetGlobalTicksNS();
 
-        CurrentUIFramePacketID++;
-        UIFrameProducer->FrameSyncID = CurrentUIFramePacketID;
+
 
         uint64_t tResizeStart = Timer::GetGlobalTicksNS();
         Renderer::UI::ResizeRenderedFrame(UIRenderCtx, PresentCtx, DeviceCtx, UIFrameProducer);
-        uint64_t tResizeEnd = Timer::GetGlobalTicksNS();
+        uint64_t tResizeEnd = Timer::GetGlobalTicksNS(); 
+
+
+        CurrentUIFramePacketID++;
+        UIFrameProducer->FrameSyncID = CurrentUIFramePacketID;
+
 
         uint64_t tBeginStart = Timer::GetGlobalTicksNS();
         Renderer::UI::Begin(UIRenderCtx, DeviceCtx, ActiveUIData, ActiveFrameContext, UIFrameProducer);
@@ -711,7 +732,7 @@ void Application::RenderLoop()
         FrameContextIndex  = (FrameContextIndex + 1) % Renderer::FRAME_CONTEXT_COUNT;
         ActiveFrameContext = &RenderCtx.FrameContexts[FrameContextIndex];
         ActiveDepthImage   = &RenderCtx.DepthImages[FrameContextIndex];
-        SceneFrameProducer->FenceIndex = FrameContextIndex;    
+  
         // Wait on this frame context's fence before reusing it
 
         uint64_t tFenceStart = Timer::GetGlobalTicksNS();
@@ -782,55 +803,46 @@ void Application::RenderLoop()
 void Application::PresentLoop() {
     Log::SetThreadName("Present", false);
 
+
+
     uint8_t SceneFrameIndex = 2;
     uint8_t UIFrameIndex    = 2;
     Renderer::RenderedFrameData* ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
-    Renderer::RenderedFrameData* ActiveUIFrame    = &UIFrameSlots[UIFrameIndex];   
+    Renderer::RenderedFrameData* ActiveUIFrame    = &UIFrameSlots[UIFrameIndex];
 
-
-    // CHANGE: Track which PresentSubmitContext we're using this frame.
-    // Rotates every frame mod FRAME_CONTEXT_COUNT, same pattern as the render thread.     
-
-
+    // Track which PresentSubmitContext we're using this frame.
+    // Rotates every frame mod FRAME_CONTEXT_COUNT, same pattern as the render thread.
     uint8_t SubmitContextIndex = 0;
-
 
     Timer PresentTimer;
     PresentTimer.Start();
 
     while (bIsRunning) {
         PresentTimer.Tick();
-        uint64_t tFrameStart = Timer::GetGlobalTicksNS();     
+        uint64_t tFrameStart = Timer::GetGlobalTicksNS();
 
-        // CHANGE: Advance the submit context index at the TOP of the loop, before any waits.
-        // This means we're now working on the NEXT slot, not the one we just submitted.
-        // The slot we're about to use may still have GPU work in flight from FRAME_CONTEXT_COUNT
-        // frames ago — the fence wait below ensures that work is done before we reuse it.
-        SubmitContextIndex = (SubmitContextIndex + 1) % Renderer::FRAME_CONTEXT_COUNT;
+
+
         auto& sc = PresentCtx.SubmitContexts[SubmitContextIndex];
-         
-        // CHANGE: We now only wait on ONE fence — CompositeFinishedFence.
-        // This gates "is this submit context slot's command buffer safe to reuse".
-        // It was signaled FRAME_CONTEXT_COUNT frames ago, so in a healthy pipeline
-        // this wait will be near-zero because that work finished long ago.
-        // Previously you waited on TWO fences (RenderFinished + PresentFinished) which
-        // serialized the entire present thread to the slowest of the two — causing the 45ms stall.
+
+        // Wait on CompositeFinishedFence — gates reuse of this slot's command buffer.
+        // In a healthy pipeline this is near-zero because FRAME_CONTEXT_COUNT frames
+        // have passed since this slot was last used.
         uint64_t t0 = Timer::GetGlobalTicksNS();
         vkWaitForFences(DeviceCtx.Device, 1, &sc.CompositeFinishedFence, VK_TRUE, UINT64_MAX);
         uint64_t t1 = Timer::GetGlobalTicksNS();
-        LOG("CompositeFinished wait: {:.2f}ms", (t1 - t0) / 1e6f);  
-
+        LOG("CompositeFinished wait: {:.2f}ms", (t1 - t0) / 1e6f);
 
 
         Renderer::Present::DestroyPendingSwapchain(PresentCtx, DeviceCtx);
         if (PresentCtx.bNeedsResize.exchange(false, std::memory_order_acq_rel)) {
-            PresentCtx.CurrentSwapchain.UsingFifo       = true;
+            PresentCtx.CurrentSwapchain.UsingFifo        = true;
             PresentCtx.CurrentSwapchain.StableFrameCount = 0;
             Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
         } else {
             if (PresentCtx.CurrentSwapchain.UsingFifo) {
                 PresentCtx.CurrentSwapchain.StableFrameCount++;
-                if (PresentCtx.CurrentSwapchain.StableFrameCount >= 10) {  
+                if (PresentCtx.CurrentSwapchain.StableFrameCount >= 10) {
                     PresentCtx.CurrentSwapchain.UsingFifo        = false;
                     PresentCtx.CurrentSwapchain.StableFrameCount = 0;
                     Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
@@ -838,10 +850,11 @@ void Application::PresentLoop() {
             }
         }
 
-
         if (SceneFrameIndexExchange.HasNew()) {
             SceneFrameIndexExchange.Swap(SceneFrameIndex, false);
             ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
+        } else {
+            LOG("No new scene frame, reusing FrameSyncID: {}", ActiveSceneFrame->FrameSyncID);
         }
 
         if (UIFrameIndexExchange.HasNew()) {
@@ -849,44 +862,48 @@ void Application::PresentLoop() {
             ActiveUIFrame = &UIFrameSlots[UIFrameIndex];
         }
 
-        // CHANGE: ImageAvailableSemaphore is now per-submit-context, not a single global one.
-        // We pick it by SubmitContextIndex so each frame in flight has its own semaphore.
-        // The acquire signals it, and we pass it as a GPU-side wait in the submit below.
-        VkSemaphore imageAvailableSem = PresentCtx.SwapchainSyncObjects[SubmitContextIndex].ImageAvailableSemaphore;
-
-
+        // ImageAvailableSemaphore is per-submit-context — one per frame in flight.
+        // Each outstanding acquire needs its own semaphore since they can overlap.
+        // The acquire signals it, the submit waits on it GPU-side.
         uint32_t swapchainIndex;
+        VkResult acquireResult = Renderer::Present::AcquireNextFrame(
+            PresentCtx, DeviceCtx, &swapchainIndex, sc.ImageAvailableSemaphore
+        );
 
-        VkResult acquireResult = Renderer::Present::AcquireNextFrame(PresentCtx, DeviceCtx, &swapchainIndex, sc.ImageAvailableSemaphore);
         if (acquireResult != VK_SUCCESS) {
-            //PresentTimer.SleepUntil(PresentInterval/2.0);
-            //continue; 
-            LOG("OUT OF DATE"); 
+            LOG("OUT OF DATE");
             continue;
-            //Renderer::Present::RecreateSwapchain(Present, Dev);
-        }  
+        }
 
-
-        // CHANGE: ImageReleasedFence lives on the swapchain image slot, keyed by swapchainIndex.
-        // This is the fence signaled by the presentation engine when it releases this specific
-        // swapchain image. We wait on it here, after acquire, once we know which image we got,
-        // to ensure the presentation engine is done with it before we render into it again.
+        // swapSync is keyed by swapchainIndex — the image the presentation engine returned.
+        // CompositeFinishedSemaphore lives here because it's passed to vkQueuePresentKHR,
+        // and the presentation engine holds it until it's done displaying that specific image.
+        // ImageReleasedFence also lives here for the same reason — it's the image that's
+        // held by the presentation engine, not the command buffer.
         auto& swapSync = PresentCtx.SwapchainSyncObjects[swapchainIndex];
+
+        // Wait on ImageReleasedFence before rendering into this swapchain image.
+        // This guarantees the presentation engine has finished displaying it
+        // and both the image and CompositeFinishedSemaphore are safe to reuse.
         vkWaitForFences(DeviceCtx.Device, 1, &swapSync.ImageReleasedFence, VK_TRUE, UINT64_MAX);
-        vkResetFences  (DeviceCtx.Device, 1, &swapSync.ImageReleasedFence); 
-        
+        vkResetFences  (DeviceCtx.Device, 1, &swapSync.ImageReleasedFence);
 
         // Reset the composite fence so it can be re-signaled by Submit below.
         vkResetFences(DeviceCtx.Device, 1, &sc.CompositeFinishedFence); 
 
 
+
+
+
         // GPU-side wait semaphores — none of these block the CPU.
-        // They are expressed in the submit call and the GPU waits on them before executing commands.
+        // They are expressed in the submit call and the GPU waits on them before executing.
         // - sc.ImageAvailableSemaphore:     swapchain image is ready to render into
         // - RenderCtx.TimelineSemaphore:    render thread has finished writing this scene frame
         // - UIRenderCtx.TimelineSemaphore:  UI render thread has finished writing this UI frame
-        std::vector<VkSemaphore> waitSemaphores = { sc.ImageAvailableSemaphore,      RenderCtx.TimelineSemaphore,         UIRenderCtx.TimelineSemaphore        };
-        std::vector<uint64_t>    waitValues     = { 0,                               ActiveSceneFrame->FrameSyncID,       ActiveUIFrame->FrameSyncID           };
+        std::vector<VkSemaphore> waitSemaphores = { sc.ImageAvailableSemaphore,   RenderCtx.TimelineSemaphore,     UIRenderCtx.TimelineSemaphore,  };
+        std::vector<uint64_t>    waitValues     = { 0,                            ActiveSceneFrame->FrameSyncID,   ActiveUIFrame->FrameSyncID,     };
+   
+
 
 
         // Command buffer recording — UNCHANGED
@@ -896,6 +913,7 @@ void Application::PresentLoop() {
         vkBeginCommandBuffer(sc.CommandBuffer, &beginInfo);
 
         Renderer::Present::BeginWarpPass(PresentCtx, sc.CommandBuffer, swapchainIndex);
+
         Renderer::WarpPushConstant pc{};
         pc.WarpMatrix = ActiveSceneFrame->WarpMatrix;
         pc.UVScale = {
@@ -907,49 +925,60 @@ void Application::PresentLoop() {
         Renderer::WarpPushConstant ui_pc{};
         ui_pc.WarpMatrix = ActiveUIFrame->WarpMatrix;
         ui_pc.UVScale = {
-           (float)PresentCtx.CurrentSwapchain.Extent.width  / (float)ActiveUIFrame->Frame.Extent.width, 
-           (float)PresentCtx.CurrentSwapchain.Extent.height / (float)ActiveUIFrame->Frame.Extent.height
+            (float)PresentCtx.CurrentSwapchain.Extent.width  / (float)ActiveUIFrame->Frame.Extent.width,
+            (float)PresentCtx.CurrentSwapchain.Extent.height / (float)ActiveUIFrame->Frame.Extent.height
         };
-
-
-
-        Renderer::Present::DrawWarpQuad(PresentCtx, sc.CommandBuffer,ActiveUIFrame->WarpDescriptorSet, ui_pc);
+        Renderer::Present::DrawWarpQuad(PresentCtx, sc.CommandBuffer, ActiveUIFrame->WarpDescriptorSet, ui_pc);
 
         Renderer::Present::EndWarpPass(PresentCtx, sc.CommandBuffer, swapchainIndex);
         VK_CHECK(vkEndCommandBuffer(sc.CommandBuffer));
 
+        // Submit signals swapSync.CompositeFinishedSemaphore (binary, passed to vkQueuePresentKHR)
+        // and sc.CompositeFinishedFence (CPU-visible, gates reuse of this submit context slot).
+        // The GPU-side waits on the render/UI timeline semaphores happen inside this submit. 
+
+        // Increment PresentDoneSyncID for each slot we're compositing this frame.
+        // The render/UI threads wait on these values before resizing their images.
+        ActiveSceneFrame->PresentDoneSyncID++;
+        ActiveUIFrame->PresentDoneSyncID++;
+
+        std::vector<VkSemaphore> signalTimelineSems   = { ActiveSceneFrame->PresentDoneTimeline, ActiveUIFrame->PresentDoneTimeline };
+        std::vector<uint64_t>    signalTimelineValues = { ActiveSceneFrame->PresentDoneSyncID,   ActiveUIFrame->PresentDoneSyncID   };
 
 
 
-        //Renderer::Present::Submit(PresentCtx, DeviceCtx, sc.CommandBuffer, waitSemaphores, waitValues, sc.RenderFinishedSemaphore, sc.RenderFinishedFence);
-        // CHANGE: Submit signals CompositeFinishedSemaphore (binary, passed to vkQueuePresentKHR)
-        // and CompositeFinishedFence (CPU-visible, gates reuse of this submit context slot).
-        // The GPU-side waits on the render/UI timeline semaphores happen inside this submit.
         Renderer::Present::Submit(
             PresentCtx, DeviceCtx,
             sc.CommandBuffer,
             waitSemaphores, waitValues,
-            sc.CompositeFinishedSemaphore,
-            sc.CompositeFinishedFence
+            swapSync.CompositeFinishedSemaphore,                   // keyed by swapchain image — presentation engine holds this
+            sc.CompositeFinishedFence,                             // keyed by submit context — gates CB reuse 
+            signalTimelineSems,
+            signalTimelineValues                                   // signal the incremented value
         );
 
-
-        //Renderer::Present::PresentFrame(PresentCtx, DeviceCtx, swapchainIndex, sc.RenderFinishedSemaphore, sc.PresentFinishedFence);
-        // CHANGE: PresentFrame signals swapSync.ImageReleasedFence via VkSwapchainPresentFenceInfoEXT.
+        // PresentFrame signals swapSync.ImageReleasedFence via VkSwapchainPresentFenceInfoEXT.
         // This fence lives on the swapchain image slot because it's the swapchain IMAGE the
         // presentation engine holds — not the command buffer. We wait on it next time we
         // acquire this same swapchain image index.
         Renderer::Present::PresentFrame(
             PresentCtx, DeviceCtx,
             swapchainIndex,
-            sc.CompositeFinishedSemaphore,
-            swapSync.ImageReleasedFence
-        );    
+            swapSync.CompositeFinishedSemaphore,  // present waits for composite to finish
+            swapSync.ImageReleasedFence            // signals when presentation engine releases the image
+        );
+
+
+        
+        // Advance the submit context index at the BOTTOM of the loop, before any waits.
+        // This means we're now working on the NEXT slot, not the one we just submitted.
+        // The slot we're about to use may still have GPU work in flight from FRAME_CONTEXT_COUNT
+        // frames ago — the fence wait in the next iteration ensures that work is done before we reuse it.
+        SubmitContextIndex = (SubmitContextIndex + 1) % Renderer::FRAME_CONTEXT_COUNT; 
 
 
         UICtx.PVModel.PresentFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
         PresentTimer.SleepUntil(PresentInterval);
-
     }
 }
 
@@ -958,7 +987,7 @@ void Application::PresentLoop() {
 // ---------------------------------------------------------------------------
 void Application::UploadLoop()
 {
-    Log::SetThreadName("Upload", false); 
+    Log::SetThreadName("Upload", true); 
     Timer UploadTimer;
     UploadTimer.Start();
 
@@ -992,9 +1021,21 @@ void Application::Shutdown() {
     }
     UIRenderCtx.FrameContext.PendingUploads.clear();
 
-    // Free rendered frame images
-    for (auto& slot : SceneFrameSlots) { Renderer::DeallocateImage(DeviceCtx, slot.Frame); }
-    for (auto& slot : UIFrameSlots) { Renderer::DeallocateImage(DeviceCtx, slot.Frame); }
+    // Free rendered frame images and present done timeline semaphores
+    for (auto& slot : SceneFrameSlots) {
+        Renderer::DeallocateImage(DeviceCtx, slot.Frame);
+        if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
+            vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
+            slot.PresentDoneTimeline = VK_NULL_HANDLE;
+        }
+    }
+    for (auto& slot : UIFrameSlots) {
+        Renderer::DeallocateImage(DeviceCtx, slot.Frame);
+        if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
+            vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
+            slot.PresentDoneTimeline = VK_NULL_HANDLE;
+        }
+    }
 
 
 

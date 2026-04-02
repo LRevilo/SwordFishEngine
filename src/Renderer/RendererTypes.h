@@ -114,7 +114,11 @@ struct RenderedFrameData {
     AllocatedImage  Frame;
     glm::mat4       WarpMatrix         = glm::mat4(1.0f);
     VkDescriptorSet WarpDescriptorSet  = VK_NULL_HANDLE;
-    uint32_t        FenceIndex         = 0;
+
+    // Signaled by the present thread after compositing this slot.
+    // The render thread waits on this before resizing/destroying the image.
+    VkSemaphore     PresentDoneTimeline = VK_NULL_HANDLE;
+    uint64_t        PresentDoneSyncID   = 0;
 };
 
 // ---------------------------------------------------------------------------
