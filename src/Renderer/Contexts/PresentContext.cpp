@@ -406,9 +406,7 @@ void DestroyContext(PresentContext& ctx, DeviceContext& dev) {
 }
 
 void RecreateSwapchain(PresentContext& ctx, DeviceContext& dev) {
-
     CreateSwapchain_(ctx, dev); 
-
 }   
 
 void DestroyPendingSwapchain(PresentContext& ctx, DeviceContext& dev) {

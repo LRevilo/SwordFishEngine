@@ -803,7 +803,7 @@ void Application::RenderLoop()
 void Application::PresentLoop() {
     Log::SetThreadName("Present", false);
 
-
+    uint64_t PresentFrameID = 0;
 
     uint8_t SceneFrameIndex = 2;
     uint8_t UIFrameIndex    = 2;
@@ -841,7 +841,7 @@ void Application::PresentLoop() {
             Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
         } else {
             if (PresentCtx.CurrentSwapchain.UsingFifo) {
-                PresentCtx.CurrentSwapchain.StableFrameCount++;
+                PresentCtx.CurrentSwapchain.StableFrameCount++;                
                 if (PresentCtx.CurrentSwapchain.StableFrameCount >= 10) {
                     PresentCtx.CurrentSwapchain.UsingFifo        = false;
                     PresentCtx.CurrentSwapchain.StableFrameCount = 0;
@@ -900,10 +900,23 @@ void Application::PresentLoop() {
         // - sc.ImageAvailableSemaphore:     swapchain image is ready to render into
         // - RenderCtx.TimelineSemaphore:    render thread has finished writing this scene frame
         // - UIRenderCtx.TimelineSemaphore:  UI render thread has finished writing this UI frame
-        std::vector<VkSemaphore> waitSemaphores = { sc.ImageAvailableSemaphore,   RenderCtx.TimelineSemaphore,     UIRenderCtx.TimelineSemaphore,  };
-        std::vector<uint64_t>    waitValues     = { 0,                            ActiveSceneFrame->FrameSyncID,   ActiveUIFrame->FrameSyncID,     };
-   
+        // - PresentCtx.PresentTimeline:     previous present submit has completed — enforces GPU ordering
+        std::vector<VkSemaphore> waitSemaphores = { 
+            sc.ImageAvailableSemaphore,   
+            RenderCtx.TimelineSemaphore,    
+            UIRenderCtx.TimelineSemaphore,   
+            PresentCtx.PresentTimeline 
+        };  
 
+        std::vector<uint64_t> waitValues   = {
+             0,                            
+             ActiveSceneFrame->FrameSyncID,   
+             ActiveUIFrame->FrameSyncID,      
+             PresentFrameID             
+        };
+
+        // Increment after setting wait value — wait on N, signal N+1
+        PresentFrameID++;
 
 
         // Command buffer recording — UNCHANGED
@@ -942,15 +955,24 @@ void Application::PresentLoop() {
         ActiveSceneFrame->PresentDoneSyncID++;
         ActiveUIFrame->PresentDoneSyncID++;
 
-        std::vector<VkSemaphore> signalTimelineSems   = { ActiveSceneFrame->PresentDoneTimeline, ActiveUIFrame->PresentDoneTimeline };
-        std::vector<uint64_t>    signalTimelineValues = { ActiveSceneFrame->PresentDoneSyncID,   ActiveUIFrame->PresentDoneSyncID   };
+        std::vector<VkSemaphore> signalTimelineSems   = {
+             ActiveSceneFrame->PresentDoneTimeline, 
+             ActiveUIFrame->PresentDoneTimeline, 
+             PresentCtx.PresentTimeline 
+             };
+        std::vector<uint64_t>    signalTimelineValues = { 
+            ActiveSceneFrame->PresentDoneSyncID,   
+            ActiveUIFrame->PresentDoneSyncID,   
+            PresentFrameID             
+            };
 
 
 
         Renderer::Present::Submit(
             PresentCtx, DeviceCtx,
             sc.CommandBuffer,
-            waitSemaphores, waitValues,
+            waitSemaphores, 
+            waitValues,
             swapSync.CompositeFinishedSemaphore,                   // keyed by swapchain image — presentation engine holds this
             sc.CompositeFinishedFence,                             // keyed by submit context — gates CB reuse 
             signalTimelineSems,
