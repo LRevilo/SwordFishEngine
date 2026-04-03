@@ -1,6 +1,7 @@
 #pragma once
 #include <glm/glm.hpp>
 #include <cstdint>
+#include "PoolSpan.h"
 
 enum class MaterialType : uint32_t
 {

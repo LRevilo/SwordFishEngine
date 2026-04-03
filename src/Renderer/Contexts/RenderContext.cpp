@@ -121,8 +121,6 @@ void CreateMeshPipeline_(Renderer::RenderContext& ctx, Renderer::DeviceContext& 
         ctx.Bindless.FrameDataLayout  // set 1 - per frame (FrameData UBO)
     };
 
-
-
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
     pipelineLayoutInfo.setLayoutCount         = 2;
     pipelineLayoutInfo.pSetLayouts            = setLayouts;

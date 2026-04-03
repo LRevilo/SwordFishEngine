@@ -14,6 +14,8 @@
 #include "SkinManager.h"
 #include "PoolAllocator.h"
 
+#include "PipelineRegistry.h"
+
 struct SceneData; 
 struct SceneObject;
 
@@ -133,6 +135,8 @@ struct RenderContext
 
     VkDescriptorPool DescriptorPool     = VK_NULL_HANDLE;
     VkFormat         SwapchainImageFormat = VK_FORMAT_UNDEFINED;
+
+    std::vector<PipelineInfo> Pipelines;
 
     VkPipeline       MeshPipeline       = VK_NULL_HANDLE;
     VkPipelineLayout MeshPipelineLayout = VK_NULL_HANDLE;

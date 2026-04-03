@@ -23,15 +23,17 @@ std::string Renderer::LoadShaderSource(const std::string& filepath)
 std::vector<uint32_t> Renderer::CompileShader(
     const std::string& source,
     shaderc_shader_kind kind,
-    const char* entryPoint)
+    const char* entryPoint,
+    const std::vector<std::pair<std::string, std::string>>& defines)
 {
     shaderc::Compiler compiler;
     shaderc::CompileOptions options;
     options.SetOptimizationLevel(shaderc_optimization_level_performance);
     options.SetTargetEnvironment(shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_4);
-    
-    // tell shaderc to use our includer when it encounters #include directives
     options.SetIncluder(std::make_unique<ShaderIncluder>("shaders"));
+
+    for (auto& [name, value] : defines)
+        options.AddMacroDefinition(name, value);
 
     shaderc::SpvCompilationResult result =
         compiler.CompileGlslToSpv(source, kind, "shader_source", entryPoint, options);
@@ -55,7 +57,11 @@ VkShaderModule Renderer::CreateShaderModule(VkDevice device, const std::vector<u
     return module;
 }
 
-VkShaderModule Renderer::LoadShader(VkDevice device, const std::string& path, shaderc_shader_kind kind)
+
+
+
+VkShaderModule Renderer::LoadShader(VkDevice device, const std::string& path, shaderc_shader_kind kind,
+                                     const std::vector<std::pair<std::string, std::string>>& defines)
 {
     std::string source = LoadShaderSource(path);
     if (source.empty())
@@ -64,12 +70,12 @@ VkShaderModule Renderer::LoadShader(VkDevice device, const std::string& path, sh
         return VK_NULL_HANDLE;
     }
 
-    auto spirv = CompileShader(source, kind);
+    auto spirv = CompileShader(source, kind, "main", defines);
     if (spirv.empty())
         return VK_NULL_HANDLE;
 
     return CreateShaderModule(device, spirv);
-} 
+}
 
 
 Renderer::ShaderIncluder::ShaderIncluder(const std::filesystem::path& baseDir)

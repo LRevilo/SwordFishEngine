@@ -24,8 +24,8 @@ std::string LoadShaderSource(const std::string& filepath);
 std::vector<uint32_t> CompileShader(
     const std::string& source,
     shaderc_shader_kind kind,
-    const char* entryPoint = "main"
-);
+    const char* entryPoint = "main",
+    const std::vector<std::pair<std::string, std::string>>& defines = {});
 
 // Create a VkShaderModule from a SPIR-V binary.
 // The module must be destroyed by the caller after pipeline creation.
@@ -33,8 +33,8 @@ VkShaderModule CreateShaderModule(VkDevice device, const std::vector<uint32_t>& 
 
 
 // Loading, compiling, and creating a shader module from a path.
-VkShaderModule LoadShader(VkDevice device, const std::string& path, shaderc_shader_kind kind);
-
+VkShaderModule LoadShader(VkDevice device, const std::string& path, shaderc_shader_kind kind,
+                          const std::vector<std::pair<std::string, std::string>>& defines = {});
 
 class ShaderIncluder : public shaderc::CompileOptions::IncluderInterface
 {
