@@ -6,6 +6,8 @@
 #include <glm/gtc/matrix_access.hpp>
 #include <variant>
 
+#include "VertexSimple.h"
+#include "VertexFull.h"
 
 enum class VertexLayout : uint32_t
 {
@@ -17,32 +19,12 @@ enum class VertexLayout : uint32_t
     Joints    = 1 << 5,
     Weights   = 1 << 6,
 
+    None   = 0,
     Simple = Position | Normal | UV0,
     Full   = Position | Normal | Tangent | UV0 | UV1 | Joints | Weights,
 };
 
-struct VertexSimple
-{
-    glm::vec3 position;
-    float     _pad0;
-    glm::vec3 normal;
-    float     _pad1;
-    glm::vec2 uv0;
-    glm::vec2 _pad2;
-};
 
-struct VertexFull
-{
-    glm::vec3 position;
-    float     _pad0;    // padding to match vec4 alignment
-    glm::vec3 normal;
-    float     _pad1;
-    glm::vec4 tangent;
-    glm::vec2 uv0;
-    glm::vec2 uv1;
-    glm::uvec4 joints;
-    glm::vec4  weights;
-};
  
 
 inline uint32_t GetVertexStride(VertexLayout layout)

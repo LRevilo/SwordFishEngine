@@ -20,6 +20,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/matrix_decompose.hpp>
 
+#include "GltfUtils.h"
 #include "ImageDecoder.h"
 
 
@@ -59,12 +60,11 @@ namespace GltfLoader
 
     VertexLayout DetectLayout(const fastgltf::Primitive& primitive)
     {
-    VertexLayout present = (VertexLayout)0;
+        VertexLayout layout = (VertexLayout)0;
 
-        auto Check = [&](const char* name, VertexLayout flag)
-        {
+        auto Check = [&](const char* name, VertexLayout flag) {
             if (primitive.findAttribute(name) != primitive.attributes.end())
-                present = (VertexLayout)((uint32_t)present | (uint32_t)flag);
+                layout = (VertexLayout)((uint32_t)layout | (uint32_t)flag);
         };
 
         Check("POSITION",   VertexLayout::Position);
@@ -75,7 +75,7 @@ namespace GltfLoader
         Check("JOINTS_0",   VertexLayout::Joints);
         Check("WEIGHTS_0",  VertexLayout::Weights);
 
-        if (((uint32_t)present & (uint32_t)VertexLayout::Full) == (uint32_t)VertexLayout::Full)
+        if (((uint32_t)layout & (uint32_t)VertexLayout::Full) == (uint32_t)VertexLayout::Full)
             return VertexLayout::Full;  
 
         // always same vertex layout for now    
@@ -91,99 +91,34 @@ namespace GltfLoader
         result.name     = gltfMesh.name;
         auto& primitive = gltfMesh.primitives[0];
     
-        // Load indices
-        if (primitive.indicesAccessor.has_value())
-        {
-            auto& accessor = asset.accessors[primitive.indicesAccessor.value()];
-            result.Indices.resize(accessor.count);
-            fastgltf::iterateAccessorWithIndex<uint32_t>(asset, accessor, [&](uint32_t index, size_t i)
-            { result.Indices[i] = index; });
-        }
-    
-        // Load raw attributes
-        std::vector<glm::vec3>  positions, normals;
-        std::vector<glm::vec4>  tangents, weights;
-        std::vector<glm::vec2>  uv0, uv1;
-        std::vector<glm::uvec4> joints;
-    
-        auto LoadVec3 = [&](const char* name, std::vector<glm::vec3>& out)
-        {
-            auto it = primitive.findAttribute(name);
-            if (it == primitive.attributes.end()) return;
-            auto& accessor = asset.accessors[it->accessorIndex];
-            out.resize(accessor.count);
-            fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(asset, accessor, [&](fastgltf::math::fvec3 v, size_t i)
-            { out[i] = { v.x(), v.y(), v.z() }; });
-        };
-
-        auto LoadVec2 = [&](const char* name, std::vector<glm::vec2>& out)
-        {
-            auto it = primitive.findAttribute(name);
-            if (it == primitive.attributes.end()) return;
-            auto& accessor = asset.accessors[it->accessorIndex];
-            out.resize(accessor.count);
-            fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(asset, accessor, [&](fastgltf::math::fvec2 v, size_t i)
-            { out[i] = { v.x(), v.y() }; });
-        };
-
-        auto LoadVec4 = [&](const char* name, std::vector<glm::vec4>& out)
-        {
-            auto it = primitive.findAttribute(name);
-            if (it == primitive.attributes.end()) return;
-            auto& accessor = asset.accessors[it->accessorIndex];
-            out.resize(accessor.count);
-            fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(asset, accessor, [&](fastgltf::math::fvec4 v, size_t i)
-            { out[i] = { v.x(), v.y(), v.z(), v.w() }; });
-        };
-
-        auto LoadUVec4 = [&](const char* name, std::vector<glm::uvec4>& out)
-        {
-            auto it = primitive.findAttribute(name);
-            if (it == primitive.attributes.end()) return;
-            auto& accessor = asset.accessors[it->accessorIndex];
-            out.resize(accessor.count);
-            fastgltf::iterateAccessorWithIndex<fastgltf::math::uvec4>(asset, accessor, [&](fastgltf::math::uvec4 v, size_t i)
-            { out[i] = { v.x(), v.y(), v.z(), v.w() }; });
-        };
-    
-        LoadVec3 ("POSITION",   positions);
-        LoadVec3 ("NORMAL",     normals);
-        LoadVec4 ("TANGENT",    tangents);
-        LoadVec2 ("TEXCOORD_0", uv0);
-        LoadVec2 ("TEXCOORD_1", uv1);
-        LoadVec4 ("WEIGHTS_0",  weights);
-        LoadUVec4("JOINTS_0",   joints);
+        GltfUtils::LoadIndices(asset, primitive, result.Indices);
     
         VertexLayout layout    = DetectLayout(primitive);
-        size_t       vertCount = positions.size();
+        size_t       vertCount = GltfUtils::GetVertexCount(asset, primitive);
     
         if (layout == VertexLayout::Full)
         {
             auto& verts = result.Vertices.Data.emplace<std::vector<VertexFull>>(vertCount);
-            for (size_t i = 0; i < vertCount; i++)
-            {
-                verts[i].position = positions[i];
-                verts[i].normal   = normals.empty()   ? glm::vec3(0) : normals[i];
-                verts[i].tangent  = tangents.empty()  ? glm::vec4(0) : tangents[i];
-                verts[i].uv0      = uv0.empty()       ? glm::vec2(0) : uv0[i];
-                verts[i].uv1      = uv1.empty()       ? glm::vec2(0) : uv1[i];
-                verts[i].joints   = joints.empty()    ? glm::uvec4(0): joints[i];
-                verts[i].weights  = weights.empty()   ? glm::vec4(0) : weights[i];
-            }
+            GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts, &VertexFull::position);
+            GltfUtils::LoadAttribute(asset, primitive, "NORMAL",     verts, &VertexFull::normal);
+            GltfUtils::LoadAttribute(asset, primitive, "TANGENT",    verts, &VertexFull::tangent);
+            GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_0", verts, &VertexFull::uv0);
+            GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_1", verts, &VertexFull::uv1);
+            GltfUtils::LoadAttribute(asset, primitive, "WEIGHTS_0",  verts, &VertexFull::weights);
+            GltfUtils::LoadAttribute(asset, primitive, "JOINTS_0",   verts, &VertexFull::joints);
         }
         else
         {
             auto& verts = result.Vertices.Data.emplace<std::vector<VertexSimple>>(vertCount);
-            for (size_t i = 0; i < vertCount; i++)
-            {
-                verts[i].position = positions[i];
-                verts[i].normal   = normals.empty() ? glm::vec3(0) : normals[i];
-                verts[i].uv0      = uv0.empty()     ? glm::vec2(0) : uv0[i];
-            }
+            GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts, &VertexSimple::position);
+            GltfUtils::LoadAttribute(asset, primitive, "NORMAL",     verts, &VertexSimple::normal);
+            GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0);
         }
     
+        result.Vertices.Layout = layout;
+    
         LOG("[GltfLoader] Loaded '{}' - {} vertices, {} indices, layout: {}",
-            result.name, result.Vertices.Size(), result.Indices.size(),
+            result.name, vertCount, result.Indices.size(),
             layout == VertexLayout::Full ? "Full" : "Simple");
     
         return result;
@@ -213,7 +148,7 @@ namespace GltfLoader
         {
             case MaterialType::PBR:
             {
-                PBRMaterialData mat;
+                MaterialPBR mat;
                 mat.BaseColor = baseColor;
                 mat.Roughness = gltfMat.pbrData.roughnessFactor;
                 mat.Metallic  = gltfMat.pbrData.metallicFactor;
@@ -227,7 +162,7 @@ namespace GltfLoader
             }
             case MaterialType::Texture:
             {
-                TextureMaterialData mat;
+                MaterialTexture mat;
                 mat.BaseColor   = baseColor;
                 if (gltfMat.pbrData.baseColorTexture.has_value())
                     mat.AlbedoTextureID = pending.Info.TextureSpan.Start + gltfMat.pbrData.baseColorTexture->textureIndex;
@@ -235,7 +170,7 @@ namespace GltfLoader
             }
             default:
             {
-                UnlitMaterialData mat;
+                MaterialUnlit mat;
                 mat.BaseColor = baseColor;
                 return mat;
             }

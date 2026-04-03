@@ -1,7 +1,29 @@
 #pragma once
 #include <glm/glm.hpp>
 #include <cstdint>
-#include "PoolSpan.h"
+#include "PoolSpan.h"   
+
+#include "MaterialPBR.h"
+#include "MaterialTexture.h"
+#include "MaterialUnlit.h"
+
+
+
+
+
+using MaterialData = std::variant<
+    MaterialPBR, 
+    MaterialTexture, 
+    MaterialUnlit
+>;  
+
+
+struct MaterialInstance
+{
+    MaterialData       Data;  // variant
+    PoolSpan<uint32_t> ByteSpan; // byte offset and size in GPU buffer
+};    
+ 
 
 enum class MaterialType : uint32_t
 {
@@ -11,43 +33,12 @@ enum class MaterialType : uint32_t
     Count
 };
 
-
-struct PBRMaterialData
+inline MaterialType GetMaterialType(const MaterialData& data)
 {
-    uint32_t AlbedoTextureID;
-    uint32_t NormalTextureID;
-    uint32_t RoughnessTextureID;
-    uint32_t MetallicTextureID;
-    uint32_t SamplerID;
-    float    Roughness;
-    float    Metallic;
-    float    _pad;
-    glm::vec4 BaseColor;
-};
-
-
-struct TextureMaterialData
-{
-    uint32_t  AlbedoTextureID = 0;
-    uint32_t  SamplerID   = 0;
-    glm::vec2 _pad        = {};
-    glm::vec4 BaseColor   = {1,1,1,1};
-}; 
-
-struct UnlitMaterialData
-{
-    glm::vec4 BaseColor = {1,1,1,1};
-}; 
-
-using MaterialData = std::variant<
-    PBRMaterialData, 
-    TextureMaterialData, 
-    UnlitMaterialData
->;  
-
-
-struct MaterialInstance
-{
-    MaterialData       Data;  // variant
-    PoolSpan<uint32_t> ByteSpan; // byte offset and size in GPU buffer
-};
+    return std::visit([](auto& mat) {
+        using T = std::decay_t<decltype(mat)>;
+        if constexpr (std::is_same_v<T, MaterialPBR>)     return MaterialType::PBR;
+        if constexpr (std::is_same_v<T, MaterialTexture>) return MaterialType::Texture;
+        if constexpr (std::is_same_v<T, MaterialUnlit>)   return MaterialType::Unlit;
+    }, data);
+}

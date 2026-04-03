@@ -1,379 +1,870 @@
-[15:21:24.030721000] [Init   ] [info] Enabled Instance Extensions:
-[15:21:24.030728400] [Init   ] [info]   - VK_KHR_surface
-[15:21:24.030730600] [Init   ] [info]   - VK_KHR_win32_surface
-[15:21:24.030730700] [Init   ] [info]   - VK_EXT_surface_maintenance1
-[15:21:24.030731000] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
-[15:21:24.030731100] [Init   ] [info]   - VK_EXT_debug_utils
-[15:21:24.031854800] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
-[15:21:24.031864600] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
-[15:21:24.031865100] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
-[15:21:24.031865400] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
-[15:21:24.031865600] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
-[15:21:24.031865800] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
-[15:21:24.031881000] [Init   ] [info]   - Queue Support:            PASS
-[15:21:24.031882100] [Init   ] [info]   - Dynamic Rendering:        PASS
-[15:21:24.031882300] [Init   ] [info]   - Maintenance1:             PASS
-[15:21:24.031882700] [Init   ] [info]   - Buffer Device Address:    PASS
-[15:21:24.031883000] [Init   ] [info]   - Shader Int64:             PASS
-[15:21:24.031883100] [Init   ] [info]   - Partially Bound:          PASS
-[15:21:24.031883300] [Init   ] [info]   - Update After Bind:        PASS
-[15:21:24.031883600] [Init   ] [info]   - Runtime Descriptor Array: PASS
-[15:21:24.031883900] [Init   ] [info]   - Dedicated Transfer:       YES
-[15:21:24.031884000] [Init   ] [info]   - Dedicated Compute:        YES
-[15:21:24.031884200] [Init   ] [info]   - Update Unused While Pending: PASS
-[15:21:24.031884300] [Init   ] [info]   - NonUniform Indexing: PASS
-[15:21:24.031885700] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
-[15:21:24.159603900] [Init   ] [info] Queue Configuration:
-[15:21:24.159607100] [Init   ] [info]   RenderQueue:  Family 0, Index 0
-[15:21:24.159608200] [Init   ] [info]   UIQueue:      Family 0, Index 1
-[15:21:24.159608600] [Init   ] [info]   PresentQueue: Family 0, Index 2
-[15:21:24.159610200] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
-[15:21:24.159610700] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
-[15:21:24.184772000] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[15:21:24.184776200] [Init   ] [info]   Image[0]: 0x60000000006
-[15:21:24.184776900] [Init   ] [info]   Image[1]: 0x70000000007
-[15:21:24.184777200] [Init   ] [info]   Image[2]: 0x80000000008
-[15:21:24.184817700] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
-[15:21:24.184817900] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
-[15:21:24.184837800] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
-[15:21:24.184838000] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
-[15:21:24.184855700] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
-[15:21:24.184855900] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
-[15:21:24.184863800] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
-[15:21:24.184864000] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
-[15:21:24.184864100] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
-[15:21:24.184882800] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
-[15:21:24.184882900] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
-[15:21:24.184883000] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
-[15:21:24.184890000] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
-[15:21:24.184890100] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
-[15:21:24.184890300] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
-[15:21:24.291710900] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
-[15:21:24.435434900] [Init   ] [info] Bindless texture capacity: 4096
-[15:21:24.588435000] [Init   ] [info] Application Initialised
-[15:21:24.590462600] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:24.609568800] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: FIFO
-[15:21:24.609572400] [Present] [info]   Image[0]: 0x1500000000150
-[15:21:24.609572800] [Present] [info]   Image[1]: 0x1510000000151
-[15:21:24.609572900] [Present] [info]   Image[2]: 0x1520000000152
-[15:21:24.685489200] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.689998200] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.694246600] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.698427900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.702946200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.707111900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.711281500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.715448800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.719678700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.723855400] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:24.730609900] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[15:21:24.730613100] [Present] [info]   Image[0]: 0x1750000000175
-[15:21:24.730613500] [Present] [info]   Image[1]: 0x1760000000176
-[15:21:24.730613800] [Present] [info]   Image[2]: 0x1770000000177
-[15:21:24.732077700] [Present] [info] CompositeFinished wait: 0.00ms
-[15:21:24.732206800] [Present] [info] No new scene frame, reusing FrameSyncID: 16
-[15:21:24.736246100] [Present] [info] CompositeFinished wait: 0.00ms
-[15:21:24.740413000] [Present] [info] CompositeFinished wait: 0.00ms
-[15:21:24.744590900] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.748759600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.752930200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.757100400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.770732700] [Present] [info] CompositeFinished wait: 0.09ms
-[15:21:24.787573700] [Present] [info] CompositeFinished wait: 0.19ms
-[15:21:24.804143200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.809650800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.813820700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.818363800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.822531300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.826695200] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.831193700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.835750100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.839915400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.844356800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.848525300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.853008000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.857171800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.861341300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.865510300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.869679300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.873845000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.878012900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.882220200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.886387000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.890555200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.893058600] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
-[15:21:24.893061100] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
-[15:21:24.893061400] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
-[15:21:24.893061900] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
-[15:21:24.893062800] [App    ] [info] TRS ready, span [0, 1], 1 nodes
-[15:21:24.893064400] [App    ] [info] TRS ready, span [1, 1], 1 nodes
-[15:21:24.893064600] [App    ] [info] TRS ready, span [2, 10], 10 nodes
-[15:21:24.893064800] [App    ] [info] TRS ready, span [12, 2], 2 nodes
-[15:21:24.893065100] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
-[15:21:24.893065500] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
-[15:21:24.893065600] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
-[15:21:24.893066000] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
-[15:21:24.893066800] [App    ] [info] Materials ready, span [0, 1], 1 materials
-[15:21:24.893067100] [App    ] [info] Materials ready, span [1, 1], 1 materials
-[15:21:24.893067300] [App    ] [info] Materials ready, span [2, 3], 3 materials
-[15:21:24.893067700] [App    ] [info] Materials ready, span [5, 1], 1 materials
-[15:21:24.893071500] [Render ] [info] [Render] Geometry ready at span [0, 1]
-[15:21:24.893072400] [Render ] [info] [Render] Geometry ready at span [1, 1]
-[15:21:24.893072800] [Render ] [info] [Render] Geometry ready at span [2, 3]
-[15:21:24.893072900] [Render ] [info] [Render] Geometry ready at span [5, 1]
-[15:21:24.893087000] [Render ] [info] RegisterTexture at index 0
-[15:21:24.893089000] [Render ] [info] RegisterTexture at index 1
-[15:21:24.893091300] [Render ] [info] RegisterTexture at index 2
-[15:21:24.893093300] [Render ] [info] RegisterTexture at index 3
-[15:21:24.893095200] [Render ] [info] RegisterTexture at index 4
-[15:21:24.893095500] [Render ] [info] [Render] Textures ready at span [0, 5]
-[15:21:24.893097200] [Render ] [info] RegisterTexture at index 5
-[15:21:24.893098700] [Render ] [info] RegisterTexture at index 6
-[15:21:24.893100200] [Render ] [info] RegisterTexture at index 7
-[15:21:24.893100400] [Render ] [info] [Render] Textures ready at span [5, 3]
-[15:21:24.893102200] [Render ] [info] RegisterTexture at index 8
-[15:21:24.893103600] [Render ] [info] RegisterTexture at index 9
-[15:21:24.893105300] [Render ] [info] RegisterTexture at index 10
-[15:21:24.893106900] [Render ] [info] RegisterTexture at index 11
-[15:21:24.893108300] [Render ] [info] RegisterTexture at index 12
-[15:21:24.893108400] [Render ] [info] [Render] Textures ready at span [8, 5]
-[15:21:24.893109900] [Render ] [info] RegisterTexture at index 13
-[15:21:24.893111100] [Render ] [info] RegisterTexture at index 14
-[15:21:24.893112300] [Render ] [info] RegisterTexture at index 15
-[15:21:24.893113500] [Render ] [info] RegisterTexture at index 16
-[15:21:24.893113700] [Render ] [info] [Render] Textures ready at span [13, 4]
-[15:21:24.895121200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.897224500] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
-[15:21:24.897225800] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
-[15:21:24.897228100] [App    ] [info] Asset finalised: 'model2' Type: 15
-[15:21:24.897228300] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
-[15:21:24.897229100] [App    ] [info] Asset finalised: 'model3' Type: 15
-[15:21:24.897229200] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
-[15:21:24.897230100] [App    ] [info] Asset finalised: 'model4' Type: 15
-[15:21:24.897230200] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
-[15:21:24.899314900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.903484200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.907987000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.912153500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.916320900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.920489200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.924657100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.928824800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.933221300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.933223900] [Present] [info] No new scene frame, reusing FrameSyncID: 63
-[15:21:24.947751700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.951913600] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.956388500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.960554500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.965083400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.969245600] [Present] [info] CompositeFinished wait: 0.01ms
-[15:21:24.973769600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.977936900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.982389600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.986568100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.990735200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.995261200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:24.999429900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.003960800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.008130900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.012324200] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.017405400] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.021571600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.025735800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.029904200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.034223700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.038393400] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.042561800] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.042566400] [Present] [info] No new scene frame, reusing FrameSyncID: 86
-[15:21:25.046733200] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.051551900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.055721200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.060242500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.064410900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.068595800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.072762100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.076930800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.081096400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.085438900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.089602900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.094134800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.098299100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.102468300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.106634500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.111375300] [Present] [info] CompositeFinished wait: 0.11ms
-[15:21:25.115613200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.119789900] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.123947800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.128132400] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.132491800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.137183300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.141347700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.145691400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.149860500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.154385800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.158549300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.162716700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.166886600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.171051700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.175536300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.179702600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.183872000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.188039300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.192206600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.196491500] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.200654500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.205222900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.209389600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.213908300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.218178000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.222347400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.226903200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.231457300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.235625600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.240156900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.244390000] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.248558200] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.253082500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.257248500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.261491000] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.265657600] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.269826700] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.273978600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.278145200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.282316100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.286482200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.290753300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.294917900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.299087000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.303883900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.308051100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.312504400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.316674400] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.321215200] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.325379100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.329891500] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.334059100] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.338220500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.342389000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.347216900] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.351549800] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.355715600] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.359882600] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.364171600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.368353000] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.372502600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.376671100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.380970600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.385183400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.389346600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.393619600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.397786700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.401953200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.406267800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.410434800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.414603600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.419085100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.423251000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.427442000] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.432021400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.436196500] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.440356800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.444523600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.448694900] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.452858400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.457027700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.461199600] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.465364600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.469945700] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.474117800] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.478278100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.482856800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.487038100] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.491510000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.496111900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.500282100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.500285700] [Present] [info] No new scene frame, reusing FrameSyncID: 194
-[15:21:25.504443400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.508612100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.513124000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.513126700] [Present] [info] No new scene frame, reusing FrameSyncID: 197
-[15:21:25.517290500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.521826200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.525992200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.530161400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.534330400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.538496900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.542798900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.546966400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.551141600] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.551147000] [Present] [info] No new scene frame, reusing FrameSyncID: 206
-[15:21:25.555299700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.559469600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.563718700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.567881600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.572049500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.576226000] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.580386400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.584554700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.588878100] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.593040200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.597574800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.601747800] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.605909300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.610078300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.614250600] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.618415400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.622938700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.627117000] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.631705900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.636291400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.640463800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.640468000] [Present] [info] No new scene frame, reusing FrameSyncID: 227
-[15:21:25.644630300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.648797700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.653166800] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.657326300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.661496100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.665669600] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.669832800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.673996800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.678213300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.682380800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.686915900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.691486600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.695654700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.699821800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.703990100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.708157700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.712497000] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.716664700] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.721040700] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.725586900] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.730145000] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.734425000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.738594600] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.743118500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.747701000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.751865300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.756039500] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.756043900] [Present] [info] No new scene frame, reusing FrameSyncID: 254
-[15:21:25.760200900] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.764386800] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.764390100] [Present] [info] No new scene frame, reusing FrameSyncID: 256
-[15:21:25.768560500] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.772721700] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.776984100] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.781161400] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.785318000] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.789488300] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.793656500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.797824400] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.801990200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.806166500] [Present] [info] CompositeFinished wait: 0.03ms
-[15:21:25.810339300] [Present] [info] CompositeFinished wait: 0.04ms
-[15:21:25.814492200] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.818660500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.822828500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.826994500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.831162500] [Present] [info] CompositeFinished wait: 0.02ms
-[15:21:25.835329300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:05.950637100] [Init   ] [info] Enabled Instance Extensions:
+[18:18:05.950647900] [Init   ] [info]   - VK_KHR_surface
+[18:18:05.950648500] [Init   ] [info]   - VK_KHR_win32_surface
+[18:18:05.950648600] [Init   ] [info]   - VK_EXT_surface_maintenance1
+[18:18:05.950648900] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+[18:18:05.950649000] [Init   ] [info]   - VK_EXT_debug_utils
+[18:18:05.951927300] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+[18:18:05.951945300] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+[18:18:05.951945800] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+[18:18:05.951946100] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+[18:18:05.951946300] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+[18:18:05.951946600] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+[18:18:05.951962400] [Init   ] [info]   - Queue Support:            PASS
+[18:18:05.951962700] [Init   ] [info]   - Dynamic Rendering:        PASS
+[18:18:05.951963100] [Init   ] [info]   - Maintenance1:             PASS
+[18:18:05.951963400] [Init   ] [info]   - Buffer Device Address:    PASS
+[18:18:05.951963600] [Init   ] [info]   - Shader Int64:             PASS
+[18:18:05.951963800] [Init   ] [info]   - Partially Bound:          PASS
+[18:18:05.951964000] [Init   ] [info]   - Update After Bind:        PASS
+[18:18:05.951964200] [Init   ] [info]   - Runtime Descriptor Array: PASS
+[18:18:05.951964400] [Init   ] [info]   - Dedicated Transfer:       YES
+[18:18:05.951964500] [Init   ] [info]   - Dedicated Compute:        YES
+[18:18:05.951964700] [Init   ] [info]   - Update Unused While Pending: PASS
+[18:18:05.951964900] [Init   ] [info]   - NonUniform Indexing: PASS
+[18:18:05.951967400] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+[18:18:06.074978900] [Init   ] [info] Queue Configuration:
+[18:18:06.074982800] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+[18:18:06.074983800] [Init   ] [info]   UIQueue:      Family 0, Index 1
+[18:18:06.074984500] [Init   ] [info]   PresentQueue: Family 0, Index 2
+[18:18:06.074986700] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+[18:18:06.074987400] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+[18:18:06.085972600] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[18:18:06.085982200] [Init   ] [info]   Image[0]: 0x60000000006
+[18:18:06.085982500] [Init   ] [info]   Image[1]: 0x70000000007
+[18:18:06.085982700] [Init   ] [info]   Image[2]: 0x80000000008
+[18:18:06.086017000] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
+[18:18:06.086017300] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
+[18:18:06.086031300] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
+[18:18:06.086031400] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
+[18:18:06.086047100] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
+[18:18:06.086047300] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
+[18:18:06.086055200] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
+[18:18:06.086055400] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
+[18:18:06.086055600] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
+[18:18:06.086075700] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
+[18:18:06.086075900] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
+[18:18:06.086076000] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
+[18:18:06.086082600] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
+[18:18:06.086082700] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
+[18:18:06.086082900] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
+[18:18:06.188598000] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
+[18:18:06.326804900] [Init   ] [info] Bindless texture capacity: 4096
+[18:18:06.483467700] [Init   ] [info] Application Initialised
+[18:18:06.485251900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.491280000] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: FIFO
+[18:18:06.491282900] [Present] [info]   Image[0]: 0x14e000000014e
+[18:18:06.491283400] [Present] [info]   Image[1]: 0x14f000000014f
+[18:18:06.491283800] [Present] [info]   Image[2]: 0x1500000000150
+[18:18:06.582483100] [Present] [info] CompositeFinished wait: 0.01ms
+[18:18:06.586643300] [Present] [info] CompositeFinished wait: 0.01ms
+[18:18:06.590960600] [Present] [info] CompositeFinished wait: 0.01ms
+[18:18:06.595154200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.599325100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.603489200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.607654800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.611941400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.616120700] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.620602700] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.632768300] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[18:18:06.632771200] [Present] [info]   Image[0]: 0x1750000000175
+[18:18:06.632771500] [Present] [info]   Image[1]: 0x1760000000176
+[18:18:06.632771700] [Present] [info]   Image[2]: 0x1770000000177
+[18:18:06.634309800] [Present] [info] CompositeFinished wait: 0.00ms
+[18:18:06.638477900] [Present] [info] CompositeFinished wait: 0.00ms
+[18:18:06.642644800] [Present] [info] CompositeFinished wait: 0.00ms
+[18:18:06.646854700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.651017400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.655185500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.659352600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.663522900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.673829800] [Present] [info] CompositeFinished wait: 0.13ms
+[18:18:06.690662600] [Present] [info] CompositeFinished wait: 0.18ms
+[18:18:06.696057900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.700388100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.704993400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.709173300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.713327900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.717489300] [Present] [info] CompositeFinished wait: 0.01ms
+[18:18:06.721661700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.725828900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.729996500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.734233000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.738399100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.742884600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.747051100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.751217900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.755688800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.759850100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.764391800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.768558300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.772725600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.776889400] [Present] [info] CompositeFinished wait: 0.01ms
+[18:18:06.781059700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.785337400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.789926800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.794522200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.798847900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.803028000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.805626600] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
+[18:18:06.805629300] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
+[18:18:06.805629700] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
+[18:18:06.805630400] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
+[18:18:06.805633000] [App    ] [info] TRS ready, span [0, 1], 1 nodes
+[18:18:06.805634300] [App    ] [info] TRS ready, span [1, 1], 1 nodes
+[18:18:06.805634500] [App    ] [info] TRS ready, span [2, 10], 10 nodes
+[18:18:06.805634800] [App    ] [info] TRS ready, span [12, 2], 2 nodes
+[18:18:06.805635300] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
+[18:18:06.805635600] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
+[18:18:06.805635700] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
+[18:18:06.805636000] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
+[18:18:06.805636300] [App    ] [info] Materials ready, span [0, 1], 1 materials
+[18:18:06.805636600] [App    ] [info] Materials ready, span [1, 1], 1 materials
+[18:18:06.805636800] [App    ] [info] Materials ready, span [2, 3], 3 materials
+[18:18:06.805637000] [App    ] [info] Materials ready, span [5, 1], 1 materials
+[18:18:06.806150000] [Render ] [info] [Render] Geometry ready at span [0, 1]
+[18:18:06.806151000] [Render ] [info] [Render] Geometry ready at span [1, 1]
+[18:18:06.806151700] [Render ] [info] [Render] Geometry ready at span [2, 3]
+[18:18:06.806152000] [Render ] [info] [Render] Geometry ready at span [5, 1]
+[18:18:06.806175400] [Render ] [info] RegisterTexture at index 0
+[18:18:06.806178200] [Render ] [info] RegisterTexture at index 1
+[18:18:06.806181800] [Render ] [info] RegisterTexture at index 2
+[18:18:06.806184300] [Render ] [info] RegisterTexture at index 3
+[18:18:06.806186600] [Render ] [info] RegisterTexture at index 4
+[18:18:06.806187000] [Render ] [info] [Render] Textures ready at span [0, 5]
+[18:18:06.806189400] [Render ] [info] RegisterTexture at index 5
+[18:18:06.806191700] [Render ] [info] RegisterTexture at index 6
+[18:18:06.806194000] [Render ] [info] RegisterTexture at index 7
+[18:18:06.806194200] [Render ] [info] [Render] Textures ready at span [5, 3]
+[18:18:06.806196500] [Render ] [info] RegisterTexture at index 8
+[18:18:06.806198600] [Render ] [info] RegisterTexture at index 9
+[18:18:06.806202300] [Render ] [info] RegisterTexture at index 10
+[18:18:06.806204500] [Render ] [info] RegisterTexture at index 11
+[18:18:06.806206400] [Render ] [info] RegisterTexture at index 12
+[18:18:06.806206600] [Render ] [info] [Render] Textures ready at span [8, 5]
+[18:18:06.806209800] [Render ] [info] RegisterTexture at index 13
+[18:18:06.806211300] [Render ] [info] RegisterTexture at index 14
+[18:18:06.806212700] [Render ] [info] RegisterTexture at index 15
+[18:18:06.806213800] [Render ] [info] RegisterTexture at index 16
+[18:18:06.806214100] [Render ] [info] [Render] Textures ready at span [13, 4]
+[18:18:06.809792400] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+[18:18:06.809793800] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
+[18:18:06.809797000] [App    ] [info] Asset finalised: 'model2' Type: 15
+[18:18:06.809797300] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
+[18:18:06.809799100] [App    ] [info] Asset finalised: 'model3' Type: 15
+[18:18:06.809799300] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
+[18:18:06.809800100] [App    ] [info] Asset finalised: 'model4' Type: 15
+[18:18:06.809800300] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
+[18:18:06.824931500] [Present] [info] CompositeFinished wait: 17.73ms
+[18:18:06.826162200] [Present] [info] CompositeFinished wait: 0.27ms
+[18:18:06.830072700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.834571000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.838734800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.842905600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.847070200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.851241800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.855548100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.859717500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.859720000] [Present] [info] No new scene frame, reusing FrameSyncID: 66
+[18:18:06.874353600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.878521400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.882686900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.886854800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.891095000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.895263400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.895265400] [Present] [info] No new scene frame, reusing FrameSyncID: 72
+[18:18:06.899432600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.903618400] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:06.908268900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.912435600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.916607900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.920763800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.924952400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.929100600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.933267800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.937447500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:06.941601900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.945770100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.949937100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.954253000] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.958422600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.962588100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:06.966738300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.970907000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.975184000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.979350500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.983518000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.987685200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.991985200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:06.996151700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.000665000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.004831400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.008999300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.013167400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.017334400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.021502800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.026030900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.030198500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.034363400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.038529800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.042708000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.046875100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.051399300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.055570800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.059734000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.063903000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.068073500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.072238400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.076406800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.080572900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.084740500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.088944500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.093110600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.097639400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.101807100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.105973800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.110306600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.114923800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.119090400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.123515300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.127679600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.131922300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.136098200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.140264600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.144423500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.148605300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.152775400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.157317000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.161489300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.165654900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.169896500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.174064900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.178231200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.182401000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.186642400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.190793400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.195397900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.199562900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.203725900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.207895800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.212122800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.216290800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.220460200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.224880300] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.229028100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.233202700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.237364400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.241684700] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.245838900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.250000600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.254167600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.258333600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.262616200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.267172400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.271340200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.275507700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.279673600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.283860000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.288026300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.292195200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.296362200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.300779600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.304945200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.309457000] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.313604100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.317772200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.321940500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.326110000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.330651500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.334819000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.338991200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.343155300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.347403900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.351582500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.355740000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.359908000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.364066700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.368334500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.372500000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.377061100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.381231300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.385866000] [Present] [info] CompositeFinished wait: 0.15ms
+[18:18:07.389902300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.394686100] [Present] [info] CompositeFinished wait: 0.24ms
+[18:18:07.398642400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.402821500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.407138800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.411360400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.415976200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.420154000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.420156200] [Present] [info] No new scene frame, reusing FrameSyncID: 196
+[18:18:07.424327300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.428489800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.432659000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.436826100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.440998700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.445160200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.449355200] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:07.453496100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.457671800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.461837000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.466004400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.470167900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.474348600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.478504300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.482672200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.487000600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.491161200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.495326700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.499499300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.503765300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.507932000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.512109000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.516267400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.520435000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.524604800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.528926500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.533094300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.537258800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.541425200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.545695800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.549873900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.554035400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.558202500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.562373800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.566646100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.570804300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.574963500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.579132100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.583353900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.587531500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.591698300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.595857700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.600110100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.604277200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.608446900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.613002800] [Present] [info] CompositeFinished wait: 0.09ms
+[18:18:07.617105500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.621276900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.625488900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.630132600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.634377200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.638956500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.643121700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.647725900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.651900200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.656062700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.660233200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.664575300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.668732400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.673080600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.677253400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.681415300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.685583900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.689757300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.694080100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.698246900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.702420800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.706593400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.710760900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.714930200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.719209700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.723805600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.727984600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.732144300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.736316800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.740488400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.744649000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.748955100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.753615600] [Present] [info] CompositeFinished wait: 0.07ms
+[18:18:07.757748500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.761911800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.766085500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.770481400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.774639800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.778845900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.783010800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.787179400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.791349300] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.795649300] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.800259200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.804456700] [Present] [info] CompositeFinished wait: 0.07ms
+[18:18:07.808730400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.812978800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.812981000] [Present] [info] No new scene frame, reusing FrameSyncID: 289
+[18:18:07.817156900] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:07.821317300] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.825463100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.829630700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.833797400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.837967100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.842134100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.846306200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.850469300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.855031500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.859183000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.863350600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.867780800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.872407200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.876573800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.880750700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.884908800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.889081700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.889084400] [Present] [info] No new scene frame, reusing FrameSyncID: 307
+[18:18:07.893252800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.897646200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.901811300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.901813300] [Present] [info] No new scene frame, reusing FrameSyncID: 310
+[18:18:07.905995800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.910151800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.914324800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.918492500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.922657400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.926825200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.931159600] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:07.935319200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.939498600] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:07.939501600] [Present] [info] No new scene frame, reusing FrameSyncID: 319
+[18:18:07.943660200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.947818400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.952062200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.956318100] [Present] [info] CompositeFinished wait: 0.11ms
+[18:18:07.960396600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.964566200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.968745600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:07.972955200] [Present] [info] CompositeFinished wait: 0.08ms
+[18:18:07.977126600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.981302100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.985844700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:07.990015800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.990018300] [Present] [info] No new scene frame, reusing FrameSyncID: 331
+[18:18:07.994602500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:07.998763600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.002929000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.007107500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.007110200] [Present] [info] No new scene frame, reusing FrameSyncID: 335
+[18:18:08.011264100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.015433700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.020098600] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.020102000] [Present] [info] No new scene frame, reusing FrameSyncID: 338
+[18:18:08.024276200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.028856900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.033024400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.037271200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.042098200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.046252600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.050430600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.054727300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.058897800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.063064900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.067230500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.071435200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.075607500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.079773400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.083942600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.083945100] [Present] [info] No new scene frame, reusing FrameSyncID: 353
+[18:18:08.088256500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.092428300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.096632800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.096634900] [Present] [info] No new scene frame, reusing FrameSyncID: 356
+[18:18:08.100802300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.104981000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.109148700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.109151000] [Present] [info] No new scene frame, reusing FrameSyncID: 359
+[18:18:08.113302600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.117549900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.122168800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.126339600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.130547700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.134741900] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.134745100] [Present] [info] No new scene frame, reusing FrameSyncID: 365
+[18:18:08.138889100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.143110600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.147739900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.152317600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.156478800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.160645400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.165176500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.169350900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.173515800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.177687200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.181856800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.186254200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.190441900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.194588600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.198758800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.202921300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.207857300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.212034100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.216983800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.221140100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.225677800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.229835300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.234014000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.238667700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.242843800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.247396900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.251562500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.256167000] [Present] [info] CompositeFinished wait: 0.06ms
+[18:18:08.260308500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.264476100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.268641300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.272850400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.277013300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.281548100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.285741400] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.289897800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.294258700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.298433500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.302667500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.306835000] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.310997500] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.315173600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.319409800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.323639400] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.327779600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.331955300] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.336131200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.340286400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.344459800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.348635800] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.352791200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.356963700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.361138000] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.365287700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.369455000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.373748600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.377925000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.382094500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.386269200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.390426000] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.394597900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.398771100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.402931800] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.407096900] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.411673900] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.415829500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.420016500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.424208900] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.428461200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.432629200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.436805800] [Present] [info] CompositeFinished wait: 0.05ms
+[18:18:08.440952600] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.445150500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.449319700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.453479700] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.457648100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.461814200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.465975600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.470394100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.474566200] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.478730600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.482882600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.487051700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.491317400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.495483500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.500131900] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.504292600] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.508684100] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.512963300] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.517130400] [Present] [info] CompositeFinished wait: 0.04ms
+[18:18:08.521287400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.525454100] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.529629500] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.536042100] [Present] [info] CompositeFinished wait: 2.28ms
+[18:18:08.541693100] [Present] [info] CompositeFinished wait: 3.07ms
+[18:18:08.541696400] [Present] [info] No new scene frame, reusing FrameSyncID: 460
+[18:18:08.549208000] [Present] [info] CompositeFinished wait: 5.75ms
+[18:18:08.556302700] [Present] [info] CompositeFinished wait: 5.04ms
+[18:18:08.559048600] [Present] [info] CompositeFinished wait: 1.11ms
+[18:18:08.565435700] [Present] [info] CompositeFinished wait: 3.34ms
+[18:18:08.565438800] [Present] [info] No new scene frame, reusing FrameSyncID: 463
+[18:18:08.573540500] [Present] [info] CompositeFinished wait: 6.17ms
+[18:18:08.581963500] [Present] [info] CompositeFinished wait: 6.52ms
+[18:18:08.585063100] [Present] [info] CompositeFinished wait: 1.15ms
+[18:18:08.592174100] [Present] [info] CompositeFinished wait: 3.62ms
+[18:18:08.601973400] [Present] [info] CompositeFinished wait: 8.05ms
+[18:18:08.601978600] [Present] [info] No new scene frame, reusing FrameSyncID: 467
+[18:18:08.610995600] [Present] [info] CompositeFinished wait: 7.09ms
+[18:18:08.621659500] [Present] [info] CompositeFinished wait: 8.92ms
+[18:18:08.623509700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.623512400] [Present] [info] No new scene frame, reusing FrameSyncID: 470
+[18:18:08.642788800] [Present] [info] CompositeFinished wait: 15.13ms
+[18:18:08.655188900] [Present] [info] CompositeFinished wait: 10.62ms
+[18:18:08.658376700] [Present] [info] CompositeFinished wait: 1.38ms
+[18:18:08.658379900] [Present] [info] No new scene frame, reusing FrameSyncID: 473
+[18:18:08.668137300] [Present] [info] CompositeFinished wait: 6.37ms
+[18:18:08.668143400] [Present] [info] No new scene frame, reusing FrameSyncID: 473
+[18:18:08.683261000] [Present] [info] CompositeFinished wait: 13.48ms
+[18:18:08.686148400] [Present] [info] CompositeFinished wait: 1.22ms
+[18:18:08.689128200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.689131100] [Present] [info] No new scene frame, reusing FrameSyncID: 476
+[18:18:08.700822900] [Present] [info] CompositeFinished wait: 7.56ms
+[18:18:08.708545200] [Present] [info] CompositeFinished wait: 6.00ms
+[18:18:08.711200800] [Present] [info] CompositeFinished wait: 1.02ms
+[18:18:08.711204100] [Present] [info] No new scene frame, reusing FrameSyncID: 479
+[18:18:08.725005500] [Present] [info] CompositeFinished wait: 10.58ms
+[18:18:08.732504400] [Present] [info] CompositeFinished wait: 5.82ms
+[18:18:08.732509200] [Present] [info] No new scene frame, reusing FrameSyncID: 481
+[18:18:08.734607200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.750469300] [Present] [info] CompositeFinished wait: 11.25ms
+[18:18:08.752192200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.752195300] [Present] [info] No new scene frame, reusing FrameSyncID: 484
+[18:18:08.759520600] [Present] [info] CompositeFinished wait: 3.10ms
+[18:18:08.777005500] [Present] [info] CompositeFinished wait: 15.85ms
+[18:18:08.779913800] [Present] [info] CompositeFinished wait: 1.10ms
+[18:18:08.779916900] [Present] [info] No new scene frame, reusing FrameSyncID: 487
+[18:18:08.787707300] [Present] [info] CompositeFinished wait: 3.99ms
+[18:18:08.806178500] [Present] [info] CompositeFinished wait: 16.80ms
+[18:18:08.807877800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.816954100] [Present] [info] CompositeFinished wait: 4.92ms
+[18:18:08.816958100] [Present] [info] No new scene frame, reusing FrameSyncID: 490
+[18:18:08.826725500] [Present] [info] CompositeFinished wait: 8.09ms
+[18:18:08.837939800] [Present] [info] CompositeFinished wait: 9.54ms
+[18:18:08.840583700] [Present] [info] CompositeFinished wait: 0.99ms
+[18:18:08.840586600] [Present] [info] No new scene frame, reusing FrameSyncID: 493
+[18:18:08.849434800] [Present] [info] CompositeFinished wait: 5.26ms
+[18:18:08.870911800] [Present] [info] CompositeFinished wait: 19.61ms
+[18:18:08.873804200] [Present] [info] CompositeFinished wait: 1.21ms
+[18:18:08.884147500] [Present] [info] CompositeFinished wait: 7.38ms
+[18:18:08.896045200] [Present] [info] CompositeFinished wait: 10.09ms
+[18:18:08.896049100] [Present] [info] No new scene frame, reusing FrameSyncID: 497
+[18:18:08.908418400] [Present] [info] CompositeFinished wait: 10.63ms
+[18:18:08.921472100] [Present] [info] CompositeFinished wait: 11.42ms
+[18:18:08.924118900] [Present] [info] CompositeFinished wait: 0.81ms
+[18:18:08.924122200] [Present] [info] No new scene frame, reusing FrameSyncID: 500
+[18:18:08.945735100] [Present] [info] CompositeFinished wait: 18.26ms
+[18:18:08.957973700] [Present] [info] CompositeFinished wait: 10.39ms
+[18:18:08.957977300] [Present] [info] No new scene frame, reusing FrameSyncID: 502
+[18:18:08.959741200] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:08.983247900] [Present] [info] CompositeFinished wait: 19.37ms
+[18:18:08.984999400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:08.997077100] [Present] [info] CompositeFinished wait: 7.89ms
+[18:18:09.009029600] [Present] [info] CompositeFinished wait: 10.24ms
+[18:18:09.009036200] [Present] [info] No new scene frame, reusing FrameSyncID: 506
+[18:18:09.021575100] [Present] [info] CompositeFinished wait: 10.74ms
+[18:18:09.034869600] [Present] [info] CompositeFinished wait: 11.56ms
+[18:18:09.037613300] [Present] [info] CompositeFinished wait: 1.08ms
+[18:18:09.047730000] [Present] [info] CompositeFinished wait: 6.63ms
+[18:18:09.047734900] [Present] [info] No new scene frame, reusing FrameSyncID: 509
+[18:18:09.061491400] [Present] [info] CompositeFinished wait: 12.12ms
+[18:18:09.073800200] [Present] [info] CompositeFinished wait: 10.66ms
+[18:18:09.073803400] [Present] [info] No new scene frame, reusing FrameSyncID: 511
+[18:18:09.077089700] [Present] [info] CompositeFinished wait: 1.34ms
+[18:18:09.100377900] [Present] [info] CompositeFinished wait: 20.34ms
+[18:18:09.102209500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.102212600] [Present] [info] No new scene frame, reusing FrameSyncID: 514
+[18:18:09.113463300] [Present] [info] CompositeFinished wait: 7.03ms
+[18:18:09.138985700] [Present] [info] CompositeFinished wait: 23.64ms
+[18:18:09.141871100] [Present] [info] CompositeFinished wait: 1.19ms
+[18:18:09.141874700] [Present] [info] No new scene frame, reusing FrameSyncID: 517
+[18:18:09.152517700] [Present] [info] CompositeFinished wait: 7.44ms
+[18:18:09.177370700] [Present] [info] CompositeFinished wait: 23.18ms
+[18:18:09.179146900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.179150400] [Present] [info] No new scene frame, reusing FrameSyncID: 520
+[18:18:09.190230400] [Present] [info] CompositeFinished wait: 6.87ms
+[18:18:09.214902700] [Present] [info] CompositeFinished wait: 22.97ms
+[18:18:09.216610300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.229127000] [Present] [info] CompositeFinished wait: 8.33ms
+[18:18:09.241585200] [Present] [info] CompositeFinished wait: 10.56ms
+[18:18:09.241591400] [Present] [info] No new scene frame, reusing FrameSyncID: 524
+[18:18:09.254991300] [Present] [info] CompositeFinished wait: 11.75ms
+[18:18:09.268524800] [Present] [info] CompositeFinished wait: 12.00ms
+[18:18:09.271301900] [Present] [info] CompositeFinished wait: 1.10ms
+[18:18:09.271304900] [Present] [info] No new scene frame, reusing FrameSyncID: 527
+[18:18:09.281944300] [Present] [info] CompositeFinished wait: 7.26ms
+[18:18:09.281951900] [Present] [info] No new scene frame, reusing FrameSyncID: 527
+[18:18:09.307942800] [Present] [info] CompositeFinished wait: 24.18ms
+[18:18:09.309667000] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.309670200] [Present] [info] No new scene frame, reusing FrameSyncID: 530
+[18:18:09.313839100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.313842900] [Present] [info] No new scene frame, reusing FrameSyncID: 530
+[18:18:09.346240100] [Present] [info] CompositeFinished wait: 28.14ms
+[18:18:09.348142500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.348145700] [Present] [info] No new scene frame, reusing FrameSyncID: 533
+[18:18:09.352314700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.352317500] [Present] [info] No new scene frame, reusing FrameSyncID: 533
+[18:18:09.384877600] [Present] [info] CompositeFinished wait: 28.00ms
+[18:18:09.386598600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.386601600] [Present] [info] No new scene frame, reusing FrameSyncID: 536
+[18:18:09.390937400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.390940400] [Present] [info] No new scene frame, reusing FrameSyncID: 536
+[18:18:09.422853900] [Present] [info] CompositeFinished wait: 27.77ms
+[18:18:09.424585500] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.424589000] [Present] [info] No new scene frame, reusing FrameSyncID: 539
+[18:18:09.428763400] [Present] [info] CompositeFinished wait: 0.03ms
+[18:18:09.428766700] [Present] [info] No new scene frame, reusing FrameSyncID: 539
+[18:18:09.460487300] [Present] [info] CompositeFinished wait: 27.37ms
+[18:18:09.462228600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.462231500] [Present] [info] No new scene frame, reusing FrameSyncID: 542
+[18:18:09.466425800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.466428700] [Present] [info] No new scene frame, reusing FrameSyncID: 542
+[18:18:09.498219400] [Present] [info] CompositeFinished wait: 27.65ms
+[18:18:09.501352000] [Present] [info] CompositeFinished wait: 1.25ms
+[18:18:09.504536200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.504539300] [Present] [info] No new scene frame, reusing FrameSyncID: 545
+[18:18:09.523954700] [Present] [info] CompositeFinished wait: 14.99ms
+[18:18:09.537318700] [Present] [info] CompositeFinished wait: 11.68ms
+[18:18:09.538878800] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.549986400] [Present] [info] CompositeFinished wait: 5.79ms
+[18:18:09.549991400] [Present] [info] No new scene frame, reusing FrameSyncID: 548
+[18:18:09.562351900] [Present] [info] CompositeFinished wait: 10.72ms
+[18:18:09.574930300] [Present] [info] CompositeFinished wait: 10.71ms
+[18:18:09.576601900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.588362600] [Present] [info] CompositeFinished wait: 7.39ms
+[18:18:09.588369500] [Present] [info] No new scene frame, reusing FrameSyncID: 551
+[18:18:09.601085900] [Present] [info] CompositeFinished wait: 11.21ms
+[18:18:09.613611900] [Present] [info] CompositeFinished wait: 10.89ms
+[18:18:09.615357600] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.626030300] [Present] [info] CompositeFinished wait: 6.24ms
+[18:18:09.626036800] [Present] [info] No new scene frame, reusing FrameSyncID: 554
+[18:18:09.638674300] [Present] [info] CompositeFinished wait: 11.06ms
+[18:18:09.651400000] [Present] [info] CompositeFinished wait: 11.02ms
+[18:18:09.653058900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.664769300] [Present] [info] CompositeFinished wait: 7.55ms
+[18:18:09.664778900] [Present] [info] No new scene frame, reusing FrameSyncID: 557
+[18:18:09.676593000] [Present] [info] CompositeFinished wait: 10.28ms
+[18:18:09.689384200] [Present] [info] CompositeFinished wait: 11.14ms
+[18:18:09.692401900] [Present] [info] CompositeFinished wait: 1.31ms
+[18:18:09.702586300] [Present] [info] CompositeFinished wait: 7.19ms
+[18:18:09.702594800] [Present] [info] No new scene frame, reusing FrameSyncID: 560
+[18:18:09.715277200] [Present] [info] CompositeFinished wait: 11.09ms
+[18:18:09.727641800] [Present] [info] CompositeFinished wait: 10.58ms
+[18:18:09.730780400] [Present] [info] CompositeFinished wait: 1.44ms
+[18:18:09.740805000] [Present] [info] CompositeFinished wait: 6.35ms
+[18:18:09.740811700] [Present] [info] No new scene frame, reusing FrameSyncID: 563
+[18:18:09.753345100] [Present] [info] CompositeFinished wait: 10.92ms
+[18:18:09.766585900] [Present] [info] CompositeFinished wait: 11.22ms
+[18:18:09.769472800] [Present] [info] CompositeFinished wait: 1.34ms
+[18:18:09.779262700] [Present] [info] CompositeFinished wait: 6.54ms
+[18:18:09.779267600] [Present] [info] No new scene frame, reusing FrameSyncID: 566
+[18:18:09.792100400] [Present] [info] CompositeFinished wait: 11.03ms
+[18:18:09.804825900] [Present] [info] CompositeFinished wait: 11.09ms
+[18:18:09.806508100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.818443500] [Present] [info] CompositeFinished wait: 7.57ms
+[18:18:09.818449200] [Present] [info] No new scene frame, reusing FrameSyncID: 569
+[18:18:09.830571600] [Present] [info] CompositeFinished wait: 10.41ms
+[18:18:09.842580000] [Present] [info] CompositeFinished wait: 10.30ms
+[18:18:09.844246400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:09.855341900] [Present] [info] CompositeFinished wait: 6.94ms
+[18:18:09.855345500] [Present] [info] No new scene frame, reusing FrameSyncID: 572
+[18:18:09.867918300] [Present] [info] CompositeFinished wait: 10.96ms
+[18:18:09.880411600] [Present] [info] CompositeFinished wait: 10.85ms
+[18:18:09.883438900] [Present] [info] CompositeFinished wait: 1.33ms
+[18:18:09.893382200] [Present] [info] CompositeFinished wait: 6.42ms
+[18:18:09.893388800] [Present] [info] No new scene frame, reusing FrameSyncID: 575
+[18:18:09.905677500] [Present] [info] CompositeFinished wait: 10.68ms
+[18:18:09.918081500] [Present] [info] CompositeFinished wait: 10.64ms
+[18:18:09.920967100] [Present] [info] CompositeFinished wait: 1.22ms
+[18:18:09.930828800] [Present] [info] CompositeFinished wait: 6.91ms
+[18:18:09.930833600] [Present] [info] No new scene frame, reusing FrameSyncID: 578
+[18:18:09.943370500] [Present] [info] CompositeFinished wait: 10.70ms
+[18:18:09.955923000] [Present] [info] CompositeFinished wait: 10.85ms
+[18:18:09.959069700] [Present] [info] CompositeFinished wait: 1.49ms
+[18:18:09.969103800] [Present] [info] CompositeFinished wait: 6.98ms
+[18:18:09.969112200] [Present] [info] No new scene frame, reusing FrameSyncID: 581
+[18:18:09.981613400] [Present] [info] CompositeFinished wait: 10.53ms
+[18:18:09.993994500] [Present] [info] CompositeFinished wait: 10.55ms
+[18:18:09.996921400] [Present] [info] CompositeFinished wait: 1.17ms
+[18:18:10.007004000] [Present] [info] CompositeFinished wait: 6.99ms
+[18:18:10.007007700] [Present] [info] No new scene frame, reusing FrameSyncID: 584
+[18:18:10.020167700] [Present] [info] CompositeFinished wait: 11.52ms
+[18:18:10.032448800] [Present] [info] CompositeFinished wait: 10.62ms
+[18:18:10.032454300] [Present] [info] No new scene frame, reusing FrameSyncID: 586
+[18:18:10.035928100] [Present] [info] CompositeFinished wait: 1.05ms
+[18:18:10.057591800] [Present] [info] CompositeFinished wait: 18.40ms
+[18:18:10.060585700] [Present] [info] CompositeFinished wait: 1.22ms
+[18:18:10.060588800] [Present] [info] No new scene frame, reusing FrameSyncID: 589
+[18:18:10.070556000] [Present] [info] CompositeFinished wait: 6.93ms
+[18:18:10.094627700] [Present] [info] CompositeFinished wait: 22.45ms
+[18:18:10.096583400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.096586700] [Present] [info] No new scene frame, reusing FrameSyncID: 592
+[18:18:10.107474200] [Present] [info] CompositeFinished wait: 6.74ms
+[18:18:10.132067800] [Present] [info] CompositeFinished wait: 22.85ms
+[18:18:10.134111100] [Present] [info] CompositeFinished wait: 0.09ms
+[18:18:10.134113600] [Present] [info] No new scene frame, reusing FrameSyncID: 595
+[18:18:10.144883500] [Present] [info] CompositeFinished wait: 6.53ms
+[18:18:10.169829600] [Present] [info] CompositeFinished wait: 23.27ms
+[18:18:10.171530900] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.171534200] [Present] [info] No new scene frame, reusing FrameSyncID: 598
+[18:18:10.182379100] [Present] [info] CompositeFinished wait: 6.69ms
+[18:18:10.206171800] [Present] [info] CompositeFinished wait: 21.85ms
+[18:18:10.208919700] [Present] [info] CompositeFinished wait: 1.07ms
+[18:18:10.219298400] [Present] [info] CompositeFinished wait: 7.17ms
+[18:18:10.219303800] [Present] [info] No new scene frame, reusing FrameSyncID: 601
+[18:18:10.231725200] [Present] [info] CompositeFinished wait: 10.52ms
+[18:18:10.244336100] [Present] [info] CompositeFinished wait: 10.41ms
+[18:18:10.247286800] [Present] [info] CompositeFinished wait: 1.13ms
+[18:18:10.257082200] [Present] [info] CompositeFinished wait: 6.17ms
+[18:18:10.257086200] [Present] [info] No new scene frame, reusing FrameSyncID: 604
+[18:18:10.270236900] [Present] [info] CompositeFinished wait: 11.43ms
+[18:18:10.282685400] [Present] [info] CompositeFinished wait: 10.84ms
+[18:18:10.284538400] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.295755500] [Present] [info] CompositeFinished wait: 6.57ms
+[18:18:10.295759000] [Present] [info] No new scene frame, reusing FrameSyncID: 607
+[18:18:10.307948300] [Present] [info] CompositeFinished wait: 10.37ms
+[18:18:10.320827000] [Present] [info] CompositeFinished wait: 11.16ms
+[18:18:10.322494200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.334099900] [Present] [info] CompositeFinished wait: 6.99ms
+[18:18:10.334103100] [Present] [info] No new scene frame, reusing FrameSyncID: 610
+[18:18:10.346979900] [Present] [info] CompositeFinished wait: 11.18ms
+[18:18:10.359026600] [Present] [info] CompositeFinished wait: 10.46ms
+[18:18:10.360949600] [Present] [info] CompositeFinished wait: 0.17ms
+[18:18:10.360953200] [Present] [info] No new scene frame, reusing FrameSyncID: 613
+[18:18:10.371956000] [Present] [info] CompositeFinished wait: 6.53ms
+[18:18:10.396176500] [Present] [info] CompositeFinished wait: 22.59ms
+[18:18:10.399141700] [Present] [info] CompositeFinished wait: 0.95ms
+[18:18:10.399144800] [Present] [info] No new scene frame, reusing FrameSyncID: 616
+[18:18:10.409064700] [Present] [info] CompositeFinished wait: 6.34ms
+[18:18:10.432017000] [Present] [info] CompositeFinished wait: 21.20ms
+[18:18:10.433890100] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.445209600] [Present] [info] CompositeFinished wait: 7.17ms
+[18:18:10.445213700] [Present] [info] No new scene frame, reusing FrameSyncID: 619
+[18:18:10.457127700] [Present] [info] CompositeFinished wait: 10.40ms
+[18:18:10.469924800] [Present] [info] CompositeFinished wait: 11.16ms
+[18:18:10.471703700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.482963700] [Present] [info] CompositeFinished wait: 6.69ms
+[18:18:10.482968000] [Present] [info] No new scene frame, reusing FrameSyncID: 622
+[18:18:10.495874800] [Present] [info] CompositeFinished wait: 11.01ms
+[18:18:10.508067800] [Present] [info] CompositeFinished wait: 10.37ms
+[18:18:10.510706800] [Present] [info] CompositeFinished wait: 1.01ms
+[18:18:10.510710600] [Present] [info] No new scene frame, reusing FrameSyncID: 625
+[18:18:10.521322400] [Present] [info] CompositeFinished wait: 7.42ms
+[18:18:10.546121900] [Present] [info] CompositeFinished wait: 23.16ms
+[18:18:10.548949000] [Present] [info] CompositeFinished wait: 0.88ms
+[18:18:10.548952000] [Present] [info] No new scene frame, reusing FrameSyncID: 628
+[18:18:10.559240400] [Present] [info] CompositeFinished wait: 7.01ms
+[18:18:10.583268000] [Present] [info] CompositeFinished wait: 22.36ms
+[18:18:10.584990200] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.596014800] [Present] [info] CompositeFinished wait: 6.87ms
+[18:18:10.596019300] [Present] [info] No new scene frame, reusing FrameSyncID: 631
+[18:18:10.608524600] [Present] [info] CompositeFinished wait: 10.57ms
+[18:18:10.621483000] [Present] [info] CompositeFinished wait: 11.33ms
+[18:18:10.623868300] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.634637500] [Present] [info] CompositeFinished wait: 6.62ms
+[18:18:10.634640500] [Present] [info] No new scene frame, reusing FrameSyncID: 634
+[18:18:10.647335400] [Present] [info] CompositeFinished wait: 11.07ms
+[18:18:10.659469000] [Present] [info] CompositeFinished wait: 10.51ms
+[18:18:10.661134700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.672579600] [Present] [info] CompositeFinished wait: 7.29ms
+[18:18:10.672582900] [Present] [info] No new scene frame, reusing FrameSyncID: 637
+[18:18:10.685204000] [Present] [info] CompositeFinished wait: 10.93ms
+[18:18:10.697656500] [Present] [info] CompositeFinished wait: 10.85ms
+[18:18:10.699360700] [Present] [info] CompositeFinished wait: 0.02ms
+[18:18:10.699363500] [Present] [info] No new scene frame, reusing FrameSyncID: 640
+[18:18:10.710431100] [Present] [info] CompositeFinished wait: 6.58ms
+[18:18:10.733773900] [Present] [info] CompositeFinished wait: 21.68ms
+[18:18:10.736526900] [Present] [info] CompositeFinished wait: 1.05ms
+[18:18:10.747159700] [Present] [info] CompositeFinished wait: 7.52ms
+[18:18:10.747164100] [Present] [info] No new scene frame, reusing FrameSyncID: 643
+[18:18:10.759859100] [Present] [info] CompositeFinished wait: 11.04ms
+[18:18:10.772538900] [Present] [info] CompositeFinished wait: 11.06ms
+[18:18:10.775633500] [Present] [info] CompositeFinished wait: 1.43ms
+[18:18:10.785716100] [Present] [info] CompositeFinished wait: 7.13ms
+[18:18:10.785719800] [Present] [info] No new scene frame, reusing FrameSyncID: 646
+[18:18:10.798543600] [Present] [info] CompositeFinished wait: 11.05ms
+[18:18:10.810633800] [Present] [info] CompositeFinished wait: 10.27ms
+[18:18:10.813561700] [Present] [info] CompositeFinished wait: 1.17ms
+[18:18:10.813564600] [Present] [info] No new scene frame, reusing FrameSyncID: 649
+[18:18:10.823827000] [Present] [info] CompositeFinished wait: 7.26ms
+[18:18:10.846926000] [Present] [info] CompositeFinished wait: 21.39ms

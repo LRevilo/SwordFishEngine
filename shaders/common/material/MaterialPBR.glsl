@@ -1,9 +1,9 @@
 struct MaterialData
 {
-    uint  AlbedoIndex;
-    uint  NormalIndex;
-    uint  RoughnessIndex;
-    uint  MetallicIndex;
+    uint  AlbedoTextureID;
+    uint  NormalTextureID;
+    uint  RoughnessTextureID;
+    uint  MetallicTextureID;
     uint  SamplerID;
     float Roughness;
     float Metallic;

@@ -4,7 +4,7 @@
 #extension GL_EXT_buffer_reference : enable
 #extension GL_ARB_gpu_shader_int64 : enable
 
-#include "common/material.glsl"
+#include "common/material/MaterialPBR.glsl"
 
 layout(buffer_reference, std430) readonly buffer MaterialBuffer { MaterialData materials[]; };
 
@@ -47,7 +47,7 @@ void main()
     MaterialData   mat = mb.materials[0];
     
     
-    vec4  albedo   = texture(sampler2D(Textures[mat.AlbedoIndex], Samplers[mat.SamplerID]), inUV);      
+    vec4  albedo   = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);      
     
     
     vec3  lightDir = normalize(vec3(1.0, 2.0, 3.0));
