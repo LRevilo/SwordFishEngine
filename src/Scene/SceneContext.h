@@ -147,7 +147,8 @@ struct SceneData {
     float          DeltaTime   = 0.0f;
     double         TotalTime   = 0.0;
     glm::mat4      ViewMatrix;
-    glm::mat4      ProjectionMatrix;   
+    glm::mat4      ProjectionMatrix;
+    glm::vec3      CameraPos;    
 
 
     SceneBatches Batches;

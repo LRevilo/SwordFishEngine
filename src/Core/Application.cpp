@@ -235,8 +235,10 @@ void Application::Initialise() {
 
 
     //MeshLoader::Inspect("assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
-    //MeshLoader::Load("assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+    //MeshLoader::Load("assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");  
 
+
+    // start all thread loops with bool when init is done
     bIsRunning = true;
     LOG("Application Initialised");
 }
@@ -394,7 +396,7 @@ void Application::AppLoop() {
 
         static bool has_run = false;
         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
-            int N = 50;
+            int N = 10;
             for (int z = 0; z < N; z++) {
                 for (int y = 0; y < N; y++){
                     for (int x = 0; x < N; x++){
@@ -403,7 +405,7 @@ void Application::AppLoop() {
                         BulkEntity.Add<NameComponent>("En" + std::to_string(id));
 
                         BulkEntity.Add<TransformComponent>();   
-                        auto rand = (1);
+                        auto rand = (id%4);
                         auto rand_model = (rand==0)?modelHandle:(rand==1)?modelHandle2:(rand==2)?modelHandle3:modelHandle4;
 
                         float s_r = std::max(0.2f, (float)std::cos(7777.32685*id +27.f ));
@@ -568,6 +570,8 @@ void Application::AppLoop() {
             glm::radians(60.0f),
             (float)WindowWidth / (float)WindowHeight,
             0.1f, 100.0f);
+
+        ActiveSceneData->CameraPos = sceneCamera.Position;
 
         static double lastPerfUpdate = 0.0;
         double now = SDL_GetTicks() / 1000.0;
@@ -831,7 +835,7 @@ void Application::PresentLoop() {
         uint64_t t0 = Timer::GetGlobalTicksNS();
         vkWaitForFences(DeviceCtx.Device, 1, &sc.CompositeFinishedFence, VK_TRUE, UINT64_MAX);
         uint64_t t1 = Timer::GetGlobalTicksNS();
-        LOG("CompositeFinished wait: {:.2f}ms", (t1 - t0) / 1e6f);
+        //LOG("CompositeFinished wait: {:.2f}ms", (t1 - t0) / 1e6f);
 
 
         Renderer::Present::DestroyPendingSwapchain(PresentCtx, DeviceCtx);
@@ -854,7 +858,7 @@ void Application::PresentLoop() {
             SceneFrameIndexExchange.Swap(SceneFrameIndex, false);
             ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
         } else {
-            LOG("No new scene frame, reusing FrameSyncID: {}", ActiveSceneFrame->FrameSyncID);
+            //LOG("No new scene frame, reusing FrameSyncID: {}", ActiveSceneFrame->FrameSyncID);
         }
 
         if (UIFrameIndexExchange.HasNew()) {
@@ -1009,7 +1013,7 @@ void Application::PresentLoop() {
 // ---------------------------------------------------------------------------
 void Application::UploadLoop()
 {
-    Log::SetThreadName("Upload", true); 
+    Log::SetThreadName("Upload", false); 
     Timer UploadTimer;
     UploadTimer.Start();
 

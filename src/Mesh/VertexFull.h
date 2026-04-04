@@ -4,12 +4,12 @@
 struct VertexFull
 {
     glm::vec3  position;
-    float      _pad0;
+    float      uv0x;
     glm::vec3  normal;
-    float      _pad1;
+    float      uv0y;
     glm::vec4  tangent;
-    glm::vec2  uv0;
     glm::vec2  uv1;
+    glm::vec2  _pad;
     glm::uvec4 joints;
     glm::vec4  weights;
 };

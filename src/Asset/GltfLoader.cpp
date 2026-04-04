@@ -45,7 +45,7 @@ namespace GltfLoader
             ? parser.loadGltfBinary(data.get(), path.parent_path(), fastgltf::Options::DecomposeNodeMatrices)
 
             : parser.loadGltf(data.get(), path.parent_path(), 
-             fastgltf::Options::DecomposeNodeMatrices 
+              fastgltf::Options::DecomposeNodeMatrices 
             | fastgltf::Options::LoadExternalBuffers
             | fastgltf::Options::LoadExternalImages
             );
@@ -73,11 +73,19 @@ namespace GltfLoader
         Check("JOINTS_0",   VertexLayout::Joints);
         Check("WEIGHTS_0",  VertexLayout::Weights);
 
+        auto Has = [&](VertexLayout mask) {
+            return ((uint32_t)layout & (uint32_t)mask) == (uint32_t)mask;
+        };
 
-        // convert vertex layout to vertex type here
-        if (((uint32_t)layout & (uint32_t)VertexLayout::Full) == (uint32_t)VertexLayout::Full)
-            return VertexType::Full;
 
+        //return VertexType::Simple;  
+        //return VertexType::Full;    
+
+        
+        if (Has(VertexLayout::Joints) && Has(VertexLayout::Weights))   return VertexType::Full;
+        if (Has(VertexLayout::Tangent))                                return VertexType::Tangents;
+        if (Has(VertexLayout::Position))                               return VertexType::Simple;
+        //fall back
         return VertexType::Simple;
     }
 
@@ -98,37 +106,67 @@ namespace GltfLoader
             auto& verts = result.Vertices.Data.emplace<std::vector<VertexFull>>(vertCount);
             GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts, &VertexFull::position);
             GltfUtils::LoadAttribute(asset, primitive, "NORMAL",     verts, &VertexFull::normal);
-            GltfUtils::LoadAttribute(asset, primitive, "TANGENT",    verts, &VertexFull::tangent);
-            GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_0", verts, &VertexFull::uv0);
+            GltfUtils::LoadAttribute(asset, primitive, "TANGENT",    verts, &VertexFull::tangent);  
+
+            GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexFull::uv0x, 0);
+            GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexFull::uv0y, 1);  
+
+
             GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_1", verts, &VertexFull::uv1);
             GltfUtils::LoadAttribute(asset, primitive, "WEIGHTS_0",  verts, &VertexFull::weights);
             GltfUtils::LoadAttribute(asset, primitive, "JOINTS_0",   verts, &VertexFull::joints);
+        }
+        else if (vertType == VertexType::Tangents)
+        {
+            auto& verts = result.Vertices.Data.emplace<std::vector<VertexTangents>>(vertCount);
+            GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts,    &VertexTangents::position);
+            GltfUtils::LoadAttribute(asset, primitive, "NORMAL",     verts,    &VertexTangents::normal);
+            GltfUtils::LoadAttribute(asset, primitive, "TANGENT",    verts,    &VertexTangents::tangent);
+            GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexTangents::uv0x, 0);
+            GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexTangents::uv0y, 1);
+
         }
         else
         {
             auto& verts = result.Vertices.Data.emplace<std::vector<VertexSimple>>(vertCount);
             GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts, &VertexSimple::position);
             GltfUtils::LoadAttribute(asset, primitive, "NORMAL",     verts, &VertexSimple::normal);
-            GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0);
+            GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0x, 0);
+            GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0y, 1); 
         }
     
         result.Vertices.VertexID = vertType;
-    
-        LOG("[GltfLoader] Loaded '{}' - {} vertices, {} indices, layout: {}",
-            result.name, vertCount, result.Indices.size(),
-            vertType == VertexType::Full ? "Full" : "Simple");
+        
+        std::string vertTypeString = "None";
+        switch (vertType) {
+            case VertexType::Full:     vertTypeString = "Full";     break;
+            case VertexType::Tangents: vertTypeString = "Tangents"; break;
+            case VertexType::Simple:   vertTypeString = "Simple";   break;
+        }
+        LOG("[GltfLoader] Loaded '{}' - {} vertices, {} indices, type: {}",
+            result.name, vertCount, result.Indices.size(), vertTypeString);
     
         return result;
     }
 
 
    MaterialType DetectMaterialType(const fastgltf::Material& gltfMat)
-    {
+    {   
+        bool hasTexture   = gltfMat.pbrData.baseColorTexture.has_value();
         bool hasNormal    = gltfMat.normalTexture.has_value();
-        bool hasRoughness = gltfMat.pbrData.metallicRoughnessTexture.has_value();
+        bool hasRoughness = gltfMat.pbrData.metallicRoughnessTexture.has_value();   
+        
+        LOG("Material '{}': hasTexture={} hasNormal={} hasRoughness={}", 
+        gltfMat.name, hasTexture, hasNormal, hasRoughness);
 
-        if (hasNormal && hasRoughness) return MaterialType::PBR;
-        if (gltfMat.pbrData.baseColorTexture.has_value()) return MaterialType::Texture;
+
+        if (hasNormal && hasRoughness && hasTexture) {
+            return MaterialType::PBR;
+        }
+        if (hasTexture) {
+            return MaterialType::Texture;
+        }  
+        
         return MaterialType::Unlit;
     }
 
@@ -144,7 +182,8 @@ namespace GltfLoader
         switch (type)
         {
             case MaterialType::PBR:
-            {
+            {   
+               LOG("MaterialType: PBR");
                 MaterialPBR mat;
                 mat.BaseColor = baseColor;
                 mat.Roughness = gltfMat.pbrData.roughnessFactor;
@@ -158,7 +197,8 @@ namespace GltfLoader
                 return mat;
             }
             case MaterialType::Texture:
-            {
+            {    
+                LOG("MaterialType: Texture");
                 MaterialTexture mat;
                 mat.BaseColor   = baseColor;
                 if (gltfMat.pbrData.baseColorTexture.has_value())
@@ -166,7 +206,8 @@ namespace GltfLoader
                 return mat;
             }
             default:
-            {
+            {  
+                LOG("MaterialType: Unlit");
                 MaterialUnlit mat;
                 mat.BaseColor = baseColor;
                 return mat;
@@ -252,8 +293,8 @@ namespace GltfLoader
 
         for (auto& gltfMat : asset.materials)
         {
-            //MaterialType    type    = DetectMaterialType(gltfMat); 
-            MaterialType type = MaterialType::PBR;
+            MaterialType    type    = DetectMaterialType(gltfMat); 
+            //MaterialType type = MaterialType::PBR;
             MaterialData materialData = BuildMaterial(gltfMat, type, *pending);
             pending->Resources.Materials.push_back(materialData);
         }
@@ -557,15 +598,15 @@ namespace GltfLoader
             }
         }
         uint64_t tTotal = Timer::GetGlobalTicksNS() - tParseStart;
-        LOG("[Load Times] \n '{}' : \n Parse: {:.2f}ms \n Geometry: {:.2f}ms \n Textures: {:.2f}ms \n Materials: {:.2f}ms \n Hierarchy: {:.2f}ms \n Skins: {:.2f}ms \n Total: {:.2f}ms",
-            pending->Info.Path.string(),
-            (tParseEnd - tParseStart) / 1e6,
-            tGeometry  / 1e6,
-            tTextures  / 1e6,
-            tMaterials / 1e6,
-            tHierarchy / 1e6,
-            tSkins     / 1e6,
-            tTotal     / 1e6);
+        // LOG("[Load Times] \n '{}' : \n Parse: {:.2f}ms \n Geometry: {:.2f}ms \n Textures: {:.2f}ms \n Materials: {:.2f}ms \n Hierarchy: {:.2f}ms \n Skins: {:.2f}ms \n Total: {:.2f}ms",
+        //     pending->Info.Path.string(),
+        //     (tParseEnd - tParseStart) / 1e6,
+        //     tGeometry  / 1e6,
+        //     tTextures  / 1e6,
+        //     tMaterials / 1e6,
+        //     tHierarchy / 1e6,
+        //     tSkins     / 1e6,
+        //     tTotal     / 1e6);
 
 
         pending->PendingCount.store(pendingCount, std::memory_order_relaxed);

@@ -17,7 +17,21 @@ inline void LoadAttribute(const fastgltf::Asset& asset, const fastgltf::Primitiv
     auto& accessor = asset.accessors[it->accessorIndex];
     fastgltf::iterateAccessorWithIndex<TMember>(asset, accessor,
         [&](TMember v, size_t i){ verts[i].*member = v; });
+} 
+
+
+template<typename TVertex>
+inline void LoadVecComponent(const fastgltf::Asset& asset, const fastgltf::Primitive& primitive,
+                             const char* name, std::vector<TVertex>& verts, float TVertex::* member, 
+                             uint32_t componentIndex)
+{
+    auto it = primitive.findAttribute(name);
+    if (it == primitive.attributes.end()) return;
+    auto& accessor = asset.accessors[it->accessorIndex];
+    fastgltf::iterateAccessorWithIndex<glm::vec2>(asset, accessor,
+        [&](glm::vec2 v, size_t i){ verts[i].*member = v[componentIndex]; });
 }
+
 
 inline void LoadIndices(const fastgltf::Asset& asset, const fastgltf::Primitive& primitive,
                         std::vector<uint32_t>& out)

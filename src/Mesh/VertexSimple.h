@@ -4,9 +4,7 @@
 struct VertexSimple
 {
     glm::vec3 position;
-    float     _pad0;
+    float     uv0x;    
     glm::vec3 normal;
-    float     _pad1;
-    glm::vec2 uv0;
-    glm::vec2 _pad2;
+    float     uv0y;    
 };

@@ -35,10 +35,13 @@ struct PipelineInfo {
 
 #define REGISTERED_PIPELINES \
     X(FullPBR)               \
+    X(TangentsPBR)           \
     X(SimplePBR)             \
     X(FullTexture)           \
+    X(TangentsTexture)       \
     X(SimpleTexture)         \
     X(FullUnlit)             \
+    X(TangentsUnlit)         \
     X(SimpleUnlit)
 
 
@@ -47,7 +50,7 @@ enum class PipelineID : uint32_t  {
     #define X(Name) Name,
     REGISTERED_PIPELINES
     #undef X
-    COUNT
+    Count
 };
 
 #define X(Name) PipelineInfo Name##_Create(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, PipelineParams params = {});
@@ -57,12 +60,12 @@ REGISTERED_PIPELINES
 
 static constexpr PipelineID PipelineTable[(uint32_t)VertexType::Count][(uint32_t)MaterialType::Count] = 
 {
-    // None
-    { PipelineID::SimplePBR, PipelineID::SimpleTexture, PipelineID::SimpleUnlit },
     // Simple
-    { PipelineID::SimplePBR, PipelineID::SimpleTexture, PipelineID::SimpleUnlit },
+    { PipelineID::SimpleUnlit,   PipelineID::SimpleTexture,   PipelineID::SimplePBR   },
+    // Tangents
+    { PipelineID::TangentsUnlit, PipelineID::TangentsTexture, PipelineID::TangentsPBR },
     // Full
-    { PipelineID::FullPBR,   PipelineID::FullTexture,   PipelineID::FullUnlit   },
+    { PipelineID::FullUnlit,     PipelineID::FullTexture,     PipelineID::FullPBR     },
 };
 
 inline PipelineID FindPipeline(VertexType vertex, MaterialType material)

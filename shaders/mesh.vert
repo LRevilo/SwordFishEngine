@@ -6,6 +6,8 @@
 
 #if defined(VERTEX_FULL)
     #include "common/vertex/VertexFull.glsl"
+#elif defined(VERTEX_TANGENTS)
+    #include "common/vertex/VertexTangents.glsl"
 #else
     #include "common/vertex/VertexSimple.glsl"
 #endif
@@ -19,7 +21,7 @@ layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec2 outUV;
 layout(location = 2) out flat uint outMaterialByteOffset;
 layout(location = 3) out vec3 outWorldPos;
-#if defined(VERTEX_FULL)
+#if defined(VERTEX_FULL) || defined(VERTEX_TANGENTS)
 layout(location = 4) out vec4 outTangent;
 #endif
 
@@ -38,10 +40,10 @@ void main()
     gl_Position           = frameData.ViewProjectionMatrix * worldPos;
     outWorldPos           = worldPos.xyz;
     outNormal             = normalMat * v.normal;
-    outUV                 = v.uv0;
+    outUV                 = vec2(v.uv0x, v.uv0y);
     outMaterialByteOffset = obj.MaterialByteOffset;
 
-#if defined(VERTEX_FULL)
+#if defined(VERTEX_FULL) || defined(VERTEX_TANGENTS)
     outTangent = vec4(normalMat * v.tangent.xyz, v.tangent.w);
-#endif
+#endif  
 }

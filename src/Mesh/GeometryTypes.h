@@ -7,6 +7,7 @@
 #include <variant>
 
 #include "VertexSimple.h"
+#include "VertexTangents.h"
 #include "VertexFull.h"
 
 enum class VertexLayout : uint32_t
@@ -19,17 +20,16 @@ enum class VertexLayout : uint32_t
     Joints    = 1 << 5,
     Weights   = 1 << 6,
 
-    None   = 0,
-    Simple = Position | Normal | UV0,
-    Full   = Position | Normal | Tangent | UV0 | UV1 | Joints | Weights,
+    None     = 0,
+    Simple   = Position | Normal | UV0, 
+    Tangents = Position | Normal | Tangent | UV0,
+    Full     = Position | Normal | Tangent | UV0 | UV1 | Joints | Weights,
 };
 
 
-enum class VertexType : uint32_t
-{
-
-    None,     
-    Simple,    
+enum class VertexType : uint32_t {   
+    Simple,
+    Tangents,    
     Full,     
     Count  
 }; 
@@ -38,9 +38,10 @@ inline uint32_t GetVertexStride(VertexType type)
 {
     switch (type)
     {
-        case VertexType::Simple: return sizeof(VertexSimple);
-        case VertexType::Full:   return sizeof(VertexFull);
-        default:                 return 0;
+        case VertexType::Simple:     return sizeof(VertexSimple);
+        case VertexType::Tangents:   return sizeof(VertexTangents);
+        case VertexType::Full:       return sizeof(VertexFull);
+        default:                     return 0;
     }
 } 
 
@@ -48,7 +49,8 @@ inline uint32_t GetVertexStride(VertexType type)
 struct VertexData
 {
     std::variant<
-        std::vector<VertexSimple>, 
+        std::vector<VertexSimple>,
+        std::vector<VertexTangents>, 
         std::vector<VertexFull>
     > Data;
 

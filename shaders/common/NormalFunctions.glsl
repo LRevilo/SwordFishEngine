@@ -1,5 +1,5 @@
  
-#if defined(VERTEX_FULL)
+#if defined(VERTEX_FULL) || defined(VERTEX_TANGENTS)
 vec3 CalculateNormal(vec3 inNormal, vec4 inTangent, vec2 uv, uint normalTexID, uint samplerID)
 {
     vec3 N = normalize(inNormal);

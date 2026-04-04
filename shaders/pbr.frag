@@ -17,14 +17,15 @@ layout(location = 0) in vec3 inNormal;
 layout(location = 1) in vec2 inUV;
 layout(location = 2) in flat uint inMaterialByteOffset;
 layout(location = 3) in vec3 inWorldPos;
-#if defined(VERTEX_FULL)
+#if defined(VERTEX_FULL) || defined(VERTEX_TANGENTS)
 layout(location = 4) in vec4 inTangent;
 #endif
 
 layout(location = 0) out vec4 outColor;
 
 void main()
-{
+{   
+
     MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
     MaterialData   mat = mb.materials[0];
 
@@ -32,7 +33,9 @@ void main()
     float roughness = texture(sampler2D(Textures[mat.RoughnessTextureID], Samplers[mat.SamplerID]), inUV).r;
     float metallic  = texture(sampler2D(Textures[mat.MetallicTextureID], Samplers[mat.SamplerID]), inUV).r;
 
-#if defined(VERTEX_FULL)
+
+
+#if defined(VERTEX_FULL) || defined(VERTEX_TANGENTS)
     vec3 normal = CalculateNormal(inNormal, inTangent, inUV, mat.NormalTextureID, mat.SamplerID);
 #else
     vec3 normal = CalculateNormal(inNormal);
@@ -41,5 +44,7 @@ void main()
     outColor = CalculatePBRLighting(normal, inWorldPos, albedo, roughness, metallic,
                                     frameData.CameraPosition.xyz,
                                     frameData.LightPosition.xyz,
-                                    frameData.LightColor.rgb);
+                                    frameData.LightColor.rgb); 
+
+                            
 }

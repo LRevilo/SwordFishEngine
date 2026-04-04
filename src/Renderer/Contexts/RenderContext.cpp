@@ -984,14 +984,14 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->ViewMatrix           = data->ViewMatrix;
         frameData->ProjectionMatrix     = data->ProjectionMatrix;
         frameData->ViewProjectionMatrix = data->ProjectionMatrix * data->ViewMatrix;
-        frameData->CameraPosition       = glm::vec4(0.0f); // placeholder
+        frameData->CameraPosition       = glm::vec4(data->CameraPos,0.f); 
         frameData->LightPosition        = glm::vec4(2.0f, 10.f, 2.f, 0.f); // placeholder
         frameData->LightColor           = glm::vec4(1.0f); // placeholder
         frameData->FrameContextIndex    = frameContextIndex;
         frameData->DeltaTime            = data->DeltaTime;
         frameData->TotalTime            = (float)data->TotalTime;
         frameData->_pad                 = 0;
-
+        //LOG("CameraPos: {}, {}, {}", data->CameraPos.x, data->CameraPos.y, data->CameraPos.z);
     // --- Copy dirty transforms into current frame context's buffers ---
 
         glm::mat4* transformBuffer = (glm::mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;

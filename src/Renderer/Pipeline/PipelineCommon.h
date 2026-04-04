@@ -10,9 +10,10 @@ inline const char* GetVertexDefine(VertexType type)
 {
     switch (type)
     {
-        case VertexType::Full:   return "VERTEX_FULL";
-        case VertexType::Simple: return "VERTEX_SIMPLE";
-        default:                 return "";
+        case VertexType::Full:     return "VERTEX_FULL";
+        case VertexType::Tangents: return "VERTEX_TANGENTS";
+        case VertexType::Simple:   return "VERTEX_SIMPLE";
+        default:                   return "";
     }
 }
 
@@ -20,9 +21,10 @@ inline const char* GetVertexShader(VertexType type)
 {
     switch (type)
     {
-        case VertexType::Full:   return "shaders/mesh.vert";
-        case VertexType::Simple: return "shaders/mesh.vert";
-        default:                 return "shaders/mesh.vert";
+        case VertexType::Full:     return "shaders/mesh.vert";
+        case VertexType::Tangents: return "shaders/mesh.vert";
+        case VertexType::Simple:   return "shaders/mesh.vert";
+        default:                   return "shaders/mesh.vert";
     }
 }
 

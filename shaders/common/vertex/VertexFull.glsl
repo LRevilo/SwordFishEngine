@@ -1,12 +1,12 @@
 struct Vertex
 {
     vec3  position;
-    float _pad0;
+    float uv0x;
     vec3  normal;
-    float _pad1;
+    float uv0y;
     vec4  tangent;
-    vec2  uv0;
     vec2  uv1;
+    vec2  _pad;
     uvec4 joints;
     vec4  weights;
 };

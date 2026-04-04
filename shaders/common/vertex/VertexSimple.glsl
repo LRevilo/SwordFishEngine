@@ -1,9 +1,7 @@
 struct Vertex
 {
     vec3  position;
-    float _pad0;
+    float uv0x;
     vec3  normal;
-    float _pad1;
-    vec2  uv0;
-    vec2  _pad2;
+    float uv0y;
 };

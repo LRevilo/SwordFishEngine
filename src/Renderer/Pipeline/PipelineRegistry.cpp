@@ -8,7 +8,7 @@
 
 void BuildAllPipelines(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
 {
-    ctx.Pipelines.resize((uint32_t)PipelineID::COUNT);
+    ctx.Pipelines.resize((uint32_t)PipelineID::Count);
     #define X(Name) \
         LOG("[Pipeline] Building " #Name "..."); \
         ctx.Pipelines[(uint32_t)PipelineID::Name] = Name##_Create(ctx, dev, {}); \
