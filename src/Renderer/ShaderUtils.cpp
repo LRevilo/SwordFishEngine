@@ -23,6 +23,7 @@ std::string Renderer::LoadShaderSource(const std::string& filepath)
 std::vector<uint32_t> Renderer::CompileShader(
     const std::string& source,
     shaderc_shader_kind kind,
+    const std::string& path,
     const char* entryPoint,
     const std::vector<std::pair<std::string, std::string>>& defines)
 {
@@ -36,7 +37,7 @@ std::vector<uint32_t> Renderer::CompileShader(
         options.AddMacroDefinition(name, value);
 
     shaderc::SpvCompilationResult result =
-        compiler.CompileGlslToSpv(source, kind, "shader_source", entryPoint, options);
+        compiler.CompileGlslToSpv(source, kind, path.c_str(), entryPoint, options);
 
     if (result.GetCompilationStatus() != shaderc_compilation_status_success)
     {
@@ -70,7 +71,7 @@ VkShaderModule Renderer::LoadShader(VkDevice device, const std::string& path, sh
         return VK_NULL_HANDLE;
     }
 
-    auto spirv = CompileShader(source, kind, "main", defines);
+    auto spirv = CompileShader(source,  kind, path, "main", defines);
     if (spirv.empty())
         return VK_NULL_HANDLE;
 

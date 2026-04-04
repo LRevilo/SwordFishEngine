@@ -97,7 +97,8 @@ struct DeferredMaterialFree
 };
 
 struct SceneObject {
-    uint32_t PipelineID;    
+    uint32_t Pipeline; 
+    uint32_t Flags;   
     uint32_t GeometryID;   // index into GeometryManager
     uint32_t MaterialByteOffset;   // offset into InstanceMaterials on gpu buffer  
     uint32_t TransformID;  // index into InstanceTransforms GPU buffer
@@ -111,11 +112,11 @@ struct SceneBatches
 
     void Add(const SceneObject& obj)
     {
-        if (obj.PipelineID >= Data.size())
-            Data.resize(obj.PipelineID + 1);
-        if (obj.GeometryID >= Data[obj.PipelineID].size())
-            Data[obj.PipelineID].resize(obj.GeometryID + 1);
-        Data[obj.PipelineID][obj.GeometryID].push_back(obj);
+        if (obj.Pipeline >= Data.size())
+            Data.resize(obj.Pipeline + 1);
+        if (obj.GeometryID >= Data[obj.Pipeline].size())
+            Data[obj.Pipeline].resize(obj.GeometryID + 1);
+        Data[obj.Pipeline][obj.GeometryID].push_back(obj);
     }
 
     void Clear()

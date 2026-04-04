@@ -14,10 +14,10 @@ struct PendingAsset;
 struct GeometryResource
 {
     uint32_t       VertexByteOffset = 0;
+    uint32_t       VertexStride     = 0;
     uint32_t       VertexCount      = 0;
     uint32_t       IndexByteOffset  = 0;
     uint32_t       IndexCount       = 0;
-    VertexLayout   Layout           = VertexLayout::Simple;
     bool           Ready            = false;
 };
 

@@ -26,10 +26,11 @@ struct MaterialInstance
  
 
 enum class MaterialType : uint32_t
-{
-    PBR     = 0,
-    Texture = 1,
-    Unlit   = 2,
+{   
+    None,
+    PBR,     
+    Texture, 
+    Unlit,   
     Count
 };
 

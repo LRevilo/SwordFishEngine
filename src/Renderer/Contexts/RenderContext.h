@@ -80,7 +80,9 @@ struct BindlessResource
         FrameData = 0,
     };
 
+    VkPipelineLayout PipelineLayout = VK_NULL_HANDLE;  // shared layout for all bindless pipelines
 
+    
     // Samplers — never change
     VkSampler Samplers[MAX_SAMPLERS] = {};
     uint32_t  SamplerCount          = 0;

@@ -1,0 +1,26 @@
+// shaders/unlit.frag
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#extension GL_EXT_buffer_reference     : enable
+#extension GL_ARB_gpu_shader_int64     : enable
+
+#include "common/material/MaterialUnlit.glsl"
+#include "common/Bindless.glsl"
+#include "common/FrameData.glsl"
+
+layout(buffer_reference, std430) readonly buffer MaterialBuffer { MaterialData materials[]; };
+
+layout(location = 0) in vec3 inNormal;
+layout(location = 1) in vec2 inUV;
+layout(location = 2) in flat uint inMaterialByteOffset;
+layout(location = 3) in vec3 inWorldPos;
+
+layout(location = 0) out vec4 outColor;
+
+void main()
+{
+    MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
+    MaterialData   mat = mb.materials[0];
+
+    outColor = mat.BaseColor;
+}

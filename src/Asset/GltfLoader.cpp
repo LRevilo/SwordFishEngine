@@ -58,15 +58,13 @@ namespace GltfLoader
         return std::move(asset.get());
     }
 
-    VertexLayout DetectLayout(const fastgltf::Primitive& primitive)
+    VertexType DetectVertexType(const fastgltf::Primitive& primitive)
     {
         VertexLayout layout = (VertexLayout)0;
-
         auto Check = [&](const char* name, VertexLayout flag) {
             if (primitive.findAttribute(name) != primitive.attributes.end())
                 layout = (VertexLayout)((uint32_t)layout | (uint32_t)flag);
         };
-
         Check("POSITION",   VertexLayout::Position);
         Check("NORMAL",     VertexLayout::Normal);
         Check("TANGENT",    VertexLayout::Tangent);
@@ -75,13 +73,12 @@ namespace GltfLoader
         Check("JOINTS_0",   VertexLayout::Joints);
         Check("WEIGHTS_0",  VertexLayout::Weights);
 
+
+        // convert vertex layout to vertex type here
         if (((uint32_t)layout & (uint32_t)VertexLayout::Full) == (uint32_t)VertexLayout::Full)
-            return VertexLayout::Full;  
+            return VertexType::Full;
 
-        // always same vertex layout for now    
-        return VertexLayout::Full;
-
-        return VertexLayout::Simple;
+        return VertexType::Simple;
     }
 
 
@@ -93,10 +90,10 @@ namespace GltfLoader
     
         GltfUtils::LoadIndices(asset, primitive, result.Indices);
     
-        VertexLayout layout    = DetectLayout(primitive);
+        VertexType   vertType    = DetectVertexType(primitive);
         size_t       vertCount = GltfUtils::GetVertexCount(asset, primitive);
     
-        if (layout == VertexLayout::Full)
+        if (vertType == VertexType::Full)
         {
             auto& verts = result.Vertices.Data.emplace<std::vector<VertexFull>>(vertCount);
             GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts, &VertexFull::position);
@@ -115,11 +112,11 @@ namespace GltfLoader
             GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0);
         }
     
-        result.Vertices.Layout = layout;
+        result.Vertices.VertexID = vertType;
     
         LOG("[GltfLoader] Loaded '{}' - {} vertices, {} indices, layout: {}",
             result.name, vertCount, result.Indices.size(),
-            layout == VertexLayout::Full ? "Full" : "Simple");
+            vertType == VertexType::Full ? "Full" : "Simple");
     
         return result;
     }
@@ -187,7 +184,7 @@ namespace GltfLoader
         Renderer::RenderContext& renderCtx,
         const fastgltf::Asset& asset, 
         std::shared_ptr<PendingAsset>& pending,
-        std::vector<VertexLayout>& outLayouts)
+        std::vector<VertexType>& outVertexTypes)
     {   
         LOG("LoadGeometry start");
         for (auto& gltfMesh : asset.meshes)
@@ -197,7 +194,7 @@ namespace GltfLoader
                 LOG_ERROR("[GltfLoader] Empty mesh '{}' skipped", cpuMesh.name);
                 continue;
             }
-            outLayouts.push_back(cpuMesh.Vertices.Layout); 
+            outVertexTypes.push_back(cpuMesh.Vertices.VertexID); 
             pending->Resources.BoundingSpheres.push_back(ComputeBoundingSphere(cpuMesh));
             pending->Resources.Geometry.push_back(Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, cpuMesh));
         }
@@ -268,7 +265,7 @@ namespace GltfLoader
     void LoadHierarchy(
         const fastgltf::Asset& asset, 
         std::shared_ptr<PendingAsset>& pending, 
-        const std::vector<VertexLayout>& meshLayouts, 
+        const std::vector<VertexType>& meshVertexTypes, 
         std::unordered_map<uint32_t, uint32_t>& outGltfToLocal)
     {   
         LOG("LoadHierarchy start"); 
@@ -354,7 +351,7 @@ namespace GltfLoader
                 uint32_t meshIdx      = gltfNode.meshIndex.value();
                 node.GeometryID       = pending->Info.GeometrySpan.Start + meshIdx;
                 node.BoundingSphereID = pending->Info.BoundingSphereSpan.Start + meshIdx;
-                node.Layout           = meshLayouts[meshIdx];
+                node.VertexID         = meshVertexTypes[meshIdx];
             }
 
             if (gltfNode.skinIndex.has_value())
@@ -483,7 +480,7 @@ namespace GltfLoader
         uint64_t tSkins       = 0;
         uint64_t t            = 0;   
 
-        std::vector<VertexLayout> meshLayouts;
+        std::vector<VertexType> meshVertexTypes;
 
 
         if (meshCount > 0)
@@ -497,7 +494,7 @@ namespace GltfLoader
 
 
             t = Timer::GetGlobalTicksNS();
-            LoadGeometry(uploadCtx, devCtx, renderCtx, *asset, pending, meshLayouts);
+            LoadGeometry(uploadCtx, devCtx, renderCtx, *asset, pending, meshVertexTypes);
             tGeometry = Timer::GetGlobalTicksNS() - t;
         }
 
@@ -549,7 +546,7 @@ namespace GltfLoader
             std::unordered_map<uint32_t, uint32_t> gltfToLocal; 
 
             t = Timer::GetGlobalTicksNS();
-            LoadHierarchy(*asset, pending, meshLayouts, gltfToLocal);
+            LoadHierarchy(*asset, pending, meshVertexTypes, gltfToLocal);
             tHierarchy = Timer::GetGlobalTicksNS() - t;  
 
 

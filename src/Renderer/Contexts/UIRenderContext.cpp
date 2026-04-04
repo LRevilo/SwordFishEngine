@@ -64,8 +64,8 @@ void CreatePipeline_(Renderer::UIRenderContext& ctx, Renderer::DeviceContext& de
         ctx.Deletions.PushFunction([d, l]() { vkDestroyPipelineLayout(d, l, nullptr); });
     }
 
-    auto vertSpv    = Renderer::CompileShader(Renderer::LoadShaderSource("shaders/rml.vert"), shaderc_glsl_vertex_shader);
-    auto fragSpv    = Renderer::CompileShader(Renderer::LoadShaderSource("shaders/rml.frag"), shaderc_glsl_fragment_shader);
+    auto vertSpv    = Renderer::CompileShader(Renderer::LoadShaderSource("shaders/rml.vert"), shaderc_glsl_vertex_shader,"shaders/rml.vert");
+    auto fragSpv    = Renderer::CompileShader(Renderer::LoadShaderSource("shaders/rml.frag"), shaderc_glsl_fragment_shader,"shaders/rml.frag");
     VkShaderModule vertModule = Renderer::CreateShaderModule(dev.Device, vertSpv);
     VkShaderModule fragModule = Renderer::CreateShaderModule(dev.Device, fragSpv);
 

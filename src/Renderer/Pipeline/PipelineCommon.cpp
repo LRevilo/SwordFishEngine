@@ -1,20 +1,19 @@
-// pipelines/SimpleBasic.cpp
 #include "PipelineCommon.h"
-
-PipelineInfo SimpleBasic_Create(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, PipelineParams params) {
-    VkShaderModule vertModule = Renderer::LoadShader(dev.Device, "shaders/mesh.vert", shaderc_glsl_vertex_shader);
-    VkShaderModule fragModule = Renderer::LoadShader(dev.Device, "shaders/mesh.frag", shaderc_glsl_fragment_shader);
-
-    VkPipelineShaderStageCreateInfo shaderStages[2] = {};
-    shaderStages[0] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
-    shaderStages[0].stage  = VK_SHADER_STAGE_VERTEX_BIT;
-    shaderStages[0].module = vertModule;
-    shaderStages[0].pName  = "main";
-    shaderStages[1] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
-    shaderStages[1].stage  = VK_SHADER_STAGE_FRAGMENT_BIT;
-    shaderStages[1].module = fragModule;
-    shaderStages[1].pName  = "main";
-
+#include "RenderContext.h"
+#include "DeviceContext.h"
+#include <volk.h>
+ 
+ 
+PipelineInfo BuildBindlessPipeline(
+    Renderer::RenderContext&            ctx,
+    Renderer::DeviceContext&            dev,
+    VkPipelineShaderStageCreateInfo*    stages,
+    uint32_t                            stageCount,
+    VertexType                          vertex,
+    MaterialType                        material,
+    const char*                         name,
+    PipelineParams                      params)
+{
     VkPipelineVertexInputStateCreateInfo vertexInput{ VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
 
     VkPipelineInputAssemblyStateCreateInfo inputAssembly{ VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO };
@@ -22,7 +21,7 @@ PipelineInfo SimpleBasic_Create(Renderer::RenderContext& ctx, Renderer::DeviceCo
 
     VkPipelineRasterizationStateCreateInfo rasterizer{ VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
     rasterizer.polygonMode = params.Wireframe ? VK_POLYGON_MODE_LINE : VK_POLYGON_MODE_FILL;
-    rasterizer.cullMode    = VK_CULL_MODE_NONE;
+    rasterizer.cullMode    = VK_CULL_MODE_BACK_BIT;
     rasterizer.frontFace   = VK_FRONT_FACE_COUNTER_CLOCKWISE;
     rasterizer.lineWidth   = 1.0f;
 
@@ -60,8 +59,8 @@ PipelineInfo SimpleBasic_Create(Renderer::RenderContext& ctx, Renderer::DeviceCo
 
     VkGraphicsPipelineCreateInfo pipelineInfo{ VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
     pipelineInfo.pNext               = &renderingInfo;
-    pipelineInfo.stageCount          = 2;
-    pipelineInfo.pStages             = shaderStages;
+    pipelineInfo.stageCount          = stageCount;
+    pipelineInfo.pStages             = stages;
     pipelineInfo.pVertexInputState   = &vertexInput;
     pipelineInfo.pInputAssemblyState = &inputAssembly;
     pipelineInfo.pViewportState      = &viewportState;
@@ -70,13 +69,10 @@ PipelineInfo SimpleBasic_Create(Renderer::RenderContext& ctx, Renderer::DeviceCo
     pipelineInfo.pColorBlendState    = &blending;
     pipelineInfo.pDepthStencilState  = &depthStencil;
     pipelineInfo.pDynamicState       = &dynamicInfo;
-    pipelineInfo.layout              = ctx.MeshPipelineLayout;
+    pipelineInfo.layout              = ctx.Bindless.PipelineLayout;
 
     VkPipeline pipeline;
     vkCreateGraphicsPipelines(dev.Device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &pipeline);
 
-    vkDestroyShaderModule(dev.Device, vertModule, nullptr);
-    vkDestroyShaderModule(dev.Device, fragModule, nullptr);
-
-    return { "SimpleBasic", (uint64_t)pipeline, VertexLayout::Simple, MaterialType::Texture };
+    return { name, (uint64_t)pipeline, (uint64_t)ctx.Bindless.PipelineLayout, vertex, material };
 }

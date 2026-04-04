@@ -18,7 +18,8 @@ struct PipelineParams {
 struct PipelineInfo {
     const char*  Name     = nullptr;
     uint64_t     Handle   = 0;
-    VertexLayout Vertex   = VertexLayout::Simple;
+    uint64_t     Layout   = 0;
+    VertexType   Vertex   = VertexType::Simple;
     MaterialType Material = MaterialType::PBR;
 };    
 
@@ -34,13 +35,15 @@ struct PipelineInfo {
 
 #define REGISTERED_PIPELINES \
     X(FullPBR)               \
-    X(SimpleBasic)
+    X(SimplePBR)             \
+    X(FullTexture)           \
+    X(SimpleTexture)         \
+    X(FullUnlit)             \
+    X(SimpleUnlit)
 
 
 
-
-
-enum class PipelineID : uint8_t {
+enum class PipelineID : uint32_t  {
     #define X(Name) Name,
     REGISTERED_PIPELINES
     #undef X
@@ -50,6 +53,23 @@ enum class PipelineID : uint8_t {
 #define X(Name) PipelineInfo Name##_Create(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, PipelineParams params = {});
 REGISTERED_PIPELINES
 #undef X
+
+
+static constexpr PipelineID PipelineTable[(uint32_t)VertexType::Count][(uint32_t)MaterialType::Count] = 
+{
+    // None
+    { PipelineID::SimplePBR, PipelineID::SimpleTexture, PipelineID::SimpleUnlit },
+    // Simple
+    { PipelineID::SimplePBR, PipelineID::SimpleTexture, PipelineID::SimpleUnlit },
+    // Full
+    { PipelineID::FullPBR,   PipelineID::FullTexture,   PipelineID::FullUnlit   },
+};
+
+inline PipelineID FindPipeline(VertexType vertex, MaterialType material)
+{
+    return PipelineTable[(uint32_t)vertex][(uint32_t)material];
+}
+
 
 void BuildAllPipelines(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev);
 void RebuildPipeline(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, PipelineID id, PipelineParams params = {});

@@ -64,13 +64,18 @@ namespace Scene
                 }
 
                 
-                SceneObject obj;
-                obj.PipelineID  = 0;   // TODO: multiple pipelines
+                SceneObject obj;   
+
                 obj.GeometryID  = node.GeometryID;
      
                 uint32_t localIndex    = node.MaterialID - asset.MaterialSpan.Start;
                 uint32_t instanceIndex = model.MaterialSpan.Start + localIndex;
                 obj.MaterialByteOffset = scene.InstanceMaterials[instanceIndex].ByteSpan.Start;
+
+                MaterialType matType = GetMaterialType(scene.InstanceMaterials[instanceIndex].Data);
+                obj.Pipeline = (uint32_t)FindPipeline(node.VertexID, matType);
+                
+
                 //LOG("model.MaterialSpan.Start={} Count={}", model.MaterialSpan.Start, model.MaterialSpan.Count);
 
 

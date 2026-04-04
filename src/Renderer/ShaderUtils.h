@@ -24,6 +24,7 @@ std::string LoadShaderSource(const std::string& filepath);
 std::vector<uint32_t> CompileShader(
     const std::string& source,
     shaderc_shader_kind kind,
+    const std::string& path,
     const char* entryPoint = "main",
     const std::vector<std::pair<std::string, std::string>>& defines = {});
 

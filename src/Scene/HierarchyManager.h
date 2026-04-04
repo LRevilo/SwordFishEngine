@@ -24,7 +24,7 @@ struct HierarchyNode
     uint32_t                GeometryID          { INVALID_ID };
     uint32_t                MaterialID          { INVALID_ID };
     uint32_t                BoundingSphereID    { INVALID_ID }; 
-    VertexLayout            Layout              { VertexLayout::None };
+    VertexType              VertexID            { VertexType::None };
     std::string             Name                {};
     bool                    IsBone              { false };
 };

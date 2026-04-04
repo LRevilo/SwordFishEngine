@@ -30,7 +30,7 @@ namespace GltfLoader
     void LoadGeometry(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
                   Renderer::RenderContext& renderCtx,
                   const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending,
-                  std::vector<VertexLayout>& outLayouts);   
+                  std::vector<VertexType>& outVertexTypes);   
     
     void LoadTextures (Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx ,
                      const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending); 
@@ -40,7 +40,7 @@ namespace GltfLoader
     void LoadHierarchy(        
         const fastgltf::Asset& asset, 
         std::shared_ptr<PendingAsset>& pending, 
-        const std::vector<VertexLayout>& meshLayouts, 
+        const std::vector<VertexType>& meshVertexTypes, 
         std::unordered_map<uint32_t, uint32_t>& outGltfToLocal); 
 
 

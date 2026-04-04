@@ -566,6 +566,26 @@ void WriteBindlessDescriptorSets_(Renderer::RenderContext& ctx, Renderer::Device
     }
 }
 
+void CreateBindlessPipelineLayout_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
+{
+    VkDescriptorSetLayout setLayouts[] = {
+        ctx.Bindless.Layout,
+        ctx.Bindless.FrameDataLayout
+    };
+
+    VkPipelineLayoutCreateInfo layoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
+    layoutInfo.setLayoutCount         = 2;
+    layoutInfo.pSetLayouts            = setLayouts;
+    layoutInfo.pushConstantRangeCount = 0;
+    layoutInfo.pPushConstantRanges    = nullptr;
+
+    if (VK_OK(vkCreatePipelineLayout(dev.Device, &layoutInfo, nullptr, &ctx.Bindless.PipelineLayout))) {
+        VkPipelineLayout l = ctx.Bindless.PipelineLayout;
+        VkDevice         d = dev.Device;
+        ctx.Deletions.PushFunction([d, l]() { vkDestroyPipelineLayout(d, l, nullptr); });
+    }
+}
+
 void CreateBindlessResources_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
 {
     CreateBindlessDescriptorPool_       (ctx, dev);
@@ -574,7 +594,8 @@ void CreateBindlessResources_(Renderer::RenderContext& ctx, Renderer::DeviceCont
     CreateBindlessSamplers_             (ctx, dev);
     AllocateBindlessBuffers_            (ctx, dev);
     BuildBindlessAddressTable_          (ctx, dev);
-    WriteBindlessDescriptorSets_        (ctx, dev);
+    WriteBindlessDescriptorSets_        (ctx, dev); 
+    CreateBindlessPipelineLayout_       (ctx, dev); 
 }
 
 
@@ -707,15 +728,19 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     CreateBindlessResources_(ctx, dev);    
 
     // must go after create bindless
-    CreateMeshPipeline_(ctx, dev); 
+    //CreateMeshPipeline_(ctx, dev); 
 
-
-
+    BuildAllPipelines(ctx, dev);
+    // destroy all pipelines on shutdown
 }
 
 void DestroyContext(RenderContext& ctx, DeviceContext& dev) { 
     LOG("DestroyContext Render"); 
-
+    // destroy all pipelines on shutdown
+    for (auto& pipeline : ctx.Pipelines) {if (pipeline.Handle != 0) {
+            vkDestroyPipeline(dev.Device, (VkPipeline)pipeline.Handle, nullptr);
+        }
+    }
     FreeGeometryAndTextures_(ctx,dev);  
     ctx.Deletions.Flush();  
 }  
@@ -960,7 +985,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->ProjectionMatrix     = data->ProjectionMatrix;
         frameData->ViewProjectionMatrix = data->ProjectionMatrix * data->ViewMatrix;
         frameData->CameraPosition       = glm::vec4(0.0f); // placeholder
-        frameData->LightPosition        = glm::vec4(0.0f); // placeholder
+        frameData->LightPosition        = glm::vec4(2.0f, 10.f, 2.f, 0.f); // placeholder
         frameData->LightColor           = glm::vec4(1.0f); // placeholder
         frameData->FrameContextIndex    = frameContextIndex;
         frameData->DeltaTime            = data->DeltaTime;
@@ -1049,10 +1074,10 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
         ctx.GeometryIndexBuffer.Buffer, 0, VK_INDEX_TYPE_UINT32);
 
     vkCmdBindDescriptorSets(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-        ctx.MeshPipelineLayout, 0, 1, &ctx.Bindless.Set, 0, nullptr);
+        ctx.Bindless.PipelineLayout, 0, 1, &ctx.Bindless.Set, 0, nullptr);
 
     vkCmdBindDescriptorSets(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-        ctx.MeshPipelineLayout, 1, 1, &ctx.Bindless.FrameDataSets[frameContextIndex], 0, nullptr);
+        ctx.Bindless.PipelineLayout, 1, 1, &ctx.Bindless.FrameDataSets[frameContextIndex], 0, nullptr);
 
     VkViewport viewport{};
     viewport.x        = 0.0f;
@@ -1124,7 +1149,7 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
         //    indirect[0].firstIndex, indirect[0].firstInstance);
 
 
-        vkCmdBindPipeline(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, ctx.MeshPipeline);
+        vkCmdBindPipeline(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, (VkPipeline)ctx.Pipelines[pipelineID].Handle);
         vkCmdDrawIndexedIndirect(frame->CommandBuffer,
             ctx.Bindless.IndirectDrawBuffers[frameContextIndex].Buffer,
             pipelineCommandStart * sizeof(VkDrawIndexedIndirectCommand),

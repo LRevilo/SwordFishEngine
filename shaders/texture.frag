@@ -1,0 +1,38 @@
+// shaders/texture.frag
+#version 450
+#extension GL_GOOGLE_include_directive : enable
+#extension GL_EXT_nonuniform_qualifier : enable
+#extension GL_EXT_buffer_reference     : enable
+#extension GL_ARB_gpu_shader_int64     : enable
+
+#include "common/material/MaterialTexture.glsl"
+#include "common/Bindless.glsl"
+#include "common/FrameData.glsl"
+
+#include "common/LightingFunctions.glsl"
+
+layout(buffer_reference, std430) readonly buffer MaterialBuffer { MaterialData materials[]; };
+
+layout(location = 0) in vec3 inNormal;
+layout(location = 1) in vec2 inUV;
+layout(location = 2) in flat uint inMaterialByteOffset;
+layout(location = 3) in vec3 inWorldPos;
+#if defined(VERTEX_FULL)
+layout(location = 4) in vec4 inTangent;
+#endif
+layout(location = 0) out vec4 outColor;
+
+void main()
+{
+    MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
+    MaterialData   mat = mb.materials[0];
+
+    vec4 albedo = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
+
+    vec3 normal = normalize(inNormal);
+
+
+    outColor = CalculateDiffuseLighting(normal, inWorldPos, albedo,
+                                        frameData.LightPosition.xyz,
+                                        frameData.LightColor.rgb);
+}

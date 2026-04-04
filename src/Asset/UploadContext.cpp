@@ -107,7 +107,7 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
     GeometryResource freeRes;
     while (uploadCtx.GeometryFreeQueue.pop(freeRes))
     {
-        uint32_t vertexByteSize = freeRes.VertexCount * GetVertexStride(freeRes.Layout);
+        uint32_t vertexByteSize = freeRes.VertexCount * freeRes.VertexStride;
         uint32_t indexByteSize  = freeRes.IndexCount  * sizeof(uint32_t);
         renderCtx.GeometryVertexAllocator.Free({ freeRes.VertexByteOffset, vertexByteSize });
         renderCtx.GeometryIndexAllocator.Free({ freeRes.IndexByteOffset,  indexByteSize  });
@@ -203,7 +203,7 @@ GeometryResource UploadMesh(UploadContext& ctx, DeviceContext& dev, RenderContex
     resource.VertexCount      = static_cast<uint32_t>(cpuMesh.Vertices.Size());
     resource.IndexByteOffset  = indexSpan.Start;
     resource.IndexCount       = static_cast<uint32_t>(cpuMesh.Indices.size());
-    resource.Layout           = cpuMesh.Vertices.Layout;
+    resource.VertexStride     = cpuMesh.Vertices.Stride();
     
     return resource;
 }

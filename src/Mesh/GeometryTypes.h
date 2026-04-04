@@ -25,15 +25,22 @@ enum class VertexLayout : uint32_t
 };
 
 
- 
-
-inline uint32_t GetVertexStride(VertexLayout layout)
+enum class VertexType : uint32_t
 {
-    switch (layout)
+
+    None,     
+    Simple,    
+    Full,     
+    Count  
+}; 
+
+inline uint32_t GetVertexStride(VertexType type)
+{
+    switch (type)
     {
-        case VertexLayout::Simple: return sizeof(VertexSimple);
-        case VertexLayout::Full:   return sizeof(VertexFull);
-        default:                   return 0;
+        case VertexType::Simple: return sizeof(VertexSimple);
+        case VertexType::Full:   return sizeof(VertexFull);
+        default:                 return 0;
     }
 } 
 
@@ -45,7 +52,7 @@ struct VertexData
         std::vector<VertexFull>
     > Data;
 
-    VertexLayout Layout = VertexLayout::Simple;
+    VertexType VertexID = VertexType::Simple;
     
     size_t Size()   const { return std::visit([](auto& v) { return v.size(); }, Data); }
     size_t Stride() const { return std::visit([](auto& v) -> size_t { return sizeof(v[0]); }, Data); }
