@@ -7,6 +7,6 @@ struct MaterialData
     uint  SamplerID;
     float Roughness;
     float Metallic;
-    float _pad;
+    float AlphaCutoff;
     vec4  BaseColor;
 };

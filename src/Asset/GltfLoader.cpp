@@ -251,7 +251,11 @@ MaterialData BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type)
         gltfMat.pbrData.baseColorFactor[2],
         gltfMat.pbrData.baseColorFactor[3]
     };
-
+    LOG("Material '{}': alphaMode={} alphaCutoff={}", 
+        gltfMat.name, 
+        (int)gltfMat.alphaMode, 
+        gltfMat.alphaCutoff);   
+        
     switch (type)
     {
         case MaterialType::PBR:

@@ -1,5 +1,6 @@
 #pragma once
 #include "Common.h"
+#include "MaterialFlags.h"
 #include <glm/glm.hpp>
 
 struct MaterialPBR
@@ -11,7 +12,7 @@ struct MaterialPBR
     uint32_t SamplerID;
     float    Roughness;
     float    Metallic;
-    float    _pad;
+    float    AlphaCutoff;
     glm::vec4 BaseColor;   
 
 

@@ -178,7 +178,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/WuffsHelper.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Input/Input.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Input/Input.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialCommon.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialFlags.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialManager.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialPBR.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialTexture.h"

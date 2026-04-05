@@ -5,9 +5,11 @@
 #include "Log.h"
     
 struct DecodedImage {
-    uint8_t* Data   { nullptr };
-    int      Width  { 0 };
-    int      Height { 0 };
+    uint8_t* Data     { nullptr };
+    int      Width    { 0 };
+    int      Height   { 0 };
+    int      Channels { 4 };        // always 4 (RGBA) with current decoders
+    size_t   Size()  const { return Width * Height * Channels; }
 };
 
 inline bool IsPNG(const uint8_t* data, size_t size) {
