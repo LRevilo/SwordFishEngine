@@ -335,27 +335,41 @@ void Application::AppLoop() {
         static AssetHandle modelHandle {};
         static AssetHandle modelHandle2 {};
         static AssetHandle modelHandle3 {};
-        static AssetHandle modelHandle4 {};
+        static AssetHandle modelHandle4 {};     
+        static AssetHandle SponzaModel {};
         modelHandle  = SceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
         modelHandle2 = SceneCtx.Assets.Load("model2", "assets/examples/Avocado/glTF-Binary/Avocado.glb");
         modelHandle3 = SceneCtx.Assets.Load("model3", "assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
         //modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/Lantern/glTF-Binary/Lantern.glb");
-        modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");        
+        modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");  
         
+
+              
 
         static Entity testEntity {};
         static Entity testEntity2 {};
         static Entity testEntity3 {};
         static Entity testEntity4 {};
+        static Entity SponzaEntity {};
         static bool initialized = false;
         if (!initialized)
         {
             initialized = true;
-                                                         
+
+            std::shared_ptr<PendingAsset> pending;
+            auto SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
+            UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(1,0,0))) });
+            SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
+            SponzaEntity.Add<NameComponent>("SponzaEntity");
+            SponzaEntity.Add<TransformComponent>();
+            SponzaEntity.Add<ModelInstanceComponent>(SponzaModel);  
+
             testEntity  = { SceneCtx.Entities.create(), &SceneCtx };
             testEntity2 = { SceneCtx.Entities.create(), &SceneCtx };
             testEntity3 = { SceneCtx.Entities.create(), &SceneCtx };
             testEntity4 = { SceneCtx.Entities.create(), &SceneCtx };
+
+ 
 
             testEntity.Add<NameComponent>("Helmet");
             testEntity.Add<TransformComponent>();
@@ -372,6 +386,7 @@ void Application::AppLoop() {
             testEntity4.Add<NameComponent>("Lantern");
             testEntity4.Add<TransformComponent>();
             testEntity4.Add<ModelInstanceComponent>(modelHandle4);  
+
 
             //EntityViewer::RefreshEntityList    (EVModel);
             //EntityViewer::RefreshComponentList (EVModel);
@@ -464,7 +479,7 @@ void Application::AppLoop() {
             for (auto e : view)
             {   
                 Entity entity = { e, &SceneCtx}; 
-
+                if (entity == SponzaEntity) continue;
 
                 uint32_t id = (uint32_t)e;
                 float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
@@ -504,6 +519,7 @@ void Application::AppLoop() {
                     for (uint32_t i = start; i < end; i++)
                     {
                         auto     e   = entities[i];
+                        if (e == SponzaEntity.ID) continue;
                         uint32_t id  = (uint32_t)e;
 
                         float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;

@@ -7,43 +7,57 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
 {
     const Asset& asset = *handle;
     auto& instance     = entity.Scene->Entities.emplace<ModelInstanceComponent>(entity.ID);
-
     instance.Asset         = handle;
+
+    // One transform per hierarchy node
     instance.TransformSpan = entity.Scene->InstanceTransforms.AllocateSpan(asset.HierarchySpan.Count);
+
+    // One material instance per unique material in the asset
+    // Multiple primitives may reference the same material — they share one instance
     instance.MaterialSpan  = entity.Scene->InstanceMaterials.AllocateSpan(asset.MaterialSpan.Count);
-    //LOG("MaterialSpan allocated: Start={} Count={}", instance.MaterialSpan.Start, instance.MaterialSpan.Count);
-    // Fill transforms and materials
+
+    // Track which materials have already been initialized
+    // Prevents double-allocating byte spans when multiple primitives share a material
+    std::vector<bool> materialInitialized(asset.MaterialSpan.Count, false);
+
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         const HierarchyNode& node = entity.Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
         const TRSNode&       trs  = entity.Scene->AssetTransforms.Get(asset.TRSSpan.Start + i);
 
+        // Initialize transform from asset's default TRS
         entity.Scene->InstanceTransforms[instance.TransformSpan.Start + i] = trs.ToMatrix();
         Scene::MarkTransformDirty(*entity.Scene, instance.TransformSpan.Start + i);
-        
-        if (node.MaterialID != INVALID_ID)
+
+        // Iterate this node's primitives — each may have a different material
+        for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
         {
-            uint32_t localMaterialIndex = node.MaterialID - asset.MaterialSpan.Start;
+            const Primitive& prim = entity.Scene->AssetPrimitives.Get(node.PrimitiveSpan.Start + p);
+            if (prim.MaterialID == INVALID_ID) continue;
+
+            // Convert absolute material ID to local index within this asset's material span
+            uint32_t localMaterialIndex = prim.MaterialID - asset.MaterialSpan.Start;
             uint32_t instanceIndex      = instance.MaterialSpan.Start + localMaterialIndex;
-        
-            // get the asset material data
-            const MaterialData& assetMat = entity.Scene->AssetMaterials.Get(node.MaterialID);
-        
-            // allocate byte span in GPU buffer based on material type size
+
+            // Skip if this material has already been initialized
+            // Multiple primitives can share the same material
+            if (materialInitialized[localMaterialIndex]) continue;
+            materialInitialized[localMaterialIndex] = true;
+
+            // Get the asset's material data
+            const MaterialData& assetMat = entity.Scene->AssetMaterials.Get(prim.MaterialID);
+
+            // Allocate byte span in GPU material buffer based on material type size
             uint32_t size = std::visit([](auto& mat){ return (uint32_t)sizeof(mat); }, assetMat);
             PoolSpan<uint32_t> byteSpan = entity.Scene->MaterialInstanceAllocator.Allocate(size);
 
-            //LOG("Node {} materialID={} localMaterialIndex={} instanceIndex={} byteSpan={}", 
-            //i, node.MaterialID, localMaterialIndex, instanceIndex, byteSpan.Start);
-            // store both the data and the byte span
+            // Store both the material data and its GPU byte span
             MaterialInstance& matInstance = entity.Scene->InstanceMaterials[instanceIndex];
             matInstance.Data     = assetMat;
             matInstance.ByteSpan = byteSpan;
-            //LOG("Stored ByteSpan: instanceIndex={} ByteSpan.Start={}", instanceIndex, entity.Scene->InstanceMaterials[instanceIndex].ByteSpan.Start);
             Scene::MarkMaterialDirty(*entity.Scene, instanceIndex);
-        } 
+        }
     }
-
 
     return &instance;
 }

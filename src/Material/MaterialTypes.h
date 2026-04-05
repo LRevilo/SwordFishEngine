@@ -7,7 +7,16 @@
 #include "MaterialTexture.h"
 #include "MaterialUnlit.h"
 
+#include <concepts>
 
+
+// used to apply texture id 'offsets' when loading textures
+// Concept, so that not every material struct needs to define
+// a function if not needed.
+template<typename T>
+concept HasTextureIDs = requires(T t, uint32_t offset) {
+    t.OffsetTextureIDs(offset);
+};
 
 
 

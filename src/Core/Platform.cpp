@@ -10,7 +10,8 @@
 #undef CreateWindow
 #endif
 
-
+// windows fix because SDL relative mode doesnt hide the cursor if  
+// a mouse button is held down as we transition to this mode...
 void ReleaseMouseButtons(SDL_Window* window) {
 #ifdef _WIN32
 

@@ -21,7 +21,7 @@
 #include <glm/gtx/matrix_decompose.hpp>
 
 #include "GltfUtils.h"
-#include "ImageDecoder.h"
+
 
 
 #include <future>   
@@ -90,28 +90,24 @@ namespace GltfLoader
     }
 
 
-    Mesh LoadMesh(const fastgltf::Asset& asset, const fastgltf::Mesh& gltfMesh)
+    Mesh LoadPrimitive(const fastgltf::Asset& asset, const fastgltf::Primitive& primitive, const std::string& name)
     {
         Mesh result;
-        result.name     = gltfMesh.name;
-        auto& primitive = gltfMesh.primitives[0];
-    
+        result.name = name;
+
         GltfUtils::LoadIndices(asset, primitive, result.Indices);
-    
-        VertexType   vertType    = DetectVertexType(primitive);
-        size_t       vertCount = GltfUtils::GetVertexCount(asset, primitive);
-    
+
+        VertexType vertType  = DetectVertexType(primitive);
+        size_t     vertCount = GltfUtils::GetVertexCount(asset, primitive);
+
         if (vertType == VertexType::Full)
         {
             auto& verts = result.Vertices.Data.emplace<std::vector<VertexFull>>(vertCount);
             GltfUtils::LoadAttribute(asset, primitive, "POSITION",   verts, &VertexFull::position);
             GltfUtils::LoadAttribute(asset, primitive, "NORMAL",     verts, &VertexFull::normal);
             GltfUtils::LoadAttribute(asset, primitive, "TANGENT",    verts, &VertexFull::tangent);  
-
             GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexFull::uv0x, 0);
             GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexFull::uv0y, 1);  
-
-
             GltfUtils::LoadAttribute(asset, primitive, "TEXCOORD_1", verts, &VertexFull::uv1);
             GltfUtils::LoadAttribute(asset, primitive, "WEIGHTS_0",  verts, &VertexFull::weights);
             GltfUtils::LoadAttribute(asset, primitive, "JOINTS_0",   verts, &VertexFull::joints);
@@ -124,7 +120,6 @@ namespace GltfLoader
             GltfUtils::LoadAttribute(asset, primitive, "TANGENT",    verts,    &VertexTangents::tangent);
             GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexTangents::uv0x, 0);
             GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexTangents::uv0y, 1);
-
         }
         else
         {
@@ -134,9 +129,9 @@ namespace GltfLoader
             GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0x, 0);
             GltfUtils::LoadVecComponent(asset, primitive, "TEXCOORD_0", verts, &VertexSimple::uv0y, 1); 
         }
-    
+
         result.Vertices.VertexID = vertType;
-        
+
         std::string vertTypeString = "None";
         switch (vertType) {
             case VertexType::Full:     vertTypeString = "Full";     break;
@@ -145,9 +140,87 @@ namespace GltfLoader
         }
         LOG("[GltfLoader] Loaded '{}' - {} vertices, {} indices, type: {}",
             result.name, vertCount, result.Indices.size(), vertTypeString);
-    
+
         return result;
     }
+
+   
+void LoadGeometry(
+    const fastgltf::Asset& asset,
+    std::vector<Mesh>& outMeshes,
+    std::vector<Primitive>& outPrimitives,
+    std::vector<BoundingSphere>& outBoundingSpheres,
+    std::vector<std::vector<uint32_t>>& outMeshPrimitiveSlots,
+    const glm::mat3& correction)
+{
+    LOG("LoadGeometry start");
+
+    // One slot list per mesh — indexed by meshIdx
+    // Each inner vector contains the primitive slot indices for that mesh
+    // Only valid (non-empty) primitives get a slot
+    auto& meshSlots = outMeshPrimitiveSlots;
+    meshSlots.resize(asset.meshes.size());
+
+    // Running counter — increments only for valid primitives
+    // Used as a relative ID into outMeshes, outPrimitives, outBoundingSpheres
+    uint32_t slot = 0;
+
+    for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); meshIdx++)
+    {
+        auto& gltfMesh  = asset.meshes[meshIdx];
+        auto& primSlots = meshSlots[meshIdx];
+
+        // Reserve max possible — actual count may be less if primitives are skipped
+        primSlots.reserve(gltfMesh.primitives.size());
+
+        for (size_t primIdx = 0; primIdx < gltfMesh.primitives.size(); primIdx++)
+        {
+            auto& gltfPrim = gltfMesh.primitives[primIdx];
+    
+            // Load raw vertex/index data for this primitive into a cpu Mesh
+            // Name is mesh name + primitive index for debugging
+            Mesh cpuMesh = LoadPrimitive(asset, gltfPrim,
+                std::string(gltfMesh.name) + "_" + std::to_string(primIdx));
+
+            // Skip empty primitives — no slot assigned, no entry in output vectors
+            if (cpuMesh.Vertices.Size() == 0) {
+                LOG_ERROR("[GltfLoader] Empty primitive '{}' skipped", cpuMesh.name);
+            }
+            // Apply axis correction to vertex data before bounding sphere computation
+            // so the bounding sphere is also in the corrected space
+            if (correction != glm::mat3(1.0f))
+            {
+                std::visit([&](auto& verts) {
+                    for (auto& v : verts)
+                        ApplyAxisCorrection(v, correction);
+                }, cpuMesh.Vertices.Data);
+            }
+
+
+
+
+            // All IDs are RELATIVE at this point (0-based within this asset)
+            // They will be offset by span starts in the fixup phase
+            Primitive prim;
+            prim.GeometryID       = slot;       // relative index into outMeshes
+            prim.BoundingSphereID = slot;       // relative index into outBoundingSpheres
+            prim.VertexID         = cpuMesh.Vertices.VertexID; // vertex type, no offset needed.
+            prim.MaterialID       = gltfPrim.materialIndex.has_value()  // relative index into this models material span
+                                    ? static_cast<uint32_t>(gltfPrim.materialIndex.value()) 
+                                    : INVALID_ID;
+
+            // Record this slot so LoadHierarchy can link nodes to their primitives
+            primSlots.push_back(slot);
+            outPrimitives.push_back(prim);
+            outBoundingSpheres.push_back(ComputeBoundingSphere(cpuMesh));
+            outMeshes.push_back(std::move(cpuMesh));
+
+            slot++;
+        }
+    }
+
+    LOG("LoadGeometry end - {} primitives loaded", slot);
+}
 
 
    MaterialType DetectMaterialType(const fastgltf::Material& gltfMat)
@@ -170,116 +243,96 @@ namespace GltfLoader
         return MaterialType::Unlit;
     }
 
-    MaterialData BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type, const PendingAsset& pending)
+MaterialData BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type)
+{
+    glm::vec4 baseColor = {
+        gltfMat.pbrData.baseColorFactor[0],
+        gltfMat.pbrData.baseColorFactor[1],
+        gltfMat.pbrData.baseColorFactor[2],
+        gltfMat.pbrData.baseColorFactor[3]
+    };
+
+    switch (type)
     {
-        glm::vec4 baseColor = {
-            gltfMat.pbrData.baseColorFactor[0],
-            gltfMat.pbrData.baseColorFactor[1],
-            gltfMat.pbrData.baseColorFactor[2],
-            gltfMat.pbrData.baseColorFactor[3]
-        };
-
-        switch (type)
+        case MaterialType::PBR:
         {
-            case MaterialType::PBR:
-            {   
-               LOG("MaterialType: PBR");
-                MaterialPBR mat;
-                mat.BaseColor = baseColor;
-                mat.Roughness = gltfMat.pbrData.roughnessFactor;
-                mat.Metallic  = gltfMat.pbrData.metallicFactor;
-                if (gltfMat.pbrData.baseColorTexture.has_value())
-                    mat.AlbedoTextureID     = pending.Info.TextureSpan.Start + gltfMat.pbrData.baseColorTexture->textureIndex;
-                if (gltfMat.normalTexture.has_value())
-                    mat.NormalTextureID     = pending.Info.TextureSpan.Start + gltfMat.normalTexture->textureIndex;
-                if (gltfMat.pbrData.metallicRoughnessTexture.has_value())
-                    mat.RoughnessTextureID  = pending.Info.TextureSpan.Start + gltfMat.pbrData.metallicRoughnessTexture->textureIndex;
-                return mat;
-            }
-            case MaterialType::Texture:
-            {    
-                LOG("MaterialType: Texture");
-                MaterialTexture mat;
-                mat.BaseColor   = baseColor;
-                if (gltfMat.pbrData.baseColorTexture.has_value())
-                    mat.AlbedoTextureID = pending.Info.TextureSpan.Start + gltfMat.pbrData.baseColorTexture->textureIndex;
-                return mat;
-            }
-            default:
-            {  
-                LOG("MaterialType: Unlit");
-                MaterialUnlit mat;
-                mat.BaseColor = baseColor;
-                return mat;
-            }
+            LOG("MaterialType: PBR");
+            MaterialPBR mat;
+            mat.BaseColor = baseColor;
+            mat.Roughness = gltfMat.pbrData.roughnessFactor;
+            mat.Metallic  = gltfMat.pbrData.metallicFactor;
+            if (gltfMat.pbrData.baseColorTexture.has_value())
+                mat.AlbedoTextureID    = static_cast<uint32_t>(gltfMat.pbrData.baseColorTexture->textureIndex);
+            if (gltfMat.normalTexture.has_value())
+                mat.NormalTextureID    = static_cast<uint32_t>(gltfMat.normalTexture->textureIndex);
+            if (gltfMat.pbrData.metallicRoughnessTexture.has_value())
+                mat.RoughnessTextureID = static_cast<uint32_t>(gltfMat.pbrData.metallicRoughnessTexture->textureIndex);
+            return mat;
+        }
+        case MaterialType::Texture:
+        {
+            LOG("MaterialType: Texture");
+            MaterialTexture mat;
+            mat.BaseColor = baseColor;
+            if (gltfMat.pbrData.baseColorTexture.has_value())
+                mat.AlbedoTextureID = static_cast<uint32_t>(gltfMat.pbrData.baseColorTexture->textureIndex);
+            return mat;
+        }
+        default:
+        {
+            LOG("MaterialType: Unlit");
+            MaterialUnlit mat;
+            mat.BaseColor = baseColor;
+            return mat;
         }
     }
+}
 
 
 
 
-    //  Load geometry, upload to GPU, fill pending resources 
-    void LoadGeometry(
-        Renderer::UploadContext& uploadCtx, 
-        Renderer::DeviceContext& devCtx,
-        Renderer::RenderContext& renderCtx,
-        const fastgltf::Asset& asset, 
-        std::shared_ptr<PendingAsset>& pending,
-        std::vector<VertexType>& outVertexTypes)
-    {   
-        LOG("LoadGeometry start");
-        for (auto& gltfMesh : asset.meshes)
-        {
-            Mesh cpuMesh = LoadMesh(asset, gltfMesh);
-            if (cpuMesh.Vertices.Size() == 0) {
-                LOG_ERROR("[GltfLoader] Empty mesh '{}' skipped", cpuMesh.name);
-                continue;
-            }
-            outVertexTypes.push_back(cpuMesh.Vertices.VertexID); 
-            pending->Resources.BoundingSpheres.push_back(ComputeBoundingSphere(cpuMesh));
-            pending->Resources.Geometry.push_back(Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, cpuMesh));
-        }
-        LOG("LoadGeometry end");
+
+void LoadTextures(
+    const fastgltf::Asset& asset,
+    std::vector<DecodedImage>& outImages,
+    std::vector<VkFormat>& outFormats)
+{
+    LOG("LoadTextures start");
+
+    // Default all textures to sRGB — color data
+    // Linear data textures (normal, roughness, metallic, occlusion) will be overridden below
+    outFormats.assign(asset.textures.size(), VK_FORMAT_R8G8B8A8_SRGB);
+
+    // Scan materials to determine which textures are linear data (UNORM)
+    // These must NOT have gamma correction applied when sampled in the shader
+    for (auto& mat : asset.materials)
+    {
+        if (mat.pbrData.metallicRoughnessTexture.has_value())
+            outFormats[mat.pbrData.metallicRoughnessTexture->textureIndex] = VK_FORMAT_R8G8B8A8_UNORM;
+        if (mat.normalTexture.has_value())
+            outFormats[mat.normalTexture->textureIndex] = VK_FORMAT_R8G8B8A8_UNORM;
+        if (mat.occlusionTexture.has_value())
+            outFormats[mat.occlusionTexture->textureIndex] = VK_FORMAT_R8G8B8A8_UNORM;
     }
 
+    // Decode all textures in parallel
+    // Each texture is decoded into raw RGBA pixel data on the CPU
+    outImages.resize(asset.textures.size());
+    std::vector<std::future<void>> futures;
+    futures.reserve(asset.textures.size());
 
+    uint64_t tDecodeStart = Timer::GetGlobalTicksNS();
+    for (size_t i = 0; i < asset.textures.size(); i++)
+        futures.push_back(std::async(std::launch::async, [&, i]() {
+            Log::SetThreadName("Decode_" + std::to_string(i));
+            outImages[i] = DecodeImage(asset, i);
+        }));
 
-    void LoadTextures(
-        Renderer::UploadContext& uploadCtx, 
-        Renderer::DeviceContext& devCtx,
-        const fastgltf::Asset& asset, 
-        std::shared_ptr<PendingAsset>& pending)
-    {  
-        LOG("LoadTextures start");
-        auto asset_path = pending->Info.Path.string();  
+    for (auto& f : futures) f.get();
+    LOG("[Timing] DecodeTextures: {:.2f}ms", (Timer::GetGlobalTicksNS() - tDecodeStart) / 1e6);
 
-        std::vector<DecodedImage>        decoded(asset.textures.size());
-        std::vector<std::future<void>>   futures;  
-
-        uint64_t tDecodeStart = Timer::GetGlobalTicksNS();
-
-        for (size_t i = 0; i < asset.textures.size(); i++)
-            futures.push_back(std::async(std::launch::async, [&, i]() {
-                Log::SetThreadName("Decode_" + std::to_string(i));
-                decoded[i] = DecodeImage(asset, i);
-            }));
-
-        for (auto& f : futures) f.get();
-        LOG("[Timing] DecodeTextures {}: {:.2f}ms", asset_path ,(Timer::GetGlobalTicksNS() - tDecodeStart) / 1e6);
-
-        uint64_t tUploadStart = Timer::GetGlobalTicksNS();
-        for (auto& img : decoded)
-        {
-            if (!img.Data) continue;
-            pending->Resources.Textures.push_back(
-                Renderer::Upload::UploadTexture(uploadCtx, devCtx, img.Data, img.Width, img.Height, VK_FORMAT_R8G8B8A8_SRGB));
-            free(img.Data);
-        } 
-     
-        LOG("[Timing] UploadTextures {}: {:.2f}ms", asset_path ,(Timer::GetGlobalTicksNS() - tUploadStart) / 1e6);
-
-        LOG("LoadTextures end");
-    }
+    LOG("LoadTextures end — {} images decoded", outImages.size());
+}
 
 
 
@@ -287,7 +340,7 @@ namespace GltfLoader
     //  Load materials, remap texture IDs, fill pending resources 
     void LoadMaterials(
         const fastgltf::Asset& asset, 
-        std::shared_ptr<PendingAsset>& pending)
+        std::vector<MaterialData>& outMaterials)
     {   
         LOG("LoadMaterials start");
 
@@ -295,22 +348,24 @@ namespace GltfLoader
         {
             MaterialType    type    = DetectMaterialType(gltfMat); 
             //MaterialType type = MaterialType::PBR;
-            MaterialData materialData = BuildMaterial(gltfMat, type, *pending);
-            pending->Resources.Materials.push_back(materialData);
+            MaterialData materialData = BuildMaterial(gltfMat, type);
+            outMaterials.push_back(materialData);
         }
      
         LOG("LoadMaterials end");
     }
 
-    //  Load hierarchy, breadth first, remap all IDs 
     void LoadHierarchy(
-        const fastgltf::Asset& asset, 
-        std::shared_ptr<PendingAsset>& pending, 
-        const std::vector<VertexType>& meshVertexTypes, 
+        const fastgltf::Asset& asset,
+        std::vector<HierarchyNode>& outNodes,
+        std::vector<TRSNode>& outTRS,
+        std::vector<SkinJoint>& outSkinJoints,
+        const std::vector<std::vector<uint32_t>>& meshPrimitiveSlots,
         std::unordered_map<uint32_t, uint32_t>& outGltfToLocal)
-    {   
-        LOG("LoadHierarchy start"); 
+    {
+        LOG("LoadHierarchy start");
         LOG("Total gltf nodes: {}", asset.nodes.size());
+
         // Build bone set - any node referenced by a skin joint list is a bone
         std::unordered_set<uint32_t> boneSet;
         for (auto& skin : asset.skins)
@@ -331,10 +386,9 @@ namespace GltfLoader
         std::queue<std::pair<uint32_t, uint32_t>> queue;
         for (uint32_t i = 0; i < asset.nodes.size(); i++)
             if (!hasParent.contains(i))
-                queue.push({ i, INVALID_ID }); 
+                queue.push({ i, INVALID_ID });
 
-        LOG("Root nodes found: {}", queue.size()); 
-
+        LOG("Root nodes found: {}", queue.size());
 
         uint32_t nextLocalIndex = 0;
 
@@ -350,7 +404,7 @@ namespace GltfLoader
             // We need this because skin joints reference gltf node indices, not our indices
             gltfToLocal[gltfIndex] = myLocal;
 
-            // TRSNode 
+            // TRSNode
             // Fallback incase gltf options aren't passed in to always return trs
             TRSNode trs;
             std::visit([&](auto& transform)
@@ -370,54 +424,53 @@ namespace GltfLoader
                     glm::vec4 perspective;
                     glm::decompose(matrix, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
                 }
-            }, gltfNode.transform);     
+            }, gltfNode.transform);
 
+            outTRS.push_back(trs);
 
-
-            pending->Resources.TRSNodes.push_back(trs);
-
-            // HierarchyNode 
+            // HierarchyNode
+            // All indices are RELATIVE (0-based within this asset)
+            // They will be offset by span starts in the fixup phase
             HierarchyNode node;
-
-            // Remap local indices to manager indices using span starts
-            node.Index       = pending->Info.HierarchySpan.Start + myLocal;
+            node.Index       = myLocal;           // relative — index into outNodes
             node.ParentIndex = parentLocalIndex == INVALID_ID
-                             ? INVALID_ID
-                             : pending->Info.HierarchySpan.Start + parentLocalIndex;
+                            ? INVALID_ID
+                            : parentLocalIndex;  // relative — index into outNodes
             node.Name        = gltfNode.name;
             node.IsBone      = boneSet.contains(gltfIndex);
-
-            // Remap geometry index
-            if (gltfNode.meshIndex.has_value()) {  
-                uint32_t meshIdx      = gltfNode.meshIndex.value();
-                node.GeometryID       = pending->Info.GeometrySpan.Start + meshIdx;
-                node.BoundingSphereID = pending->Info.BoundingSphereSpan.Start + meshIdx;
-                node.VertexID         = meshVertexTypes[meshIdx];
-            }
 
             if (gltfNode.skinIndex.has_value())
                 node.SkinIndex = gltfNode.skinIndex.value();
 
-            // Remap material index from first primitive
             if (gltfNode.meshIndex.has_value())
             {
-                auto& gltfMesh = asset.meshes[gltfNode.meshIndex.value()];
-                if (!gltfMesh.primitives.empty() && gltfMesh.primitives[0].materialIndex.has_value())
-                    node.MaterialID = pending->Info.MaterialSpan.Start + gltfMesh.primitives[0].materialIndex.value();
+                uint32_t meshIdx   = gltfNode.meshIndex.value();
+                auto&    primSlots = meshPrimitiveSlots[meshIdx];
+
+                if (!primSlots.empty())
+                {
+                    // PrimitiveSpan is RELATIVE
+                    // Start = first slot index into outPrimitives (relative)
+                    // Count = number of valid primitives for this mesh
+                    // MaterialID was already filled in LoadGeometry
+                    node.PrimitiveSpan = { primSlots[0], static_cast<uint32_t>(primSlots.size()) };
+                }
             }
 
             // Children will occupy the next N slots after all currently queued nodes
+            // childrenLocalStart is RELATIVE — index into outNodes
             uint32_t childCount = static_cast<uint32_t>(gltfNode.children.size());
             if (childCount > 0)
             {
                 uint32_t childrenLocalStart = nextLocalIndex + static_cast<uint32_t>(queue.size());
-                node.Children = { pending->Info.HierarchySpan.Start + childrenLocalStart, childCount };
+                node.Children = { childrenLocalStart, childCount }; // relative
                 for (uint32_t childIdx : gltfNode.children)
                     queue.push({ childIdx, myLocal });
             }
 
-            pending->Resources.HierarchyNodes.push_back(node);
+            outNodes.push_back(node);
         }
+
         LOG("Total nodes processed: {}", nextLocalIndex);
 
         // Fill skin joints in skin joint list order.
@@ -425,6 +478,8 @@ namespace GltfLoader
         // the bone indices stored in vertex data (JOINTS_0). So InstanceBones[i] must
         // contain the transform of the joint at skin.joints[i].
         // We remap gltf node indices to our hierarchy indices using gltfToLocal.
+        // LocalIndex is RELATIVE to the instance's TransformSpan.Start
+        // DO NOT offset by HierarchySpan.Start — each instance adds its own base offset at runtime 
         for (uint32_t skinIdx = 0; skinIdx < asset.skins.size(); skinIdx++)
         {
             auto& skin = asset.skins[skinIdx];
@@ -436,9 +491,9 @@ namespace GltfLoader
                     {
                         SkinJoint sj;
                         sj.SkinIndex  = skinIdx;
-                        sj.LocalIndex = gltfToLocal[skin.joints[i]];
+                        sj.LocalIndex = gltfToLocal[skin.joints[i]]; // relative
                         memcpy(&sj.InverseBindMatrix, &mat, sizeof(glm::mat4));
-                        pending->Resources.SkinJoints.push_back(sj);
+                        outSkinJoints.push_back(sj);
                     });
             }
             else
@@ -447,185 +502,251 @@ namespace GltfLoader
                 {
                     SkinJoint sj;
                     sj.SkinIndex         = skinIdx;
-                    sj.LocalIndex        = gltfToLocal[skin.joints[i]];
+                    sj.LocalIndex        = gltfToLocal[skin.joints[i]]; // relative
                     sj.InverseBindMatrix = glm::mat4(1.0f);
-                    pending->Resources.SkinJoints.push_back(sj);
+                    outSkinJoints.push_back(sj);
                 }
             }
         }
+
         // output the local node map
         outGltfToLocal = gltfToLocal;
-        LOG("LoadHierarchy end"); 
+        LOG("LoadHierarchy end");
     }
 
-    void LoadSkins(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
-                   const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending,
-                   const std::unordered_map<uint32_t, uint32_t>& gltfToLocal)
-    {   
+    void LoadSkins(
+        const fastgltf::Asset& asset,
+        std::vector<std::vector<uint32_t>>& outSkinJointOffsets,
+        const std::unordered_map<uint32_t, uint32_t>& gltfToLocal)
+    {
         LOG("LoadSkins start");
+        outSkinJointOffsets.reserve(asset.skins.size());
         for (auto& skin : asset.skins)
         {
-            if (skin.joints.empty())
-            {
-                pending->Resources.Skins.push_back({});
-                continue;
-            }
-    
-            // Build local joint offsets in skin joint list order
             std::vector<uint32_t> jointOffsets;
             jointOffsets.reserve(skin.joints.size());
             for (auto joint : skin.joints)
-                jointOffsets.push_back(gltfToLocal.at(joint));
-    
-            pending->Resources.Skins.push_back(
-                Renderer::Upload::UploadSkin(uploadCtx, devCtx, jointOffsets));
+                jointOffsets.push_back(gltfToLocal.at(joint)); // relative
+            outSkinJointOffsets.push_back(std::move(jointOffsets));
         }
         LOG("LoadSkins end");
     }
 
 
     void ProcessLoad(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
-                     Renderer::RenderContext& renderCtx, SceneContext& sceneCtx,
-                     AssetCommands::Load& cmd)
+                    Renderer::RenderContext& renderCtx, SceneContext& sceneCtx,
+                    AssetCommands::Load& cmd)
     {
         auto& pending = cmd.Pending;
 
-        // Parse the file 
+        // ---- Parse ----
         uint64_t tParseStart = Timer::GetGlobalTicksNS();
         auto asset = ParseGltf(pending->Info.Path);
-        uint64_t tParseEnd = Timer::GetGlobalTicksNS();
-
-
         if (!asset) {
             LOG_ERROR("[Upload] Failed to parse asset: {}", pending->Info.Path.string());
             return;
         }
+        uint64_t tParseEnd = Timer::GetGlobalTicksNS();
 
-        uint32_t meshCount         = static_cast<uint32_t>(asset->meshes.size());
-        uint32_t textureCount      = static_cast<uint32_t>(asset->textures.size());
-        uint32_t materialCount     = static_cast<uint32_t>(asset->materials.size());
-        uint32_t nodeCount         = static_cast<uint32_t>(asset->nodes.size());
-        uint32_t skinsCount        = static_cast<uint32_t>(asset->skins.size()); 
-        uint32_t jointCount        = 0;
+        uint32_t meshCount     = static_cast<uint32_t>(asset->meshes.size());
+        uint32_t textureCount  = static_cast<uint32_t>(asset->textures.size());
+        uint32_t materialCount = static_cast<uint32_t>(asset->materials.size());
+        uint32_t nodeCount     = static_cast<uint32_t>(asset->nodes.size());
+        uint32_t skinsCount    = static_cast<uint32_t>(asset->skins.size());
+        uint32_t jointCount    = 0;
+        for (auto& skin : asset->skins)
+            jointCount += static_cast<uint32_t>(skin.joints.size());
 
-        LOG("meshCount: {}, textureCount: {}, materialCount: {}, nodeCount: {}, skinsCount: {}", 
+        LOG("meshCount: {}, textureCount: {}, materialCount: {}, nodeCount: {}, skinsCount: {}",
             meshCount, textureCount, materialCount, nodeCount, skinsCount);
-        // Acquire spans, set type, load resources
+
+        // ---- Phase 1: CPU Loading ----
+        // All IDs stored are RELATIVE (0-based within this asset)
+        // No GPU uploads, no manager interaction here
+
+        // meshPrimitiveSlots[meshIdx][primIdx] = index into resources.Primitives
+        // Used by LoadHierarchy to link nodes to their primitives
+        std::vector<std::vector<uint32_t>> meshPrimitiveSlots;
+
+        // Raw vertex/index data per primitive — uploaded to GPU in phase 2
+        std::vector<Mesh> cpuMeshes;
+
+        // Fills:
+        //   cpuMeshes                       — raw vertex/index data, one per primitive
+        //   resources.Primitives            — relative IDs, MaterialID = INVALID_ID for now
+        //   resources.BoundingSpheres       — one per primitive
+        //   meshPrimitiveSlots              — (meshIdx, primIdx) -> primitive slot index
+        if (meshCount > 0)
+            LoadGeometry(*asset, cpuMeshes, pending->Resources.Primitives,
+                        pending->Resources.BoundingSpheres, meshPrimitiveSlots, cmd.AxisCorrection);
+
+        // Decoded pixel data — uploaded to GPU in phase 2
+        // textureFormats stores whether each texture is sRGB or UNORM
+        std::vector<DecodedImage> cpuImages;
+        std::vector<VkFormat>     textureFormats;
+        if (textureCount > 0)
+            LoadTextures(*asset, cpuImages, textureFormats);
+
+        // Fills resources.Materials with relative material data
+        // MaterialID on Primitive references index into this vector (relative)
+        if (materialCount > 0)
+            LoadMaterials(*asset, pending->Resources.Materials);
+
+        // Fills:
+        //   resources.HierarchyNodes  — all indices relative, PrimitiveSpan relative
+        //                               also fills prim.MaterialID (relative to resources.Materials)
+        //   resources.TRSNodes        — one per node, same order as HierarchyNodes
+        //   resources.SkinJoints      — joint.LocalIndex relative to HierarchyNodes
+        std::unordered_map<uint32_t, uint32_t> gltfToLocal;
+        if (nodeCount > 0)
+            LoadHierarchy(*asset, 
+            pending->Resources.HierarchyNodes, 
+            pending->Resources.TRSNodes,
+            pending->Resources.SkinJoints, 
+            meshPrimitiveSlots, 
+            gltfToLocal); 
+
+
+        std::vector<std::vector<uint32_t>> cpuSkinJointOffsets;
+        // Fills resources.Skins with cpu side skin joint index data
+        if (skinsCount > 0)
+            LoadSkins(*asset, cpuSkinJointOffsets, gltfToLocal);
+
+        // ---- Phase 2: GPU Upload ----
+        // Upload CPU data to GPU now so we know exact counts
+        // Any invalid/skipped resources won't be pushed, so vector sizes reflect reality
+
+        // Upload each primitive's mesh to the geometry vertex/index buffer
+        // Stores byte offsets into the big bindless geometry buffer
+        for (auto& mesh : cpuMeshes)
+            pending->Resources.Geometry.push_back(
+                Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, mesh));
+
+        // Upload each texture with correct format
+        // sRGB for color textures (albedo, emissive)
+        // UNORM for data textures (normal, roughness, metallic, occlusion)
+        for (size_t i = 0; i < cpuImages.size(); i++)
+        {
+            auto& img = cpuImages[i];
+            if (!img.Data) continue;
+            pending->Resources.Textures.push_back(
+                Renderer::Upload::UploadTexture(uploadCtx, devCtx, img.Data, img.Width, img.Height, textureFormats[i]));
+            free(img.Data);
+        }   
+
+                // Upload skins — joint offsets stay relative
+        for (auto& jointOffsets : cpuSkinJointOffsets)
+            pending->Resources.Skins.push_back(
+                Renderer::Upload::UploadSkin(uploadCtx, devCtx, jointOffsets));
+        // ---- Phase 3: Acquire spans based on ACTUAL uploaded counts ----
+        // Spans now reflect exactly what was uploaded, including any skipped resources
+
         int32_t pendingCount = 0;
 
-        // timer
-        uint64_t tGeometry    = 0;
-        uint64_t tTextures    = 0;
-        uint64_t tMaterials   = 0;
-        uint64_t tHierarchy   = 0;
-        uint64_t tSkins       = 0;
-        uint64_t t            = 0;   
-
-        std::vector<VertexType> meshVertexTypes;
-
-
-        if (meshCount > 0)
+        if (!pending->Resources.Geometry.empty())
         {
-            pending->Info.GeometrySpan = renderCtx.Geometry.AcquireSpan(meshCount);
-            pending->Info.Type        |= AssetType::Geometry;
-            ++pendingCount;  
-
-            pending->Info.BoundingSphereSpan = sceneCtx.AssetBoundingSpheres.AcquireSpan(meshCount);  
-            ++pendingCount; 
-
-
-            t = Timer::GetGlobalTicksNS();
-            LoadGeometry(uploadCtx, devCtx, renderCtx, *asset, pending, meshVertexTypes);
-            tGeometry = Timer::GetGlobalTicksNS() - t;
+            // Geometry span covers all uploaded primitives
+            pending->Info.GeometrySpan       = renderCtx.Geometry.AcquireSpan(pending->Resources.Geometry.size());
+            // Primitive span covers all primitives (including those with INVALID geometry)
+            pending->Info.PrimitiveSpan      = sceneCtx.AssetPrimitives.AcquireSpan(pending->Resources.Primitives.size());
+            // Bounding sphere span matches primitive count
+            pending->Info.BoundingSphereSpan = sceneCtx.AssetBoundingSpheres.AcquireSpan(pending->Resources.BoundingSpheres.size());
+            pending->Info.Type              |= AssetType::Geometry;
+            pendingCount += 3;
         }
 
-        if (textureCount > 0)
+        if (!pending->Resources.Textures.empty())
         {
-            pending->Info.TextureSpan = renderCtx.Textures.AcquireSpan(textureCount);
+            pending->Info.TextureSpan = renderCtx.Textures.AcquireSpan(pending->Resources.Textures.size());
             pending->Info.Type       |= AssetType::Texture;
-            ++pendingCount; 
-
-            t = Timer::GetGlobalTicksNS();
-            LoadTextures(uploadCtx, devCtx, *asset, pending);
-            tTextures = Timer::GetGlobalTicksNS() - t;
+            ++pendingCount;
         }
 
-        if (materialCount > 0)
+        if (!pending->Resources.Materials.empty())
         {
-            pending->Info.MaterialSpan = sceneCtx.AssetMaterials.AcquireSpan(materialCount);
+            pending->Info.MaterialSpan = sceneCtx.AssetMaterials.AcquireSpan(pending->Resources.Materials.size());
             pending->Info.Type        |= AssetType::Material;
-            ++pendingCount;  
-
-            t = Timer::GetGlobalTicksNS();
-            LoadMaterials(*asset, pending); 
-            tMaterials = Timer::GetGlobalTicksNS() - t;
+            ++pendingCount;
         }
-        if (nodeCount > 0)
+
+        if (!pending->Resources.HierarchyNodes.empty())
         {
-            pending->Info.HierarchySpan = sceneCtx.AssetHierarchy.AcquireSpan(nodeCount);
-            ++pendingCount;
+            pending->Info.HierarchySpan = sceneCtx.AssetHierarchy.AcquireSpan(pending->Resources.HierarchyNodes.size());
+            pending->Info.TRSSpan       = sceneCtx.AssetTransforms.AcquireSpan(pending->Resources.TRSNodes.size());
+            pendingCount += 2;
 
-            pending->Info.TRSSpan = sceneCtx.AssetTransforms.AcquireSpan(nodeCount);
-            ++pendingCount;
-
-            if (skinsCount > 0) {
-                pending->Info.Type        |= AssetType::Skeleton;
-
-                for (auto& skin : asset->skins) {
-                    jointCount += static_cast<uint32_t>(skin.joints.size());
-                }
- 
-                if (jointCount > 0) {
-                    pending->Info.SkinJointSpan = sceneCtx.AssetSkinJoints.AcquireSpan(jointCount);
-                    ++pendingCount;
-                }
-
-
-                pending->Info.SkinSpan = renderCtx.Skins.AcquireSpan(skinsCount);
+            if (!pending->Resources.SkinJoints.empty())
+            {
+                pending->Info.SkinJointSpan = sceneCtx.AssetSkinJoints.AcquireSpan(pending->Resources.SkinJoints.size());
+                pending->Info.Type         |= AssetType::Skeleton;
                 ++pendingCount;
             }
-            std::unordered_map<uint32_t, uint32_t> gltfToLocal; 
 
-            t = Timer::GetGlobalTicksNS();
-            LoadHierarchy(*asset, pending, meshVertexTypes, gltfToLocal);
-            tHierarchy = Timer::GetGlobalTicksNS() - t;  
-
-
-            if (skinsCount > 0) {
-                t = Timer::GetGlobalTicksNS();
-                LoadSkins(uploadCtx, devCtx, *asset, pending, gltfToLocal);
-                tSkins = Timer::GetGlobalTicksNS() - t;
+            if (!pending->Resources.Skins.empty())
+            {
+                pending->Info.SkinSpan = renderCtx.Skins.AcquireSpan(pending->Resources.Skins.size());
+                ++pendingCount;
             }
         }
-        uint64_t tTotal = Timer::GetGlobalTicksNS() - tParseStart;
-        // LOG("[Load Times] \n '{}' : \n Parse: {:.2f}ms \n Geometry: {:.2f}ms \n Textures: {:.2f}ms \n Materials: {:.2f}ms \n Hierarchy: {:.2f}ms \n Skins: {:.2f}ms \n Total: {:.2f}ms",
-        //     pending->Info.Path.string(),
-        //     (tParseEnd - tParseStart) / 1e6,
-        //     tGeometry  / 1e6,
-        //     tTextures  / 1e6,
-        //     tMaterials / 1e6,
-        //     tHierarchy / 1e6,
-        //     tSkins     / 1e6,
-        //     tTotal     / 1e6);
 
+        // ---- Phase 4: Fix up relative IDs to absolute ----
+        // Add span starts to convert all relative IDs to absolute manager indices
+
+        // Fix hierarchy nodes
+        // node.Index, ParentIndex, Children.Start all reference HierarchyNodes (relative -> absolute)
+        // node.PrimitiveSpan.Start references Primitives (relative -> absolute)
+        for (auto& node : pending->Resources.HierarchyNodes)
+        {
+            if (node.Index               != INVALID_ID) node.Index               += pending->Info.HierarchySpan.Start;
+            if (node.ParentIndex         != INVALID_ID) node.ParentIndex         += pending->Info.HierarchySpan.Start;
+            if (node.Children.Count       > 0)          node.Children.Start      += pending->Info.HierarchySpan.Start;
+            if (node.PrimitiveSpan.Count  > 0)          node.PrimitiveSpan.Start += pending->Info.PrimitiveSpan.Start;
+        }
+
+        // Fix primitives
+        // GeometryID references Geometry (relative -> absolute)
+        // MaterialID references Materials (relative -> absolute)
+        // BoundingSphereID references BoundingSpheres (relative -> absolute)
+        for (auto& prim : pending->Resources.Primitives)
+        {
+            if (prim.GeometryID       != INVALID_ID) prim.GeometryID       += pending->Info.GeometrySpan.Start;
+            if (prim.MaterialID       != INVALID_ID) prim.MaterialID       += pending->Info.MaterialSpan.Start;
+            if (prim.BoundingSphereID != INVALID_ID) prim.BoundingSphereID += pending->Info.BoundingSphereSpan.Start;
+        }    
+
+        // applies offset to local texture ids (relative -> absolute)
+        uint32_t textureOffset = pending->Info.TextureSpan.Start;
+        for (auto& matData : pending->Resources.Materials)
+            std::visit([textureOffset](auto& mat) {
+                if constexpr (HasTextureIDs<decltype(mat)>)
+                    mat.OffsetTextureIDs(textureOffset);
+            }, matData);
+
+        // ---- Phase 5: Dispatch to managers ----
+        // Use resource vector sizes as ground truth for what was actually loaded
 
         pending->PendingCount.store(pendingCount, std::memory_order_relaxed);
         LOG("Asset '{}' pendingCount set to {}", pending->Info.Name, pendingCount);
 
-
-        // Dispatch to managers
-        if (meshCount     > 0) {
+        if (!pending->Resources.Geometry.empty())
+        {
             renderCtx.Geometry.AddCommand(GeometryCommands::Ready{ pending });
+            sceneCtx.AssetPrimitives.AddCommand(PrimitiveCommands::Ready{ pending });
             sceneCtx.AssetBoundingSpheres.AddCommand(BoundingSphereCommands::Ready{ pending });
         }
-        if (textureCount  > 0) renderCtx.Textures.AddCommand(TextureCommands::Ready{ pending});
-        if (materialCount > 0) sceneCtx.AssetMaterials.AddCommand(MaterialCommands::Ready{ pending });
-        if (nodeCount     > 0) {
+        if (!pending->Resources.Textures.empty())
+            renderCtx.Textures.AddCommand(TextureCommands::Ready{ pending });
+        if (!pending->Resources.Materials.empty())
+            sceneCtx.AssetMaterials.AddCommand(MaterialCommands::Ready{ pending });
+        if (!pending->Resources.HierarchyNodes.empty())
+        {
             sceneCtx.AssetHierarchy.AddCommand(HierarchyCommands::Ready{ pending });
             sceneCtx.AssetTransforms.AddCommand(TRSCommands::Ready{ pending });
 
-             if (skinsCount > 0 && jointCount > 0) {sceneCtx.AssetSkinJoints.AddCommand(SkinJointCommands::Ready{ pending });}
-             if (skinsCount > 0 ) {renderCtx.Skins.AddCommand(SkinCommands::Ready{ pending });}
+            if (!pending->Resources.SkinJoints.empty())
+                sceneCtx.AssetSkinJoints.AddCommand(SkinJointCommands::Ready{ pending });
+            if (!pending->Resources.Skins.empty())
+                renderCtx.Skins.AddCommand(SkinCommands::Ready{ pending });
         }
     }
 

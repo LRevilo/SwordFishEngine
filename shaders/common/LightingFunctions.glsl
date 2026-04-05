@@ -48,7 +48,7 @@ vec4 CalculatePBRLighting(vec3 normal, vec3 worldPos, vec4 albedo, float roughne
     vec3  kD       = (vec3(1.0) - F) * (1.0 - metallic);
     float NdotL    = max(dot(N, L), 0.0);
     vec3  Lo       = (kD * albedo.rgb / PI + specular) * lightColor * NdotL;
-    vec3  ambient  = vec3(0.03) * albedo.rgb;
+    vec3  ambient  = vec3(0.06) * albedo.rgb;
 
     return vec4(ambient + Lo, albedo.a);
 }

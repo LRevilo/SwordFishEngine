@@ -11,7 +11,8 @@
 #include "MaterialManager.h"
 #include "TRSManager.h"
 #include "SkinJointManager.h"
-#include "PendingComponent.h"
+#include "PendingComponent.h"  
+#include "PrimitiveManager.h"
 #include "PoolAllocator.h"
 #include <entt.hpp>
 
@@ -159,11 +160,12 @@ struct SceneData {
 }; 
 
 struct SceneContext {   
-    AssetManager        Assets;
-    HierarchyManager    AssetHierarchy;
-    TRSManager          AssetTransforms;
-    SkinJointManager    AssetSkinJoints;
-    MaterialManager     AssetMaterials; 
+    AssetManager          Assets;
+    HierarchyManager      AssetHierarchy;
+    PrimitiveManager      AssetPrimitives;
+    TRSManager            AssetTransforms;
+    SkinJointManager      AssetSkinJoints;
+    MaterialManager       AssetMaterials; 
     BoundingSphereManager AssetBoundingSpheres; 
 
     entt::registry              Entities;  
@@ -187,7 +189,8 @@ struct SceneContext {
 
 namespace Scene
 {
-       void InitContext(SceneContext& sceneCtx, Renderer::UploadContext& upCtx);
+       void InitContext(SceneContext& sceneCtx, Renderer::UploadContext& upCtx); 
+
 
        void BuildSceneObjects(SceneContext& scene, SceneData& sceneData);
 

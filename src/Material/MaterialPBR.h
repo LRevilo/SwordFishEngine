@@ -1,6 +1,6 @@
 #pragma once
+#include "Common.h"
 #include <glm/glm.hpp>
-#include <cstdint>  
 
 struct MaterialPBR
 {
@@ -12,5 +12,15 @@ struct MaterialPBR
     float    Roughness;
     float    Metallic;
     float    _pad;
-    glm::vec4 BaseColor;
+    glm::vec4 BaseColor;   
+
+
+
+    void OffsetTextureIDs(uint32_t offset)
+    {
+        OffsetID(AlbedoTextureID,    offset);
+        OffsetID(NormalTextureID,    offset);
+        OffsetID(RoughnessTextureID, offset);
+    }
+
 };

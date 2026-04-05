@@ -10,14 +10,14 @@ struct DecodedImage {
     int      Height { 0 };
 };
 
-bool IsPNG(const uint8_t* data, size_t size) {
+inline bool IsPNG(const uint8_t* data, size_t size) {
     return size >= 4 &&
            data[0] == 0x89 &&
            data[1] == 0x50 && // 'P'
            data[2] == 0x4E && // 'N'
            data[3] == 0x47;   // 'G'
 }
-bool IsJPEG(const uint8_t* data, size_t size) {
+inline bool IsJPEG(const uint8_t* data, size_t size) {
     return size >= 3 &&
            data[0] == 0xFF &&
            data[1] == 0xD8 &&
@@ -26,7 +26,7 @@ bool IsJPEG(const uint8_t* data, size_t size) {
    
    
    
-DecodedImage WuffsDecodeImage(const uint8_t* data, size_t size) {
+inline DecodedImage WuffsDecodeImage(const uint8_t* data, size_t size) {
     WuffsDecodeResult wuffsResult = WuffsDecode(data, size);
     DecodedImage result;
     result.Data   = wuffsResult.Data;
@@ -34,7 +34,7 @@ DecodedImage WuffsDecodeImage(const uint8_t* data, size_t size) {
     result.Height = wuffsResult.Height;
     return result;
 }
-DecodedImage JpegDecodeImage(const uint8_t* data, size_t size) {
+inline DecodedImage JpegDecodeImage(const uint8_t* data, size_t size) {
     DecodedImage result;
        
     jpeg_decompress_struct cinfo;
@@ -70,7 +70,7 @@ DecodedImage JpegDecodeImage(const uint8_t* data, size_t size) {
     return result;
 }
 
-DecodedImage DecodeImage(const fastgltf::Asset& asset, size_t textureIndex) {
+inline DecodedImage DecodeImage(const fastgltf::Asset& asset, size_t textureIndex) {
     DecodedImage result;
     if (!asset.textures[textureIndex].imageIndex.has_value()) return result;   
     

@@ -14,7 +14,11 @@ public:
     std::function<void(std::shared_ptr<PendingAsset>)> OnLoad;
     std::function<void(std::shared_ptr<PendingAsset>)> OnFree;
 
-    AssetHandle  Load(const std::string& name, const std::filesystem::path& path);
+    AssetHandle  Load(
+        const std::string& name, 
+        const std::filesystem::path& path, 
+        std::shared_ptr<PendingAsset>* outPending = nullptr);   
+        
     AssetHandle  Get(const std::string& name);
     void         Free(size_t index);
     const Asset& GetAsset(size_t index) const;

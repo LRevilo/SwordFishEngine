@@ -14,7 +14,10 @@ size_t AssetManager::AllocSlot()
     return m_Assets.size() - 1;
 }
 
-AssetHandle AssetManager::Load(const std::string& name, const std::filesystem::path& path)
+AssetHandle AssetManager::Load(
+    const std::string& name, 
+    const std::filesystem::path& path,
+    std::shared_ptr<PendingAsset>* outPending)
 {
     // Return existing handle if already loaded or in flight
     auto it = m_NameToIndex.find(name);
@@ -37,7 +40,10 @@ AssetHandle AssetManager::Load(const std::string& name, const std::filesystem::p
     pending->PendingCount = UINT32_MAX;
     m_Pending.push_back(pending);
  
-    if (OnLoad) OnLoad(pending);
+    if (outPending)
+        *outPending = pending; // caller handles the command
+    else if (OnLoad)
+        OnLoad(pending);      // fallback to bound function
  
     return AssetHandle { this, index, asset.Generation };
 }      
@@ -102,6 +108,7 @@ void AssetManager::Tick()
         asset.TRSSpan            = pending.Info.TRSSpan;
         asset.SkinJointSpan      = pending.Info.SkinJointSpan;
         asset.BoundingSphereSpan = pending.Info.BoundingSphereSpan;
+        asset.PrimitiveSpan      = pending.Info.PrimitiveSpan;
 
         // Set type last — Ready bit is the visibility gate
         asset.Type = pending.Info.Type | AssetType::Ready;

@@ -25,72 +25,77 @@ namespace Scene
     }  
 
 
+
+
+
+
+
+
+
+
     void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     {   
-        auto frustum = BuildFrustum(sceneData.ProjectionMatrix*sceneData.ViewMatrix);
-        
- 
-        auto entityView  = scene.Entities.view<ModelInstanceComponent,TransformComponent>();
-        for (auto entityID : entityView )
-        {
-            auto& model        = entityView .get<ModelInstanceComponent>(entityID);
-            auto& transformComp = entityView.get<TransformComponent>(entityID);
-            const Asset& asset = *model.Asset;
-            if (!model.Asset) continue;  
+        auto frustum = BuildFrustum(sceneData.ProjectionMatrix * sceneData.ViewMatrix);
 
+        // FOR EACH ENTITY WITH A MODEL INSTANCE COMPONENT
+        auto entityView = scene.Entities.view<ModelInstanceComponent, TransformComponent>();
+        for (auto entityID : entityView)
+        {
+            auto& model = entityView.get<ModelInstanceComponent>(entityID);
+            if (!model.Asset) continue;
+            const Asset& asset = *model.Asset;
+            // FOR EACH NODE OF THE ASSET
             for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
             {
                 const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-                if (node.GeometryID == INVALID_ID) continue;
-                //if (node.MaterialID == INVALID_ID) continue;
-                if (node.BoundingSphereID != INVALID_ID)
-                {    
-                    const BoundingSphere& sphere       = scene.AssetBoundingSpheres.Get(node.BoundingSphereID);
-                    const glm::mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i];
-                    
-                    float maxScaleSq = glm::max(
-                        glm::dot(glm::vec3(instanceTransform[0]), glm::vec3(instanceTransform[0])),
-                        glm::max(
-                            glm::dot(glm::vec3(instanceTransform[1]), glm::vec3(instanceTransform[1])),
-                            glm::dot(glm::vec3(instanceTransform[2]), glm::vec3(instanceTransform[2]))
-                        )
-                    );
-                    
-                    glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
-                    float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
-                    
-                    if (!SphereInFrustum(frustum, worldCenter, radiusSq))
-                        continue;
+                if (node.PrimitiveSpan.Count == 0) continue;
+                const glm::mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i]; 
+                
+                // FOR EACH 'MESH' PRIMITIVE OF THE NODE
+                for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
+                {
+                    const Primitive& prim = scene.AssetPrimitives.Get(node.PrimitiveSpan.Start + p);
+
+                    if (prim.GeometryID == INVALID_ID) continue;
+
+                    // Frustum culling per primitive
+                    if (prim.BoundingSphereID != INVALID_ID)
+                    {
+                        const BoundingSphere& sphere = scene.AssetBoundingSpheres.Get(prim.BoundingSphereID);
+
+                        float maxScaleSq = glm::max(
+                            glm::dot(glm::vec3(instanceTransform[0]), glm::vec3(instanceTransform[0])),
+                            glm::max(
+                                glm::dot(glm::vec3(instanceTransform[1]), glm::vec3(instanceTransform[1])),
+                                glm::dot(glm::vec3(instanceTransform[2]), glm::vec3(instanceTransform[2]))
+                            )
+                        );
+
+                        glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
+                        float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
+
+                        if (!SphereInFrustum(frustum, worldCenter, radiusSq))
+                            continue;
+                    }
+
+                    uint32_t localIndex    = prim.MaterialID - asset.MaterialSpan.Start;
+                    uint32_t instanceIndex = model.MaterialSpan.Start + localIndex;
+
+                    SceneObject obj;
+                    obj.GeometryID         = prim.GeometryID;
+                    obj.MaterialByteOffset = scene.InstanceMaterials[instanceIndex].ByteSpan.Start;
+                    obj.TransformID        = model.TransformSpan.Start + i;
+                    obj.SkinID             = node.SkinIndex != INVALID_ID
+                                            ? asset.SkinSpan.Start + node.SkinIndex
+                                            : INVALID_ID;
+
+                    MaterialType matType = GetMaterialType(scene.InstanceMaterials[instanceIndex].Data);
+                    obj.Pipeline         = (uint32_t)FindPipeline(prim.VertexID, matType);
+
+                    sceneData.Batches.Add(obj);
                 }
-
-                
-                SceneObject obj;   
-
-                obj.GeometryID  = node.GeometryID;
-     
-                uint32_t localIndex    = node.MaterialID - asset.MaterialSpan.Start;
-                uint32_t instanceIndex = model.MaterialSpan.Start + localIndex;
-                obj.MaterialByteOffset = scene.InstanceMaterials[instanceIndex].ByteSpan.Start;
-
-                MaterialType matType = GetMaterialType(scene.InstanceMaterials[instanceIndex].Data);
-                obj.Pipeline = (uint32_t)FindPipeline(node.VertexID, matType);
-                
-
-                //LOG("model.MaterialSpan.Start={} Count={}", model.MaterialSpan.Start, model.MaterialSpan.Count);
-
-
-                obj.TransformID = model.TransformSpan.Start + i;   
-                
-                obj.SkinID      = node.SkinIndex != INVALID_ID 
-                                ? asset.SkinSpan.Start + node.SkinIndex 
-                                : INVALID_ID;         
-
-                //LOG("BuildScene: instanceIndex={} ByteSpan.Start={}", instanceIndex, scene.InstanceMaterials[instanceIndex].ByteSpan.Start);
-                sceneData.Batches.Add(obj);
-                //LOG("Built scene object 'pipeline: {}', 'geo: {}'", obj.PipelineID ,obj.GeometryID);
             }
-        } 
-        
+        }
     } 
 
     void MarkTransformDirty(SceneContext& scene, uint32_t id)
@@ -263,7 +268,32 @@ namespace Scene
         }
         sceneCtx.AssetHierarchy.CommitRecycles();
     }
-
+    void ProcessPrimitiveCommands(SceneContext& sceneCtx)
+    {
+        PrimitivePacket packet;
+        while (sceneCtx.AssetPrimitives.GetNextCommandPacket(packet))
+        {
+            for (auto& cmd : packet.Commands)
+            {
+                if (std::holds_alternative<PrimitiveCommands::Ready>(cmd))
+                {
+                    auto& task = std::get<PrimitiveCommands::Ready>(cmd);
+                    auto& span = task.Pending->Info.PrimitiveSpan;
+                    LOG("Primitives ready, span [{}, {}], {} primitives", span.Start, span.Count, task.Pending->Resources.Primitives.size());
+                    for (uint32_t i = 0; i < span.Count; i++)
+                        sceneCtx.AssetPrimitives.Get(span.Start + i) = std::move(task.Pending->Resources.Primitives[i]);
+                    task.Pending->DecrementPending();
+                }
+                else if (std::holds_alternative<PrimitiveCommands::Destroy>(cmd))
+                {
+                    auto& task = std::get<PrimitiveCommands::Destroy>(cmd);
+                    sceneCtx.AssetPrimitives.AddRecycle(task.Pending->Info.PrimitiveSpan);
+                    task.Pending->DecrementPending();
+                }
+            }
+        }
+        sceneCtx.AssetPrimitives.CommitRecycles();
+    }
     void ProcessTRSCommands(SceneContext& sceneCtx)
     {
         TRSPacket packet;
@@ -376,6 +406,7 @@ namespace Scene
     void ProcessAssetCommands(SceneContext& sceneCtx)
     {
         ProcessHierarchyCommands(sceneCtx);
+        ProcessPrimitiveCommands(sceneCtx);
         ProcessTRSCommands(sceneCtx); 
         ProcessBoundingSphereCommands(sceneCtx);
         ProcessMaterialCommands(sceneCtx);

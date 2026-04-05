@@ -10,6 +10,7 @@
 
 #include "MaterialTypes.h"
 #include "HierarchyManager.h" 
+#include "PrimitiveManager.h"
 #include "TRSManager.h"
 #include "SkinJointManager.h" 
 #include "BoundingSphereManager.h"
@@ -58,6 +59,7 @@ struct Asset
     PoolSpan<SkinJoint>        SkinJointSpan;
     PoolSpan<BoundingSphere>   BoundingSphereSpan;
     PoolSpan<MaterialData>     MaterialSpan;
+    PoolSpan<Primitive>        PrimitiveSpan;
 
     // renderthread
     PoolSpan<GeometryResource> GeometrySpan;
@@ -76,6 +78,7 @@ struct AssetResources
     std::vector<SkinJoint>        SkinJoints;
     std::vector<BoundingSphere>   BoundingSpheres;
     std::vector<MaterialData>     Materials;
+    std::vector<Primitive>        Primitives;
 
     // renderthread  
     std::vector<GeometryResource> Geometry;

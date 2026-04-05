@@ -11,6 +11,8 @@
 #include <optional>
 #include <memory>
 
+#include "ImageDecoder.h"
+
 namespace Renderer {
     struct DeviceContext;
     struct UploadContext;
@@ -25,30 +27,41 @@ struct SceneContext;
 namespace GltfLoader
 {   
     std::optional<fastgltf::Asset> ParseGltf  (const std::filesystem::path& path);
-    Mesh   LoadMesh     (const fastgltf::Asset& asset, const fastgltf::Mesh& gltfMesh);   
-    
-    void LoadGeometry(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
-                  Renderer::RenderContext& renderCtx,
-                  const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending,
-                  std::vector<VertexType>& outVertexTypes);   
-    
-    void LoadTextures (Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx ,
-                     const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending); 
-    
-    void LoadMaterials(const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending);  
-    
-    void LoadHierarchy(        
+    Mesh LoadPrimitive(
         const fastgltf::Asset& asset, 
-        std::shared_ptr<PendingAsset>& pending, 
-        const std::vector<VertexType>& meshVertexTypes, 
-        std::unordered_map<uint32_t, uint32_t>& outGltfToLocal); 
+        const fastgltf::Primitive& primitive, 
+        const std::string& name);   
+    
+    void LoadGeometry(
+        const fastgltf::Asset& asset,
+        std::vector<Mesh>& outMeshes,
+        std::vector<Primitive>& outPrimitives,
+        std::vector<BoundingSphere>& outBoundingSpheres,
+        std::vector<std::vector<uint32_t>>& outMeshPrimitiveSlots,
+        const glm::mat3& correction = glm::mat3(1.0f));
+    
+    void LoadTextures(
+        const fastgltf::Asset& asset,
+        std::vector<DecodedImage>& outImages,
+        std::vector<VkFormat>& outFormats); 
+    
+    void LoadMaterials(
+        const fastgltf::Asset& asset, 
+        std::vector<MaterialData>& outMaterials);  
+    
+    void LoadHierarchy(
+        const fastgltf::Asset& asset,
+        std::vector<HierarchyNode>& outNodes,
+        std::vector<TRSNode>& outTRS,
+        std::vector<SkinJoint>& outSkinJoints,
+        const std::vector<std::vector<uint32_t>>& meshPrimitiveSlots,
+        std::unordered_map<uint32_t, uint32_t>& outGltfToLocal);
 
 
     
     void LoadSkins(
-        Renderer::UploadContext& uploadCtx, 
-        Renderer::DeviceContext& devCtx,   
-        const fastgltf::Asset& asset, std::shared_ptr<PendingAsset>& pending,
+        const fastgltf::Asset& asset,
+        std::vector<std::vector<uint32_t>>& outSkinJointOffsets,
         const std::unordered_map<uint32_t, uint32_t>& gltfToLocal);
     
     void   ProcessLoad  (Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx, Renderer::RenderContext& renderCtx, SceneContext& sceneCtx, AssetCommands::Load& cmd);

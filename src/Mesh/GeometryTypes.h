@@ -70,6 +70,17 @@ struct Mesh
 
 }; 
 
+template<typename T>
+void ApplyAxisCorrection(T& v, const glm::mat3& m)
+{
+    if constexpr (requires { v.position; })
+        v.position = m * v.position;
+    if constexpr (requires { v.normal; })
+        v.normal = glm::normalize(m * v.normal);
+    if constexpr (requires { v.tangent; })
+        v.tangent = glm::vec4(m * glm::vec3(v.tangent), v.tangent.w);
+}
+
 struct Frustum
 {
     glm::vec4 Planes[6]; // left, right, bottom, top, near, far

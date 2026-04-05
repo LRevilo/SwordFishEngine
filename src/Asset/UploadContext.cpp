@@ -102,7 +102,8 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
     sceneCtx.AssetHierarchy.PopRecycles();
     sceneCtx.AssetTransforms.PopRecycles();
     sceneCtx.AssetSkinJoints.PopRecycles();
-    sceneCtx.AssetBoundingSpheres.PopRecycles();
+    sceneCtx.AssetBoundingSpheres.PopRecycles(); 
+    sceneCtx.AssetPrimitives.PopRecycles();
 
     GeometryResource freeRes;
     while (uploadCtx.GeometryFreeQueue.pop(freeRes))
@@ -165,6 +166,7 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
         sceneCtx.AssetTransforms.CommitCommands();
         sceneCtx.AssetSkinJoints.CommitCommands();
         sceneCtx.AssetBoundingSpheres.CommitCommands();
+        sceneCtx.AssetPrimitives.CommitCommands();
 
         Renderer::Upload::SubmitCommandBuffer(uploadCtx);
         vkWaitForFences(devCtx.Device, 1, &uploadCtx.Fence, VK_TRUE, UINT64_MAX);

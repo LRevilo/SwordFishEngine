@@ -30,8 +30,9 @@ void main()
     MaterialData   mat = mb.materials[0];
 
     vec4  albedo    = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
-    float roughness = texture(sampler2D(Textures[mat.RoughnessTextureID], Samplers[mat.SamplerID]), inUV).r;
-    float metallic  = texture(sampler2D(Textures[mat.MetallicTextureID], Samplers[mat.SamplerID]), inUV).r;
+    vec4  mr        = texture(sampler2D(Textures[mat.RoughnessTextureID], Samplers[mat.SamplerID]), inUV);
+    float roughness = mr.g * mat.Roughness;
+    float metallic  = mr.b * mat.Metallic;
 
 
 
@@ -45,6 +46,8 @@ void main()
                                     frameData.CameraPosition.xyz,
                                     frameData.LightPosition.xyz,
                                     frameData.LightColor.rgb); 
+
+                              
 
                             
 }

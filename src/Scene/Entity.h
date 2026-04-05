@@ -48,6 +48,9 @@ struct Entity
         Scene->Entities.remove<T>(ID);
     }   
 
+    bool operator== (Entity& other){
+        return (ID == other.ID && Scene == other.Scene);
+    }
 
     void SetPosition(const glm::vec3& position);
     void SetRotation(const glm::quat& rotation);
