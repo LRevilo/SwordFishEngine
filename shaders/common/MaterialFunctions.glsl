@@ -21,11 +21,11 @@ vec4 FetchAlbedo(MaterialData mat, vec2 uv)
 #if defined(MATERIAL_PBR)
 float FetchRoughness(MaterialData mat, vec2 uv)
 {
-    return texture(sampler2D(Textures[mat.RoughnessTextureID], Samplers[mat.SamplerID]), uv).r;
+    return texture(sampler2D(Textures[mat.ORMTextureID], Samplers[mat.SamplerID]), uv).g;
 }
 
 float FetchMetallic(MaterialData mat, vec2 uv)
 {
-    return texture(sampler2D(Textures[mat.MetallicTextureID], Samplers[mat.SamplerID]), uv).r;
+    return texture(sampler2D(Textures[mat.ORMTextureID], Samplers[mat.SamplerID]), uv).b;
 }
 #endif

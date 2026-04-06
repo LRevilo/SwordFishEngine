@@ -411,7 +411,7 @@ void Application::AppLoop() {
 
         static bool has_run = false;
         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
-            int N = 10;
+            int N = 50;
             for (int z = 0; z < N; z++) {
                 for (int y = 0; y < N; y++){
                     for (int x = 0; x < N; x++){
@@ -420,7 +420,7 @@ void Application::AppLoop() {
                         BulkEntity.Add<NameComponent>("En" + std::to_string(id));
 
                         BulkEntity.Add<TransformComponent>();   
-                        auto rand = (id%4);
+                        auto rand = 1;//(id%4);
                         auto rand_model = (rand==0)?modelHandle:(rand==1)?modelHandle2:(rand==2)?modelHandle3:modelHandle4;
 
                         float s_r = std::max(0.2f, (float)std::cos(7777.32685*id +27.f ));

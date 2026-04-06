@@ -270,7 +270,7 @@ MaterialData BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type)
             if (gltfMat.normalTexture.has_value())
                 mat.NormalTextureID    = static_cast<uint32_t>(gltfMat.normalTexture->textureIndex);
             if (gltfMat.pbrData.metallicRoughnessTexture.has_value())
-                mat.RoughnessTextureID = static_cast<uint32_t>(gltfMat.pbrData.metallicRoughnessTexture->textureIndex);
+                mat.ORMTextureID = static_cast<uint32_t>(gltfMat.pbrData.metallicRoughnessTexture->textureIndex);
             return mat;
         }
         case MaterialType::Texture:

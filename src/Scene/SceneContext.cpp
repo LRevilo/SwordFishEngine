@@ -1,5 +1,5 @@
 #include "SceneContext.h"
-#include "RenderContext.h"
+
 #include "UploadContext.h"
 #include "GeometryManager.h"
 #include "TextureManager.h"  
@@ -7,6 +7,7 @@
 
 #include "ModelInstanceComponent.h"
 #include "TransformComponent.h"  
+#include "Timer.h"
 
 namespace Scene
 {
@@ -33,70 +34,198 @@ namespace Scene
 
 
 
-    void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
-    {   
-        auto frustum = BuildFrustum(sceneData.ProjectionMatrix * sceneData.ViewMatrix);
+//    void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+//    {   
+//        auto frustum = BuildFrustum(sceneData.ProjectionMatrix * sceneData.ViewMatrix);
+//
+//        // FOR EACH ENTITY WITH A MODEL INSTANCE COMPONENT
+//        auto entityView = scene.Entities.view<ModelInstanceComponent, TransformComponent>();
+//        for (auto entityID : entityView)
+//        {
+//            auto& model = entityView.get<ModelInstanceComponent>(entityID);
+//            if (!model.Asset) continue;
+//            const Asset& asset = *model.Asset;
+//            // FOR EACH NODE OF THE ASSET
+//            for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+//            {
+//                const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+//                if (node.PrimitiveSpan.Count == 0) continue;
+//                const glm::mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i]; 
+//                
+//                // FOR EACH 'MESH' PRIMITIVE OF THE NODE
+//                for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
+//                {
+//                    const Primitive& prim = scene.AssetPrimitives.Get(node.PrimitiveSpan.Start + p);
+//
+//                    if (prim.GeometryID == INVALID_ID) continue;
+//
+//                    // Frustum culling per primitive
+//                    if (prim.BoundingSphereID != INVALID_ID)
+//                    {
+//                        const BoundingSphere& sphere = scene.AssetBoundingSpheres.Get(prim.BoundingSphereID);
+//
+//                        float maxScaleSq = glm::max(
+//                            glm::dot(glm::vec3(instanceTransform[0]), glm::vec3(instanceTransform[0])),
+//                            glm::max(
+//                                glm::dot(glm::vec3(instanceTransform[1]), glm::vec3(instanceTransform[1])),
+//                                glm::dot(glm::vec3(instanceTransform[2]), glm::vec3(instanceTransform[2]))
+//                            )
+//                        );
+//
+//                        glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
+//                        float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
+//
+//                        if (!SphereInFrustum(frustum, worldCenter, radiusSq))
+//                            continue;
+//                    }
+//
+//                    uint32_t localIndex    = prim.MaterialID - asset.MaterialSpan.Start;
+//                    uint32_t instanceIndex = model.MaterialSpan.Start + localIndex;
+//
+//                    SceneObject obj;
+//                    obj.GeometryID         = prim.GeometryID;
+//                    obj.MaterialByteOffset = scene.InstanceMaterials[instanceIndex].ByteSpan.Start;
+//                    obj.TransformID        = model.TransformSpan.Start + i;
+//                    obj.SkinID             = node.SkinIndex != INVALID_ID
+//                                            ? asset.SkinSpan.Start + node.SkinIndex
+//                                            : INVALID_ID;
+//
+//                    MaterialType matType = GetMaterialType(scene.InstanceMaterials[instanceIndex].Data);
+//                    obj.Pipeline         = (uint32_t)FindPipeline(prim.VertexID, matType);
+//
+//                    sceneData.Batches.Add(obj);
+//                }
+//            }
+//        }
+//    } 
 
-        // FOR EACH ENTITY WITH A MODEL INSTANCE COMPONENT
-        auto entityView = scene.Entities.view<ModelInstanceComponent, TransformComponent>();
-        for (auto entityID : entityView)
+
+
+void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+{   
+    uint64_t tBuildStart = Timer::GetGlobalTicksNS();
+
+
+    auto& batches = sceneData.Batches;
+    batches.Clear();  
+
+   
+    PassBuilder mainBuilder(batches.MainPass);
+    PassBuilder shadowBuilder(batches.ShadowPass);
+    PassBuilder depthBuilder(batches.DepthPrePass);
+
+    auto mainFrustum = BuildFrustum(sceneData.ProjectionMatrix * sceneData.ViewMatrix);
+    // auto lightFrustum = BuildFrustum(lightProjection * lightView);
+
+    auto entityView = scene.Entities.view<ModelInstanceComponent, TransformComponent>();
+    for (auto entityID : entityView)
+    {
+        auto& model = entityView.get<ModelInstanceComponent>(entityID);
+        if (!model.Asset) continue;
+        const Asset& asset = *model.Asset;
+
+        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
         {
-            auto& model = entityView.get<ModelInstanceComponent>(entityID);
-            if (!model.Asset) continue;
-            const Asset& asset = *model.Asset;
-            // FOR EACH NODE OF THE ASSET
-            for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+            const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+            if (node.PrimitiveSpan.Count == 0) continue;
+            const glm::mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i];
+
+            for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
             {
-                const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-                if (node.PrimitiveSpan.Count == 0) continue;
-                const glm::mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i]; 
-                
-                // FOR EACH 'MESH' PRIMITIVE OF THE NODE
-                for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
+                const Primitive& prim = scene.AssetPrimitives.Get(node.PrimitiveSpan.Start + p);
+                if (prim.GeometryID == INVALID_ID) continue;
+
+                bool inMainFrustum   = true;
+                bool inShadowFrustum = false;
+
+                if (prim.BoundingSphereID != INVALID_ID)
                 {
-                    const Primitive& prim = scene.AssetPrimitives.Get(node.PrimitiveSpan.Start + p);
+                    const BoundingSphere& sphere = scene.AssetBoundingSpheres.Get(prim.BoundingSphereID);
 
-                    if (prim.GeometryID == INVALID_ID) continue;
+                    float maxScaleSq = glm::max(
+                        glm::dot(glm::vec3(instanceTransform[0]), glm::vec3(instanceTransform[0])),
+                        glm::max(
+                            glm::dot(glm::vec3(instanceTransform[1]), glm::vec3(instanceTransform[1])),
+                            glm::dot(glm::vec3(instanceTransform[2]), glm::vec3(instanceTransform[2]))));
 
-                    // Frustum culling per primitive
-                    if (prim.BoundingSphereID != INVALID_ID)
-                    {
-                        const BoundingSphere& sphere = scene.AssetBoundingSpheres.Get(prim.BoundingSphereID);
+                    glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
+                    float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
 
-                        float maxScaleSq = glm::max(
-                            glm::dot(glm::vec3(instanceTransform[0]), glm::vec3(instanceTransform[0])),
-                            glm::max(
-                                glm::dot(glm::vec3(instanceTransform[1]), glm::vec3(instanceTransform[1])),
-                                glm::dot(glm::vec3(instanceTransform[2]), glm::vec3(instanceTransform[2]))
-                            )
-                        );
-
-                        glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
-                        float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
-
-                        if (!SphereInFrustum(frustum, worldCenter, radiusSq))
-                            continue;
-                    }
-
-                    uint32_t localIndex    = prim.MaterialID - asset.MaterialSpan.Start;
-                    uint32_t instanceIndex = model.MaterialSpan.Start + localIndex;
-
-                    SceneObject obj;
-                    obj.GeometryID         = prim.GeometryID;
-                    obj.MaterialByteOffset = scene.InstanceMaterials[instanceIndex].ByteSpan.Start;
-                    obj.TransformID        = model.TransformSpan.Start + i;
-                    obj.SkinID             = node.SkinIndex != INVALID_ID
-                                            ? asset.SkinSpan.Start + node.SkinIndex
-                                            : INVALID_ID;
-
-                    MaterialType matType = GetMaterialType(scene.InstanceMaterials[instanceIndex].Data);
-                    obj.Pipeline         = (uint32_t)FindPipeline(prim.VertexID, matType);
-
-                    sceneData.Batches.Add(obj);
+                    inMainFrustum   = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
+                    // inShadowFrustum = SphereInFrustum(lightFrustum, worldCenter, radiusSq);
                 }
+
+                if (!inMainFrustum && !inShadowFrustum) continue;
+
+                uint32_t localIndex    = prim.MaterialID - asset.MaterialSpan.Start;
+                uint32_t instanceIndex = model.MaterialSpan.Start + localIndex;
+                uint32_t pipelineID    = (uint32_t)FindPipeline(prim.VertexID, GetMaterialType(scene.InstanceMaterials[instanceIndex].Data));
+
+                SceneObject obj;
+                obj.VertexType         = (uint32_t)prim.VertexID;
+                obj.GeometryID         = prim.GeometryID;
+                obj.MaterialByteOffset = scene.InstanceMaterials[instanceIndex].ByteSpan.Start;
+                obj.TransformID        = model.TransformSpan.Start + i;
+                obj.SkinID             = node.SkinIndex != INVALID_ID ? asset.SkinSpan.Start + node.SkinIndex : INVALID_ID;
+                obj.Flags              = (uint32_t)ObjectFlags::CastShadows | (uint32_t)ObjectFlags::ReceiveShadows;
+                if (inMainFrustum)   obj.Flags |= (uint32_t)ObjectFlags::InMainFrustum;
+                if (inShadowFrustum) obj.Flags |= (uint32_t)ObjectFlags::InShadowFrustum;
+
+                uint32_t denseP = mainBuilder.GetOrAddPipeline(pipelineID);
+                uint32_t denseG = mainBuilder.GetOrAddGeo(obj.GeometryID, denseP);
+                mainBuilder.Add(denseP, denseG, obj);
             }
         }
-    } 
+    }
+    LOG("BuildSceneObjects Build: {:.3f}ms", (Timer::GetGlobalTicksNS() - tBuildStart) / 1000000.0);
+
+    uint64_t tFlattenStart = Timer::GetGlobalTicksNS();
+    for (uint32_t p = 0; p < mainBuilder.Temp.size(); p++)
+    {
+        for (uint32_t g = 0; g < mainBuilder.Temp[p].size(); g++)
+        {
+            for (auto& obj : mainBuilder.Temp[p][g])
+            {
+                uint32_t idx = (uint32_t)batches.Objects.size();
+                batches.Objects.push_back(obj);
+
+
+
+                //  Main pass + Depth pre pass
+                if (obj.Flags & (uint32_t)ObjectFlags::InMainFrustum)
+                {
+                    batches.MainPass.Instances[p][g].push_back(idx);
+
+                    // uint32_t depthPipeline = ShadowPipelineFor(obj.VertexType); // same logic — vertex type only
+                    // uint32_t depthP        = depthBuilder.GetOrAddPipeline(depthPipeline);
+                    // uint32_t depthG        = depthBuilder.GetOrAddGeo(obj.GeometryID, depthP);
+                    // batches.DepthPrePass.Instances[depthP][depthG].push_back(idx);
+                }
+
+                // Shadow pass
+                // if ((obj.Flags & (uint32_t)ObjectFlags::InShadowFrustum) &&
+                //     (obj.Flags & (uint32_t)ObjectFlags::CastShadows))
+                // {
+                //     uint32_t shadowPipeline = ShadowPipelineFor(obj.VertexType);
+                //     uint32_t shadowP        = shadowBuilder.GetOrAddPipeline(shadowPipeline);
+                //     uint32_t shadowG        = shadowBuilder.GetOrAddGeo(obj.GeometryID, shadowP);
+                //     batches.ShadowPass.Instances[shadowP][shadowG].push_back(idx);
+                // }
+            }
+        }
+    }  
+
+    LOG("BuildSceneObjects Flatten: {:.3f}ms", (Timer::GetGlobalTicksNS() - tFlattenStart) / 1000000.0);
+}
+
+
+
+
+
+
+
+
+
 
     void MarkTransformDirty(SceneContext& scene, uint32_t id)
     {   

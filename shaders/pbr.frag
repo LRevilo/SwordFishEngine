@@ -30,7 +30,7 @@ void main()
     MaterialData   mat = mb.materials[0];
 
     vec4  albedo    = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
-    vec4  mr        = texture(sampler2D(Textures[mat.RoughnessTextureID], Samplers[mat.SamplerID]), inUV);
+    vec4  mr        = texture(sampler2D(Textures[mat.ORMTextureID], Samplers[mat.SamplerID]), inUV);
     float roughness = mr.g * mat.Roughness;
     float metallic  = mr.b * mat.Metallic;
 
@@ -47,7 +47,15 @@ void main()
                                     frameData.LightPosition.xyz,
                                     frameData.LightColor.rgb); 
 
-                              
+    //outColor = vec4(1.f,0,0,1.f);
 
-                            
+    //MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
+    //MaterialData   mat = mb.materials[0];
+    //
+    //// Guard against invalid texture IDs
+    //vec4 albedo = vec4(1.0);
+    //if (mat.AlbedoTextureID < 1) // MAX_TEXTURES
+    //    albedo = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
+
+                  
 }

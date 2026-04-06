@@ -18,10 +18,16 @@ layout(buffer_reference, std430) readonly buffer RenderableObjectBuffer { Render
 layout(set = 0, binding = 0) uniform AddressTable
 {
     uint64_t TransformAddresses[3];
-    uint64_t MaterialAddresses[3];
+    uint64_t MaterialAddresses[3]; 
     uint64_t RenderableObjectAddresses[3];
+    uint64_t MainInstanceIDListAddresses[3];
+    uint64_t PrePassInstanceIDListAddresses[3];
+    uint64_t ShadowInstanceIDListAddresses[3];
+    uint64_t TransparentInstanceIDListAddresses[3];   
+
     uint64_t GeometryVertexBufferAddress;
     uint64_t GeometryIndexBufferAddress;
+
 } addressTable;
 
 layout(set = 0, binding = 1) uniform sampler   Samplers[];

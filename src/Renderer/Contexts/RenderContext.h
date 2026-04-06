@@ -62,11 +62,19 @@ struct FrameData
 struct BindlessResource
 {   
     
-    static constexpr uint32_t MAX_TEXTURES   = 1024;
-    static constexpr uint32_t MAX_SAMPLERS   = 32;
-    static constexpr uint32_t MAX_TRANSFORMS = 1'000'000;
-    static constexpr uint32_t MAX_MATERIALS  = 1'000'000;
-    static constexpr uint32_t MAX_SCENE_OBJECTS = 2'000'000;
+    static constexpr uint32_t MAX_TEXTURES           = 1024;
+    static constexpr uint32_t MAX_SAMPLERS           = 32;
+    static constexpr uint32_t MAX_TRANSFORMS         = 1'000'000;  // 12MB per frame
+    static constexpr uint32_t MAX_MATERIAL_BUFFER_MB = 64;       // 16MB per frame
+    static constexpr uint32_t MAX_SCENE_OBJECTS      = 1'000'000;  // ~4MB per frame
+    static constexpr uint32_t MAX_DRAW_COMMANDS      = 65536;
+
+
+    struct PaddedAddress
+    {
+        VkDeviceAddress address { 0 };
+        uint64_t        _pad    { 0 };
+    };  
 
     enum class StaticBindingSlot : uint32_t
     {
@@ -79,6 +87,29 @@ struct BindlessResource
     {
         FrameData = 0,
     };
+
+
+    enum class PerFrameAddressSlot : uint32_t
+    {
+        Transforms,            
+        Materials,             
+        RenderableObjects,     
+        MainInstanceIDs,
+        PrePassInstanceIDs,       
+        ShadowInstanceIDs,     
+        TransparentInstanceIDs,
+        Count                 
+    };
+    
+    enum class StaticAddressSlot : uint32_t
+    {
+        VertexBuffer = 0,
+        IndexBuffer  = 1,
+        Count        = 2
+    };
+
+
+
 
     VkPipelineLayout PipelineLayout = VK_NULL_HANDLE;  // shared layout for all bindless pipelines
 
@@ -103,7 +134,13 @@ struct BindlessResource
 
 
     std::vector<AllocatedBuffer> RenderableObjectBuffers;
-    std::vector<AllocatedBuffer> IndirectDrawBuffers;
+    std::vector<AllocatedBuffer> IndirectDrawBuffers;    // shared across all passes, partitioned by offset          
+
+
+    std::vector<AllocatedBuffer> MainInstanceIDListBuffers;   
+    std::vector<AllocatedBuffer> PrePassInstanceIDListBuffers;
+    std::vector<AllocatedBuffer> ShadowInstanceIDListBuffers; // per frame context
+    std::vector<AllocatedBuffer> TransparentInstanceIDListBuffers; // per frame context
 
     // Address table — single buffer, written once at init
     AllocatedBuffer AddressBuffer;
@@ -140,6 +177,7 @@ struct RenderContext
 
     std::vector<PipelineInfo> Pipelines;
 
+    // No longer used
     VkPipeline       MeshPipeline       = VK_NULL_HANDLE;
     VkPipelineLayout MeshPipelineLayout = VK_NULL_HANDLE;
 

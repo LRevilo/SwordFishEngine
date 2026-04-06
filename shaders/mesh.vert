@@ -16,6 +16,8 @@
 #include "common/FrameData.glsl"
 
 layout(buffer_reference, std430) readonly buffer VertexBuffer { Vertex vertices[]; };
+layout(buffer_reference, std430) readonly buffer InstanceIDListBuffer { uint ids[]; };
+
 
 layout(location = 0) out vec3 outNormal;
 layout(location = 1) out vec2 outUV;
@@ -26,9 +28,13 @@ layout(location = 4) out vec4 outTangent;
 #endif
 
 void main()
-{
+{   
+    InstanceIDListBuffer idList = InstanceIDListBuffer(addressTable.MainInstanceIDListAddresses[frameData.FrameContextIndex]);
+    uint objectIndex = idList.ids[gl_InstanceIndex];
+
+    //uint objectIndex = 0; // hardcoded for testing
     RenderableObjectBuffer rob = RenderableObjectBuffer(addressTable.RenderableObjectAddresses[frameData.FrameContextIndex]);
-    RenderableObject       obj = rob.objects[gl_InstanceIndex];
+    RenderableObject       obj = rob.objects[objectIndex];
     VertexBuffer           vb  = VertexBuffer(addressTable.GeometryVertexBufferAddress + obj.VertexByteOffset);
     TransformBuffer        tb  = TransformBuffer(addressTable.TransformAddresses[frameData.FrameContextIndex]);
 

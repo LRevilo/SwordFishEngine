@@ -24,15 +24,17 @@ layout(location = 0) out vec4 outColor;
 
 void main()
 {
-    MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
-    MaterialData   mat = mb.materials[0];
+    // MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
+    // MaterialData   mat = mb.materials[0];
+    // 
+    // vec4 albedo = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
+    // 
+    // vec3 normal = normalize(inNormal);
+    // 
+    // 
+    // outColor = CalculateDiffuseLighting(normal, inWorldPos, albedo,
+    //                                     frameData.LightPosition.xyz,
+    //                                     frameData.LightColor.rgb); 
 
-    vec4 albedo = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
-
-    vec3 normal = normalize(inNormal);
-
-
-    outColor = CalculateDiffuseLighting(normal, inWorldPos, albedo,
-                                        frameData.LightPosition.xyz,
-                                        frameData.LightColor.rgb);
+      outColor = vec4(1.f,0,0,1.f); 
 }
