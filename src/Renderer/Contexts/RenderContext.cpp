@@ -1117,11 +1117,18 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             transformBuffer[dirty.InstanceID] = dirty.Transform;
 
         // --- Dirty materials ---
+        //  int8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
+        //  or (auto& dirty : data->DirtyMaterials)
+        //     std::visit([&](auto& mat) {
+        //         memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
+        //     }, dirty.Data);       
+
         uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
         for (auto& dirty : data->DirtyMaterials)
-            std::visit([&](auto& mat) {
+            dirty.Data.Visit([&](auto& mat) {
                 memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
-            }, dirty.Data);
+            });
+
 
         // --- SSBO — written once, shared across all passes ---
         RenderableObject* ssbo = (RenderableObject*)ctx.Bindless.RenderableObjectBuffers[frameContextIndex].pMappedData;

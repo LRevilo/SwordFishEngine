@@ -47,8 +47,12 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             // Get the asset's material data
             const MaterialData& assetMat = entity.Scene->AssetMaterials.Get(prim.MaterialID);
 
-            // Allocate byte span in GPU material buffer based on material type size
-            uint32_t size = std::visit([](auto& mat){ return (uint32_t)sizeof(mat); }, assetMat);
+            //   // Allocate byte span in GPU material buffer based on material type size
+            //   uint32_t size = std::visit([](auto& mat){ return (uint32_t)sizeof(mat); }, assetMat);  
+
+            uint32_t size = 0;
+            assetMat.Visit([&size](auto& mat) { size = (uint32_t)sizeof(mat); });  
+            
             PoolSpan<uint32_t> byteSpan = entity.Scene->MaterialInstanceAllocator.Allocate(size);
 
             // Store both the material data and its GPU byte span

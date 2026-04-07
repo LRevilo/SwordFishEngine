@@ -718,13 +718,22 @@ void LoadTextures(
             if (prim.BoundingSphereID != INVALID_ID) prim.BoundingSphereID += pending->Info.BoundingSphereSpan.Start;
         }    
 
-        // applies offset to local texture ids (relative -> absolute)
+    // applies offset to local texture ids (relative -> absolute)
+       //   uint32_t textureOffset = pending->Info.TextureSpan.Start;
+       //   for (auto& matData : pending->Resources.Materials)
+       //       std::visit([textureOffset](auto& mat) {
+       //           if constexpr (HasTextureIDs<decltype(mat)>)
+       //               mat.OffsetTextureIDs(textureOffset);
+       //       }, matData);     
+
         uint32_t textureOffset = pending->Info.TextureSpan.Start;
         for (auto& matData : pending->Resources.Materials)
-            std::visit([textureOffset](auto& mat) {
+            matData.Visit([textureOffset](auto& mat) {
                 if constexpr (HasTextureIDs<decltype(mat)>)
                     mat.OffsetTextureIDs(textureOffset);
-            }, matData);
+            });
+
+
 
         // ---- Phase 5: Dispatch to managers ----
         // Use resource vector sizes as ground truth for what was actually loaded

@@ -30,18 +30,18 @@ enum class MaterialType : uint32_t
 };
 
 
-using MaterialData = std::variant<
-    MaterialPBR, 
-    MaterialTexture, 
-    MaterialUnlit
->;  
+// using MaterialData = std::variant<
+//     MaterialPBR, 
+//     MaterialTexture, 
+//     MaterialUnlit
+// >;  
 
 
-// using MaterialData = MaterialVariant <
-//     MaterialEntry<MaterialUnlit,   MaterialType::Unlit>,
-//     MaterialEntry<MaterialTexture, MaterialType::Texture>,
-//     MaterialEntry<MaterialPBR,     MaterialType::PBR>
-// >;
+using MaterialData = MaterialVariant <
+    MaterialEntry<MaterialUnlit,   MaterialType::Unlit>,
+    MaterialEntry<MaterialTexture, MaterialType::Texture>,
+    MaterialEntry<MaterialPBR,     MaterialType::PBR>
+>;
 
 struct MaterialInstance
 {
@@ -52,12 +52,18 @@ struct MaterialInstance
 
 
 
+// inline MaterialType GetMaterialType(const MaterialData& data)
+// {
+//     return std::visit([](auto& mat) {
+//         using T = std::decay_t<decltype(mat)>;
+//         if constexpr (std::is_same_v<T, MaterialPBR>)     return MaterialType::PBR;
+//         if constexpr (std::is_same_v<T, MaterialTexture>) return MaterialType::Texture;
+//         if constexpr (std::is_same_v<T, MaterialUnlit>)   return MaterialType::Unlit;
+//     }, data);
+// }
+
+
 inline MaterialType GetMaterialType(const MaterialData& data)
 {
-    return std::visit([](auto& mat) {
-        using T = std::decay_t<decltype(mat)>;
-        if constexpr (std::is_same_v<T, MaterialPBR>)     return MaterialType::PBR;
-        if constexpr (std::is_same_v<T, MaterialTexture>) return MaterialType::Texture;
-        if constexpr (std::is_same_v<T, MaterialUnlit>)   return MaterialType::Unlit;
-    }, data);
+    return (MaterialType)data.Type();
 }
