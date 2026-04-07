@@ -103,7 +103,7 @@ namespace Scene
 
 void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 {   
-    uint64_t tBuildStart = Timer::GetGlobalTicksNS();
+    //uint64_t tBuildStart = Timer::GetGlobalTicksNS();
 
 
     auto& batches = sceneData.Batches; 
@@ -182,9 +182,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             }
         }
     }
-    LOG("BuildSceneObjects Build: {:.3f}ms", (Timer::GetGlobalTicksNS() - tBuildStart) / 1000000.0);
+    //LOG("BuildSceneObjects Build: {:.3f}ms", (Timer::GetGlobalTicksNS() - tBuildStart) / 1000000.0);
 
-    uint64_t tFlattenStart = Timer::GetGlobalTicksNS();
+    //uint64_t tFlattenStart = Timer::GetGlobalTicksNS();
     for (uint32_t p = 0; p < mainPass->Temp.size(); p++)
     {
         for (uint32_t g = 0; g < mainPass->Temp[p].size(); g++)
@@ -220,7 +220,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         }
     }  
 
-    LOG("BuildSceneObjects Flatten: {:.3f}ms", (Timer::GetGlobalTicksNS() - tFlattenStart) / 1000000.0);
+    //LOG("BuildSceneObjects Flatten: {:.3f}ms", (Timer::GetGlobalTicksNS() - tFlattenStart) / 1000000.0);
 }
 
 
@@ -289,6 +289,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         sceneData.DirtyTransforms.clear();
         for (auto& info : scene.DirtyInstanceTransforms)
             sceneData.DirtyTransforms.push_back({ info.InstanceID, scene.InstanceTransforms[info.InstanceID] });
+        LOG("DirtyTransforms: {}", scene.DirtyInstanceTransforms.size());
     }
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id)
@@ -360,6 +361,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             auto& instance = scene.InstanceMaterials[info.InstanceID];
             sceneData.DirtyMaterials.push_back({ instance.ByteSpan.Start, instance.Data });
         }
+        LOG("DirtyMaterials: {}", scene.DirtyInstanceMaterials.size());
     }
 
 

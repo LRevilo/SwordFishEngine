@@ -158,6 +158,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/UploadContext.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Application.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Application.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/CachedMap.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Common.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Log.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/main.cpp"

@@ -313,8 +313,13 @@ void Application::AppLoop() {
 
         UICtx.bProcessInputs = !bFreeCam;
 
+        auto tAssetComponentStart = Timer::GetGlobalTicksNS();
+
         Scene::ProcessAssetCommands(SceneCtx);
         Scene::UpdatePendingComponents(SceneCtx);
+
+        auto tAssetComponentsEnd = Timer::GetGlobalTicksNS();
+
 
         ActiveSceneData->Batches.Clear();
         ActiveUIData->UIElements.clear();
@@ -472,7 +477,7 @@ void Application::AppLoop() {
 
 
         auto currentTime = Timer::GetGlobalTicksNS()/1000000000.0;  
-
+ 
         bool threadTest = true;
         if (!threadTest) {
             auto view = SceneCtx.Entities.view<TransformComponent>();
@@ -606,17 +611,24 @@ void Application::AppLoop() {
 
         UI::End(UICtx, UIRenderCtx, ActiveUIData);
 
-  
-        uint64_t tBuildSceneStart = Timer::GetGlobalTicksNS();
+
+        auto tUpdateSceneEnd = Timer::GetGlobalTicksNS(); 
+
+
+        auto tBuildSceneStart = Timer::GetGlobalTicksNS();
         Scene::BuildSceneObjects(SceneCtx, *ActiveSceneData);
         UICtx.PVModel.BuildSceneObjectsMs.Store((Timer::GetGlobalTicksNS() - tBuildSceneStart) / 1e6f); 
+        auto tBuildSceneEnd = Timer::GetGlobalTicksNS(); 
+
 
         uint64_t tFlushTransformsStart = Timer::GetGlobalTicksNS();
         Scene::FlushDirtyTransforms(SceneCtx, *ActiveSceneData);  
         UICtx.PVModel.FlushTransformsMs.Store((Timer::GetGlobalTicksNS() - tFlushTransformsStart) / 1e6f);  
+        uint64_t tFlushTransformsEnd = Timer::GetGlobalTicksNS();
 
+        uint64_t tFlushMaterialsStart = Timer::GetGlobalTicksNS();
         Scene::FlushDirtyMaterials(SceneCtx, *ActiveSceneData);  
-
+        uint64_t tFlushMaterialsEnd = Timer::GetGlobalTicksNS();
 
         ActiveSceneData->LastFrameContextBit = 0;
 
@@ -630,7 +642,14 @@ void Application::AppLoop() {
         UICtx.PVModel.AppFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
         //PerformanceViewer::Update(PVModel);
 
-
+        LOG("Frame: {:.2f}ms | AssetComponents: {:.2f}ms | UpdateScene: {:.2f}ms | BuildScene: {:.2f}ms | FlushTransforms: {:.2f}ms | FlushMaterials: {:.2f}ms",
+            (Timer::GetGlobalTicksNS() - tFrameStart)              / 1e6,
+            (tAssetComponentsEnd - tAssetComponentStart)            / 1e6,
+            (tUpdateSceneEnd - tUpdateSceneStart)                   / 1e6,
+            (tBuildSceneEnd - tBuildSceneStart)                     / 1e6,
+            (tFlushTransformsEnd - tFlushTransformsStart)           / 1e6,
+            (tFlushMaterialsEnd - tFlushMaterialsStart)             / 1e6
+        );
         AppTimer.SleepUntil(AppInterval);
     }
 }
@@ -804,7 +823,8 @@ void Application::RenderLoop()
         //LOG("Signaling FrameSyncID: {}", SceneFrameProducer->FrameSyncID);
 
 
-                        // --- Advance rendered frame ---
+        // --- Advance rendered frame ---    
+        
         SceneFrameIndexExchange.Swap(SceneFrameIndex, true);
         SceneFrameProducer = &SceneFrameSlots[SceneFrameIndex];
 

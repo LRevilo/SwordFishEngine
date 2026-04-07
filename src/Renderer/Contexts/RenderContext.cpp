@@ -1117,7 +1117,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             transformBuffer[dirty.InstanceID] = dirty.Transform;
 
         // --- Dirty materials ---
-        //  int8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
+        //  uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
         //  or (auto& dirty : data->DirtyMaterials)
         //     std::visit([&](auto& mat) {
         //         memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
@@ -1130,6 +1130,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             });
 
 
+       
         // --- SSBO — written once, shared across all passes ---
         RenderableObject* ssbo = (RenderableObject*)ctx.Bindless.RenderableObjectBuffers[frameContextIndex].pMappedData;
         for (uint32_t i = 0; i < data->Batches.Objects.size(); i++)
@@ -1151,7 +1152,11 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
                     ssbo[i].BoneCount   = skin.JointCount;
                 }
             }
-        }
+        } 
+
+        // once all the data is on the gpu, mark the slot to clear dirty transforms/materials on the app thread when it returns.
+        data->LastFrameContextBit = (1 << frameContextIndex);  
+
 
         // --- Write instance ID lists and indirect commands ---
         uint32_t* mainInstanceIDs = (uint32_t*)ctx.Bindless.MainInstanceIDListBuffers[frameContextIndex].pMappedData;

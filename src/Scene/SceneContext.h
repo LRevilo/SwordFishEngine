@@ -14,7 +14,8 @@
 #include "PendingComponent.h"  
 #include "PrimitiveManager.h"
 #include "PoolAllocator.h"
-#include <entt.hpp>
+#include <entt.hpp>       
+#include "CachedMap.h"
 
 
 #include <filesystem>
@@ -170,8 +171,8 @@ struct SceneBatches {
 struct PassBuilder
 {
     RenderPassBatch* Pass = nullptr;
-    std::unordered_map<uint32_t, uint32_t> PipelineMap;
-    std::vector<std::unordered_map<uint32_t, uint32_t>> GeoMaps;
+    CachedMap<uint32_t, uint32_t, 16, UINT32_MAX> PipelineMap;
+    std::vector<CachedMap<uint32_t, uint32_t, 16, UINT32_MAX>> GeoMaps;
     std::vector<std::vector<std::vector<SceneObject>>> Temp; // [denseP][denseG]
 
     PassBuilder(RenderPassBatch& pass) : Pass(&pass) {}
@@ -185,8 +186,8 @@ struct PassBuilder
     void Clear()
     {
         Pass->Clear();
-        PipelineMap.clear();
-        for (auto& geoMap : GeoMaps) geoMap.clear();
+        PipelineMap.Clear();
+        for (auto& geoMap : GeoMaps) geoMap.Clear();
         GeoMaps.clear();
         for (auto& p : Temp) for (auto& g : p) g.clear();
         Temp.clear();
@@ -195,10 +196,10 @@ struct PassBuilder
 
     uint32_t GetOrAddPipeline(uint32_t sparseID)
     {
-        auto it = PipelineMap.find(sparseID);
-        if (it != PipelineMap.end()) return it->second;
+        if (auto* found = PipelineMap.Find(sparseID)) return *found;
+
         uint32_t dense = (uint32_t)Pass->PipelineCount();
-        PipelineMap[sparseID] = dense;
+        PipelineMap.Set(sparseID, dense);
         Pass->Instances.emplace_back();
         Pass->PipelineIDs.push_back(sparseID);
         Pass->GeoIDs.emplace_back();
@@ -209,11 +210,11 @@ struct PassBuilder
 
     uint32_t GetOrAddGeo(uint32_t sparseGeoID, uint32_t denseP)
     {
-        auto& map = GeoMaps[denseP];
-        auto it = map.find(sparseGeoID);
-        if (it != map.end()) return it->second;
+        auto* found = GeoMaps[denseP].Find(sparseGeoID);
+        if (found) return *found;
+
         uint32_t dense = (uint32_t)Pass->GeoCount(denseP);
-        map[sparseGeoID] = dense;
+        GeoMaps[denseP].Set(sparseGeoID, dense);
         Pass->Instances[denseP].emplace_back();
         Pass->GeoIDs[denseP].push_back(sparseGeoID);
         Temp[denseP].emplace_back();
