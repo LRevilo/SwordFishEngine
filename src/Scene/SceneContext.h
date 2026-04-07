@@ -169,22 +169,39 @@ struct SceneBatches {
 
 struct PassBuilder
 {
-    RenderPassBatch& Pass;
+    RenderPassBatch* Pass = nullptr;
     std::unordered_map<uint32_t, uint32_t> PipelineMap;
     std::vector<std::unordered_map<uint32_t, uint32_t>> GeoMaps;
     std::vector<std::vector<std::vector<SceneObject>>> Temp; // [denseP][denseG]
 
-    PassBuilder(RenderPassBatch& pass) : Pass(pass) {}
+    PassBuilder(RenderPassBatch& pass) : Pass(&pass) {}
+    PassBuilder() = default;
+
+    void SetPass(RenderPassBatch& pass)
+    {
+        Pass = &pass;
+    }
+
+    void Clear()
+    {
+        Pass->Clear();
+        PipelineMap.clear();
+        for (auto& geoMap : GeoMaps) geoMap.clear();
+        GeoMaps.clear();
+        for (auto& p : Temp) for (auto& g : p) g.clear();
+        Temp.clear();
+    }
+
 
     uint32_t GetOrAddPipeline(uint32_t sparseID)
     {
         auto it = PipelineMap.find(sparseID);
         if (it != PipelineMap.end()) return it->second;
-        uint32_t dense = (uint32_t)Pass.PipelineCount();
+        uint32_t dense = (uint32_t)Pass->PipelineCount();
         PipelineMap[sparseID] = dense;
-        Pass.Instances.emplace_back();
-        Pass.PipelineIDs.push_back(sparseID);
-        Pass.GeoIDs.emplace_back();
+        Pass->Instances.emplace_back();
+        Pass->PipelineIDs.push_back(sparseID);
+        Pass->GeoIDs.emplace_back();
         GeoMaps.emplace_back();
         Temp.emplace_back();
         return dense;
@@ -195,10 +212,10 @@ struct PassBuilder
         auto& map = GeoMaps[denseP];
         auto it = map.find(sparseGeoID);
         if (it != map.end()) return it->second;
-        uint32_t dense = (uint32_t)Pass.GeoCount(denseP);
+        uint32_t dense = (uint32_t)Pass->GeoCount(denseP);
         map[sparseGeoID] = dense;
-        Pass.Instances[denseP].emplace_back();
-        Pass.GeoIDs[denseP].push_back(sparseGeoID);
+        Pass->Instances[denseP].emplace_back();
+        Pass->GeoIDs[denseP].push_back(sparseGeoID);
         Temp[denseP].emplace_back();
         return dense;
     }
@@ -249,7 +266,12 @@ struct SceneContext {
     std::vector<DirtyMaterialInfo>                 DirtyInstanceMaterials;
     std::unordered_map<uint32_t, uint32_t>     DirtyInstanceMaterialLookup; 
 
-    std::vector<PendingComponent> PendingComponents;
+    std::vector<PendingComponent> PendingComponents; 
+
+
+    PassBuilder MainPassBuilder;
+    PassBuilder ShadowPassBuilder;
+    PassBuilder DepthPassBuilder;
 
 };  
 

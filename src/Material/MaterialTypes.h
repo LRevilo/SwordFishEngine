@@ -3,6 +3,8 @@
 #include <cstdint>
 #include "PoolSpan.h"   
 
+#include "MaterialVariant.h"
+
 #include "MaterialPBR.h"
 #include "MaterialTexture.h"
 #include "MaterialUnlit.h"
@@ -19,6 +21,14 @@ concept HasTextureIDs = requires(T t, uint32_t offset) {
 };
 
 
+enum class MaterialType : uint32_t
+{   
+    Unlit,   
+    Texture, 
+    PBR,     
+    Count
+};
+
 
 using MaterialData = std::variant<
     MaterialPBR, 
@@ -27,6 +37,12 @@ using MaterialData = std::variant<
 >;  
 
 
+// using MaterialData = MaterialVariant <
+//     MaterialEntry<MaterialUnlit,   MaterialType::Unlit>,
+//     MaterialEntry<MaterialTexture, MaterialType::Texture>,
+//     MaterialEntry<MaterialPBR,     MaterialType::PBR>
+// >;
+
 struct MaterialInstance
 {
     MaterialData       Data;  // variant
@@ -34,13 +50,7 @@ struct MaterialInstance
 };    
  
 
-enum class MaterialType : uint32_t
-{   
-    Unlit,   
-    Texture, 
-    PBR,     
-    Count
-};
+
 
 inline MaterialType GetMaterialType(const MaterialData& data)
 {

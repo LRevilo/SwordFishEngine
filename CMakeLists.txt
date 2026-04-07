@@ -184,6 +184,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialTexture.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialTypes.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialUnlit.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Material/MaterialVariant.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/GeometryTypes.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/SkinManager.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexFull.h"

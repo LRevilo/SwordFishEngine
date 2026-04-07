@@ -106,13 +106,18 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     uint64_t tBuildStart = Timer::GetGlobalTicksNS();
 
 
-    auto& batches = sceneData.Batches;
-    batches.Clear();  
+    auto& batches = sceneData.Batches; 
+
+    scene.MainPassBuilder.SetPass(batches.MainPass);
+    scene.MainPassBuilder.Clear();
+    scene.ShadowPassBuilder.SetPass(batches.ShadowPass);
+    scene.ShadowPassBuilder.Clear();
+    scene.DepthPassBuilder.SetPass(batches.DepthPrePass);
+    scene.DepthPassBuilder.Clear(); 
 
    
-    PassBuilder mainBuilder(batches.MainPass);
-    PassBuilder shadowBuilder(batches.ShadowPass);
-    PassBuilder depthBuilder(batches.DepthPrePass);
+    auto mainPass = &scene.MainPassBuilder;
+
 
     auto mainFrustum = BuildFrustum(sceneData.ProjectionMatrix * sceneData.ViewMatrix);
     // auto lightFrustum = BuildFrustum(lightProjection * lightView);
@@ -171,20 +176,20 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 if (inMainFrustum)   obj.Flags |= (uint32_t)ObjectFlags::InMainFrustum;
                 if (inShadowFrustum) obj.Flags |= (uint32_t)ObjectFlags::InShadowFrustum;
 
-                uint32_t denseP = mainBuilder.GetOrAddPipeline(pipelineID);
-                uint32_t denseG = mainBuilder.GetOrAddGeo(obj.GeometryID, denseP);
-                mainBuilder.Add(denseP, denseG, obj);
+                uint32_t denseP = mainPass->GetOrAddPipeline(pipelineID);
+                uint32_t denseG = mainPass->GetOrAddGeo(obj.GeometryID, denseP);
+                mainPass->Add(denseP, denseG, obj);
             }
         }
     }
     LOG("BuildSceneObjects Build: {:.3f}ms", (Timer::GetGlobalTicksNS() - tBuildStart) / 1000000.0);
 
     uint64_t tFlattenStart = Timer::GetGlobalTicksNS();
-    for (uint32_t p = 0; p < mainBuilder.Temp.size(); p++)
+    for (uint32_t p = 0; p < mainPass->Temp.size(); p++)
     {
-        for (uint32_t g = 0; g < mainBuilder.Temp[p].size(); g++)
+        for (uint32_t g = 0; g < mainPass->Temp[p].size(); g++)
         {
-            for (auto& obj : mainBuilder.Temp[p][g])
+            for (auto& obj :mainPass->Temp[p][g])
             {
                 uint32_t idx = (uint32_t)batches.Objects.size();
                 batches.Objects.push_back(obj);
