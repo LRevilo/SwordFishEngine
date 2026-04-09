@@ -765,7 +765,15 @@ void Application::RenderLoop()
     while (bIsRunning)
     {   
         RenderTimer.Tick();
-        uint64_t tFrameStart = Timer::GetGlobalTicksNS();  
+        uint64_t tFrameStart = Timer::GetGlobalTicksNS();      
+
+        RenderCtx.Timer.ReadBack(DeviceCtx.Device, FrameContextIndex);
+
+        float mainPassMs = RenderCtx.Timer.Ms((uint32_t)GpuTimerSlot::MainPass);
+        float prePassMs = RenderCtx.Timer.Ms((uint32_t)GpuTimerSlot::DepthPrePass);
+        UICtx.PVModel.RenderMainPassMs.Store(mainPassMs);          
+
+          
 
         // --- Advance frame context ---
         FrameContextIndex  = (FrameContextIndex + 1) % Renderer::FRAME_CONTEXT_COUNT;

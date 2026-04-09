@@ -4,7 +4,8 @@
 #include "RenderUtils.h"
 #include "ShaderUtils.h"
 #include "RenderConstants.h"   
-#include "Timer.h"
+#include "Timer.h"  
+
 #include "Log.h"   
 
 #include "RenderFlags.h"
@@ -757,14 +758,19 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     ctx.DepthPrePass.Init(ctx, dev, ctx.FrameContextCount);
 
     // Wire pass connections
-    ctx.MainPass.ShadowMaps  = &ctx.ShadowPass.ShadowMaps;
-    ctx.MainPass.DepthPrePass = &ctx.DepthPrePass.DepthImages;
+    ctx.MainPass.ShadowMaps         = &ctx.ShadowPass.ShadowMaps;
+    ctx.MainPass.DepthPrePassImages = nullptr;// &ctx.DepthPrePass.DepthImages;
+
+    ctx.Timer.Init(dev.Device, dev.PhysicalDevice, ctx.FrameContextCount);
 }
 
 void DestroyContext(RenderContext& ctx, DeviceContext& dev) { 
     LOG("DestroyContext Render"); 
-    // destroy all pipelines on shutdown 
+    // destroy all pipelines on shutdown    
 
+    ctx.Timer.Destroy(dev.Device);
+
+    
     ctx.MainPass.Destroy(dev);
     ctx.ShadowPass.Destroy(dev);
     ctx.DepthPrePass.Destroy(dev);
@@ -995,7 +1001,13 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
            SceneData* data, FrameContext* frame,
            RenderedFrameData* renderedFrame,
            uint32_t frameContextIndex)
-{
+{   
+
+    uint32_t previousFrameContextIndex = (frameContextIndex + ctx.FrameContextCount - 1) % ctx.FrameContextCount;
+
+
+
+
     vkResetFences(dev.Device, 1, &frame->Fence);
     vkResetCommandBuffer(frame->CommandBuffer, 0);
 
@@ -1031,6 +1043,8 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             });
 
         auto& batches = data->Batches;
+        // Sort for gpu cache friendlyness - causes massive stuttering at high counts 
+        // fix after if gpu cache locality becomes an issue
 
         //std::sort(batches.Objects.begin(), batches.Objects.end(),
         //    [](const SceneObject& a, const SceneObject& b)
@@ -1045,16 +1059,23 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         // Set pass GPU buffers for this frame context
         ctx.MainPass.InstanceIDBuffer = &ctx.Bindless.MainInstanceIDListBuffers[frameContextIndex];
         ctx.MainPass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
-        ctx.MainPass.ColorOutput      = &renderedFrame->Frame; // main pass renders to this
+        ctx.MainPass.ColorOutput      = &renderedFrame->Frame; // main pass renders to this 
+
+
+
+ 
+        //ctx.DepthPrePass.InstanceIDBuffer = &ctx.Bindless.PrePassInstanceIDListBuffers[frameContextIndex];
+        //ctx.DepthPrePass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
+        //ctx.DepthPrePass.ColorOutput      = &renderedFrame->Frame;
+        // only used for resizing
 
         ctx.MainPass.Clear();
         ctx.ShadowPass.Clear();
         ctx.DepthPrePass.Clear();  
         
-        uint32_t width  = ctx.TargetWidth.load(std::memory_order_acquire);
-        uint32_t height = ctx.TargetHeight.load(std::memory_order_acquire);
 
-        ctx.MainPass.Resize(ctx, dev, frameContextIndex, width, height);
+
+
         // ctx.ShadowPass.Resize(ctx, dev, frameContextIndex, width, height);
         // ctx.DepthPrePass.Resize(ctx, dev, frameContextIndex, width, height);
         RenderableObject* ssbo = (RenderableObject*)ctx.Bindless.RenderableObjectBuffers[frameContextIndex].pMappedData;
@@ -1087,8 +1108,15 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             }
         
             // Route to passes
-            if (inMain)   ctx.MainPass.AddInstance(ctx, dev, obj.PipelineID(), obj.GeometryID, ssboOffset);
-            if (inShadow) ctx.ShadowPass.AddInstance(ctx, dev, obj.VertexType, obj.GeometryID, ssboOffset);
+            if (inMain)   {  
+                //uint32_t depthKey = ObjectHeader::Pack(obj.VertexType, 0, 0, 0);
+                //ctx.DepthPrePass.AddInstance(ctx, dev, depthKey, obj.GeometryID, ssboOffset);     
+                                            
+                ctx.MainPass.AddInstance(ctx, dev, obj.PipelineID(), obj.GeometryID, ssboOffset);
+            }
+            if (inShadow) {
+                ctx.ShadowPass.AddInstance(ctx, dev, obj.VertexType, obj.GeometryID, ssboOffset);
+            }
             // Depth pre-pass stub:
             // if (inMain)
             //     ctx.DepthPrePass.Instances[ctx.DepthPrePass.GetOrAddPipeline(obj.VertexType)].push_back(ssboOffset);
@@ -1128,7 +1156,21 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
 
     uint32_t commandOffset = 0;
 
+
+
+    ctx.Timer.Reset(frame->CommandBuffer,frameContextIndex); 
+
+
+    // ctx.Timer.Begin(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::DepthPrePass);
+    // ctx.DepthPrePass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
+    // ctx.Timer.End(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::DepthPrePass);
+
+    ctx.Timer.Begin(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::MainPass);
     ctx.MainPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
+    ctx.Timer.End(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::MainPass);   
+
+
+    ctx.Timer.SetReady(frameContextIndex); // last thing, after all End calls
     // ctx.ShadowPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
     // ctx.DepthPrePass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
 }
@@ -1166,7 +1208,9 @@ void Submit(RenderContext& ctx, FrameContext* frame, RenderedFrameData* rendered
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores    = &ctx.TimelineSemaphore;
 
-    VK_CHECK(vkQueueSubmit(ctx.Queue, 1, &submitInfo, frame->Fence));
+    VK_CHECK(vkQueueSubmit(ctx.Queue, 1, &submitInfo, frame->Fence)); 
+
+    //ctx.Timer.NotifySubmitted();
 }
 
 

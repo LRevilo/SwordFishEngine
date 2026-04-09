@@ -209,6 +209,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexFull.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexSimple.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexTangents.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/GpuTimer.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/GPUTypes.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/PipelineCommon.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/PipelineFlags.h"

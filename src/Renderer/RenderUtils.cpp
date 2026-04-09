@@ -146,6 +146,10 @@ void Renderer::TransitionImageLayout(
             barrier.dstAccessMask = isTransferQueue ? 0 : VK_ACCESS_SHADER_READ_BIT;
             dstStage = isTransferQueue ? VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT : VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
             break;
+        case VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL:
+            barrier.dstAccessMask = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
+            dstStage = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
+            break;
         case VK_IMAGE_LAYOUT_PRESENT_SRC_KHR:
             barrier.dstAccessMask = 0;
             dstStage = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;

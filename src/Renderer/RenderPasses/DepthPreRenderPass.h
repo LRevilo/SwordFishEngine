@@ -5,8 +5,11 @@
 class DepthPreRenderPass : public RenderPass
 {
 public:
+
     std::vector<Renderer::AllocatedImage> DepthImages;
 
+    
+    Renderer::AllocatedImage* ColorOutput;
 
     void Init(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, uint32_t frameCount) override;
     void Destroy(Renderer::DeviceContext& dev) override;

@@ -42,19 +42,30 @@ void MainRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceContex
                             Renderer::FrameContext* frame, uint32_t frameContextIndex,
                             uint32_t& commandOffset)
 {
-    Renderer::AllocatedImage& depth = DepthImages[frameContextIndex];    
+    // Use depth pre-pass image if available, otherwise own depth image
+    bool hasDepthPrePass = DepthPrePassImages != nullptr;
+    Renderer::AllocatedImage& depth = hasDepthPrePass 
+        ? (*DepthPrePassImages)[frameContextIndex]
+        : DepthImages[frameContextIndex];
 
-    // Ensure depth matches color output size
-    if (depth.Extent.width != ColorOutput->Extent.width || 
-        depth.Extent.height != ColorOutput->Extent.height)
+    // Only resize own depth image — depth pre-pass manages its own
+    if (!hasDepthPrePass)
     {
-        Renderer::DeallocateImage(dev, depth);
-        depth = Renderer::AllocateDepthImage(dev, ColorOutput->Extent, VK_FORMAT_D32_SFLOAT);
+        if (depth.Extent.width != ColorOutput->Extent.width || 
+            depth.Extent.height != ColorOutput->Extent.height)
+        {
+            Renderer::DeallocateImage(dev, depth);
+            depth = Renderer::AllocateDepthImage(dev, ColorOutput->Extent, VK_FORMAT_D32_SFLOAT);
+        }
+        Renderer::TransitionImageLayout(frame->CommandBuffer, depth.Image,
+            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
     }
-
-
-    Renderer::TransitionImageLayout(frame->CommandBuffer, depth.Image,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
+    else
+    {
+        // Depth pre-pass already transitioned to DEPTH_READ_ONLY — transition to attachment for writing
+        Renderer::TransitionImageLayout(frame->CommandBuffer, depth.Image,
+            VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
+    }
 
     VkRenderingAttachmentInfo colorAttachment{ VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
     colorAttachment.imageView   = ColorOutput->ImageView;
@@ -66,7 +77,7 @@ void MainRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceContex
     VkRenderingAttachmentInfo depthAttachment{ VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
     depthAttachment.imageView               = depth.ImageView;
     depthAttachment.imageLayout             = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-    depthAttachment.loadOp                  = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    depthAttachment.loadOp                  = hasDepthPrePass ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_CLEAR;
     depthAttachment.storeOp                 = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     depthAttachment.clearValue.depthStencil = { 1.0f, 0 };
 
@@ -83,7 +94,7 @@ void MainRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceContex
     viewport.x        = 0.0f;
     viewport.y        = (float)ColorOutput->Extent.height;
     viewport.width    = (float)ColorOutput->Extent.width;
-    viewport.height   = -(float)ColorOutput->Extent.height; // flipped for Vulkan
+    viewport.height   = -(float)ColorOutput->Extent.height;
     viewport.minDepth = 0.0f;
     viewport.maxDepth = 1.0f;
     vkCmdSetViewport(frame->CommandBuffer, 0, 1, &viewport);
@@ -94,7 +105,7 @@ void MainRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceContex
     RecordDrawCalls(ctx, dev, frame, frameContextIndex, commandOffset);
 
     vkCmdEndRendering(frame->CommandBuffer);
-} 
+}
 
 
 void MainRenderPass::Resize(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev,
@@ -116,19 +127,31 @@ PipelineInfo MainRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
     uint8_t      pipelineFlags =               ObjectHeader::PipelineFlags(pipelineID);  
 
     bool doubleSided = PipelineFlags::IsDoubleSided(pipelineFlags);
+    BlendMode blendMode = PipelineFlags::GetBlendMode(pipelineFlags);
+    bool wireframe      = PipelineFlags::IsWireframe(pipelineFlags);      
+
+
+
 
     LOG("[MainRenderPass] Building pipeline 0x{:08x} vertex={} material={} doubleSided={}",
     pipelineID, (uint32_t)vertexType, (uint32_t)materialType, doubleSided);
 
+    std::vector<std::pair<std::string,std::string>> defines = {
+    { GetVertexDefine(vertexType),   "" },
+    { GetMaterialDefine(materialType), "" }, 
+    };
+    if (blendMode == BlendMode::Masked) defines.push_back({ "BLEND_MODE_MASKED", "" });
+
+
     VkShaderModule vert = Renderer::LoadShader(dev.Device,
         GetVertexShader(vertexType),
         shaderc_glsl_vertex_shader,
-        {{ GetVertexDefine(vertexType), "" }});
+        defines);
 
     VkShaderModule frag = Renderer::LoadShader(dev.Device,
         GetMaterialShader(materialType),
         shaderc_glsl_fragment_shader,
-        {{ GetVertexDefine(vertexType), "" }, { GetMaterialDefine(materialType), "" }});
+        defines);
 
     VkPipelineShaderStageCreateInfo stages[2] = {};
     stages[0] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
@@ -146,10 +169,11 @@ PipelineInfo MainRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
     inputAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
 
     VkPipelineRasterizationStateCreateInfo rasterizer{ VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
-    rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
+    rasterizer.polygonMode = wireframe ? VK_POLYGON_MODE_LINE : VK_POLYGON_MODE_FILL;
     rasterizer.cullMode    = doubleSided ? VK_CULL_MODE_NONE : VK_CULL_MODE_BACK_BIT;
     rasterizer.frontFace   = VK_FRONT_FACE_COUNTER_CLOCKWISE;
     rasterizer.lineWidth   = 1.0f;
+       // Rasterizer
 
     VkPipelineMultisampleStateCreateInfo multisampling{ VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO };
     multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
@@ -157,7 +181,26 @@ PipelineInfo MainRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
     VkPipelineColorBlendAttachmentState colorBlend{};
     colorBlend.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
                                 VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-    colorBlend.blendEnable    = VK_FALSE;
+
+    colorBlend.blendEnable = (blendMode == BlendMode::Translucent || blendMode == BlendMode::Additive);
+    if (blendMode == BlendMode::Translucent) {
+        colorBlend.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+        colorBlend.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+        colorBlend.colorBlendOp        = VK_BLEND_OP_ADD;
+        colorBlend.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+        colorBlend.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+        colorBlend.alphaBlendOp        = VK_BLEND_OP_ADD;
+    }
+    else if (blendMode == BlendMode::Additive) {
+        colorBlend.srcColorBlendFactor = VK_BLEND_FACTOR_ONE;
+        colorBlend.dstColorBlendFactor = VK_BLEND_FACTOR_ONE;
+        colorBlend.colorBlendOp        = VK_BLEND_OP_ADD;
+        colorBlend.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+        colorBlend.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+        colorBlend.alphaBlendOp        = VK_BLEND_OP_ADD;   
+    }
+
+
 
     VkPipelineColorBlendStateCreateInfo blending{ VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO };
     blending.attachmentCount = 1;
@@ -165,8 +208,8 @@ PipelineInfo MainRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
 
     VkPipelineDepthStencilStateCreateInfo depthStencil{ VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO };
     depthStencil.depthTestEnable  = VK_TRUE;
-    depthStencil.depthWriteEnable = VK_TRUE;
-    depthStencil.depthCompareOp   = VK_COMPARE_OP_LESS;
+    depthStencil.depthWriteEnable = VK_TRUE;   // turn off for pre pass
+    depthStencil.depthCompareOp   = VK_COMPARE_OP_LESS_OR_EQUAL;
 
     VkDynamicState dynStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
     VkPipelineDynamicStateCreateInfo dynamicInfo{ VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO };

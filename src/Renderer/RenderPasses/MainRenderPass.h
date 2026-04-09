@@ -8,9 +8,10 @@ public:
     // Owned resources — one per frame context
     std::vector<Renderer::AllocatedImage> DepthImages;
 
-    // Inputs from other passes — indexed by frameContextIndex
-    std::vector<Renderer::AllocatedImage>* ShadowMaps    = nullptr; // from ShadowRenderPass
-    std::vector<Renderer::AllocatedImage>* DepthPrePass  = nullptr; // from DepthPreRenderPass 
+    // Inputs from other passes — indexed by frameContextIndex  
+
+    std::vector<Renderer::AllocatedImage>* ShadowMaps         = nullptr; // from ShadowRenderPass
+    std::vector<Renderer::AllocatedImage>* DepthPrePassImages = nullptr; // from DepthPreRenderPass 
 
     // Outputs
     Renderer::AllocatedImage* ColorOutput = nullptr;                // set each frame in Begin

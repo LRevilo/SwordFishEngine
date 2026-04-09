@@ -18,6 +18,9 @@ struct ThreadedValue
     X(AppFrameMs) \
     X(RenderFrameMs) \
     X(RenderFenceWaitMs) \
+    X(RenderPrePassMs) \
+    X(RenderShadowPassMs) \
+    X(RenderMainPassMs) \
     X(UIRenderFrameMs) \
     X(PresentFrameMs) \
     X(RenderCommandsMs) \

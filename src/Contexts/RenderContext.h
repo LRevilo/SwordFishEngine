@@ -17,7 +17,7 @@
 #include "CachedMap.h"
 
 
-
+#include "GpuTimer.h"
 #include "MainRenderPass.h" 
 #include "DepthPreRenderPass.h"
 #include "ShadowRenderPass.h"
@@ -218,6 +218,8 @@ struct RenderContext
 
     ImmediateContext Immediate;
     DeletionQueue    Deletions;
+
+    GpuTimer Timer;
 }; 
 
 

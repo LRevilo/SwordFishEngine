@@ -8,6 +8,7 @@
 #include "RenderUtils.h"
 #include "ShaderUtils.h"  
 
+#include "Log.h"
 
 void DepthPreRenderPass::Init(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, uint32_t frameCount)
 {
@@ -34,6 +35,14 @@ void DepthPreRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceCo
 {
     Renderer::AllocatedImage& depth = DepthImages[frameContextIndex];
 
+    if (ColorOutput && 
+        (depth.Extent.width != ColorOutput->Extent.width || 
+         depth.Extent.height != ColorOutput->Extent.height))
+    {
+        Renderer::DeallocateImage(dev, depth);
+        depth = Renderer::AllocateDepthImage(dev, ColorOutput->Extent, VK_FORMAT_D32_SFLOAT);
+    }
+
     Renderer::TransitionImageLayout(frame->CommandBuffer, depth.Image,
         VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
 
@@ -55,9 +64,9 @@ void DepthPreRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceCo
 
     VkViewport viewport{};
     viewport.x        = 0.0f;
-    viewport.y        = 0.0f;
+    viewport.y        = (float)depth.Extent.height;
     viewport.width    = (float)depth.Extent.width;
-    viewport.height   = (float)depth.Extent.height;
+    viewport.height   = -(float)depth.Extent.height;
     viewport.minDepth = 0.0f;
     viewport.maxDepth = 1.0f;
     vkCmdSetViewport(frame->CommandBuffer, 0, 1, &viewport);
@@ -69,11 +78,10 @@ void DepthPreRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceCo
 
     vkCmdEndRendering(frame->CommandBuffer);
 
-    // Transition depth to shader read — ready for main pass
     Renderer::TransitionImageLayout(frame->CommandBuffer, depth.Image,
         VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
-        VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-} 
+        VK_IMAGE_LAYOUT_DEPTH_READ_ONLY_OPTIMAL);
+}
 
 
 void DepthPreRenderPass::Resize(Renderer::RenderContext& ctx,
@@ -81,17 +89,7 @@ void DepthPreRenderPass::Resize(Renderer::RenderContext& ctx,
             uint32_t frameContextIndex,
             uint32_t width, uint32_t height){   
 
-    // Resize depth image independently    
-    auto currentDepthImage = DepthImages[frameContextIndex];
-    bool depthNeedsResize = currentDepthImage.Extent.width  != width ||
-                            currentDepthImage.Extent.height != height; 
-    VkExtent3D extent = { width, height, 1 };
- 
 
-    if (depthNeedsResize) {    
-        DeallocateImage(dev, currentDepthImage);
-        currentDepthImage = AllocateDepthImage(dev, extent, VK_FORMAT_D32_SFLOAT);
-    }  
 } 
 
 
@@ -101,10 +99,13 @@ PipelineInfo DepthPreRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
                                                uint32_t pipelineID)
 {
     // Depth pre-pass only uses vertex type — depth only, no fragment shader
-    VertexType vertexType = (VertexType)pipelineID;
+    VertexType vertexType = (VertexType)ObjectHeader::VertexType(pipelineID);
 
+    LOG("[DepthPrePass] BuildPipeline: pipelineID=0x{:08x} vertexType={} define={}", 
+        pipelineID, (uint32_t)vertexType, GetVertexDefine(vertexType));
+    
     VkShaderModule vert = Renderer::LoadShader(dev.Device,
-        GetVertexShader(vertexType),
+        "shaders/depth.vert",
         shaderc_glsl_vertex_shader,
         {{ GetVertexDefine(vertexType), "" }});
 

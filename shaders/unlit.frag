@@ -19,10 +19,10 @@ layout(location = 0) out vec4 outColor;
 
 void main()
 {
-   // MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
-   // MaterialData   mat = mb.materials[0];
-   // 
-   // outColor = mat.BaseColor;  
+   MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
+   MaterialData   mat = mb.materials[0];
+   
+   outColor = mat.BaseColor;  
 
-     outColor = vec4(1.f,0,0,1.f); 
+     //outColor = vec4(1.f,0,0,1.f); 
 }

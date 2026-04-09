@@ -29,7 +29,13 @@ void main()
     MaterialBuffer mb  = MaterialBuffer(addressTable.MaterialAddresses[frameData.FrameContextIndex] + inMaterialByteOffset);
     MaterialData   mat = mb.materials[0];
 
-    vec4  albedo    = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);
+    vec4  albedo    = texture(sampler2D(Textures[mat.AlbedoTextureID], Samplers[mat.SamplerID]), inUV);   
+    
+#ifdef BLEND_MODE_MASKED
+    if (albedo.a < 0.5) discard;
+#endif
+
+
     vec4  mr        = texture(sampler2D(Textures[mat.ORMTextureID], Samplers[mat.SamplerID]), inUV);
     float roughness = mr.g * mat.Roughness;
     float metallic  = mr.b * mat.Metallic;

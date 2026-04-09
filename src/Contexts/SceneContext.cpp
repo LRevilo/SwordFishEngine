@@ -97,6 +97,16 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             }
         }
     }
+
+    //std::sort(batches.Objects.begin(), batches.Objects.end(),
+    //    [](const SceneObject& a, const SceneObject& b)
+    //    {
+    //        uint32_t pA = a.PipelineID();
+    //        uint32_t pB = b.PipelineID();
+    //        if (pA != pB) return pA < pB;
+    //        return a.GeometryID < b.GeometryID;
+    //    });
+        
 }
 
 

@@ -352,7 +352,9 @@ void LoadTextures(
         {
             MaterialType    type    = DetectMaterialType(gltfMat); 
             //MaterialType type = MaterialType::PBR;
-            MaterialData materialData = BuildMaterial(gltfMat, type);
+            MaterialData materialData = BuildMaterial(gltfMat, type); 
+            PipelineFlags::SetBlendMode(materialData.Flags, BlendMode::Masked);
+           
             outMaterials.push_back(materialData);
         }
      
