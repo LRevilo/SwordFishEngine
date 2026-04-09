@@ -1,6 +1,5 @@
 #pragma once
 #include "Common.h"
-#include "MaterialFlags.h"
 #include <glm/glm.hpp>
 
 struct MaterialPBR
@@ -12,7 +11,7 @@ struct MaterialPBR
     uint32_t      SamplerID         { 0 };
     float         Roughness         { 1.0f };
     float         Metallic          { 1.0f };
-    MaterialFlags Flags             {};
+    float         Custom            { 0.f  };
     glm::vec4     BaseColor         { 1.0f };
     glm::vec4     EmissiveFactor    { 0.0f };
 

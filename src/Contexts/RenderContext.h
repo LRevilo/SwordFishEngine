@@ -14,7 +14,13 @@
 #include "SkinManager.h"
 #include "PoolAllocator.h"
 
-#include "PipelineRegistry.h"
+#include "CachedMap.h"
+
+
+
+#include "MainRenderPass.h" 
+#include "DepthPreRenderPass.h"
+#include "ShadowRenderPass.h"
 
 struct SceneData; 
 struct SceneObject;
@@ -168,14 +174,26 @@ struct RenderContext
     VkSemaphore TimelineSemaphore = VK_NULL_HANDLE;
 
     std::vector<FrameContext>    FrameContexts;
-    std::vector<AllocatedImage>  DepthImages;
+    
+    //std::vector<AllocatedImage>  DepthImages;
+    // now in Main Render Pass
 
+    
     BindlessResource Bindless;
 
     VkDescriptorPool DescriptorPool     = VK_NULL_HANDLE;
     VkFormat         SwapchainImageFormat = VK_FORMAT_UNDEFINED;
 
+
+
+    // Passes — own their resources and pipelines
+    MainRenderPass     MainPass;
+    ShadowRenderPass   ShadowPass;
+    DepthPreRenderPass DepthPrePass;
+
+
     std::vector<PipelineInfo> Pipelines;
+    CachedMap<uint32_t, uint32_t, 16, UINT32_MAX> PipelineCache;
 
     // No longer used
     VkPipeline       MeshPipeline       = VK_NULL_HANDLE;
@@ -190,13 +208,19 @@ struct RenderContext
     PoolAllocator    GeometryVertexAllocator { 512 * 1024 * 1024 };
     PoolAllocator    GeometryIndexAllocator  { 256 * 1024 * 1024 };
 
+    std::vector<uint32_t> PipelineCommandStart;
+    std::vector<uint32_t> PipelineCommandCount;
+
+
     std::atomic<bool> bNeedsResize { false };
     std::atomic<int>  TargetWidth  { 0 };
     std::atomic<int>  TargetHeight { 0 };
 
     ImmediateContext Immediate;
     DeletionQueue    Deletions;
-};
+}; 
+
+
 }
 
 
@@ -236,12 +260,12 @@ void RegisterTexture(RenderContext& ctx, DeviceContext& dev, size_t index);
 
 
 void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
-    DeviceContext& dev, RenderedFrameData* renderedFrame, AllocatedImage* depthImage);      
+    DeviceContext& dev, RenderedFrameData* renderedFrame);      
 
     
 void Begin(RenderContext& ctx, DeviceContext& dev, SceneData* data,
            FrameContext* frame, RenderedFrameData* renderedFrame, 
-           AllocatedImage* depthImage, uint32_t frameContextIndex);
+           uint32_t frameContextIndex);
 
 
 

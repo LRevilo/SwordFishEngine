@@ -7,6 +7,8 @@
 #include "Timer.h"
 #include "Log.h"   
 
+#include "RenderFlags.h"
+
 #include <cstring>
 #include <iostream>
 
@@ -48,15 +50,11 @@ void CreateFrameSlots_(Renderer::RenderContext& ctx, Renderer::DeviceContext& de
 
 
     ctx.FrameContexts.resize(frameCount);
-    ctx.DepthImages.resize(frameCount);
+
     for (uint32_t i = 0; i < frameCount; i++) {
 
         VK_CHECK(vkCreateFence(dev.Device, &fenceInfo, nullptr, &ctx.FrameContexts[i].Fence));
         VK_CHECK(vkAllocateCommandBuffers(dev.Device, &allocInfo, &ctx.FrameContexts[i].CommandBuffer));
-
-
-        ctx.DepthImages[i] = Renderer::AllocateDepthImage(dev, extent, VK_FORMAT_D32_SFLOAT);
-
     }
 
     // Register deletion entry for all depth images 
@@ -68,11 +66,6 @@ void CreateFrameSlots_(Renderer::RenderContext& ctx, Renderer::DeviceContext& de
             }
         }
 
-        for (uint32_t i = 0; i < ctx.DepthImages.size(); i++) {
-            if (ctx.DepthImages[i].Image != VK_NULL_HANDLE) {
-                Renderer::DeallocateImage(dev, ctx.DepthImages[i]);
-            } 
-        }
     });
 
 
@@ -751,16 +744,32 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     
     CreateBindlessResources_(ctx, dev);    
 
+
+
     // must go after create bindless
     //CreateMeshPipeline_(ctx, dev); 
+    //BuildAllPipelines(ctx, dev);  
+    // Pipelines now handled by 'RenderPasses'
 
-    BuildAllPipelines(ctx, dev);
-    // destroy all pipelines on shutdown
+
+    ctx.MainPass.Init(ctx, dev, ctx.FrameContextCount);
+    ctx.ShadowPass.Init(ctx, dev, ctx.FrameContextCount);
+    ctx.DepthPrePass.Init(ctx, dev, ctx.FrameContextCount);
+
+    // Wire pass connections
+    ctx.MainPass.ShadowMaps  = &ctx.ShadowPass.ShadowMaps;
+    ctx.MainPass.DepthPrePass = &ctx.DepthPrePass.DepthImages;
 }
 
 void DestroyContext(RenderContext& ctx, DeviceContext& dev) { 
     LOG("DestroyContext Render"); 
-    // destroy all pipelines on shutdown
+    // destroy all pipelines on shutdown 
+
+    ctx.MainPass.Destroy(dev);
+    ctx.ShadowPass.Destroy(dev);
+    ctx.DepthPrePass.Destroy(dev);
+
+
     for (auto& pipeline : ctx.Pipelines) {if (pipeline.Handle != 0) {
             vkDestroyPipeline(dev.Device, (VkPipeline)pipeline.Handle, nullptr);
         }
@@ -932,7 +941,7 @@ void RegisterTexture(RenderContext& ctx, DeviceContext& dev, size_t index)
 
 
 void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
-    DeviceContext& dev, RenderedFrameData* renderedFrame, AllocatedImage* depthImage)
+    DeviceContext& dev, RenderedFrameData* renderedFrame)
 {
     uint32_t width  = ctx.TargetWidth.load(std::memory_order_acquire);
     uint32_t height = ctx.TargetHeight.load(std::memory_order_acquire);
@@ -976,117 +985,15 @@ void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
         write.pImageInfo      = &imageInfo;
         vkUpdateDescriptorSets(dev.Device, 1, &write, 0, nullptr);
     }
-
-    // Resize depth image independently
-    bool depthNeedsResize = depthImage->Extent.width  != width ||
-                            depthImage->Extent.height != height;
-    if (depthNeedsResize) {    
-        DeallocateImage(dev, *depthImage);
-        *depthImage = AllocateDepthImage(dev, extent, VK_FORMAT_D32_SFLOAT);
-    }
 }
 
 
 
 
 
-//  void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
-//                          SceneData* data, FrameContext* frame,
-//                          RenderedFrameData* renderedFrame,
-//                          uint32_t frameContextIndex)
-//  {
-//      if (!data || data->Batches.Data.empty()) return;
-//  
-//      vkCmdBindIndexBuffer(frame->CommandBuffer, 
-//          ctx.GeometryIndexBuffer.Buffer, 0, VK_INDEX_TYPE_UINT32);
-//  
-//      vkCmdBindDescriptorSets(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-//          ctx.Bindless.PipelineLayout, 0, 1, &ctx.Bindless.Set, 0, nullptr);
-//  
-//      vkCmdBindDescriptorSets(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-//          ctx.Bindless.PipelineLayout, 1, 1, &ctx.Bindless.FrameDataSets[frameContextIndex], 0, nullptr);
-//  
-//      VkViewport viewport{};
-//      viewport.x        = 0.0f;
-//      viewport.y        = (float)renderedFrame->Frame.Extent.height;
-//      viewport.width    = (float)renderedFrame->Frame.Extent.width;
-//      viewport.height   = -(float)renderedFrame->Frame.Extent.height;
-//      viewport.minDepth = 0.0f;
-//      viewport.maxDepth = 1.0f;
-//      vkCmdSetViewport(frame->CommandBuffer, 0, 1, &viewport);
-//  
-//      VkRect2D scissor{ {0, 0}, { renderedFrame->Frame.Extent.width, renderedFrame->Frame.Extent.height } };
-//      vkCmdSetScissor(frame->CommandBuffer, 0, 1, &scissor);
-//  
-//      RenderableObject* ssbo = (RenderableObject*)ctx.Bindless.RenderableObjectBuffers[frameContextIndex].pMappedData;
-//      VkDrawIndexedIndirectCommand* indirect = (VkDrawIndexedIndirectCommand*)ctx.Bindless.IndirectDrawBuffers[frameContextIndex].pMappedData;
-//  
-//      uint32_t instanceOffset = 0;
-//      uint32_t commandOffset  = 0;
-//                                                                                      
-//      for (uint32_t pipelineID = 0; pipelineID < data->Batches.PipelineCount(); pipelineID++)
-//      {
-//          uint32_t pipelineCommandStart = commandOffset;
-//  
-//          for (uint32_t geoID = 0; geoID < data->Batches.GeometryCount(pipelineID); geoID++)
-//          {
-//              auto& instances = data->Batches.Get(pipelineID, geoID);
-//              if (instances.empty()){ /*LOG("Geo {} - does not exist", geoID); */ continue; }
-//  
-//              GeometryResource& geo = ctx.Geometry.Get(geoID);
-//              if (!geo.Ready) { LOG("Geo {} - not ready", geoID); continue; }  
-//  
-//              //LOG("Geo {} - {} instances, IndexCount: {}, IndexByteOffset: {}, VertexByteOffset: {}", 
-//              //geoID, instances.size(), geo.IndexCount, geo.IndexByteOffset, geo.VertexByteOffset);
-//  
-//              indirect[commandOffset].indexCount    = geo.IndexCount;
-//              indirect[commandOffset].instanceCount = static_cast<uint32_t>(instances.size());
-//              indirect[commandOffset].firstIndex    = geo.IndexByteOffset / sizeof(uint32_t);
-//              indirect[commandOffset].vertexOffset  = 0;
-//              indirect[commandOffset].firstInstance = instanceOffset;
-//              commandOffset++;
-//  
-//              for (auto& obj : instances)
-//              {   
-//               
-//                  ssbo[instanceOffset].VertexByteOffset   = geo.VertexByteOffset;
-//                  ssbo[instanceOffset].MaterialByteOffset = obj.MaterialByteOffset;
-//                  ssbo[instanceOffset].TransformID        = obj.TransformID;
-//                  ssbo[instanceOffset].SkinAddress        = 0;
-//                  ssbo[instanceOffset].BoneCount          = 0;
-//  
-//                  if (ctx.Skins.Exists(obj.SkinID))
-//                  {
-//                      SkinResource& skin = ctx.Skins.Get(obj.SkinID);
-//                      if (skin.Ready)
-//                      {
-//                          ssbo[instanceOffset].SkinAddress = skin.Address;
-//                          ssbo[instanceOffset].BoneCount   = skin.JointCount;
-//                      }
-//                  }
-//                  instanceOffset++;
-//              }
-//          }
-//  
-//  
-//          //LOG("SSBO[0]: VertexByteOffset={}, MaterialID={}, TransformID={}", 
-//          //    ssbo[0].VertexByteOffset, ssbo[0].MaterialID, ssbo[0].TransformID);
-//          //LOG("Indirect[0]: indexCount={}, instanceCount={}, firstIndex={}, firstInstance={}",
-//          //    indirect[0].indexCount, indirect[0].instanceCount, 
-//          //    indirect[0].firstIndex, indirect[0].firstInstance);
-//          vkCmdBindPipeline(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, (VkPipeline)ctx.Pipelines[pipelineID].Handle);
-//          vkCmdDrawIndexedIndirect(frame->CommandBuffer,
-//              ctx.Bindless.IndirectDrawBuffers[frameContextIndex].Buffer,
-//              pipelineCommandStart * sizeof(VkDrawIndexedIndirectCommand),
-//              commandOffset - pipelineCommandStart,
-//              sizeof(VkDrawIndexedIndirectCommand));
-//      }
-//  } 
-
-
 void Begin(RenderContext& ctx, DeviceContext& dev,
            SceneData* data, FrameContext* frame,
-           RenderedFrameData* renderedFrame, AllocatedImage* depthImage,
+           RenderedFrameData* renderedFrame,
            uint32_t frameContextIndex)
 {
     vkResetFences(dev.Device, 1, &frame->Fence);
@@ -1117,87 +1024,79 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             transformBuffer[dirty.InstanceID] = dirty.Transform;
 
         // --- Dirty materials ---
-        //  uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
-        //  or (auto& dirty : data->DirtyMaterials)
-        //     std::visit([&](auto& mat) {
-        //         memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
-        //     }, dirty.Data);       
-
         uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
         for (auto& dirty : data->DirtyMaterials)
             dirty.Data.Visit([&](auto& mat) {
                 memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
             });
 
+        auto& batches = data->Batches;
 
-       
-        // --- SSBO — written once, shared across all passes ---
+        //std::sort(batches.Objects.begin(), batches.Objects.end(),
+        //    [](const SceneObject& a, const SceneObject& b)
+        //    {
+        //        uint32_t pA = a.PipelineID();
+        //        uint32_t pB = b.PipelineID();
+        //        if (pA != pB) return pA < pB;
+        //        return a.GeometryID < b.GeometryID;
+        //    });
+        
+
+        // Set pass GPU buffers for this frame context
+        ctx.MainPass.InstanceIDBuffer = &ctx.Bindless.MainInstanceIDListBuffers[frameContextIndex];
+        ctx.MainPass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
+        ctx.MainPass.ColorOutput      = &renderedFrame->Frame; // main pass renders to this
+
+        ctx.MainPass.Clear();
+        ctx.ShadowPass.Clear();
+        ctx.DepthPrePass.Clear();  
+        
+        uint32_t width  = ctx.TargetWidth.load(std::memory_order_acquire);
+        uint32_t height = ctx.TargetHeight.load(std::memory_order_acquire);
+
+        ctx.MainPass.Resize(ctx, dev, frameContextIndex, width, height);
+        // ctx.ShadowPass.Resize(ctx, dev, frameContextIndex, width, height);
+        // ctx.DepthPrePass.Resize(ctx, dev, frameContextIndex, width, height);
         RenderableObject* ssbo = (RenderableObject*)ctx.Bindless.RenderableObjectBuffers[frameContextIndex].pMappedData;
-        for (uint32_t i = 0; i < data->Batches.Objects.size(); i++)
+        
+        uint32_t ssboOffset = 0;
+        
+        for (uint32_t i = 0; i < batches.Objects.size(); i++)
         {
-            const SceneObject& obj = data->Batches.Objects[i];
-            //LOG("Object {}: MaterialByteOffset={}, TransformID={}, GeometryID={}", i, obj.MaterialByteOffset, obj.TransformID, obj.GeometryID);
-            GeometryResource&  geo     = ctx.Geometry.Get(obj.GeometryID);
-            ssbo[i].VertexByteOffset   = geo.VertexByteOffset;
-            ssbo[i].MaterialByteOffset = obj.MaterialByteOffset;
-            ssbo[i].TransformID        = obj.TransformID;
-            ssbo[i].SkinAddress        = 0;
-            ssbo[i].BoneCount          = 0;
+            const SceneObject& obj = batches.Objects[i];
+        
+            bool inMain   = obj.RenderFlags & RenderFlags::MAIN_FRUSTUM;
+            bool inShadow = (obj.RenderFlags & RenderFlags::SHADOW_FRUSTUM) &&
+                            (obj.RenderFlags & RenderFlags::CAST_SHADOWS);
+        
+            if (!inMain && !inShadow) continue;
+        
+            GeometryResource& geo = ctx.Geometry.Get(obj.GeometryID);
+            if (!geo.Ready) continue;
+        
+            // Write object to SSBO — shared across all passes
+            ssbo[ssboOffset].VertexByteOffset   = geo.VertexByteOffset;
+            ssbo[ssboOffset].MaterialByteOffset = obj.MaterialByteOffset;
+            ssbo[ssboOffset].TransformID        = obj.TransformID;
+            ssbo[ssboOffset].SkinAddress        = 0;
+            ssbo[ssboOffset].BoneCount          = 0;
             if (ctx.Skins.Exists(obj.SkinID))
             {
                 SkinResource& skin = ctx.Skins.Get(obj.SkinID);
-                if (skin.Ready)
-                {
-                    ssbo[i].SkinAddress = skin.Address;
-                    ssbo[i].BoneCount   = skin.JointCount;
-                }
+                if (skin.Ready) { ssbo[ssboOffset].SkinAddress = skin.Address; ssbo[ssboOffset].BoneCount = skin.JointCount; }
             }
-        } 
-
-        // once all the data is on the gpu, mark the slot to clear dirty transforms/materials on the app thread when it returns.
-        data->LastFrameContextBit = (1 << frameContextIndex);  
-
-
-        // --- Write instance ID lists and indirect commands ---
-        uint32_t* mainInstanceIDs = (uint32_t*)ctx.Bindless.MainInstanceIDListBuffers[frameContextIndex].pMappedData;
-        VkDrawIndexedIndirectCommand* indirect = (VkDrawIndexedIndirectCommand*)ctx.Bindless.IndirectDrawBuffers[frameContextIndex].pMappedData;
-
-        uint32_t instanceIDOffset = 0;
-        uint32_t commandOffset    = 0;
-
-        // --- Main pass ---
-        RenderPassBatch& mainPass = data->Batches.MainPass;
-        mainPass.Commands.resize(mainPass.PipelineCount(), { 0, 0 });
-
-        for (uint32_t p = 0; p < mainPass.PipelineCount(); p++)
-        {
-            uint32_t pipelineCommandStart = commandOffset;
-
-            for (uint32_t g = 0; g < mainPass.GeoCount(p); g++)
-            {
-                const auto& indices = mainPass.Get(p, g);
-                if (indices.empty()) continue;
-
-                uint32_t sparseGeoID  = mainPass.GetGeoID(p, g);
-                GeometryResource& geo = ctx.Geometry.Get(sparseGeoID);
-                if (!geo.Ready) continue;
-
-                uint32_t batchStart = instanceIDOffset;
-                for (uint32_t idx : indices)
-                    mainInstanceIDs[instanceIDOffset++] = idx;
-
-                indirect[commandOffset].indexCount    = geo.IndexCount;
-                indirect[commandOffset].instanceCount = (uint32_t)indices.size();
-                indirect[commandOffset].firstIndex    = geo.IndexByteOffset / sizeof(uint32_t);
-                indirect[commandOffset].vertexOffset  = 0;
-                indirect[commandOffset].firstInstance = batchStart;
-                commandOffset++;
-            }
-
-            mainPass.Commands[p] = { pipelineCommandStart, commandOffset - pipelineCommandStart };
+        
+            // Route to passes
+            if (inMain)   ctx.MainPass.AddInstance(ctx, dev, obj.PipelineID(), obj.GeometryID, ssboOffset);
+            if (inShadow) ctx.ShadowPass.AddInstance(ctx, dev, obj.VertexType, obj.GeometryID, ssboOffset);
+            // Depth pre-pass stub:
+            // if (inMain)
+            //     ctx.DepthPrePass.Instances[ctx.DepthPrePass.GetOrAddPipeline(obj.VertexType)].push_back(ssboOffset);
+        
+            ssboOffset++;
         }
-
-        // Shadow pass and other passes would continue here using commandOffset
+        
+        data->LastFrameContextBit = (1 << frameContextIndex);
     }
 
     // --- Memory barrier — ensure all CPU writes are visible to shaders ---
@@ -1208,40 +1107,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         VK_PIPELINE_STAGE_HOST_BIT,
         VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
         0, 1, &barrier, 0, nullptr, 0, nullptr);
-
-    // --- Image transitions ---
-    Renderer::TransitionImageLayout(frame->CommandBuffer, renderedFrame->Frame.Image,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-    Renderer::TransitionImageLayout(frame->CommandBuffer, depthImage->Image,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL);
-
-    VkRenderingAttachmentInfo colorAttachment{ VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
-    colorAttachment.imageView   = renderedFrame->Frame.ImageView;
-    colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-    colorAttachment.loadOp      = VK_ATTACHMENT_LOAD_OP_CLEAR;
-    colorAttachment.storeOp     = VK_ATTACHMENT_STORE_OP_STORE;
-    colorAttachment.clearValue  = { 0.1f, 0.1f, 0.2f, 1.0f };
-
-    VkRenderingAttachmentInfo depthAttachment{ VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
-    depthAttachment.imageView   = depthImage->ImageView;
-    depthAttachment.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
-    depthAttachment.loadOp      = VK_ATTACHMENT_LOAD_OP_CLEAR;
-    depthAttachment.storeOp     = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-    depthAttachment.clearValue.depthStencil = { 1.0f, 0 };
-
-    VkRenderingInfo renderInfo{ VK_STRUCTURE_TYPE_RENDERING_INFO };
-    renderInfo.renderArea           = { {0, 0}, { renderedFrame->Frame.Extent.width, renderedFrame->Frame.Extent.height } };
-    renderInfo.layerCount           = 1;
-    renderInfo.colorAttachmentCount = 1;
-    renderInfo.pColorAttachments    = &colorAttachment;
-    renderInfo.pDepthAttachment     = &depthAttachment;
-
-    VkRect2D scissor{ {0, 0}, { renderedFrame->Frame.Extent.width, renderedFrame->Frame.Extent.height } };
-    vkCmdSetScissor(frame->CommandBuffer, 0, 1, &scissor);
-
-    vkCmdBeginRendering(frame->CommandBuffer, &renderInfo);
 }
-
 
 void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
                         SceneData* data, FrameContext* frame,
@@ -1249,6 +1115,7 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
                         uint32_t frameContextIndex)
 {
     if (!data || data->Batches.Objects.empty()) return;
+
 
     vkCmdBindIndexBuffer(frame->CommandBuffer,
         ctx.GeometryIndexBuffer.Buffer, 0, VK_INDEX_TYPE_UINT32);
@@ -1259,42 +1126,23 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
     vkCmdBindDescriptorSets(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
         ctx.Bindless.PipelineLayout, 1, 1, &ctx.Bindless.FrameDataSets[frameContextIndex], 0, nullptr);
 
-    VkViewport viewport{};
-    viewport.x        = 0.0f;
-    viewport.y        = (float)renderedFrame->Frame.Extent.height;
-    viewport.width    = (float)renderedFrame->Frame.Extent.width;
-    viewport.height   = -(float)renderedFrame->Frame.Extent.height;
-    viewport.minDepth = 0.0f;
-    viewport.maxDepth = 1.0f;
-    vkCmdSetViewport(frame->CommandBuffer, 0, 1, &viewport);
+    uint32_t commandOffset = 0;
 
-    VkRect2D scissor{ {0, 0}, { renderedFrame->Frame.Extent.width, renderedFrame->Frame.Extent.height } };
-    vkCmdSetScissor(frame->CommandBuffer, 0, 1, &scissor);
-
-    const RenderPassBatch& mainPass = data->Batches.MainPass;
-
-    for (uint32_t p = 0; p < mainPass.PipelineCount(); p++)
-    {
-        const auto& cmd = mainPass.Commands[p];
-        if (cmd.Count == 0) continue;
-
-        uint32_t sparsePipelineID = mainPass.GetPipelineID(p);
-        vkCmdBindPipeline(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-            (VkPipeline)ctx.Pipelines[sparsePipelineID].Handle);
-
-        vkCmdDrawIndexedIndirect(frame->CommandBuffer,
-            ctx.Bindless.IndirectDrawBuffers[frameContextIndex].Buffer,
-            cmd.Start * sizeof(VkDrawIndexedIndirectCommand),
-            cmd.Count,
-            sizeof(VkDrawIndexedIndirectCommand));
-    }
+    ctx.MainPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
+    // ctx.ShadowPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
+    // ctx.DepthPrePass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
 }
+
+
+
+
+
+
 
 
 
 void End(RenderContext& ctx, FrameContext* frame, RenderedFrameData* renderedFrame)
 {
-    vkCmdEndRendering(frame->CommandBuffer);
 
     Renderer::TransitionImageLayout(
         frame->CommandBuffer,

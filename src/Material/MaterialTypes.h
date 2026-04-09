@@ -21,7 +21,7 @@ concept HasTextureIDs = requires(T t, uint32_t offset) {
 };
 
 
-enum class MaterialType : uint32_t
+enum class MaterialType : uint8_t
 {   
     Unlit,   
     Texture, 

@@ -1,1303 +1,561 @@
-[21:57:44.777137400] [Init   ] [info] Enabled Instance Extensions:
-[21:57:44.777144000] [Init   ] [info]   - VK_KHR_surface
-[21:57:44.777146100] [Init   ] [info]   - VK_KHR_win32_surface
-[21:57:44.777146300] [Init   ] [info]   - VK_EXT_surface_maintenance1
-[21:57:44.777146600] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
-[21:57:44.777146800] [Init   ] [info]   - VK_EXT_debug_utils
-[21:57:44.778408700] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
-[21:57:44.778418400] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
-[21:57:44.778418900] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
-[21:57:44.778419100] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
-[21:57:44.778419400] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
-[21:57:44.778419500] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
-[21:57:44.778434700] [Init   ] [info]   - Queue Support:            PASS
-[21:57:44.778435000] [Init   ] [info]   - Dynamic Rendering:        PASS
-[21:57:44.778436200] [Init   ] [info]   - Maintenance1:             PASS
-[21:57:44.778436700] [Init   ] [info]   - Buffer Device Address:    PASS
-[21:57:44.778436900] [Init   ] [info]   - Shader Int64:             PASS
-[21:57:44.778437100] [Init   ] [info]   - Partially Bound:          PASS
-[21:57:44.778437300] [Init   ] [info]   - Update After Bind:        PASS
-[21:57:44.778437500] [Init   ] [info]   - Runtime Descriptor Array: PASS
-[21:57:44.778437700] [Init   ] [info]   - Dedicated Transfer:       YES
-[21:57:44.778438300] [Init   ] [info]   - Dedicated Compute:        YES
-[21:57:44.778438500] [Init   ] [info]   - Update Unused While Pending: PASS
-[21:57:44.778438700] [Init   ] [info]   - NonUniform Indexing: PASS
-[21:57:44.778440300] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
-[21:57:44.910426800] [Init   ] [info] Queue Configuration:
-[21:57:44.910432800] [Init   ] [info]   RenderQueue:  Family 0, Index 0
-[21:57:44.910435800] [Init   ] [info]   UIQueue:      Family 0, Index 1
-[21:57:44.910436600] [Init   ] [info]   PresentQueue: Family 0, Index 2
-[21:57:44.910438000] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
-[21:57:44.910438700] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
-[21:57:44.920486000] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[21:57:44.920491800] [Init   ] [info]   Image[0]: 0x60000000006
-[21:57:44.920492200] [Init   ] [info]   Image[1]: 0x70000000007
-[21:57:44.920492300] [Init   ] [info]   Image[2]: 0x80000000008
-[21:57:44.920530200] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
-[21:57:44.920530500] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
-[21:57:44.920545900] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
-[21:57:44.920546000] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
-[21:57:44.920562700] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
-[21:57:44.920562900] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
-[21:57:44.920569800] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
-[21:57:44.920570100] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
-[21:57:44.920570300] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
-[21:57:44.920589700] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
-[21:57:44.920589800] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
-[21:57:44.920590000] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
-[21:57:44.920595900] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
-[21:57:44.920596000] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
-[21:57:44.920596400] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
-[21:57:45.030950400] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
-[21:57:45.034839100] [Init   ] [info] AllocateBindlessBuffers_ start
-[21:57:45.034841700] [Init   ] [info] Allocating
-[21:57:45.034953200] [Init   ] [info] Allocating Done
-[21:57:45.034956300] [Init   ] [info] Allocating
-[21:57:45.035167600] [Init   ] [info] Allocating Done
-[21:57:45.035169000] [Init   ] [info] Allocating
-[21:57:45.036174300] [Init   ] [info] Allocating Done
-[21:57:45.036175600] [Init   ] [info] Allocating
-[21:57:45.036183300] [Init   ] [info] Allocating Done
-[21:57:45.036190400] [Init   ] [info] Allocating
-[21:57:45.036373900] [Init   ] [info] Allocating Done
-[21:57:45.036375500] [Init   ] [info] Allocating
-[21:57:45.036384400] [Init   ] [info] Allocating Done
-[21:57:45.036384600] [Init   ] [info] Allocating
-[21:57:45.036558400] [Init   ] [info] Allocating Done
-[21:57:45.036559500] [Init   ] [info] Allocating
-[21:57:45.036566500] [Init   ] [info] Allocating Done
-[21:57:45.036566700] [Init   ] [info] Allocating
-[21:57:45.036571500] [Init   ] [info] Allocating Done
-[21:57:45.036571600] [Init   ] [info] Allocating
-[21:57:45.036758300] [Init   ] [info] Allocating Done
-[21:57:45.036759500] [Init   ] [info] Allocating
-[21:57:45.036977800] [Init   ] [info] Allocating Done
-[21:57:45.036979100] [Init   ] [info] Allocating
-[21:57:45.037181300] [Init   ] [info] Allocating Done
-[21:57:45.037182600] [Init   ] [info] Allocating
-[21:57:45.037190000] [Init   ] [info] Allocating Done
-[21:57:45.037198200] [Init   ] [info] Allocating
-[21:57:45.037366400] [Init   ] [info] Allocating Done
-[21:57:45.037367600] [Init   ] [info] Allocating
-[21:57:45.037378300] [Init   ] [info] Allocating Done
-[21:57:45.037378500] [Init   ] [info] Allocating
-[21:57:45.037571500] [Init   ] [info] Allocating Done
-[21:57:45.037572600] [Init   ] [info] Allocating
-[21:57:45.037769300] [Init   ] [info] Allocating Done
-[21:57:45.037770400] [Init   ] [info] Allocating
-[21:57:45.037965000] [Init   ] [info] Allocating Done
-[21:57:45.037966100] [Init   ] [info] Allocating
-[21:57:45.038127200] [Init   ] [info] Allocating Done
-[21:57:45.038128500] [Init   ] [info] Allocating
-[21:57:45.055072200] [Init   ] [info] Allocating Done
-[21:57:45.055074100] [Init   ] [info] Allocating
-[21:57:45.055244600] [Init   ] [info] Allocating Done
-[21:57:45.055246300] [Init   ] [info] Allocating
-[21:57:45.055250400] [Init   ] [info] Allocating Done
-[21:57:45.055255300] [Init   ] [info] Allocating
-[21:57:45.055423200] [Init   ] [info] Allocating Done
-[21:57:45.055423500] [Init   ] [info] Allocating
-[21:57:45.055426400] [Init   ] [info] Allocating Done
-[21:57:45.055426600] [Init   ] [info] Allocating
-[21:57:45.055588200] [Init   ] [info] Allocating Done
-[21:57:45.055589400] [Init   ] [info] Allocating
-[21:57:45.055602600] [Init   ] [info] Allocating Done
-[21:57:45.055602800] [Init   ] [info] Allocating
-[21:57:45.055606300] [Init   ] [info] Allocating Done
-[21:57:45.055606500] [Init   ] [info] Allocating
-[21:57:45.055609600] [Init   ] [info] Allocating Done
-[21:57:45.055609800] [Init   ] [info] AllocateBindlessBuffers_ end
-[21:57:45.055610200] [Init   ] [info] BuildBindlessAddressTable_ start
-[21:57:45.055626300] [Init   ] [info] Frame 0: Transforms:        0x1ba00000
-[21:57:45.055628600] [Init   ] [info] Frame 0: Materials:         0x2a0400000
-[21:57:45.055630100] [Init   ] [info] Frame 0: RenderableObjects: 0x2a4400000
-[21:57:45.055631600] [Init   ] [info] Frame 0: MainInstanceIDs:   0x2a5af0000
-[21:57:45.055633300] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x2a5ec0900
-[21:57:45.055634500] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x2a6291200
-[21:57:45.055635900] [Init   ] [info] Frame 0: TransparentIDs:    0x1f800000
-[21:57:45.055637900] [Init   ] [info] Frame 1: Transforms:        0x2a6860000
-[21:57:45.055639200] [Init   ] [info] Frame 1: Materials:         0x2aa569000
-[21:57:45.055640400] [Init   ] [info] Frame 1: RenderableObjects: 0x2ae600000
-[21:57:45.055641700] [Init   ] [info] Frame 1: MainInstanceIDs:   0x1fc00000
-[21:57:45.055643000] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x2afe00000
-[21:57:45.055644200] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x2b0200000
-[21:57:45.055645400] [Init   ] [info] Frame 1: TransparentIDs:    0x2b0600000
-[21:57:45.055646600] [Init   ] [info] Frame 2: Transforms:        0x2b09e0000
-[21:57:45.055647800] [Init   ] [info] Frame 2: Materials:         0x2b46e9000
-[21:57:45.055648900] [Init   ] [info] Frame 2: RenderableObjects: 0x2b86e9000
-[21:57:45.055650100] [Init   ] [info] Frame 2: MainInstanceIDs:   0x2bc800000
-[21:57:45.055651400] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x2b9dcc600
-[21:57:45.055653300] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x2ba19cf00
-[21:57:45.055654600] [Init   ] [info] Frame 2: TransparentIDs:    0x2ba56d800
-[21:57:45.055657300] [Init   ] [info] VertexBuffer address:  0x280200000
-[21:57:45.055658800] [Init   ] [info] IndexBuffer address:   0xb200000
-[21:57:45.055659000] [Init   ] [info] BuildBindlessAddressTable_ end
-[21:57:45.055978800] [Init   ] [info] [Pipeline] Building FullPBR...
-[21:57:45.167987600] [Init   ] [info] [Pipeline] FullPBR done.
-[21:57:45.167991900] [Init   ] [info] [Pipeline] Building TangentsPBR...
-[21:57:45.278649400] [Init   ] [info] [Pipeline] TangentsPBR done.
-[21:57:45.278653300] [Init   ] [info] [Pipeline] Building SimplePBR...
-[21:57:45.389603200] [Init   ] [info] [Pipeline] SimplePBR done.
-[21:57:45.389607000] [Init   ] [info] [Pipeline] Building FullTexture...
-[21:57:45.494860600] [Init   ] [info] [Pipeline] FullTexture done.
-[21:57:45.494864700] [Init   ] [info] [Pipeline] Building TangentsTexture...
-[21:57:45.600473600] [Init   ] [info] [Pipeline] TangentsTexture done.
-[21:57:45.600477400] [Init   ] [info] [Pipeline] Building SimpleTexture...
-[21:57:45.705977900] [Init   ] [info] [Pipeline] SimpleTexture done.
-[21:57:45.705983000] [Init   ] [info] [Pipeline] Building FullUnlit...
-[21:57:45.815645000] [Init   ] [info] [Pipeline] FullUnlit done.
-[21:57:45.815649700] [Init   ] [info] [Pipeline] Building TangentsUnlit...
-[21:57:45.923004400] [Init   ] [info] [Pipeline] TangentsUnlit done.
-[21:57:45.923008400] [Init   ] [info] [Pipeline] Building SimpleUnlit...
-[21:57:46.028335000] [Init   ] [info] [Pipeline] SimpleUnlit done.
-[21:57:46.028502200] [Init   ] [info] Bindless texture capacity: 4096
-[21:57:46.146697200] [Init   ] [info] Application Initialised
-[21:57:46.151458300] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0
-[21:57:46.151463500] [Upload ] [info] LoadGeometry start
-[21:57:46.151953800] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
-[21:57:46.151978400] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[21:57:46.151979100] [Upload ] [info] LoadTextures start
-[21:57:46.152178700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.152180100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.152196600] [App    ] [info] Frame: 3.96ms | AssetComponents: 0.01ms | UpdateScene: 3.94ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.154687500] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: FIFO
-[21:57:46.154689300] [Present] [info]   Image[0]: 0x1750000000175
-[21:57:46.154689600] [Present] [info]   Image[1]: 0x1760000000176
-[21:57:46.154689700] [Present] [info]   Image[2]: 0x1770000000177
-[21:57:46.157717100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.157718700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.157723000] [App    ] [info] Frame: 5.07ms | AssetComponents: 0.00ms | UpdateScene: 5.07ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.160185600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.160187200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.160191400] [App    ] [info] Frame: 2.46ms | AssetComponents: 0.00ms | UpdateScene: 2.46ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.163424300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.163425900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.163429900] [App    ] [info] Frame: 1.42ms | AssetComponents: 0.00ms | UpdateScene: 1.41ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.167190400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.167191800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.167195100] [App    ] [info] Frame: 1.02ms | AssetComponents: 0.00ms | UpdateScene: 1.01ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.170807200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.170809500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.170811400] [App    ] [info] Frame: 0.47ms | AssetComponents: 0.00ms | UpdateScene: 0.46ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.174993900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.174996300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.174998200] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.48ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.179165800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.179168100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.179169900] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.184152400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.184154700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.184157100] [App    ] [info] Frame: 1.31ms | AssetComponents: 0.00ms | UpdateScene: 1.30ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.187576700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.187579000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.187581100] [App    ] [info] Frame: 0.48ms | AssetComponents: 0.00ms | UpdateScene: 0.47ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.191731500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.191733900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.191735700] [App    ] [info] Frame: 0.47ms | AssetComponents: 0.00ms | UpdateScene: 0.46ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.195892200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.195894600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.195896400] [App    ] [info] Frame: 0.46ms | AssetComponents: 0.00ms | UpdateScene: 0.46ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.200066300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.200068400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.200070100] [App    ] [info] Frame: 0.47ms | AssetComponents: 0.00ms | UpdateScene: 0.46ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.204220500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.204222600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.204224400] [App    ] [info] Frame: 0.46ms | AssetComponents: 0.00ms | UpdateScene: 0.45ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.208363700] [Upload ] [info] [Timing] DecodeTextures: 56.38ms
-[21:57:46.208365900] [Upload ] [info] LoadTextures end — 5 images decoded
-[21:57:46.208366900] [Upload ] [info] LoadMaterials start
-[21:57:46.208367700] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.208370100] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
-[21:57:46.208370300] [Upload ] [info] MaterialType: PBR
-[21:57:46.208371200] [Upload ] [info] LoadMaterials end
-[21:57:46.208371600] [Upload ] [info] LoadHierarchy start
-[21:57:46.208371800] [Upload ] [info] Total gltf nodes: 1
-[21:57:46.208372600] [Upload ] [info] Root nodes found: 1
-[21:57:46.208373900] [Upload ] [info] Total nodes processed: 1
-[21:57:46.208375000] [Upload ] [info] LoadHierarchy end
-[21:57:46.208549800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.208550900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.208552600] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.213925100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.213926200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.213928400] [App    ] [info] Frame: 1.74ms | AssetComponents: 0.00ms | UpdateScene: 1.74ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.217768000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.217770200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.217772300] [App    ] [info] Frame: 1.14ms | AssetComponents: 0.00ms | UpdateScene: 1.13ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.221313100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.221315400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.221317200] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.225499400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.225501700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.225503400] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.229868700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.229871100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.229872900] [App    ] [info] Frame: 0.52ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.234213500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.234215800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.234217700] [App    ] [info] Frame: 0.69ms | AssetComponents: 0.00ms | UpdateScene: 0.69ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.238234100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.238236500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.238238300] [App    ] [info] Frame: 0.55ms | AssetComponents: 0.00ms | UpdateScene: 0.54ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.242387200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.242389400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.242392300] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.250520600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.250522900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.250525100] [App    ] [info] Frame: 4.42ms | AssetComponents: 0.00ms | UpdateScene: 4.41ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.251804700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.251807000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.251809400] [App    ] [info] Frame: 1.28ms | AssetComponents: 0.00ms | UpdateScene: 1.28ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.255324500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.255326600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.255328600] [App    ] [info] Frame: 0.63ms | AssetComponents: 0.00ms | UpdateScene: 0.63ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.258562100] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
-[21:57:46.259938900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.259941200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.259943400] [App    ] [info] Frame: 1.08ms | AssetComponents: 0.00ms | UpdateScene: 1.08ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.263601700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.263603800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.263605600] [App    ] [info] Frame: 0.52ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.264430800] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0
-[21:57:46.264432100] [Upload ] [info] LoadGeometry start
-[21:57:46.264463800] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
-[21:57:46.264466300] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[21:57:46.264466800] [Upload ] [info] LoadTextures start
-[21:57:46.267749000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.267751200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.267753000] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.271922100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.271924400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.271926200] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.276100300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.276102700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.276104500] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.280401100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.280403200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.280405000] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.48ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.285031200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.285033100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.285035000] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.288261100] [Upload ] [info] [Timing] DecodeTextures: 23.79ms
-[21:57:46.288263500] [Upload ] [info] LoadTextures end — 3 images decoded
-[21:57:46.288264300] [Upload ] [info] LoadMaterials start
-[21:57:46.288264900] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.288266800] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
-[21:57:46.288267000] [Upload ] [info] MaterialType: PBR
-[21:57:46.288267800] [Upload ] [info] LoadMaterials end
-[21:57:46.288268400] [Upload ] [info] LoadHierarchy start
-[21:57:46.288268500] [Upload ] [info] Total gltf nodes: 1
-[21:57:46.288269300] [Upload ] [info] Root nodes found: 1
-[21:57:46.288270800] [Upload ] [info] Total nodes processed: 1
-[21:57:46.288271400] [Upload ] [info] LoadHierarchy end
-[21:57:46.290809000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.290810200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.290813200] [App    ] [info] Frame: 2.14ms | AssetComponents: 0.00ms | UpdateScene: 2.13ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.291963500] [Upload ] [info] Asset 'model2' pendingCount set to 7
-[21:57:46.294010600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.294011800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.294014000] [App    ] [info] Frame: 1.17ms | AssetComponents: 0.00ms | UpdateScene: 1.17ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.298487400] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[21:57:46.298489000] [Present] [info]   Image[0]: 0x19b000000019b
-[21:57:46.298489300] [Present] [info]   Image[1]: 0x19c000000019c
-[21:57:46.298489400] [Present] [info]   Image[2]: 0x19d000000019d
-[21:57:46.298644700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.298645700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.298648200] [App    ] [info] Frame: 1.64ms | AssetComponents: 0.00ms | UpdateScene: 1.64ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.302340200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.302342500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.302344300] [App    ] [info] Frame: 0.92ms | AssetComponents: 0.00ms | UpdateScene: 0.92ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.306109500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.306111800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.306113600] [App    ] [info] Frame: 0.52ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.308672800] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0
-[21:57:46.308675300] [Upload ] [info] LoadGeometry start
-[21:57:46.308716500] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
-[21:57:46.308789000] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
-[21:57:46.309374200] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
-[21:57:46.309385600] [Upload ] [info] LoadGeometry end - 3 primitives loaded
-[21:57:46.309386300] [Upload ] [info] LoadTextures start
-[21:57:46.310696100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.310697300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.310699100] [App    ] [info] Frame: 0.93ms | AssetComponents: 0.00ms | UpdateScene: 0.93ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.314771900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.314774000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.314775800] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.320500800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.320503100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.320505600] [App    ] [info] Frame: 2.07ms | AssetComponents: 0.00ms | UpdateScene: 2.07ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.323091500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.323094000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.323096100] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.327261200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.327263700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.327265500] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.331429400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.331431600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.331433300] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.335889200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.335891700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.335893600] [App    ] [info] Frame: 0.62ms | AssetComponents: 0.00ms | UpdateScene: 0.61ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.339987700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.339990100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.339991900] [App    ] [info] Frame: 0.55ms | AssetComponents: 0.00ms | UpdateScene: 0.54ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.344118800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.344121000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.344123200] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.348280000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.348282300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.348284100] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.352555200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.352557600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.352559500] [App    ] [info] Frame: 0.62ms | AssetComponents: 0.00ms | UpdateScene: 0.61ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.356668400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.356670700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.356672600] [App    ] [info] Frame: 0.56ms | AssetComponents: 0.00ms | UpdateScene: 0.56ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.360778700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.360781200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.360782900] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.361079400] [Upload ] [info] [Timing] DecodeTextures: 51.69ms
-[21:57:46.361080400] [Upload ] [info] LoadTextures end — 5 images decoded
-[21:57:46.361081000] [Upload ] [info] LoadMaterials start
-[21:57:46.361081700] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.361083000] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
-[21:57:46.361083200] [Upload ] [info] MaterialType: PBR
-[21:57:46.361084400] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
-[21:57:46.361084700] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
-[21:57:46.361084800] [Upload ] [info] MaterialType: Unlit
-[21:57:46.361085200] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
-[21:57:46.361085400] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
-[21:57:46.361085600] [Upload ] [info] MaterialType: Texture
-[21:57:46.361085900] [Upload ] [info] LoadMaterials end
-[21:57:46.361086700] [Upload ] [info] LoadHierarchy start
-[21:57:46.361086900] [Upload ] [info] Total gltf nodes: 10
-[21:57:46.361089500] [Upload ] [info] Root nodes found: 1
-[21:57:46.361096200] [Upload ] [info] Total nodes processed: 10
-[21:57:46.361096800] [Upload ] [info] LoadHierarchy end
-[21:57:46.368023900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.368025600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.368028600] [App    ] [info] Frame: 3.40ms | AssetComponents: 0.00ms | UpdateScene: 3.39ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.370403300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.370404600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.370406800] [App    ] [info] Frame: 1.17ms | AssetComponents: 0.00ms | UpdateScene: 1.16ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.375078200] [Upload ] [info] Asset 'model3' pendingCount set to 7
-[21:57:46.376187700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.376188800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.376191200] [App    ] [info] Frame: 2.78ms | AssetComponents: 0.00ms | UpdateScene: 2.78ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.378990900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.378993300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.378996200] [App    ] [info] Frame: 1.42ms | AssetComponents: 0.00ms | UpdateScene: 1.41ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.382354600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.382356900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.382358700] [App    ] [info] Frame: 0.62ms | AssetComponents: 0.00ms | UpdateScene: 0.61ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.386498700] [App    ] [info] DirtyTransforms: 0
-[21:57:46.386501100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.386502900] [App    ] [info] Frame: 0.59ms | AssetComponents: 0.00ms | UpdateScene: 0.59ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.390583800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.390586100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.390588000] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.394921400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.394923900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.394925700] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.396607600] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0
-[21:57:46.396608900] [Upload ] [info] LoadGeometry start
-[21:57:46.398808200] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
-[21:57:46.398859600] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[21:57:46.398860200] [Upload ] [info] LoadTextures start
-[21:57:46.400212600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.400215100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.400217300] [App    ] [info] Frame: 1.20ms | AssetComponents: 0.00ms | UpdateScene: 1.20ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.403690200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.403692700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.403694500] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.408312000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.408314400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.408316200] [App    ] [info] Frame: 0.52ms | AssetComponents: 0.00ms | UpdateScene: 0.51ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.412941900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.412944400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.412946200] [App    ] [info] Frame: 0.54ms | AssetComponents: 0.01ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.417060200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.417062600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.417064500] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.421263000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.421265300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.421267100] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.425470600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.425473100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.425475400] [App    ] [info] Frame: 0.57ms | AssetComponents: 0.00ms | UpdateScene: 0.56ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.429827500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.429829800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.429831900] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.434030500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.434032800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.434035100] [App    ] [info] Frame: 0.56ms | AssetComponents: 0.00ms | UpdateScene: 0.56ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.438624400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.438626600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.438628900] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.440526200] [Upload ] [info] [Timing] DecodeTextures: 41.66ms
-[21:57:46.440528400] [Upload ] [info] LoadTextures end — 4 images decoded
-[21:57:46.440529100] [Upload ] [info] LoadMaterials start
-[21:57:46.440529900] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.440531400] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
-[21:57:46.440531600] [Upload ] [info] MaterialType: PBR
-[21:57:46.440532500] [Upload ] [info] LoadMaterials end
-[21:57:46.440533100] [Upload ] [info] LoadHierarchy start
-[21:57:46.440533300] [Upload ] [info] Total gltf nodes: 2
-[21:57:46.440534200] [Upload ] [info] Root nodes found: 2
-[21:57:46.440536700] [Upload ] [info] Total nodes processed: 2
-[21:57:46.440537500] [Upload ] [info] LoadHierarchy end
-[21:57:46.444115900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.444116900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.444119400] [App    ] [info] Frame: 1.41ms | AssetComponents: 0.00ms | UpdateScene: 1.40ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.446361300] [Upload ] [info] Asset 'model4' pendingCount set to 7
-[21:57:46.448123400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.448124500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.448127100] [App    ] [info] Frame: 1.25ms | AssetComponents: 0.00ms | UpdateScene: 1.24ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.451529900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.451532500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.451534400] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.48ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.455743000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.455744900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.455746900] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.460046300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.460048800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.460050600] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.464632400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.464634800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.464636700] [App    ] [info] Frame: 0.49ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.469292200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.469294800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.469296500] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.49ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.473958500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.473960600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.473962300] [App    ] [info] Frame: 0.99ms | AssetComponents: 0.00ms | UpdateScene: 0.99ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.477638500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.477641000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.477642700] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.481800400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.481802700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.481804600] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.486149800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.486152200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.486155000] [App    ] [info] Frame: 0.50ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.486669000] [Upload ] [info] meshCount: 1, textureCount: 69, materialCount: 25, nodeCount: 1, skinsCount: 0
-[21:57:46.486670200] [Upload ] [info] LoadGeometry start
-[21:57:46.486766600] [Upload ] [info] [GltfLoader] Loaded '_0' - 3175 vertices, 10920 indices, type: Tangents
-[21:57:46.486860000] [Upload ] [info] [GltfLoader] Loaded '_1' - 533 vertices, 1404 indices, type: Tangents
-[21:57:46.486922100] [Upload ] [info] [GltfLoader] Loaded '_2' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.486983400] [Upload ] [info] [GltfLoader] Loaded '_3' - 753 vertices, 4086 indices, type: Tangents
-[21:57:46.487007600] [Upload ] [info] [GltfLoader] Loaded '_4' - 128 vertices, 324 indices, type: Tangents
-[21:57:46.487029400] [Upload ] [info] [GltfLoader] Loaded '_5' - 560 vertices, 840 indices, type: Tangents
-[21:57:46.487111100] [Upload ] [info] [GltfLoader] Loaded '_6' - 1864 vertices, 6996 indices, type: Tangents
-[21:57:46.487222000] [Upload ] [info] [GltfLoader] Loaded '_7' - 1708 vertices, 4368 indices, type: Tangents
-[21:57:46.487389600] [Upload ] [info] [GltfLoader] Loaded '_8' - 3192 vertices, 8688 indices, type: Tangents
-[21:57:46.487469400] [Upload ] [info] [GltfLoader] Loaded '_9' - 16 vertices, 48 indices, type: Tangents
-[21:57:46.487540100] [Upload ] [info] [GltfLoader] Loaded '_10' - 1864 vertices, 6996 indices, type: Tangents
-[21:57:46.487649300] [Upload ] [info] [GltfLoader] Loaded '_11' - 1172 vertices, 3288 indices, type: Tangents
-[21:57:46.487916000] [Upload ] [info] [GltfLoader] Loaded '_12' - 6368 vertices, 11040 indices, type: Tangents
-[21:57:46.488085800] [Upload ] [info] [GltfLoader] Loaded '_13' - 216 vertices, 612 indices, type: Tangents
-[21:57:46.488104600] [Upload ] [info] [GltfLoader] Loaded '_14' - 212 vertices, 612 indices, type: Tangents
-[21:57:46.488118300] [Upload ] [info] [GltfLoader] Loaded '_15' - 138 vertices, 444 indices, type: Tangents
-[21:57:46.488127600] [Upload ] [info] [GltfLoader] Loaded '_16' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488135700] [Upload ] [info] [GltfLoader] Loaded '_17' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488143300] [Upload ] [info] [GltfLoader] Loaded '_18' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488150300] [Upload ] [info] [GltfLoader] Loaded '_19' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488158600] [Upload ] [info] [GltfLoader] Loaded '_20' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488165700] [Upload ] [info] [GltfLoader] Loaded '_21' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488173300] [Upload ] [info] [GltfLoader] Loaded '_22' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488180300] [Upload ] [info] [GltfLoader] Loaded '_23' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488187600] [Upload ] [info] [GltfLoader] Loaded '_24' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488195000] [Upload ] [info] [GltfLoader] Loaded '_25' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488202700] [Upload ] [info] [GltfLoader] Loaded '_26' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488210100] [Upload ] [info] [GltfLoader] Loaded '_27' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488217200] [Upload ] [info] [GltfLoader] Loaded '_28' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488225500] [Upload ] [info] [GltfLoader] Loaded '_29' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488235400] [Upload ] [info] [GltfLoader] Loaded '_30' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488242300] [Upload ] [info] [GltfLoader] Loaded '_31' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488250400] [Upload ] [info] [GltfLoader] Loaded '_32' - 126 vertices, 480 indices, type: Tangents
-[21:57:46.488258900] [Upload ] [info] [GltfLoader] Loaded '_33' - 122 vertices, 336 indices, type: Tangents
-[21:57:46.488293700] [Upload ] [info] [GltfLoader] Loaded '_34' - 880 vertices, 1320 indices, type: Tangents
-[21:57:46.488316400] [Upload ] [info] [GltfLoader] Loaded '_35' - 56 vertices, 96 indices, type: Tangents
-[21:57:46.488337300] [Upload ] [info] [GltfLoader] Loaded '_36' - 560 vertices, 840 indices, type: Tangents
-[21:57:46.488353200] [Upload ] [info] [GltfLoader] Loaded '_37' - 66 vertices, 162 indices, type: Tangents
-[21:57:46.488365700] [Upload ] [info] [GltfLoader] Loaded '_38' - 314 vertices, 726 indices, type: Tangents
-[21:57:46.488375100] [Upload ] [info] [GltfLoader] Loaded '_39' - 48 vertices, 72 indices, type: Tangents
-[21:57:46.488379700] [Upload ] [info] [GltfLoader] Loaded '_40' - 98 vertices, 246 indices, type: Tangents
-[21:57:46.488383700] [Upload ] [info] [GltfLoader] Loaded '_41' - 48 vertices, 72 indices, type: Tangents
-[21:57:46.488413800] [Upload ] [info] [GltfLoader] Loaded '_42' - 688 vertices, 1668 indices, type: Tangents
-[21:57:46.488436200] [Upload ] [info] [GltfLoader] Loaded '_43' - 92 vertices, 150 indices, type: Tangents
-[21:57:46.488682100] [Upload ] [info] [GltfLoader] Loaded '_44' - 5904 vertices, 10224 indices, type: Tangents
-[21:57:46.488825800] [Upload ] [info] [GltfLoader] Loaded '_45' - 92 vertices, 150 indices, type: Tangents
-[21:57:46.488829900] [Upload ] [info] [GltfLoader] Loaded '_46' - 7 vertices, 15 indices, type: Tangents
-[21:57:46.488900700] [Upload ] [info] [GltfLoader] Loaded '_47' - 1824 vertices, 4080 indices, type: Tangents
-[21:57:46.489098100] [Upload ] [info] [GltfLoader] Loaded '_48' - 3764 vertices, 11208 indices, type: Tangents
-[21:57:46.490022400] [Upload ] [info] [GltfLoader] Loaded '_49' - 23038 vertices, 69624 indices, type: Tangents
-[21:57:46.490581300] [Upload ] [info] [GltfLoader] Loaded '_50' - 36 vertices, 54 indices, type: Simple
-[21:57:46.490588600] [Upload ] [info] [GltfLoader] Loaded '_51' - 120 vertices, 192 indices, type: Tangents
-[21:57:46.490759700] [Upload ] [info] [GltfLoader] Loaded '_52' - 3952 vertices, 16368 indices, type: Tangents
-[21:57:46.490991400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.490992500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.490994900] [App    ] [info] Frame: 1.10ms | AssetComponents: 0.00ms | UpdateScene: 1.09ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.491764700] [Upload ] [info] [GltfLoader] Loaded '_53' - 20987 vertices, 83388 indices, type: Tangents
-[21:57:46.492396000] [Upload ] [info] [GltfLoader] Loaded '_54' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.492635000] [Upload ] [info] [GltfLoader] Loaded '_55' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.492854300] [Upload ] [info] [GltfLoader] Loaded '_56' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.493072900] [Upload ] [info] [GltfLoader] Loaded '_57' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.493317000] [Upload ] [info] [GltfLoader] Loaded '_58' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.493533900] [Upload ] [info] [GltfLoader] Loaded '_59' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.493759700] [Upload ] [info] [GltfLoader] Loaded '_60' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.493980500] [Upload ] [info] [GltfLoader] Loaded '_61' - 3260 vertices, 16512 indices, type: Tangents
-[21:57:46.494392100] [Upload ] [info] [GltfLoader] Loaded '_62' - 8340 vertices, 33120 indices, type: Tangents
-[21:57:46.494718500] [Upload ] [info] [GltfLoader] Loaded '_63' - 2615 vertices, 14592 indices, type: Tangents
-[21:57:46.494896800] [Upload ] [info] [GltfLoader] Loaded '_64' - 2509 vertices, 13824 indices, type: Tangents
-[21:57:46.494960400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.494961500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.494963500] [App    ] [info] Frame: 0.90ms | AssetComponents: 0.00ms | UpdateScene: 0.89ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.495072900] [Upload ] [info] [GltfLoader] Loaded '_65' - 2615 vertices, 14592 indices, type: Tangents
-[21:57:46.495245800] [Upload ] [info] [GltfLoader] Loaded '_66' - 2615 vertices, 14592 indices, type: Tangents
-[21:57:46.495418000] [Upload ] [info] [GltfLoader] Loaded '_67' - 2509 vertices, 13824 indices, type: Tangents
-[21:57:46.495606500] [Upload ] [info] [GltfLoader] Loaded '_68' - 2615 vertices, 14592 indices, type: Tangents
-[21:57:46.495771700] [Upload ] [info] [GltfLoader] Loaded '_69' - 2509 vertices, 13824 indices, type: Tangents
-[21:57:46.495942000] [Upload ] [info] [GltfLoader] Loaded '_70' - 2615 vertices, 14592 indices, type: Tangents
-[21:57:46.496110300] [Upload ] [info] [GltfLoader] Loaded '_71' - 2509 vertices, 13824 indices, type: Tangents
-[21:57:46.496286200] [Upload ] [info] [GltfLoader] Loaded '_72' - 2615 vertices, 14592 indices, type: Tangents
-[21:57:46.496348200] [Upload ] [info] [GltfLoader] Loaded '_73' - 16 vertices, 24 indices, type: Tangents
-[21:57:46.496483600] [Upload ] [info] [GltfLoader] Loaded '_74' - 2957 vertices, 14871 indices, type: Tangents
-[21:57:46.496556500] [Upload ] [info] [GltfLoader] Loaded '_75' - 16 vertices, 24 indices, type: Tangents
-[21:57:46.496698400] [Upload ] [info] [GltfLoader] Loaded '_76' - 2957 vertices, 14871 indices, type: Tangents
-[21:57:46.496776500] [Upload ] [info] [GltfLoader] Loaded '_77' - 16 vertices, 24 indices, type: Tangents
-[21:57:46.496904000] [Upload ] [info] [GltfLoader] Loaded '_78' - 2957 vertices, 14871 indices, type: Tangents
-[21:57:46.496978300] [Upload ] [info] [GltfLoader] Loaded '_79' - 16 vertices, 24 indices, type: Tangents
-[21:57:46.497104500] [Upload ] [info] [GltfLoader] Loaded '_80' - 2957 vertices, 14871 indices, type: Tangents
-[21:57:46.497196400] [Upload ] [info] [GltfLoader] Loaded '_81' - 533 vertices, 1404 indices, type: Tangents
-[21:57:46.497259800] [Upload ] [info] [GltfLoader] Loaded '_82' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.497310600] [Upload ] [info] [GltfLoader] Loaded '_83' - 533 vertices, 1404 indices, type: Tangents
-[21:57:46.497375500] [Upload ] [info] [GltfLoader] Loaded '_84' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.497428600] [Upload ] [info] [GltfLoader] Loaded '_85' - 533 vertices, 1404 indices, type: Tangents
-[21:57:46.497507100] [Upload ] [info] [GltfLoader] Loaded '_86' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.497553800] [Upload ] [info] [GltfLoader] Loaded '_87' - 450 vertices, 1200 indices, type: Tangents
-[21:57:46.497638400] [Upload ] [info] [GltfLoader] Loaded '_88' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.497685300] [Upload ] [info] [GltfLoader] Loaded '_89' - 450 vertices, 1200 indices, type: Tangents
-[21:57:46.497747300] [Upload ] [info] [GltfLoader] Loaded '_90' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.497792000] [Upload ] [info] [GltfLoader] Loaded '_91' - 450 vertices, 1200 indices, type: Tangents
-[21:57:46.497854600] [Upload ] [info] [GltfLoader] Loaded '_92' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.497907000] [Upload ] [info] [GltfLoader] Loaded '_93' - 450 vertices, 1200 indices, type: Tangents
-[21:57:46.497970500] [Upload ] [info] [GltfLoader] Loaded '_94' - 1231 vertices, 6633 indices, type: Tangents
-[21:57:46.498241800] [Upload ] [info] [GltfLoader] Loaded '_95' - 5308 vertices, 27552 indices, type: Tangents
-[21:57:46.498409200] [Upload ] [info] [GltfLoader] Loaded '_96' - 866 vertices, 4563 indices, type: Tangents
-[21:57:46.498462700] [Upload ] [info] [GltfLoader] Loaded '_97' - 753 vertices, 4086 indices, type: Tangents
-[21:57:46.498516200] [Upload ] [info] [GltfLoader] Loaded '_98' - 866 vertices, 4563 indices, type: Tangents
-[21:57:46.498583000] [Upload ] [info] [GltfLoader] Loaded '_99' - 753 vertices, 4086 indices, type: Tangents
-[21:57:46.498603900] [Upload ] [info] [GltfLoader] Loaded '_100' - 50 vertices, 84 indices, type: Tangents
-[21:57:46.499091400] [Upload ] [info] [GltfLoader] Loaded '_101' - 11890 vertices, 43452 indices, type: Tangents
-[21:57:46.499367800] [Upload ] [info] [GltfLoader] Loaded '_102' - 20 vertices, 30 indices, type: Tangents
-[21:57:46.499368800] [Upload ] [info] LoadGeometry end - 103 primitives loaded
-[21:57:46.499369300] [Upload ] [info] LoadTextures start
-[21:57:46.499559800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.499560800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.499563400] [App    ] [info] Frame: 1.00ms | AssetComponents: 0.00ms | UpdateScene: 1.00ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.505227200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.505228500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.505231100] [App    ] [info] Frame: 2.07ms | AssetComponents: 0.00ms | UpdateScene: 2.07ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.508787100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.508788400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.508791200] [App    ] [info] Frame: 1.46ms | AssetComponents: 0.00ms | UpdateScene: 1.46ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.512645100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.512646100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.512648300] [App    ] [info] Frame: 1.15ms | AssetComponents: 0.00ms | UpdateScene: 1.15ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.516777000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.516778100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.516780300] [App    ] [info] Frame: 1.12ms | AssetComponents: 0.00ms | UpdateScene: 1.11ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.521129500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.521130600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.521132600] [App    ] [info] Frame: 1.30ms | AssetComponents: 0.00ms | UpdateScene: 1.30ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.525491100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.525492200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.525494200] [App    ] [info] Frame: 1.20ms | AssetComponents: 0.00ms | UpdateScene: 1.20ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.529292300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.529293500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.529295300] [App    ] [info] Frame: 0.84ms | AssetComponents: 0.00ms | UpdateScene: 0.83ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.535825300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.535826500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.535828500] [App    ] [info] Frame: 3.20ms | AssetComponents: 0.00ms | UpdateScene: 3.20ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.538328400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.538329600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.538331400] [App    ] [info] Frame: 0.92ms | AssetComponents: 0.00ms | UpdateScene: 0.91ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.543097300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.543098400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.543100500] [App    ] [info] Frame: 1.31ms | AssetComponents: 0.00ms | UpdateScene: 1.30ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.547181600] [App    ] [info] DirtyTransforms: 0
-[21:57:46.547182700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.547184700] [App    ] [info] Frame: 1.22ms | AssetComponents: 0.00ms | UpdateScene: 1.22ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.551555500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.551556600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.551558600] [App    ] [info] Frame: 1.43ms | AssetComponents: 0.00ms | UpdateScene: 1.43ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.555373500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.555374700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.555376700] [App    ] [info] Frame: 1.08ms | AssetComponents: 0.00ms | UpdateScene: 1.08ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.559333000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.559334100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.559335900] [App    ] [info] Frame: 0.88ms | AssetComponents: 0.00ms | UpdateScene: 0.87ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.563407800] [App    ] [info] DirtyTransforms: 0
-[21:57:46.563409800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.563411500] [App    ] [info] Frame: 0.51ms | AssetComponents: 0.00ms | UpdateScene: 0.50ms | BuildScene: 0.01ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.568016400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.568018700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.568020500] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.572183000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.572185700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.572187900] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.576346500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.576348700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.576350600] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.581946000] [App    ] [info] DirtyTransforms: 0
-[21:57:46.581948400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.581950600] [App    ] [info] Frame: 1.96ms | AssetComponents: 0.00ms | UpdateScene: 1.95ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.584716500] [App    ] [info] DirtyTransforms: 0
-[21:57:46.584718800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.584720600] [App    ] [info] Frame: 0.56ms | AssetComponents: 0.00ms | UpdateScene: 0.56ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.588881100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.588883300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.588885200] [App    ] [info] Frame: 0.56ms | AssetComponents: 0.00ms | UpdateScene: 0.56ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.593011100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.593013500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.593015400] [App    ] [info] Frame: 0.52ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.597249100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.597251400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.597253200] [App    ] [info] Frame: 0.53ms | AssetComponents: 0.00ms | UpdateScene: 0.53ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.601410300] [App    ] [info] DirtyTransforms: 0
-[21:57:46.601412600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.601414300] [App    ] [info] Frame: 0.52ms | AssetComponents: 0.00ms | UpdateScene: 0.52ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.601487700] [Upload ] [info] [Timing] DecodeTextures: 102.12ms
-[21:57:46.601488700] [Upload ] [info] LoadTextures end — 69 images decoded
-[21:57:46.601490200] [Upload ] [info] LoadMaterials start
-[21:57:46.601490900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601492200] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
-[21:57:46.601492400] [Upload ] [info] MaterialType: PBR
-[21:57:46.601493300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601493500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601493600] [Upload ] [info] MaterialType: PBR
-[21:57:46.601494200] [Upload ] [info] Material '': hasTexture=true hasNormal=false hasRoughness=false
-[21:57:46.601494400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601494500] [Upload ] [info] MaterialType: Texture
-[21:57:46.601494800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601494900] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
-[21:57:46.601495000] [Upload ] [info] MaterialType: PBR
-[21:57:46.601495200] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601495400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601495400] [Upload ] [info] MaterialType: PBR
-[21:57:46.601495700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601495900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601495900] [Upload ] [info] MaterialType: PBR
-[21:57:46.601496100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601496200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601496300] [Upload ] [info] MaterialType: PBR
-[21:57:46.601496800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601496900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601497000] [Upload ] [info] MaterialType: PBR
-[21:57:46.601497100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601497300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601497400] [Upload ] [info] MaterialType: PBR
-[21:57:46.601497600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601497700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601497800] [Upload ] [info] MaterialType: PBR
-[21:57:46.601498300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601498500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601498500] [Upload ] [info] MaterialType: PBR
-[21:57:46.601498700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601498800] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601498900] [Upload ] [info] MaterialType: PBR
-[21:57:46.601499000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601499200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601499200] [Upload ] [info] MaterialType: PBR
-[21:57:46.601499400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601499500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601499600] [Upload ] [info] MaterialType: PBR
-[21:57:46.601500400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601500500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601500600] [Upload ] [info] MaterialType: PBR
-[21:57:46.601500700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601500900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601500900] [Upload ] [info] MaterialType: PBR
-[21:57:46.601501100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601501300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601501300] [Upload ] [info] MaterialType: PBR
-[21:57:46.601501500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601501700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601501700] [Upload ] [info] MaterialType: PBR
-[21:57:46.601501900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601502100] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601502100] [Upload ] [info] MaterialType: PBR
-[21:57:46.601502300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601502400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601502500] [Upload ] [info] MaterialType: PBR
-[21:57:46.601503300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601503500] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
-[21:57:46.601503800] [Upload ] [info] MaterialType: PBR
-[21:57:46.601503900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601504100] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601504200] [Upload ] [info] MaterialType: PBR
-[21:57:46.601504300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601504500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601504500] [Upload ] [info] MaterialType: PBR
-[21:57:46.601504700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601504800] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601504900] [Upload ] [info] MaterialType: PBR
-[21:57:46.601505000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[21:57:46.601505200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[21:57:46.601505200] [Upload ] [info] MaterialType: PBR
-[21:57:46.601505300] [Upload ] [info] LoadMaterials end
-[21:57:46.601505700] [Upload ] [info] LoadHierarchy start
-[21:57:46.601505900] [Upload ] [info] Total gltf nodes: 1
-[21:57:46.601506600] [Upload ] [info] Root nodes found: 1
-[21:57:46.601507800] [Upload ] [info] Total nodes processed: 1
-[21:57:46.601508300] [Upload ] [info] LoadHierarchy end
-[21:57:46.606345900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.606347300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.606349700] [App    ] [info] Frame: 1.29ms | AssetComponents: 0.00ms | UpdateScene: 1.29ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.610624100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.610625400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.610627900] [App    ] [info] Frame: 1.40ms | AssetComponents: 0.00ms | UpdateScene: 1.40ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.614519900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.614521100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.614523600] [App    ] [info] Frame: 1.13ms | AssetComponents: 0.00ms | UpdateScene: 1.13ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.618826200] [App    ] [info] DirtyTransforms: 0
-[21:57:46.618827300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.618829600] [App    ] [info] Frame: 1.27ms | AssetComponents: 0.00ms | UpdateScene: 1.27ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.623369900] [App    ] [info] DirtyTransforms: 0
-[21:57:46.623371500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.623374300] [App    ] [info] Frame: 1.65ms | AssetComponents: 0.00ms | UpdateScene: 1.64ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.626159800] [Upload ] [info] Asset 'SponzaModel' pendingCount set to 7
-[21:57:46.628874400] [App    ] [info] DirtyTransforms: 0
-[21:57:46.628875500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.628877600] [App    ] [info] Frame: 2.98ms | AssetComponents: 0.00ms | UpdateScene: 2.98ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.630302900] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
-[21:57:46.630304100] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
-[21:57:46.630304400] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
-[21:57:46.630305000] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
-[21:57:46.630305300] [App    ] [info] Hierarchy ready, span [14, 1], 1 nodes
-[21:57:46.630306200] [App    ] [info] Primitives ready, span [0, 1], 1 primitives
-[21:57:46.630306500] [App    ] [info] Primitives ready, span [1, 1], 1 primitives
-[21:57:46.630306800] [App    ] [info] Primitives ready, span [2, 3], 3 primitives
-[21:57:46.630307000] [App    ] [info] Primitives ready, span [5, 1], 1 primitives
-[21:57:46.630307200] [App    ] [info] Primitives ready, span [6, 103], 103 primitives
-[21:57:46.630308200] [App    ] [info] TRS ready, span [0, 1], 1 nodes
-[21:57:46.630308600] [App    ] [info] TRS ready, span [1, 1], 1 nodes
-[21:57:46.630308800] [App    ] [info] TRS ready, span [2, 10], 10 nodes
-[21:57:46.630309100] [App    ] [info] TRS ready, span [12, 2], 2 nodes
-[21:57:46.630309300] [App    ] [info] TRS ready, span [14, 1], 1 nodes
-[21:57:46.630309700] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
-[21:57:46.630310000] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
-[21:57:46.630310200] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
-[21:57:46.630310500] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
-[21:57:46.630310700] [App    ] [info] Bounding spheres ready, span [6, 103], 103 nodes
-[21:57:46.630311200] [App    ] [info] Materials ready, span [0, 1], 1 materials
-[21:57:46.630311600] [App    ] [info] Materials ready, span [1, 1], 1 materials
-[21:57:46.630311800] [App    ] [info] Materials ready, span [2, 3], 3 materials
-[21:57:46.630312000] [App    ] [info] Materials ready, span [5, 1], 1 materials
-[21:57:46.630312200] [App    ] [info] Materials ready, span [6, 25], 25 materials
-[21:57:46.630405700] [Render ] [info] [Render] Geometry ready at span [0, 1]
-[21:57:46.630406700] [Render ] [info] [Render] Geometry ready at span [1, 1]
-[21:57:46.630407000] [Render ] [info] [Render] Geometry ready at span [2, 3]
-[21:57:46.630407200] [Render ] [info] [Render] Geometry ready at span [5, 1]
-[21:57:46.630407700] [Render ] [info] [Render] Geometry ready at span [6, 103]
-[21:57:46.630422000] [Render ] [info] RegisterTexture at index 0
-[21:57:46.630424200] [Render ] [info] RegisterTexture at index 1
-[21:57:46.630426000] [Render ] [info] RegisterTexture at index 2
-[21:57:46.630428300] [Render ] [info] RegisterTexture at index 3
-[21:57:46.630430400] [Render ] [info] RegisterTexture at index 4
-[21:57:46.630430700] [Render ] [info] [Render] Textures ready at span [0, 5]
-[21:57:46.630432400] [Render ] [info] RegisterTexture at index 5
-[21:57:46.630434300] [Render ] [info] RegisterTexture at index 6
-[21:57:46.630436200] [Render ] [info] RegisterTexture at index 7
-[21:57:46.630436400] [Render ] [info] [Render] Textures ready at span [5, 3]
-[21:57:46.630439200] [Render ] [info] RegisterTexture at index 8
-[21:57:46.630441400] [Render ] [info] RegisterTexture at index 9
-[21:57:46.630443500] [Render ] [info] RegisterTexture at index 10
-[21:57:46.630445700] [Render ] [info] RegisterTexture at index 11
-[21:57:46.630447400] [Render ] [info] RegisterTexture at index 12
-[21:57:46.630447600] [Render ] [info] [Render] Textures ready at span [8, 5]
-[21:57:46.630449400] [Render ] [info] RegisterTexture at index 13
-[21:57:46.630450900] [Render ] [info] RegisterTexture at index 14
-[21:57:46.630452500] [Render ] [info] RegisterTexture at index 15
-[21:57:46.630454000] [Render ] [info] RegisterTexture at index 16
-[21:57:46.630454200] [Render ] [info] [Render] Textures ready at span [13, 4]
-[21:57:46.630456100] [Render ] [info] RegisterTexture at index 17
-[21:57:46.630457800] [Render ] [info] RegisterTexture at index 18
-[21:57:46.630459300] [Render ] [info] RegisterTexture at index 19
-[21:57:46.630460700] [Render ] [info] RegisterTexture at index 20
-[21:57:46.630462000] [Render ] [info] RegisterTexture at index 21
-[21:57:46.630463400] [Render ] [info] RegisterTexture at index 22
-[21:57:46.630464900] [Render ] [info] RegisterTexture at index 23
-[21:57:46.630466300] [Render ] [info] RegisterTexture at index 24
-[21:57:46.630467800] [Render ] [info] RegisterTexture at index 25
-[21:57:46.630469100] [Render ] [info] RegisterTexture at index 26
-[21:57:46.630470500] [Render ] [info] RegisterTexture at index 27
-[21:57:46.630471800] [Render ] [info] RegisterTexture at index 28
-[21:57:46.630472900] [Render ] [info] RegisterTexture at index 29
-[21:57:46.630474200] [Render ] [info] RegisterTexture at index 30
-[21:57:46.630475600] [Render ] [info] RegisterTexture at index 31
-[21:57:46.630476700] [Render ] [info] RegisterTexture at index 32
-[21:57:46.630478200] [Render ] [info] RegisterTexture at index 33
-[21:57:46.630479700] [Render ] [info] RegisterTexture at index 34
-[21:57:46.630480900] [Render ] [info] RegisterTexture at index 35
-[21:57:46.630482100] [Render ] [info] RegisterTexture at index 36
-[21:57:46.630483500] [Render ] [info] RegisterTexture at index 37
-[21:57:46.630484600] [Render ] [info] RegisterTexture at index 38
-[21:57:46.630485800] [Render ] [info] RegisterTexture at index 39
-[21:57:46.630487300] [Render ] [info] RegisterTexture at index 40
-[21:57:46.630488800] [Render ] [info] RegisterTexture at index 41
-[21:57:46.630490000] [Render ] [info] RegisterTexture at index 42
-[21:57:46.630491200] [Render ] [info] RegisterTexture at index 43
-[21:57:46.630492300] [Render ] [info] RegisterTexture at index 44
-[21:57:46.630493400] [Render ] [info] RegisterTexture at index 45
-[21:57:46.630494500] [Render ] [info] RegisterTexture at index 46
-[21:57:46.630495500] [Render ] [info] RegisterTexture at index 47
-[21:57:46.630496600] [Render ] [info] RegisterTexture at index 48
-[21:57:46.630497600] [Render ] [info] RegisterTexture at index 49
-[21:57:46.630498600] [Render ] [info] RegisterTexture at index 50
-[21:57:46.630500100] [Render ] [info] RegisterTexture at index 51
-[21:57:46.630501300] [Render ] [info] RegisterTexture at index 52
-[21:57:46.630502300] [Render ] [info] RegisterTexture at index 53
-[21:57:46.630503400] [Render ] [info] RegisterTexture at index 54
-[21:57:46.630504500] [Render ] [info] RegisterTexture at index 55
-[21:57:46.630505600] [Render ] [info] RegisterTexture at index 56
-[21:57:46.630506800] [Render ] [info] RegisterTexture at index 57
-[21:57:46.630508000] [Render ] [info] RegisterTexture at index 58
-[21:57:46.630509100] [Render ] [info] RegisterTexture at index 59
-[21:57:46.630510700] [Render ] [info] RegisterTexture at index 60
-[21:57:46.630511800] [Render ] [info] RegisterTexture at index 61
-[21:57:46.630513100] [Render ] [info] RegisterTexture at index 62
-[21:57:46.630514100] [Render ] [info] RegisterTexture at index 63
-[21:57:46.630515500] [Render ] [info] RegisterTexture at index 64
-[21:57:46.630516600] [Render ] [info] RegisterTexture at index 65
-[21:57:46.630517700] [Render ] [info] RegisterTexture at index 66
-[21:57:46.630518800] [Render ] [info] RegisterTexture at index 67
-[21:57:46.630519900] [Render ] [info] RegisterTexture at index 68
-[21:57:46.630521000] [Render ] [info] RegisterTexture at index 69
-[21:57:46.630522000] [Render ] [info] RegisterTexture at index 70
-[21:57:46.630523100] [Render ] [info] RegisterTexture at index 71
-[21:57:46.630524300] [Render ] [info] RegisterTexture at index 72
-[21:57:46.630525200] [Render ] [info] RegisterTexture at index 73
-[21:57:46.630526300] [Render ] [info] RegisterTexture at index 74
-[21:57:46.630527300] [Render ] [info] RegisterTexture at index 75
-[21:57:46.630528300] [Render ] [info] RegisterTexture at index 76
-[21:57:46.630529300] [Render ] [info] RegisterTexture at index 77
-[21:57:46.630530800] [Render ] [info] RegisterTexture at index 78
-[21:57:46.630531800] [Render ] [info] RegisterTexture at index 79
-[21:57:46.630533000] [Render ] [info] RegisterTexture at index 80
-[21:57:46.630534000] [Render ] [info] RegisterTexture at index 81
-[21:57:46.630535000] [Render ] [info] RegisterTexture at index 82
-[21:57:46.630536000] [Render ] [info] RegisterTexture at index 83
-[21:57:46.630537000] [Render ] [info] RegisterTexture at index 84
-[21:57:46.630538000] [Render ] [info] RegisterTexture at index 85
-[21:57:46.630538100] [Render ] [info] [Render] Textures ready at span [17, 69]
-[21:57:46.632648100] [App    ] [info] DirtyTransforms: 0
-[21:57:46.632649200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.632651200] [App    ] [info] Frame: 2.35ms | AssetComponents: 0.01ms | UpdateScene: 2.33ms | BuildScene: 0.00ms | FlushTransforms: 0.00ms | FlushMaterials: 0.00ms
-[21:57:46.634470300] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
-[21:57:46.634471600] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
-[21:57:46.634474700] [App    ] [info] Asset finalised: 'model2' Type: 15
-[21:57:46.634474900] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
-[21:57:46.634476500] [App    ] [info] Asset finalised: 'model3' Type: 15
-[21:57:46.634476700] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
-[21:57:46.634477900] [App    ] [info] Asset finalised: 'model4' Type: 15
-[21:57:46.634478000] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
-[21:57:46.634479300] [App    ] [info] Asset finalised: 'SponzaModel' Type: 15
-[21:57:46.634479500] [App    ] [info] Asset finalised: 'SponzaModel' MaterialSpan: Start=6 Count=25
-[21:57:46.734588500] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.738073000] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.738080500] [App    ] [info] Frame: 103.61ms | AssetComponents: 0.04ms | UpdateScene: 94.94ms | BuildScene: 1.72ms | FlushTransforms: 3.43ms | FlushMaterials: 3.48ms
-[21:57:46.746546700] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.751301000] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.751308700] [App    ] [info] Frame: 13.22ms | AssetComponents: 0.00ms | UpdateScene: 3.44ms | BuildScene: 1.69ms | FlushTransforms: 3.34ms | FlushMaterials: 4.75ms
-[21:57:46.760641400] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.770242200] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.770252700] [App    ] [info] Frame: 18.94ms | AssetComponents: 0.00ms | UpdateScene: 4.50ms | BuildScene: 1.69ms | FlushTransforms: 3.14ms | FlushMaterials: 9.60ms
-[21:57:46.779211900] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.785636800] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.785647800] [App    ] [info] Frame: 15.39ms | AssetComponents: 0.01ms | UpdateScene: 4.41ms | BuildScene: 1.85ms | FlushTransforms: 2.69ms | FlushMaterials: 6.42ms
-[21:57:46.794715500] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.800749700] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.800763100] [App    ] [info] Frame: 15.10ms | AssetComponents: 0.00ms | UpdateScene: 4.70ms | BuildScene: 1.96ms | FlushTransforms: 2.40ms | FlushMaterials: 6.03ms
-[21:57:46.810378700] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.816944200] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.816958600] [App    ] [info] Frame: 16.19ms | AssetComponents: 0.00ms | UpdateScene: 4.61ms | BuildScene: 2.36ms | FlushTransforms: 2.63ms | FlushMaterials: 6.57ms
-[21:57:46.824497800] [App    ] [info] DirtyTransforms: 125015
-[21:57:46.827721500] [App    ] [info] DirtyMaterials: 125031
-[21:57:46.827731500] [App    ] [info] Frame: 10.77ms | AssetComponents: 0.00ms | UpdateScene: 4.37ms | BuildScene: 1.69ms | FlushTransforms: 1.47ms | FlushMaterials: 3.23ms
-[21:57:46.834407200] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.839238300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.839245100] [App    ] [info] Frame: 11.51ms | AssetComponents: 0.00ms | UpdateScene: 3.55ms | BuildScene: 1.68ms | FlushTransforms: 1.43ms | FlushMaterials: 4.83ms
-[21:57:46.846402700] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.847121200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.847127300] [App    ] [info] Frame: 7.88ms | AssetComponents: 0.00ms | UpdateScene: 3.86ms | BuildScene: 1.68ms | FlushTransforms: 1.62ms | FlushMaterials: 0.72ms
-[21:57:46.853339400] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.853711500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.853716500] [App    ] [info] Frame: 6.59ms | AssetComponents: 0.00ms | UpdateScene: 3.27ms | BuildScene: 1.68ms | FlushTransforms: 1.25ms | FlushMaterials: 0.37ms
-[21:57:46.861836300] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.861840000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.861844700] [App    ] [info] Frame: 8.12ms | AssetComponents: 0.00ms | UpdateScene: 4.74ms | BuildScene: 1.70ms | FlushTransforms: 1.68ms | FlushMaterials: 0.00ms
-[21:57:46.868546100] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.868549100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.868552900] [App    ] [info] Frame: 6.70ms | AssetComponents: 0.00ms | UpdateScene: 3.69ms | BuildScene: 1.66ms | FlushTransforms: 1.35ms | FlushMaterials: 0.00ms
-[21:57:46.877948700] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.877952100] [App    ] [info] DirtyMaterials: 0
-[21:57:46.877955900] [App    ] [info] Frame: 9.40ms | AssetComponents: 0.00ms | UpdateScene: 5.71ms | BuildScene: 1.71ms | FlushTransforms: 1.98ms | FlushMaterials: 0.00ms
-[21:57:46.884356200] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.884358700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.884361800] [App    ] [info] Frame: 6.40ms | AssetComponents: 0.00ms | UpdateScene: 3.51ms | BuildScene: 1.64ms | FlushTransforms: 1.24ms | FlushMaterials: 0.00ms
-[21:57:46.892747900] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.892750800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.892753800] [App    ] [info] Frame: 8.39ms | AssetComponents: 0.00ms | UpdateScene: 5.34ms | BuildScene: 1.66ms | FlushTransforms: 1.39ms | FlushMaterials: 0.00ms
-[21:57:46.900098500] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.900101600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.900104500] [App    ] [info] Frame: 7.35ms | AssetComponents: 0.00ms | UpdateScene: 3.91ms | BuildScene: 2.11ms | FlushTransforms: 1.32ms | FlushMaterials: 0.00ms
-[21:57:46.909673400] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.909676900] [App    ] [info] DirtyMaterials: 0
-[21:57:46.909681200] [App    ] [info] Frame: 9.57ms | AssetComponents: 0.00ms | UpdateScene: 6.38ms | BuildScene: 1.69ms | FlushTransforms: 1.49ms | FlushMaterials: 0.00ms
-[21:57:46.917066700] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.917069600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.917072800] [App    ] [info] Frame: 7.39ms | AssetComponents: 0.00ms | UpdateScene: 4.09ms | BuildScene: 1.94ms | FlushTransforms: 1.35ms | FlushMaterials: 0.00ms
-[21:57:46.925393500] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.925396700] [App    ] [info] DirtyMaterials: 0
-[21:57:46.925399800] [App    ] [info] Frame: 8.32ms | AssetComponents: 0.00ms | UpdateScene: 5.21ms | BuildScene: 1.71ms | FlushTransforms: 1.40ms | FlushMaterials: 0.00ms
-[21:57:46.932516700] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.932519600] [App    ] [info] DirtyMaterials: 0
-[21:57:46.932523200] [App    ] [info] Frame: 7.12ms | AssetComponents: 0.00ms | UpdateScene: 4.09ms | BuildScene: 1.68ms | FlushTransforms: 1.34ms | FlushMaterials: 0.00ms
-[21:57:46.941237800] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.941240800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.941243900] [App    ] [info] Frame: 8.72ms | AssetComponents: 0.00ms | UpdateScene: 5.07ms | BuildScene: 1.68ms | FlushTransforms: 1.96ms | FlushMaterials: 0.00ms
-[21:57:46.948494200] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.948498400] [App    ] [info] DirtyMaterials: 0
-[21:57:46.948502800] [App    ] [info] Frame: 7.25ms | AssetComponents: 0.00ms | UpdateScene: 3.94ms | BuildScene: 1.65ms | FlushTransforms: 1.66ms | FlushMaterials: 0.00ms
-[21:57:46.956022100] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.956025500] [App    ] [info] DirtyMaterials: 0
-[21:57:46.956028600] [App    ] [info] Frame: 7.52ms | AssetComponents: 0.00ms | UpdateScene: 4.38ms | BuildScene: 1.70ms | FlushTransforms: 1.42ms | FlushMaterials: 0.00ms
-[21:57:46.962818000] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.962821000] [App    ] [info] DirtyMaterials: 0
-[21:57:46.962823900] [App    ] [info] Frame: 6.79ms | AssetComponents: 0.00ms | UpdateScene: 3.78ms | BuildScene: 1.70ms | FlushTransforms: 1.30ms | FlushMaterials: 0.00ms
-[21:57:46.972698400] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.972701200] [App    ] [info] DirtyMaterials: 0
-[21:57:46.972704900] [App    ] [info] Frame: 9.88ms | AssetComponents: 0.00ms | UpdateScene: 6.66ms | BuildScene: 1.67ms | FlushTransforms: 1.53ms | FlushMaterials: 0.00ms
-[21:57:46.980195900] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.980199300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.980203400] [App    ] [info] Frame: 7.49ms | AssetComponents: 0.00ms | UpdateScene: 3.79ms | BuildScene: 1.93ms | FlushTransforms: 1.76ms | FlushMaterials: 0.00ms
-[21:57:46.987113400] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.987116300] [App    ] [info] DirtyMaterials: 0
-[21:57:46.987119400] [App    ] [info] Frame: 6.91ms | AssetComponents: 0.00ms | UpdateScene: 3.94ms | BuildScene: 1.68ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:46.994197100] [App    ] [info] DirtyTransforms: 125014
-[21:57:46.994200800] [App    ] [info] DirtyMaterials: 0
-[21:57:46.994205800] [App    ] [info] Frame: 7.08ms | AssetComponents: 0.00ms | UpdateScene: 3.87ms | BuildScene: 1.69ms | FlushTransforms: 1.51ms | FlushMaterials: 0.00ms
-[21:57:47.001870600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.001874000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.001878300] [App    ] [info] Frame: 7.67ms | AssetComponents: 0.00ms | UpdateScene: 4.46ms | BuildScene: 1.77ms | FlushTransforms: 1.42ms | FlushMaterials: 0.00ms
-[21:57:47.008563200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.008566600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.008570000] [App    ] [info] Frame: 6.69ms | AssetComponents: 0.00ms | UpdateScene: 3.70ms | BuildScene: 1.71ms | FlushTransforms: 1.27ms | FlushMaterials: 0.00ms
-[21:57:47.016359600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.016362900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.016366400] [App    ] [info] Frame: 7.79ms | AssetComponents: 0.00ms | UpdateScene: 4.21ms | BuildScene: 1.74ms | FlushTransforms: 1.84ms | FlushMaterials: 0.00ms
-[21:57:47.022699200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.022701700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.022705100] [App    ] [info] Frame: 6.34ms | AssetComponents: 0.00ms | UpdateScene: 3.42ms | BuildScene: 1.67ms | FlushTransforms: 1.24ms | FlushMaterials: 0.00ms
-[21:57:47.031282400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.031285700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.031289000] [App    ] [info] Frame: 8.58ms | AssetComponents: 0.00ms | UpdateScene: 5.25ms | BuildScene: 1.77ms | FlushTransforms: 1.55ms | FlushMaterials: 0.00ms
-[21:57:47.037811300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.037814500] [App    ] [info] DirtyMaterials: 0
-[21:57:47.037817600] [App    ] [info] Frame: 6.53ms | AssetComponents: 0.00ms | UpdateScene: 3.56ms | BuildScene: 1.66ms | FlushTransforms: 1.30ms | FlushMaterials: 0.00ms
-[21:57:47.046511400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.046515100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.046518300] [App    ] [info] Frame: 8.70ms | AssetComponents: 0.00ms | UpdateScene: 5.47ms | BuildScene: 1.67ms | FlushTransforms: 1.55ms | FlushMaterials: 0.00ms
-[21:57:47.053381700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.053384900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.053388000] [App    ] [info] Frame: 6.87ms | AssetComponents: 0.00ms | UpdateScene: 3.78ms | BuildScene: 1.79ms | FlushTransforms: 1.30ms | FlushMaterials: 0.00ms
-[21:57:47.062343200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.062345800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.062349000] [App    ] [info] Frame: 8.96ms | AssetComponents: 0.00ms | UpdateScene: 5.82ms | BuildScene: 1.69ms | FlushTransforms: 1.44ms | FlushMaterials: 0.00ms
-[21:57:47.069212600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.069215900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.069218900] [App    ] [info] Frame: 6.87ms | AssetComponents: 0.00ms | UpdateScene: 3.42ms | BuildScene: 1.66ms | FlushTransforms: 1.78ms | FlushMaterials: 0.00ms
-[21:57:47.078221000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.078223900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.078226900] [App    ] [info] Frame: 9.00ms | AssetComponents: 0.00ms | UpdateScene: 5.83ms | BuildScene: 1.68ms | FlushTransforms: 1.49ms | FlushMaterials: 0.00ms
-[21:57:47.084770400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.084772900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.084775600] [App    ] [info] Frame: 6.55ms | AssetComponents: 0.00ms | UpdateScene: 3.57ms | BuildScene: 1.65ms | FlushTransforms: 1.31ms | FlushMaterials: 0.00ms
-[21:57:47.093412100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.093416600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.093421200] [App    ] [info] Frame: 8.64ms | AssetComponents: 0.00ms | UpdateScene: 5.54ms | BuildScene: 1.66ms | FlushTransforms: 1.44ms | FlushMaterials: 0.00ms
-[21:57:47.100074600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.100077100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.100080000] [App    ] [info] Frame: 6.66ms | AssetComponents: 0.00ms | UpdateScene: 3.68ms | BuildScene: 1.68ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.108571500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.108574800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.108577900] [App    ] [info] Frame: 8.49ms | AssetComponents: 0.00ms | UpdateScene: 5.43ms | BuildScene: 1.70ms | FlushTransforms: 1.36ms | FlushMaterials: 0.00ms
-[21:57:47.114922000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.114924600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.114927200] [App    ] [info] Frame: 6.35ms | AssetComponents: 0.00ms | UpdateScene: 3.47ms | BuildScene: 1.65ms | FlushTransforms: 1.22ms | FlushMaterials: 0.00ms
-[21:57:47.122061700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.122064600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.122067300] [App    ] [info] Frame: 7.14ms | AssetComponents: 0.00ms | UpdateScene: 4.09ms | BuildScene: 1.74ms | FlushTransforms: 1.30ms | FlushMaterials: 0.00ms
-[21:57:47.128382200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.128385000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.128387900] [App    ] [info] Frame: 6.32ms | AssetComponents: 0.00ms | UpdateScene: 3.43ms | BuildScene: 1.65ms | FlushTransforms: 1.23ms | FlushMaterials: 0.00ms
-[21:57:47.135102800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.135106300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.135108900] [App    ] [info] Frame: 6.72ms | AssetComponents: 0.00ms | UpdateScene: 3.44ms | BuildScene: 1.75ms | FlushTransforms: 1.52ms | FlushMaterials: 0.00ms
-[21:57:47.141788100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.141791000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.141793400] [App    ] [info] Frame: 6.68ms | AssetComponents: 0.00ms | UpdateScene: 3.57ms | BuildScene: 1.79ms | FlushTransforms: 1.31ms | FlushMaterials: 0.00ms
-[21:57:47.148264500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.148268100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.148271900] [App    ] [info] Frame: 6.47ms | AssetComponents: 0.00ms | UpdateScene: 3.30ms | BuildScene: 1.70ms | FlushTransforms: 1.47ms | FlushMaterials: 0.00ms
-[21:57:47.155381100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.155383900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.155387100] [App    ] [info] Frame: 7.11ms | AssetComponents: 0.00ms | UpdateScene: 3.92ms | BuildScene: 1.70ms | FlushTransforms: 1.49ms | FlushMaterials: 0.00ms
-[21:57:47.162120800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.162123600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.162126700] [App    ] [info] Frame: 6.74ms | AssetComponents: 0.00ms | UpdateScene: 3.82ms | BuildScene: 1.69ms | FlushTransforms: 1.22ms | FlushMaterials: 0.00ms
-[21:57:47.170249900] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.170253000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.170255700] [App    ] [info] Frame: 8.13ms | AssetComponents: 0.00ms | UpdateScene: 5.19ms | BuildScene: 1.65ms | FlushTransforms: 1.28ms | FlushMaterials: 0.00ms
-[21:57:47.177048400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.177051300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.177053700] [App    ] [info] Frame: 6.80ms | AssetComponents: 0.00ms | UpdateScene: 3.86ms | BuildScene: 1.66ms | FlushTransforms: 1.27ms | FlushMaterials: 0.00ms
-[21:57:47.185791200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.185794100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.185797500] [App    ] [info] Frame: 8.74ms | AssetComponents: 0.00ms | UpdateScene: 5.09ms | BuildScene: 1.67ms | FlushTransforms: 1.98ms | FlushMaterials: 0.00ms
-[21:57:47.192357300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.192360400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.192363600] [App    ] [info] Frame: 6.56ms | AssetComponents: 0.00ms | UpdateScene: 3.66ms | BuildScene: 1.65ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.200860800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.200864200] [App    ] [info] DirtyMaterials: 0
-[21:57:47.200867800] [App    ] [info] Frame: 8.50ms | AssetComponents: 0.00ms | UpdateScene: 5.36ms | BuildScene: 1.73ms | FlushTransforms: 1.40ms | FlushMaterials: 0.00ms
-[21:57:47.207623500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.207626900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.207629900] [App    ] [info] Frame: 6.76ms | AssetComponents: 0.00ms | UpdateScene: 3.67ms | BuildScene: 1.77ms | FlushTransforms: 1.31ms | FlushMaterials: 0.00ms
-[21:57:47.216284600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.216287300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.216290100] [App    ] [info] Frame: 8.66ms | AssetComponents: 0.00ms | UpdateScene: 5.68ms | BuildScene: 1.66ms | FlushTransforms: 1.31ms | FlushMaterials: 0.00ms
-[21:57:47.222461800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.222465500] [App    ] [info] DirtyMaterials: 0
-[21:57:47.222469600] [App    ] [info] Frame: 6.17ms | AssetComponents: 0.00ms | UpdateScene: 3.26ms | BuildScene: 1.66ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.231179100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.231182400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.231186700] [App    ] [info] Frame: 8.71ms | AssetComponents: 0.00ms | UpdateScene: 5.60ms | BuildScene: 1.68ms | FlushTransforms: 1.43ms | FlushMaterials: 0.00ms
-[21:57:47.237593300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.237596100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.237599300] [App    ] [info] Frame: 6.41ms | AssetComponents: 0.00ms | UpdateScene: 3.47ms | BuildScene: 1.68ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.244810600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.244813500] [App    ] [info] DirtyMaterials: 0
-[21:57:47.244816100] [App    ] [info] Frame: 7.21ms | AssetComponents: 0.00ms | UpdateScene: 4.23ms | BuildScene: 1.68ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.250899700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.250902100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.250904600] [App    ] [info] Frame: 6.09ms | AssetComponents: 0.00ms | UpdateScene: 3.15ms | BuildScene: 1.71ms | FlushTransforms: 1.22ms | FlushMaterials: 0.00ms
-[21:57:47.259322600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.259326600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.259329900] [App    ] [info] Frame: 8.42ms | AssetComponents: 0.00ms | UpdateScene: 4.88ms | BuildScene: 1.74ms | FlushTransforms: 1.79ms | FlushMaterials: 0.00ms
-[21:57:47.265527700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.265530800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.265533500] [App    ] [info] Frame: 6.20ms | AssetComponents: 0.00ms | UpdateScene: 3.30ms | BuildScene: 1.65ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.272160700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.272164000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.272167100] [App    ] [info] Frame: 6.63ms | AssetComponents: 0.00ms | UpdateScene: 3.26ms | BuildScene: 1.66ms | FlushTransforms: 1.71ms | FlushMaterials: 0.00ms
-[21:57:47.278965400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.278968600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.278971500] [App    ] [info] Frame: 6.80ms | AssetComponents: 0.00ms | UpdateScene: 3.82ms | BuildScene: 1.65ms | FlushTransforms: 1.33ms | FlushMaterials: 0.00ms
-[21:57:47.285191100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.285194600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.285198500] [App    ] [info] Frame: 6.22ms | AssetComponents: 0.00ms | UpdateScene: 3.14ms | BuildScene: 1.65ms | FlushTransforms: 1.42ms | FlushMaterials: 0.00ms
-[21:57:47.291667300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.291670300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.291673000] [App    ] [info] Frame: 6.47ms | AssetComponents: 0.00ms | UpdateScene: 3.43ms | BuildScene: 1.67ms | FlushTransforms: 1.36ms | FlushMaterials: 0.00ms
-[21:57:47.297929600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.297932300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.297935400] [App    ] [info] Frame: 6.26ms | AssetComponents: 0.00ms | UpdateScene: 3.35ms | BuildScene: 1.65ms | FlushTransforms: 1.26ms | FlushMaterials: 0.00ms
-[21:57:47.306098300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.306101000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.306103900] [App    ] [info] Frame: 8.17ms | AssetComponents: 0.00ms | UpdateScene: 5.28ms | BuildScene: 1.68ms | FlushTransforms: 1.20ms | FlushMaterials: 0.00ms
-[21:57:47.312225000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.312227500] [App    ] [info] DirtyMaterials: 0
-[21:57:47.312230500] [App    ] [info] Frame: 6.12ms | AssetComponents: 0.00ms | UpdateScene: 3.21ms | BuildScene: 1.66ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.320982000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.320985100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.320987600] [App    ] [info] Frame: 8.75ms | AssetComponents: 0.00ms | UpdateScene: 5.52ms | BuildScene: 1.68ms | FlushTransforms: 1.55ms | FlushMaterials: 0.00ms
-[21:57:47.327239000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.327242200] [App    ] [info] DirtyMaterials: 0
-[21:57:47.327245200] [App    ] [info] Frame: 6.25ms | AssetComponents: 0.00ms | UpdateScene: 3.37ms | BuildScene: 1.68ms | FlushTransforms: 1.20ms | FlushMaterials: 0.00ms
-[21:57:47.333910600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.333914200] [App    ] [info] DirtyMaterials: 0
-[21:57:47.333918300] [App    ] [info] Frame: 6.67ms | AssetComponents: 0.00ms | UpdateScene: 3.22ms | BuildScene: 1.67ms | FlushTransforms: 1.77ms | FlushMaterials: 0.00ms
-[21:57:47.340775200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.340778000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.340781100] [App    ] [info] Frame: 6.86ms | AssetComponents: 0.00ms | UpdateScene: 3.87ms | BuildScene: 1.71ms | FlushTransforms: 1.27ms | FlushMaterials: 0.00ms
-[21:57:47.347714400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.347718700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.347721700] [App    ] [info] Frame: 6.94ms | AssetComponents: 0.00ms | UpdateScene: 3.59ms | BuildScene: 1.67ms | FlushTransforms: 1.67ms | FlushMaterials: 0.00ms
-[21:57:47.354363100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.354366100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.354368900] [App    ] [info] Frame: 6.64ms | AssetComponents: 0.00ms | UpdateScene: 3.68ms | BuildScene: 1.67ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.360883000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.360886000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.360889300] [App    ] [info] Frame: 6.52ms | AssetComponents: 0.00ms | UpdateScene: 3.56ms | BuildScene: 1.66ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.368814000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.368817100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.368820500] [App    ] [info] Frame: 7.93ms | AssetComponents: 0.00ms | UpdateScene: 4.82ms | BuildScene: 1.67ms | FlushTransforms: 1.44ms | FlushMaterials: 0.00ms
-[21:57:47.375231000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.375233400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.375236400] [App    ] [info] Frame: 6.41ms | AssetComponents: 0.00ms | UpdateScene: 3.50ms | BuildScene: 1.67ms | FlushTransforms: 1.24ms | FlushMaterials: 0.00ms
-[21:57:47.383821800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.383824700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.383827200] [App    ] [info] Frame: 8.59ms | AssetComponents: 0.00ms | UpdateScene: 5.46ms | BuildScene: 1.84ms | FlushTransforms: 1.27ms | FlushMaterials: 0.00ms
-[21:57:47.390727600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.390730600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.390733400] [App    ] [info] Frame: 6.90ms | AssetComponents: 0.00ms | UpdateScene: 3.46ms | BuildScene: 1.64ms | FlushTransforms: 1.80ms | FlushMaterials: 0.00ms
-[21:57:47.399137500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.399140300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.399143800] [App    ] [info] Frame: 8.41ms | AssetComponents: 0.00ms | UpdateScene: 5.22ms | BuildScene: 1.68ms | FlushTransforms: 1.50ms | FlushMaterials: 0.00ms
-[21:57:47.405769500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.405772700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.405776200] [App    ] [info] Frame: 6.63ms | AssetComponents: 0.00ms | UpdateScene: 3.71ms | BuildScene: 1.66ms | FlushTransforms: 1.26ms | FlushMaterials: 0.00ms
-[21:57:47.414317200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.414319700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.414323200] [App    ] [info] Frame: 8.54ms | AssetComponents: 0.00ms | UpdateScene: 5.55ms | BuildScene: 1.65ms | FlushTransforms: 1.33ms | FlushMaterials: 0.00ms
-[21:57:47.421128300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.421133200] [App    ] [info] DirtyMaterials: 0
-[21:57:47.421137700] [App    ] [info] Frame: 6.81ms | AssetComponents: 0.00ms | UpdateScene: 3.85ms | BuildScene: 1.66ms | FlushTransforms: 1.28ms | FlushMaterials: 0.00ms
-[21:57:47.429753600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.429756500] [App    ] [info] DirtyMaterials: 0
-[21:57:47.429759500] [App    ] [info] Frame: 8.62ms | AssetComponents: 0.00ms | UpdateScene: 5.42ms | BuildScene: 1.69ms | FlushTransforms: 1.50ms | FlushMaterials: 0.00ms
-[21:57:47.436266400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.436268900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.436271900] [App    ] [info] Frame: 6.51ms | AssetComponents: 0.00ms | UpdateScene: 3.56ms | BuildScene: 1.66ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.444559200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.444562400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.444565100] [App    ] [info] Frame: 8.29ms | AssetComponents: 0.00ms | UpdateScene: 5.18ms | BuildScene: 1.73ms | FlushTransforms: 1.37ms | FlushMaterials: 0.00ms
-[21:57:47.450978500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.450981600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.450984400] [App    ] [info] Frame: 6.42ms | AssetComponents: 0.00ms | UpdateScene: 3.45ms | BuildScene: 1.65ms | FlushTransforms: 1.32ms | FlushMaterials: 0.00ms
-[21:57:47.459955000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.459957900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.459961300] [App    ] [info] Frame: 8.97ms | AssetComponents: 0.00ms | UpdateScene: 5.79ms | BuildScene: 1.68ms | FlushTransforms: 1.50ms | FlushMaterials: 0.00ms
-[21:57:47.466092200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.466094900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.466097700] [App    ] [info] Frame: 6.13ms | AssetComponents: 0.00ms | UpdateScene: 3.24ms | BuildScene: 1.65ms | FlushTransforms: 1.23ms | FlushMaterials: 0.00ms
-[21:57:47.473587100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.473590300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.473593700] [App    ] [info] Frame: 7.49ms | AssetComponents: 0.00ms | UpdateScene: 4.23ms | BuildScene: 1.67ms | FlushTransforms: 1.59ms | FlushMaterials: 0.00ms
-[21:57:47.479630000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.479632700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.479635900] [App    ] [info] Frame: 6.04ms | AssetComponents: 0.00ms | UpdateScene: 3.17ms | BuildScene: 1.65ms | FlushTransforms: 1.22ms | FlushMaterials: 0.00ms
-[21:57:47.486903500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.486906800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.486910000] [App    ] [info] Frame: 7.27ms | AssetComponents: 0.00ms | UpdateScene: 3.90ms | BuildScene: 1.68ms | FlushTransforms: 1.69ms | FlushMaterials: 0.00ms
-[21:57:47.493462900] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.493466000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.493469400] [App    ] [info] Frame: 6.56ms | AssetComponents: 0.00ms | UpdateScene: 3.20ms | BuildScene: 1.67ms | FlushTransforms: 1.68ms | FlushMaterials: 0.00ms
-[21:57:47.499855500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.499858100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.499862000] [App    ] [info] Frame: 6.39ms | AssetComponents: 0.00ms | UpdateScene: 3.19ms | BuildScene: 1.69ms | FlushTransforms: 1.50ms | FlushMaterials: 0.00ms
-[21:57:47.506501700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.506504600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.506507100] [App    ] [info] Frame: 6.64ms | AssetComponents: 0.00ms | UpdateScene: 3.15ms | BuildScene: 1.66ms | FlushTransforms: 1.83ms | FlushMaterials: 0.00ms
-[21:57:47.512778100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.512781000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.512783300] [App    ] [info] Frame: 6.27ms | AssetComponents: 0.00ms | UpdateScene: 3.41ms | BuildScene: 1.65ms | FlushTransforms: 1.21ms | FlushMaterials: 0.00ms
-[21:57:47.521504400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.521507600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.521511200] [App    ] [info] Frame: 8.72ms | AssetComponents: 0.00ms | UpdateScene: 5.45ms | BuildScene: 1.81ms | FlushTransforms: 1.46ms | FlushMaterials: 0.00ms
-[21:57:47.527671200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.527674300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.527677500] [App    ] [info] Frame: 6.16ms | AssetComponents: 0.00ms | UpdateScene: 3.23ms | BuildScene: 1.64ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.536037800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.536040600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.536044100] [App    ] [info] Frame: 8.36ms | AssetComponents: 0.00ms | UpdateScene: 5.14ms | BuildScene: 1.67ms | FlushTransforms: 1.54ms | FlushMaterials: 0.00ms
-[21:57:47.542156500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.542159400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.542162500] [App    ] [info] Frame: 6.12ms | AssetComponents: 0.00ms | UpdateScene: 3.22ms | BuildScene: 1.65ms | FlushTransforms: 1.24ms | FlushMaterials: 0.00ms
-[21:57:47.550506800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.550509900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.550514200] [App    ] [info] Frame: 8.35ms | AssetComponents: 0.00ms | UpdateScene: 5.18ms | BuildScene: 1.68ms | FlushTransforms: 1.48ms | FlushMaterials: 0.00ms
-[21:57:47.557221200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.557224100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.557227400] [App    ] [info] Frame: 6.71ms | AssetComponents: 0.00ms | UpdateScene: 3.35ms | BuildScene: 1.65ms | FlushTransforms: 1.70ms | FlushMaterials: 0.00ms
-[21:57:47.563609400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.563612300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.563615800] [App    ] [info] Frame: 6.38ms | AssetComponents: 0.00ms | UpdateScene: 3.17ms | BuildScene: 1.70ms | FlushTransforms: 1.51ms | FlushMaterials: 0.00ms
-[21:57:47.570692300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.570694800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.570697800] [App    ] [info] Frame: 7.08ms | AssetComponents: 0.00ms | UpdateScene: 3.49ms | BuildScene: 1.65ms | FlushTransforms: 1.93ms | FlushMaterials: 0.00ms
-[21:57:47.577521400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.577525300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.577529200] [App    ] [info] Frame: 6.83ms | AssetComponents: 0.00ms | UpdateScene: 3.36ms | BuildScene: 1.66ms | FlushTransforms: 1.80ms | FlushMaterials: 0.00ms
-[21:57:47.583863000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.583865600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.583868300] [App    ] [info] Frame: 6.34ms | AssetComponents: 0.00ms | UpdateScene: 3.35ms | BuildScene: 1.73ms | FlushTransforms: 1.24ms | FlushMaterials: 0.00ms
-[21:57:47.590114600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.590117700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.590120600] [App    ] [info] Frame: 6.25ms | AssetComponents: 0.00ms | UpdateScene: 3.20ms | BuildScene: 1.71ms | FlushTransforms: 1.34ms | FlushMaterials: 0.00ms
-[21:57:47.598150700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.598154300] [App    ] [info] DirtyMaterials: 0
-[21:57:47.598157500] [App    ] [info] Frame: 8.03ms | AssetComponents: 0.00ms | UpdateScene: 5.00ms | BuildScene: 1.66ms | FlushTransforms: 1.36ms | FlushMaterials: 0.00ms
-[21:57:47.604309100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.604312000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.604314800] [App    ] [info] Frame: 6.15ms | AssetComponents: 0.00ms | UpdateScene: 3.15ms | BuildScene: 1.75ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.612706400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.612709600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.612712600] [App    ] [info] Frame: 8.39ms | AssetComponents: 0.00ms | UpdateScene: 5.29ms | BuildScene: 1.68ms | FlushTransforms: 1.42ms | FlushMaterials: 0.00ms
-[21:57:47.619037700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.619040100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.619042600] [App    ] [info] Frame: 6.33ms | AssetComponents: 0.00ms | UpdateScene: 3.42ms | BuildScene: 1.65ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.627832000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.627835400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.627838600] [App    ] [info] Frame: 8.79ms | AssetComponents: 0.00ms | UpdateScene: 5.32ms | BuildScene: 1.69ms | FlushTransforms: 1.77ms | FlushMaterials: 0.00ms
-[21:57:47.634438500] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.634441100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.634444100] [App    ] [info] Frame: 6.60ms | AssetComponents: 0.00ms | UpdateScene: 3.23ms | BuildScene: 1.71ms | FlushTransforms: 1.66ms | FlushMaterials: 0.00ms
-[21:57:47.641125900] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.641129200] [App    ] [info] DirtyMaterials: 0
-[21:57:47.641132300] [App    ] [info] Frame: 6.68ms | AssetComponents: 0.00ms | UpdateScene: 3.38ms | BuildScene: 1.69ms | FlushTransforms: 1.61ms | FlushMaterials: 0.00ms
-[21:57:47.647482200] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.647484800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.647487800] [App    ] [info] Frame: 6.35ms | AssetComponents: 0.00ms | UpdateScene: 3.41ms | BuildScene: 1.70ms | FlushTransforms: 1.23ms | FlushMaterials: 0.00ms
-[21:57:47.653988100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.653991200] [App    ] [info] DirtyMaterials: 0
-[21:57:47.653995500] [App    ] [info] Frame: 6.50ms | AssetComponents: 0.00ms | UpdateScene: 3.25ms | BuildScene: 1.65ms | FlushTransforms: 1.60ms | FlushMaterials: 0.00ms
-[21:57:47.660484800] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.660487400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.660490600] [App    ] [info] Frame: 6.49ms | AssetComponents: 0.00ms | UpdateScene: 3.46ms | BuildScene: 1.69ms | FlushTransforms: 1.33ms | FlushMaterials: 0.00ms
-[21:57:47.666590700] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.666593700] [App    ] [info] DirtyMaterials: 0
-[21:57:47.666596500] [App    ] [info] Frame: 6.10ms | AssetComponents: 0.00ms | UpdateScene: 3.23ms | BuildScene: 1.68ms | FlushTransforms: 1.19ms | FlushMaterials: 0.00ms
-[21:57:47.674829600] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.674832600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.674835500] [App    ] [info] Frame: 8.24ms | AssetComponents: 0.00ms | UpdateScene: 5.14ms | BuildScene: 1.67ms | FlushTransforms: 1.42ms | FlushMaterials: 0.00ms
-[21:57:47.681136400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.681139500] [App    ] [info] DirtyMaterials: 0
-[21:57:47.681142400] [App    ] [info] Frame: 6.30ms | AssetComponents: 0.00ms | UpdateScene: 3.33ms | BuildScene: 1.67ms | FlushTransforms: 1.30ms | FlushMaterials: 0.00ms
-[21:57:47.689489300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.689492400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.689495400] [App    ] [info] Frame: 8.35ms | AssetComponents: 0.00ms | UpdateScene: 5.18ms | BuildScene: 1.66ms | FlushTransforms: 1.51ms | FlushMaterials: 0.00ms
-[21:57:47.695802000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.695804900] [App    ] [info] DirtyMaterials: 0
-[21:57:47.695807600] [App    ] [info] Frame: 6.31ms | AssetComponents: 0.00ms | UpdateScene: 3.35ms | BuildScene: 1.66ms | FlushTransforms: 1.29ms | FlushMaterials: 0.00ms
-[21:57:47.702830300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.702833400] [App    ] [info] DirtyMaterials: 0
-[21:57:47.702836100] [App    ] [info] Frame: 7.03ms | AssetComponents: 0.00ms | UpdateScene: 3.79ms | BuildScene: 1.67ms | FlushTransforms: 1.56ms | FlushMaterials: 0.00ms
-[21:57:47.709030000] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.709033000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.709035900] [App    ] [info] Frame: 6.20ms | AssetComponents: 0.00ms | UpdateScene: 3.17ms | BuildScene: 1.76ms | FlushTransforms: 1.26ms | FlushMaterials: 0.00ms
-[21:57:47.715931300] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.715934600] [App    ] [info] DirtyMaterials: 0
-[21:57:47.715937500] [App    ] [info] Frame: 6.90ms | AssetComponents: 0.00ms | UpdateScene: 3.34ms | BuildScene: 1.65ms | FlushTransforms: 1.90ms | FlushMaterials: 0.00ms
-[21:57:47.722075400] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.722078100] [App    ] [info] DirtyMaterials: 0
-[21:57:47.722081000] [App    ] [info] Frame: 6.14ms | AssetComponents: 0.00ms | UpdateScene: 3.24ms | BuildScene: 1.65ms | FlushTransforms: 1.25ms | FlushMaterials: 0.00ms
-[21:57:47.728639100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.728641800] [App    ] [info] DirtyMaterials: 0
-[21:57:47.728644700] [App    ] [info] Frame: 6.56ms | AssetComponents: 0.00ms | UpdateScene: 3.62ms | BuildScene: 1.67ms | FlushTransforms: 1.26ms | FlushMaterials: 0.00ms
-[21:57:47.736885100] [App    ] [info] DirtyTransforms: 125014
-[21:57:47.736888000] [App    ] [info] DirtyMaterials: 0
-[21:57:47.736890700] [App    ] [info] Frame: 8.24ms | AssetComponents: 0.00ms | UpdateScene: 4.86ms | BuildScene: 1.69ms | FlushTransforms: 1.68ms | FlushMaterials: 0.00ms
+[13:32:27.001592000] [Init   ] [info] Enabled Instance Extensions:
+[13:32:27.001600400] [Init   ] [info]   - VK_KHR_surface
+[13:32:27.001602700] [Init   ] [info]   - VK_KHR_win32_surface
+[13:32:27.001602900] [Init   ] [info]   - VK_EXT_surface_maintenance1
+[13:32:27.001603100] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+[13:32:27.001603300] [Init   ] [info]   - VK_EXT_debug_utils
+[13:32:27.002936000] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+[13:32:27.002948000] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+[13:32:27.002948600] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+[13:32:27.002948800] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+[13:32:27.002949100] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+[13:32:27.002949300] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+[13:32:27.002962800] [Init   ] [info]   - Queue Support:            PASS
+[13:32:27.002963000] [Init   ] [info]   - Dynamic Rendering:        PASS
+[13:32:27.002963200] [Init   ] [info]   - Maintenance1:             PASS
+[13:32:27.002963800] [Init   ] [info]   - Buffer Device Address:    PASS
+[13:32:27.002966200] [Init   ] [info]   - Shader Int64:             PASS
+[13:32:27.002966400] [Init   ] [info]   - Partially Bound:          PASS
+[13:32:27.002966600] [Init   ] [info]   - Update After Bind:        PASS
+[13:32:27.002966800] [Init   ] [info]   - Runtime Descriptor Array: PASS
+[13:32:27.002967000] [Init   ] [info]   - Dedicated Transfer:       YES
+[13:32:27.002967200] [Init   ] [info]   - Dedicated Compute:        YES
+[13:32:27.002967400] [Init   ] [info]   - Update Unused While Pending: PASS
+[13:32:27.002967700] [Init   ] [info]   - NonUniform Indexing: PASS
+[13:32:27.002970200] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+[13:32:27.129574800] [Init   ] [info] Queue Configuration:
+[13:32:27.129579000] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+[13:32:27.129587800] [Init   ] [info]   UIQueue:      Family 0, Index 1
+[13:32:27.129588300] [Init   ] [info]   PresentQueue: Family 0, Index 2
+[13:32:27.129589100] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+[13:32:27.129589800] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+[13:32:27.140554600] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[13:32:27.140562500] [Init   ] [info]   Image[0]: 0x60000000006
+[13:32:27.140562800] [Init   ] [info]   Image[1]: 0x70000000007
+[13:32:27.140563000] [Init   ] [info]   Image[2]: 0x80000000008
+[13:32:27.140603000] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
+[13:32:27.140603300] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
+[13:32:27.140620000] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
+[13:32:27.140620100] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
+[13:32:27.140637600] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
+[13:32:27.140637800] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
+[13:32:27.140647200] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
+[13:32:27.140647400] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
+[13:32:27.140647600] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
+[13:32:27.140666800] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
+[13:32:27.140667000] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
+[13:32:27.140667100] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
+[13:32:27.140673400] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
+[13:32:27.140673600] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
+[13:32:27.140673700] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
+[13:32:27.247315000] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
+[13:32:27.250675900] [Init   ] [info] AllocateBindlessBuffers_ start
+[13:32:27.250678000] [Init   ] [info] Allocating
+[13:32:27.250834100] [Init   ] [info] Allocating Done
+[13:32:27.250838500] [Init   ] [info] Allocating
+[13:32:27.250977300] [Init   ] [info] Allocating Done
+[13:32:27.250977700] [Init   ] [info] Allocating
+[13:32:27.252038000] [Init   ] [info] Allocating Done
+[13:32:27.252039200] [Init   ] [info] Allocating
+[13:32:27.252049200] [Init   ] [info] Allocating Done
+[13:32:27.252055900] [Init   ] [info] Allocating
+[13:32:27.252210900] [Init   ] [info] Allocating Done
+[13:32:27.252212600] [Init   ] [info] Allocating
+[13:32:27.252220000] [Init   ] [info] Allocating Done
+[13:32:27.252220200] [Init   ] [info] Allocating
+[13:32:27.252346500] [Init   ] [info] Allocating Done
+[13:32:27.252348100] [Init   ] [info] Allocating
+[13:32:27.252357600] [Init   ] [info] Allocating Done
+[13:32:27.252357800] [Init   ] [info] Allocating
+[13:32:27.252360100] [Init   ] [info] Allocating Done
+[13:32:27.252360200] [Init   ] [info] Allocating
+[13:32:27.252565400] [Init   ] [info] Allocating Done
+[13:32:27.252566500] [Init   ] [info] Allocating
+[13:32:27.252829600] [Init   ] [info] Allocating Done
+[13:32:27.252830600] [Init   ] [info] Allocating
+[13:32:27.253036300] [Init   ] [info] Allocating Done
+[13:32:27.253037600] [Init   ] [info] Allocating
+[13:32:27.253045000] [Init   ] [info] Allocating Done
+[13:32:27.253050600] [Init   ] [info] Allocating
+[13:32:27.253229000] [Init   ] [info] Allocating Done
+[13:32:27.253230200] [Init   ] [info] Allocating
+[13:32:27.253237600] [Init   ] [info] Allocating Done
+[13:32:27.253238000] [Init   ] [info] Allocating
+[13:32:27.253404400] [Init   ] [info] Allocating Done
+[13:32:27.253405500] [Init   ] [info] Allocating
+[13:32:27.253575000] [Init   ] [info] Allocating Done
+[13:32:27.253576100] [Init   ] [info] Allocating
+[13:32:27.253722900] [Init   ] [info] Allocating Done
+[13:32:27.253723900] [Init   ] [info] Allocating
+[13:32:27.253939800] [Init   ] [info] Allocating Done
+[13:32:27.253940900] [Init   ] [info] Allocating
+[13:32:27.254174900] [Init   ] [info] Allocating Done
+[13:32:27.254176200] [Init   ] [info] Allocating
+[13:32:27.254372100] [Init   ] [info] Allocating Done
+[13:32:27.254373600] [Init   ] [info] Allocating
+[13:32:27.254380900] [Init   ] [info] Allocating Done
+[13:32:27.254386500] [Init   ] [info] Allocating
+[13:32:27.254646000] [Init   ] [info] Allocating Done
+[13:32:27.254647300] [Init   ] [info] Allocating
+[13:32:27.254654300] [Init   ] [info] Allocating Done
+[13:32:27.254654700] [Init   ] [info] Allocating
+[13:32:27.271539900] [Init   ] [info] Allocating Done
+[13:32:27.271541600] [Init   ] [info] Allocating
+[13:32:27.271553300] [Init   ] [info] Allocating Done
+[13:32:27.271553500] [Init   ] [info] Allocating
+[13:32:27.271558800] [Init   ] [info] Allocating Done
+[13:32:27.271559000] [Init   ] [info] Allocating
+[13:32:27.271561800] [Init   ] [info] Allocating Done
+[13:32:27.271561900] [Init   ] [info] AllocateBindlessBuffers_ end
+[13:32:27.271562400] [Init   ] [info] BuildBindlessAddressTable_ start
+[13:32:27.271577600] [Init   ] [info] Frame 0: Transforms:        0x19200000
+[13:32:27.271579400] [Init   ] [info] Frame 0: Materials:         0x2a0400000
+[13:32:27.271581000] [Init   ] [info] Frame 0: RenderableObjects: 0x1d000000
+[13:32:27.271582400] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1e6f0000
+[13:32:27.271584000] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1eac0900
+[13:32:27.271585300] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x1ee91200
+[13:32:27.271586600] [Init   ] [info] Frame 0: TransparentIDs:    0x1f600000
+[13:32:27.271587900] [Init   ] [info] Frame 1: Transforms:        0x2a4400000
+[13:32:27.271589100] [Init   ] [info] Frame 1: Materials:         0x2a8109000
+[13:32:27.271590400] [Init   ] [info] Frame 1: RenderableObjects: 0x2ac200000
+[13:32:27.271591700] [Init   ] [info] Frame 1: MainInstanceIDs:   0x1fa00000
+[13:32:27.271593000] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x2ada00000
+[13:32:27.271595400] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x2ade00000
+[13:32:27.271596700] [Init   ] [info] Frame 1: TransparentIDs:    0x2ae200000
+[13:32:27.271597900] [Init   ] [info] Frame 2: Transforms:        0x2ae5e0000
+[13:32:27.271599200] [Init   ] [info] Frame 2: Materials:         0x2b22e9000
+[13:32:27.271600400] [Init   ] [info] Frame 2: RenderableObjects: 0x2b62e9000
+[13:32:27.271601600] [Init   ] [info] Frame 2: MainInstanceIDs:   0x2ba400000
+[13:32:27.271602800] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x2b79cc600
+[13:32:27.271604000] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x2b7d9cf00
+[13:32:27.271605200] [Init   ] [info] Frame 2: TransparentIDs:    0x2b816d800
+[13:32:27.271606600] [Init   ] [info] VertexBuffer address:  0x280200000
+[13:32:27.271607900] [Init   ] [info] IndexBuffer address:   0x8a00000
+[13:32:27.271608100] [Init   ] [info] BuildBindlessAddressTable_ end
+[13:32:27.303916600] [Init   ] [info] Bindless texture capacity: 4096
+[13:32:27.427203900] [Init   ] [info] Application Initialised
+[13:32:27.432137700] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0
+[13:32:27.432142100] [Upload ] [info] LoadGeometry start
+[13:32:27.432614900] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
+[13:32:27.432629900] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[13:32:27.432630400] [Upload ] [info] LoadTextures start
+[13:32:27.450609900] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: FIFO
+[13:32:27.450614000] [Present] [info]   Image[0]: 0x1630000000163
+[13:32:27.450614300] [Present] [info]   Image[1]: 0x1640000000164
+[13:32:27.450614500] [Present] [info]   Image[2]: 0x1650000000165
+[13:32:27.478589500] [Upload ] [info] [Timing] DecodeTextures: 45.93ms
+[13:32:27.478593000] [Upload ] [info] LoadTextures end — 5 images decoded
+[13:32:27.478594000] [Upload ] [info] LoadMaterials start
+[13:32:27.478594800] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.478595900] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
+[13:32:27.478596100] [Upload ] [info] MaterialType: PBR
+[13:32:27.478596900] [Upload ] [info] LoadMaterials end
+[13:32:27.478597500] [Upload ] [info] LoadHierarchy start
+[13:32:27.478597700] [Upload ] [info] Total gltf nodes: 1
+[13:32:27.478598500] [Upload ] [info] Root nodes found: 1
+[13:32:27.478599600] [Upload ] [info] Total nodes processed: 1
+[13:32:27.478600200] [Upload ] [info] LoadHierarchy end
+[13:32:27.527667200] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
+[13:32:27.533702700] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0
+[13:32:27.533705200] [Upload ] [info] LoadGeometry start
+[13:32:27.533734700] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
+[13:32:27.533737200] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[13:32:27.533737500] [Upload ] [info] LoadTextures start
+[13:32:27.559526200] [Upload ] [info] [Timing] DecodeTextures: 25.78ms
+[13:32:27.559530100] [Upload ] [info] LoadTextures end — 3 images decoded
+[13:32:27.559531100] [Upload ] [info] LoadMaterials start
+[13:32:27.559531800] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.559534500] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
+[13:32:27.559534700] [Upload ] [info] MaterialType: PBR
+[13:32:27.559535400] [Upload ] [info] LoadMaterials end
+[13:32:27.559536100] [Upload ] [info] LoadHierarchy start
+[13:32:27.559536300] [Upload ] [info] Total gltf nodes: 1
+[13:32:27.559537800] [Upload ] [info] Root nodes found: 1
+[13:32:27.559538800] [Upload ] [info] Total nodes processed: 1
+[13:32:27.559539400] [Upload ] [info] LoadHierarchy end
+[13:32:27.562988600] [Upload ] [info] Asset 'model2' pendingCount set to 7
+[13:32:27.570009100] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[13:32:27.570013400] [Present] [info]   Image[0]: 0x1890000000189
+[13:32:27.570013800] [Present] [info]   Image[1]: 0x18a000000018a
+[13:32:27.570014000] [Present] [info]   Image[2]: 0x18b000000018b
+[13:32:27.579820600] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0
+[13:32:27.579823000] [Upload ] [info] LoadGeometry start
+[13:32:27.579864000] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
+[13:32:27.579932300] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
+[13:32:27.580476700] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
+[13:32:27.580487200] [Upload ] [info] LoadGeometry end - 3 primitives loaded
+[13:32:27.580487700] [Upload ] [info] LoadTextures start
+[13:32:27.632071800] [Upload ] [info] [Timing] DecodeTextures: 51.58ms
+[13:32:27.632076400] [Upload ] [info] LoadTextures end — 5 images decoded
+[13:32:27.632077500] [Upload ] [info] LoadMaterials start
+[13:32:27.632078300] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.632080600] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
+[13:32:27.632080800] [Upload ] [info] MaterialType: PBR
+[13:32:27.632081700] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
+[13:32:27.632082000] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
+[13:32:27.632082100] [Upload ] [info] MaterialType: Unlit
+[13:32:27.632082700] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
+[13:32:27.632082900] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
+[13:32:27.632083000] [Upload ] [info] MaterialType: Texture
+[13:32:27.632083300] [Upload ] [info] LoadMaterials end
+[13:32:27.632084100] [Upload ] [info] LoadHierarchy start
+[13:32:27.632084300] [Upload ] [info] Total gltf nodes: 10
+[13:32:27.632086400] [Upload ] [info] Root nodes found: 1
+[13:32:27.632092200] [Upload ] [info] Total nodes processed: 10
+[13:32:27.632093400] [Upload ] [info] LoadHierarchy end
+[13:32:27.645868400] [Upload ] [info] Asset 'model3' pendingCount set to 7
+[13:32:27.665499700] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0
+[13:32:27.665502800] [Upload ] [info] LoadGeometry start
+[13:32:27.667563700] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
+[13:32:27.667613000] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[13:32:27.667614000] [Upload ] [info] LoadTextures start
+[13:32:27.712712000] [Upload ] [info] [Timing] DecodeTextures: 45.09ms
+[13:32:27.712716400] [Upload ] [info] LoadTextures end — 4 images decoded
+[13:32:27.712717400] [Upload ] [info] LoadMaterials start
+[13:32:27.712718200] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.712719600] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
+[13:32:27.712719800] [Upload ] [info] MaterialType: PBR
+[13:32:27.712720400] [Upload ] [info] LoadMaterials end
+[13:32:27.712721200] [Upload ] [info] LoadHierarchy start
+[13:32:27.712721400] [Upload ] [info] Total gltf nodes: 2
+[13:32:27.712722400] [Upload ] [info] Root nodes found: 2
+[13:32:27.712724000] [Upload ] [info] Total nodes processed: 2
+[13:32:27.712724800] [Upload ] [info] LoadHierarchy end
+[13:32:27.718508000] [Upload ] [info] Asset 'model4' pendingCount set to 7
+[13:32:27.756848000] [Upload ] [info] meshCount: 1, textureCount: 69, materialCount: 25, nodeCount: 1, skinsCount: 0
+[13:32:27.756851500] [Upload ] [info] LoadGeometry start
+[13:32:27.756986700] [Upload ] [info] [GltfLoader] Loaded '_0' - 3175 vertices, 10920 indices, type: Tangents
+[13:32:27.757078300] [Upload ] [info] [GltfLoader] Loaded '_1' - 533 vertices, 1404 indices, type: Tangents
+[13:32:27.757131100] [Upload ] [info] [GltfLoader] Loaded '_2' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.757184600] [Upload ] [info] [GltfLoader] Loaded '_3' - 753 vertices, 4086 indices, type: Tangents
+[13:32:27.757209000] [Upload ] [info] [GltfLoader] Loaded '_4' - 128 vertices, 324 indices, type: Tangents
+[13:32:27.757228800] [Upload ] [info] [GltfLoader] Loaded '_5' - 560 vertices, 840 indices, type: Tangents
+[13:32:27.757320400] [Upload ] [info] [GltfLoader] Loaded '_6' - 1864 vertices, 6996 indices, type: Tangents
+[13:32:27.757425200] [Upload ] [info] [GltfLoader] Loaded '_7' - 1708 vertices, 4368 indices, type: Tangents
+[13:32:27.757588600] [Upload ] [info] [GltfLoader] Loaded '_8' - 3192 vertices, 8688 indices, type: Tangents
+[13:32:27.757664600] [Upload ] [info] [GltfLoader] Loaded '_9' - 16 vertices, 48 indices, type: Tangents
+[13:32:27.757739600] [Upload ] [info] [GltfLoader] Loaded '_10' - 1864 vertices, 6996 indices, type: Tangents
+[13:32:27.757824800] [Upload ] [info] [GltfLoader] Loaded '_11' - 1172 vertices, 3288 indices, type: Tangents
+[13:32:27.758080200] [Upload ] [info] [GltfLoader] Loaded '_12' - 6368 vertices, 11040 indices, type: Tangents
+[13:32:27.758232900] [Upload ] [info] [GltfLoader] Loaded '_13' - 216 vertices, 612 indices, type: Tangents
+[13:32:27.758245800] [Upload ] [info] [GltfLoader] Loaded '_14' - 212 vertices, 612 indices, type: Tangents
+[13:32:27.758256000] [Upload ] [info] [GltfLoader] Loaded '_15' - 138 vertices, 444 indices, type: Tangents
+[13:32:27.758265100] [Upload ] [info] [GltfLoader] Loaded '_16' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758273300] [Upload ] [info] [GltfLoader] Loaded '_17' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758281100] [Upload ] [info] [GltfLoader] Loaded '_18' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758289700] [Upload ] [info] [GltfLoader] Loaded '_19' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758298700] [Upload ] [info] [GltfLoader] Loaded '_20' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758307000] [Upload ] [info] [GltfLoader] Loaded '_21' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758314200] [Upload ] [info] [GltfLoader] Loaded '_22' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758321200] [Upload ] [info] [GltfLoader] Loaded '_23' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758328400] [Upload ] [info] [GltfLoader] Loaded '_24' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758338300] [Upload ] [info] [GltfLoader] Loaded '_25' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758346000] [Upload ] [info] [GltfLoader] Loaded '_26' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758353900] [Upload ] [info] [GltfLoader] Loaded '_27' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758363000] [Upload ] [info] [GltfLoader] Loaded '_28' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758371600] [Upload ] [info] [GltfLoader] Loaded '_29' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758380700] [Upload ] [info] [GltfLoader] Loaded '_30' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758390000] [Upload ] [info] [GltfLoader] Loaded '_31' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758399500] [Upload ] [info] [GltfLoader] Loaded '_32' - 126 vertices, 480 indices, type: Tangents
+[13:32:27.758410400] [Upload ] [info] [GltfLoader] Loaded '_33' - 122 vertices, 336 indices, type: Tangents
+[13:32:27.758449600] [Upload ] [info] [GltfLoader] Loaded '_34' - 880 vertices, 1320 indices, type: Tangents
+[13:32:27.758472400] [Upload ] [info] [GltfLoader] Loaded '_35' - 56 vertices, 96 indices, type: Tangents
+[13:32:27.758495700] [Upload ] [info] [GltfLoader] Loaded '_36' - 560 vertices, 840 indices, type: Tangents
+[13:32:27.758512300] [Upload ] [info] [GltfLoader] Loaded '_37' - 66 vertices, 162 indices, type: Tangents
+[13:32:27.758528500] [Upload ] [info] [GltfLoader] Loaded '_38' - 314 vertices, 726 indices, type: Tangents
+[13:32:27.758537900] [Upload ] [info] [GltfLoader] Loaded '_39' - 48 vertices, 72 indices, type: Tangents
+[13:32:27.758542900] [Upload ] [info] [GltfLoader] Loaded '_40' - 98 vertices, 246 indices, type: Tangents
+[13:32:27.758547300] [Upload ] [info] [GltfLoader] Loaded '_41' - 48 vertices, 72 indices, type: Tangents
+[13:32:27.758575300] [Upload ] [info] [GltfLoader] Loaded '_42' - 688 vertices, 1668 indices, type: Tangents
+[13:32:27.758598100] [Upload ] [info] [GltfLoader] Loaded '_43' - 92 vertices, 150 indices, type: Tangents
+[13:32:27.758818800] [Upload ] [info] [GltfLoader] Loaded '_44' - 5904 vertices, 10224 indices, type: Tangents
+[13:32:27.758956100] [Upload ] [info] [GltfLoader] Loaded '_45' - 92 vertices, 150 indices, type: Tangents
+[13:32:27.758959400] [Upload ] [info] [GltfLoader] Loaded '_46' - 7 vertices, 15 indices, type: Tangents
+[13:32:27.759031100] [Upload ] [info] [GltfLoader] Loaded '_47' - 1824 vertices, 4080 indices, type: Tangents
+[13:32:27.759217200] [Upload ] [info] [GltfLoader] Loaded '_48' - 3764 vertices, 11208 indices, type: Tangents
+[13:32:27.760081200] [Upload ] [info] [GltfLoader] Loaded '_49' - 23038 vertices, 69624 indices, type: Tangents
+[13:32:27.760624400] [Upload ] [info] [GltfLoader] Loaded '_50' - 36 vertices, 54 indices, type: Simple
+[13:32:27.760634400] [Upload ] [info] [GltfLoader] Loaded '_51' - 120 vertices, 192 indices, type: Tangents
+[13:32:27.760800100] [Upload ] [info] [GltfLoader] Loaded '_52' - 3952 vertices, 16368 indices, type: Tangents
+[13:32:27.761763200] [Upload ] [info] [GltfLoader] Loaded '_53' - 20987 vertices, 83388 indices, type: Tangents
+[13:32:27.762373000] [Upload ] [info] [GltfLoader] Loaded '_54' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.762586100] [Upload ] [info] [GltfLoader] Loaded '_55' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.762802300] [Upload ] [info] [GltfLoader] Loaded '_56' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.763025900] [Upload ] [info] [GltfLoader] Loaded '_57' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.763239000] [Upload ] [info] [GltfLoader] Loaded '_58' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.763445100] [Upload ] [info] [GltfLoader] Loaded '_59' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.763659600] [Upload ] [info] [GltfLoader] Loaded '_60' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.763878600] [Upload ] [info] [GltfLoader] Loaded '_61' - 3260 vertices, 16512 indices, type: Tangents
+[13:32:27.764285100] [Upload ] [info] [GltfLoader] Loaded '_62' - 8340 vertices, 33120 indices, type: Tangents
+[13:32:27.764617800] [Upload ] [info] [GltfLoader] Loaded '_63' - 2615 vertices, 14592 indices, type: Tangents
+[13:32:27.764793900] [Upload ] [info] [GltfLoader] Loaded '_64' - 2509 vertices, 13824 indices, type: Tangents
+[13:32:27.764965500] [Upload ] [info] [GltfLoader] Loaded '_65' - 2615 vertices, 14592 indices, type: Tangents
+[13:32:27.765142200] [Upload ] [info] [GltfLoader] Loaded '_66' - 2615 vertices, 14592 indices, type: Tangents
+[13:32:27.765312100] [Upload ] [info] [GltfLoader] Loaded '_67' - 2509 vertices, 13824 indices, type: Tangents
+[13:32:27.765486700] [Upload ] [info] [GltfLoader] Loaded '_68' - 2615 vertices, 14592 indices, type: Tangents
+[13:32:27.765651700] [Upload ] [info] [GltfLoader] Loaded '_69' - 2509 vertices, 13824 indices, type: Tangents
+[13:32:27.765819200] [Upload ] [info] [GltfLoader] Loaded '_70' - 2615 vertices, 14592 indices, type: Tangents
+[13:32:27.765989400] [Upload ] [info] [GltfLoader] Loaded '_71' - 2509 vertices, 13824 indices, type: Tangents
+[13:32:27.766163900] [Upload ] [info] [GltfLoader] Loaded '_72' - 2615 vertices, 14592 indices, type: Tangents
+[13:32:27.766234700] [Upload ] [info] [GltfLoader] Loaded '_73' - 16 vertices, 24 indices, type: Tangents
+[13:32:27.766368900] [Upload ] [info] [GltfLoader] Loaded '_74' - 2957 vertices, 14871 indices, type: Tangents
+[13:32:27.766437700] [Upload ] [info] [GltfLoader] Loaded '_75' - 16 vertices, 24 indices, type: Tangents
+[13:32:27.766553600] [Upload ] [info] [GltfLoader] Loaded '_76' - 2957 vertices, 14871 indices, type: Tangents
+[13:32:27.766622500] [Upload ] [info] [GltfLoader] Loaded '_77' - 16 vertices, 24 indices, type: Tangents
+[13:32:27.766742600] [Upload ] [info] [GltfLoader] Loaded '_78' - 2957 vertices, 14871 indices, type: Tangents
+[13:32:27.766811500] [Upload ] [info] [GltfLoader] Loaded '_79' - 16 vertices, 24 indices, type: Tangents
+[13:32:27.766930800] [Upload ] [info] [GltfLoader] Loaded '_80' - 2957 vertices, 14871 indices, type: Tangents
+[13:32:27.767018400] [Upload ] [info] [GltfLoader] Loaded '_81' - 533 vertices, 1404 indices, type: Tangents
+[13:32:27.767087500] [Upload ] [info] [GltfLoader] Loaded '_82' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.767140900] [Upload ] [info] [GltfLoader] Loaded '_83' - 533 vertices, 1404 indices, type: Tangents
+[13:32:27.767205500] [Upload ] [info] [GltfLoader] Loaded '_84' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.767252300] [Upload ] [info] [GltfLoader] Loaded '_85' - 533 vertices, 1404 indices, type: Tangents
+[13:32:27.767321600] [Upload ] [info] [GltfLoader] Loaded '_86' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.767368900] [Upload ] [info] [GltfLoader] Loaded '_87' - 450 vertices, 1200 indices, type: Tangents
+[13:32:27.767434200] [Upload ] [info] [GltfLoader] Loaded '_88' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.767484700] [Upload ] [info] [GltfLoader] Loaded '_89' - 450 vertices, 1200 indices, type: Tangents
+[13:32:27.767552500] [Upload ] [info] [GltfLoader] Loaded '_90' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.767598600] [Upload ] [info] [GltfLoader] Loaded '_91' - 450 vertices, 1200 indices, type: Tangents
+[13:32:27.767665300] [Upload ] [info] [GltfLoader] Loaded '_92' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.767710800] [Upload ] [info] [GltfLoader] Loaded '_93' - 450 vertices, 1200 indices, type: Tangents
+[13:32:27.767775900] [Upload ] [info] [GltfLoader] Loaded '_94' - 1231 vertices, 6633 indices, type: Tangents
+[13:32:27.768030500] [Upload ] [info] [GltfLoader] Loaded '_95' - 5308 vertices, 27552 indices, type: Tangents
+[13:32:27.768189500] [Upload ] [info] [GltfLoader] Loaded '_96' - 866 vertices, 4563 indices, type: Tangents
+[13:32:27.768240800] [Upload ] [info] [GltfLoader] Loaded '_97' - 753 vertices, 4086 indices, type: Tangents
+[13:32:27.768295400] [Upload ] [info] [GltfLoader] Loaded '_98' - 866 vertices, 4563 indices, type: Tangents
+[13:32:27.768347200] [Upload ] [info] [GltfLoader] Loaded '_99' - 753 vertices, 4086 indices, type: Tangents
+[13:32:27.768367000] [Upload ] [info] [GltfLoader] Loaded '_100' - 50 vertices, 84 indices, type: Tangents
+[13:32:27.768848900] [Upload ] [info] [GltfLoader] Loaded '_101' - 11890 vertices, 43452 indices, type: Tangents
+[13:32:27.769160700] [Upload ] [info] [GltfLoader] Loaded '_102' - 20 vertices, 30 indices, type: Tangents
+[13:32:27.769162300] [Upload ] [info] LoadGeometry end - 103 primitives loaded
+[13:32:27.769162900] [Upload ] [info] LoadTextures start
+[13:32:27.838949300] [Upload ] [info] [Timing] DecodeTextures: 69.78ms
+[13:32:27.838951900] [Upload ] [info] LoadTextures end — 69 images decoded
+[13:32:27.838953400] [Upload ] [info] LoadMaterials start
+[13:32:27.838955000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838956400] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
+[13:32:27.838956600] [Upload ] [info] MaterialType: PBR
+[13:32:27.838957500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838957700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838957800] [Upload ] [info] MaterialType: PBR
+[13:32:27.838958400] [Upload ] [info] Material '': hasTexture=true hasNormal=false hasRoughness=false
+[13:32:27.838958600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838958800] [Upload ] [info] MaterialType: Texture
+[13:32:27.838959100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838959300] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
+[13:32:27.838959400] [Upload ] [info] MaterialType: PBR
+[13:32:27.838960000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838960100] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838960200] [Upload ] [info] MaterialType: PBR
+[13:32:27.838960400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838960600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838960700] [Upload ] [info] MaterialType: PBR
+[13:32:27.838960800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838961000] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838961000] [Upload ] [info] MaterialType: PBR
+[13:32:27.838961400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838961600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838961600] [Upload ] [info] MaterialType: PBR
+[13:32:27.838961800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838961900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838962000] [Upload ] [info] MaterialType: PBR
+[13:32:27.838962100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838962300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838962400] [Upload ] [info] MaterialType: PBR
+[13:32:27.838963100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838963200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838963300] [Upload ] [info] MaterialType: PBR
+[13:32:27.838963400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838963600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838963700] [Upload ] [info] MaterialType: PBR
+[13:32:27.838963800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838963900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838964000] [Upload ] [info] MaterialType: PBR
+[13:32:27.838964100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838964300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838964400] [Upload ] [info] MaterialType: PBR
+[13:32:27.838965000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838965200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838965300] [Upload ] [info] MaterialType: PBR
+[13:32:27.838965400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838965600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838965600] [Upload ] [info] MaterialType: PBR
+[13:32:27.838965800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838965900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838966000] [Upload ] [info] MaterialType: PBR
+[13:32:27.838966100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838966300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838966400] [Upload ] [info] MaterialType: PBR
+[13:32:27.838966500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838966600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838966800] [Upload ] [info] MaterialType: PBR
+[13:32:27.838966900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838967000] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838967100] [Upload ] [info] MaterialType: PBR
+[13:32:27.838968800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838969000] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
+[13:32:27.838969000] [Upload ] [info] MaterialType: PBR
+[13:32:27.838969200] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838969300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838969400] [Upload ] [info] MaterialType: PBR
+[13:32:27.838969500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838969600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838969700] [Upload ] [info] MaterialType: PBR
+[13:32:27.838969800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838970000] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838970100] [Upload ] [info] MaterialType: PBR
+[13:32:27.838970200] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[13:32:27.838970900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[13:32:27.838971000] [Upload ] [info] MaterialType: PBR
+[13:32:27.838971100] [Upload ] [info] LoadMaterials end
+[13:32:27.838971800] [Upload ] [info] LoadHierarchy start
+[13:32:27.838971900] [Upload ] [info] Total gltf nodes: 1
+[13:32:27.838973200] [Upload ] [info] Root nodes found: 1
+[13:32:27.838974100] [Upload ] [info] Total nodes processed: 1
+[13:32:27.838984800] [Upload ] [info] LoadHierarchy end
+[13:32:27.862715600] [Upload ] [info] Asset 'SponzaModel' pendingCount set to 7
+[13:32:27.866028700] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
+[13:32:27.866030200] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
+[13:32:27.866030800] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
+[13:32:27.866031200] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
+[13:32:27.866031400] [App    ] [info] Hierarchy ready, span [14, 1], 1 nodes
+[13:32:27.866032500] [App    ] [info] Primitives ready, span [0, 1], 1 primitives
+[13:32:27.866032900] [App    ] [info] Primitives ready, span [1, 1], 1 primitives
+[13:32:27.866033100] [App    ] [info] Primitives ready, span [2, 3], 3 primitives
+[13:32:27.866033300] [App    ] [info] Primitives ready, span [5, 1], 1 primitives
+[13:32:27.866033500] [App    ] [info] Primitives ready, span [6, 103], 103 primitives
+[13:32:27.866033900] [App    ] [info] TRS ready, span [0, 1], 1 nodes
+[13:32:27.866034300] [App    ] [info] TRS ready, span [1, 1], 1 nodes
+[13:32:27.866034500] [App    ] [info] TRS ready, span [2, 10], 10 nodes
+[13:32:27.866034700] [App    ] [info] TRS ready, span [12, 2], 2 nodes
+[13:32:27.866035000] [App    ] [info] TRS ready, span [14, 1], 1 nodes
+[13:32:27.866035300] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
+[13:32:27.866035600] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
+[13:32:27.866035800] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
+[13:32:27.866036000] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
+[13:32:27.866036200] [App    ] [info] Bounding spheres ready, span [6, 103], 103 nodes
+[13:32:27.866036800] [App    ] [info] Materials ready, span [0, 1], 1 materials
+[13:32:27.866037100] [App    ] [info] Materials ready, span [1, 1], 1 materials
+[13:32:27.866037300] [App    ] [info] Materials ready, span [2, 3], 3 materials
+[13:32:27.866037500] [App    ] [info] Materials ready, span [5, 1], 1 materials
+[13:32:27.866037800] [App    ] [info] Materials ready, span [6, 25], 25 materials
+[13:32:27.866041400] [Render ] [info] [Render] Geometry ready at span [0, 1]
+[13:32:27.866042300] [Render ] [info] [Render] Geometry ready at span [1, 1]
+[13:32:27.866042600] [Render ] [info] [Render] Geometry ready at span [2, 3]
+[13:32:27.866042900] [Render ] [info] [Render] Geometry ready at span [5, 1]
+[13:32:27.866043600] [Render ] [info] [Render] Geometry ready at span [6, 103]
+[13:32:27.866059200] [Render ] [info] RegisterTexture at index 0
+[13:32:27.866061300] [Render ] [info] RegisterTexture at index 1
+[13:32:27.866063400] [Render ] [info] RegisterTexture at index 2
+[13:32:27.866065000] [Render ] [info] RegisterTexture at index 3
+[13:32:27.866067000] [Render ] [info] RegisterTexture at index 4
+[13:32:27.866067300] [Render ] [info] [Render] Textures ready at span [0, 5]
+[13:32:27.866069100] [Render ] [info] RegisterTexture at index 5
+[13:32:27.866070700] [Render ] [info] RegisterTexture at index 6
+[13:32:27.866072100] [Render ] [info] RegisterTexture at index 7
+[13:32:27.866072200] [Render ] [info] [Render] Textures ready at span [5, 3]
+[13:32:27.866073800] [Render ] [info] RegisterTexture at index 8
+[13:32:27.866075400] [Render ] [info] RegisterTexture at index 9
+[13:32:27.866076900] [Render ] [info] RegisterTexture at index 10
+[13:32:27.866078500] [Render ] [info] RegisterTexture at index 11
+[13:32:27.866080000] [Render ] [info] RegisterTexture at index 12
+[13:32:27.866080100] [Render ] [info] [Render] Textures ready at span [8, 5]
+[13:32:27.866081600] [Render ] [info] RegisterTexture at index 13
+[13:32:27.866083200] [Render ] [info] RegisterTexture at index 14
+[13:32:27.866084900] [Render ] [info] RegisterTexture at index 15
+[13:32:27.866086200] [Render ] [info] RegisterTexture at index 16
+[13:32:27.866086400] [Render ] [info] [Render] Textures ready at span [13, 4]
+[13:32:27.866088300] [Render ] [info] RegisterTexture at index 17
+[13:32:27.866089600] [Render ] [info] RegisterTexture at index 18
+[13:32:27.866091000] [Render ] [info] RegisterTexture at index 19
+[13:32:27.866092200] [Render ] [info] RegisterTexture at index 20
+[13:32:27.866093200] [Render ] [info] RegisterTexture at index 21
+[13:32:27.866094500] [Render ] [info] RegisterTexture at index 22
+[13:32:27.866095800] [Render ] [info] RegisterTexture at index 23
+[13:32:27.866097100] [Render ] [info] RegisterTexture at index 24
+[13:32:27.866098400] [Render ] [info] RegisterTexture at index 25
+[13:32:27.866099700] [Render ] [info] RegisterTexture at index 26
+[13:32:27.866101000] [Render ] [info] RegisterTexture at index 27
+[13:32:27.866102300] [Render ] [info] RegisterTexture at index 28
+[13:32:27.866103800] [Render ] [info] RegisterTexture at index 29
+[13:32:27.866104900] [Render ] [info] RegisterTexture at index 30
+[13:32:27.866106100] [Render ] [info] RegisterTexture at index 31
+[13:32:27.866107200] [Render ] [info] RegisterTexture at index 32
+[13:32:27.866108300] [Render ] [info] RegisterTexture at index 33
+[13:32:27.866110000] [Render ] [info] RegisterTexture at index 34
+[13:32:27.866111100] [Render ] [info] RegisterTexture at index 35
+[13:32:27.866112300] [Render ] [info] RegisterTexture at index 36
+[13:32:27.866113500] [Render ] [info] RegisterTexture at index 37
+[13:32:27.866114600] [Render ] [info] RegisterTexture at index 38
+[13:32:27.866115700] [Render ] [info] RegisterTexture at index 39
+[13:32:27.866117200] [Render ] [info] RegisterTexture at index 40
+[13:32:27.866118300] [Render ] [info] RegisterTexture at index 41
+[13:32:27.866119400] [Render ] [info] RegisterTexture at index 42
+[13:32:27.866120500] [Render ] [info] RegisterTexture at index 43
+[13:32:27.866121700] [Render ] [info] RegisterTexture at index 44
+[13:32:27.866122800] [Render ] [info] RegisterTexture at index 45
+[13:32:27.866124000] [Render ] [info] RegisterTexture at index 46
+[13:32:27.866125000] [Render ] [info] RegisterTexture at index 47
+[13:32:27.866126000] [Render ] [info] RegisterTexture at index 48
+[13:32:27.866127000] [Render ] [info] RegisterTexture at index 49
+[13:32:27.866128100] [Render ] [info] RegisterTexture at index 50
+[13:32:27.866129200] [Render ] [info] RegisterTexture at index 51
+[13:32:27.866130500] [Render ] [info] RegisterTexture at index 52
+[13:32:27.866131600] [Render ] [info] RegisterTexture at index 53
+[13:32:27.866132700] [Render ] [info] RegisterTexture at index 54
+[13:32:27.866133800] [Render ] [info] RegisterTexture at index 55
+[13:32:27.866134800] [Render ] [info] RegisterTexture at index 56
+[13:32:27.866136000] [Render ] [info] RegisterTexture at index 57
+[13:32:27.866137000] [Render ] [info] RegisterTexture at index 58
+[13:32:27.866138300] [Render ] [info] RegisterTexture at index 59
+[13:32:27.866139300] [Render ] [info] RegisterTexture at index 60
+[13:32:27.866140500] [Render ] [info] RegisterTexture at index 61
+[13:32:27.866141700] [Render ] [info] RegisterTexture at index 62
+[13:32:27.866142700] [Render ] [info] RegisterTexture at index 63
+[13:32:27.866143800] [Render ] [info] RegisterTexture at index 64
+[13:32:27.866144800] [Render ] [info] RegisterTexture at index 65
+[13:32:27.866146100] [Render ] [info] RegisterTexture at index 66
+[13:32:27.866147100] [Render ] [info] RegisterTexture at index 67
+[13:32:27.866148300] [Render ] [info] RegisterTexture at index 68
+[13:32:27.866149500] [Render ] [info] RegisterTexture at index 69
+[13:32:27.866150500] [Render ] [info] RegisterTexture at index 70
+[13:32:27.866151600] [Render ] [info] RegisterTexture at index 71
+[13:32:27.866152600] [Render ] [info] RegisterTexture at index 72
+[13:32:27.866153600] [Render ] [info] RegisterTexture at index 73
+[13:32:27.866154800] [Render ] [info] RegisterTexture at index 74
+[13:32:27.866155900] [Render ] [info] RegisterTexture at index 75
+[13:32:27.866157000] [Render ] [info] RegisterTexture at index 76
+[13:32:27.866158200] [Render ] [info] RegisterTexture at index 77
+[13:32:27.866159100] [Render ] [info] RegisterTexture at index 78
+[13:32:27.866160200] [Render ] [info] RegisterTexture at index 79
+[13:32:27.866161200] [Render ] [info] RegisterTexture at index 80
+[13:32:27.866162200] [Render ] [info] RegisterTexture at index 81
+[13:32:27.866163300] [Render ] [info] RegisterTexture at index 82
+[13:32:27.866164300] [Render ] [info] RegisterTexture at index 83
+[13:32:27.866165300] [Render ] [info] RegisterTexture at index 84
+[13:32:27.866166400] [Render ] [info] RegisterTexture at index 85
+[13:32:27.866166500] [Render ] [info] [Render] Textures ready at span [17, 69]
+[13:32:27.870195700] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+[13:32:27.870197000] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
+[13:32:27.870198900] [App    ] [info] Asset finalised: 'model2' Type: 15
+[13:32:27.870199100] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
+[13:32:27.870200400] [App    ] [info] Asset finalised: 'model3' Type: 15
+[13:32:27.870200500] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
+[13:32:27.870201400] [App    ] [info] Asset finalised: 'model4' Type: 15
+[13:32:27.870201500] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
+[13:32:27.870202400] [App    ] [info] Asset finalised: 'SponzaModel' Type: 15
+[13:32:27.870202600] [App    ] [info] Asset finalised: 'SponzaModel' MaterialSpan: Start=6 Count=25
+[13:32:27.979277500] [Render ] [info] [MainRenderPass] Building pipeline 0x01020000 vertex=1 material=2 doubleSided=false
+[13:32:28.826495300] [Present] [info] Swapchain recreated: 1920x1057 | 3 images | mode: FIFO
+[13:32:28.826501500] [Present] [info]   Image[0]: 0x5ce00000005ce
+[13:32:28.826502000] [Present] [info]   Image[1]: 0x5cf00000005cf
+[13:32:28.826502300] [Present] [info]   Image[2]: 0x5d000000005d0
+[13:32:28.836631200] [Present] [info] Swapchain recreated: 1920x1057 | 3 images | mode: FIFO
+[13:32:28.836634700] [Present] [info]   Image[0]: 0x6de00000006de
+[13:32:28.836635000] [Present] [info]   Image[1]: 0x6df00000006df
+[13:32:28.836635200] [Present] [info]   Image[2]: 0x6e000000006e0
+[13:32:28.886309400] [Present] [info] Swapchain recreated: 1920x1057 | 3 images | mode: IMMEDIATE
+[13:32:28.886314100] [Present] [info]   Image[0]: 0x71f000000071f
+[13:32:28.886314500] [Present] [info]   Image[1]: 0x7200000000720
+[13:32:28.886314700] [Present] [info]   Image[2]: 0x7210000000721
+[13:32:30.270646200] [Render ] [info] [MainRenderPass] Building pipeline 0x00020000 vertex=0 material=2 doubleSided=false

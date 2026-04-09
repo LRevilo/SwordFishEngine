@@ -27,7 +27,7 @@ struct UIGeometryResource {
     Renderer::AllocatedBuffer VertexBuffer;
     Renderer::AllocatedBuffer IndexBuffer;
     uint32_t                  IndexCount = 0;
-    uint64_t                  VertexBufferAddress; // add this
+    uint64_t                  VertexBufferAddress; 
 };
 
 using UIGeometryManager = ResourceManager<UIGeometryCommand, UIGeometryResource, 1024>;

@@ -16,7 +16,7 @@
 #include "PoolAllocator.h"
 #include <entt.hpp>       
 #include "CachedMap.h"
-
+#include "SceneObject.h"
 
 #include <filesystem>
 
@@ -107,125 +107,30 @@ enum class ObjectFlags : uint32_t
     InShadowFrustum  = 1 << 3,
 };
 
-struct SceneObject {
-    uint32_t VertexType; 
-    uint32_t Flags;   
-    uint32_t GeometryID;   // index into GeometryManager
-    uint32_t MaterialByteOffset;   // offset into InstanceMaterials on gpu buffer  
-    uint32_t TransformID;  // index into InstanceTransforms GPU buffer
-    uint32_t SkinID;       // index into SkinManager, INVALID_ID if not skinned
+
+
+
+
+struct PipelineSpan {
+    uint32_t Start;
+    uint32_t Count;
+    uint32_t PipelineID; // sparse pipeline ID for render thread
 };
 
-
-struct RenderPassBatch
-{   
-    struct PipelineCommands {
-        uint32_t Start;
-        uint32_t Count;
-    };
-
-     std::vector<PipelineCommands> Commands; // [densePipeline]
-
-    // [densePipeline][denseGeo] -> instance indices into Objects[]
-    std::vector<std::vector<std::vector<uint32_t>>> Instances;
-
-    std::vector<uint32_t>              PipelineIDs;
-    std::vector<std::vector<uint32_t>> GeoIDs;
-
-    uint32_t PipelineCount() const { return (uint32_t)Instances.size(); }
-    uint32_t GeoCount(uint32_t denseP) const { return (uint32_t)Instances[denseP].size(); }
-
-    std::vector<uint32_t>& Get(uint32_t denseP, uint32_t denseG) { return Instances[denseP][denseG]; }
-    const std::vector<uint32_t>& Get(uint32_t denseP, uint32_t denseG) const { return Instances[denseP][denseG]; }
-
-    uint32_t GetPipelineID(uint32_t denseP) const { return PipelineIDs[denseP]; }
-    uint32_t GetGeoID(uint32_t denseP, uint32_t denseG) const { return GeoIDs[denseP][denseG]; }
-
-    void Clear()
-    {
-        for (auto& p : Instances) for (auto& g : p) g.clear();
-        Instances.clear();
-        PipelineIDs.clear();
-        GeoIDs.clear();
-        Commands.clear();
-    }
-};
-
-
-struct SceneBatches {  
-
-    std::vector<SceneObject> Objects;
-    RenderPassBatch          MainPass;
-    RenderPassBatch          ShadowPass;
-    RenderPassBatch          DepthPrePass; 
-
-    void Clear() {
-        Objects.clear();
-        MainPass.Clear();
-        ShadowPass.Clear();
-        DepthPrePass.Clear();
-    }
-};   
-
-
-struct PassBuilder
+struct SceneBatches
 {
-    RenderPassBatch* Pass = nullptr;
-    CachedMap<uint32_t, uint32_t, 16, UINT32_MAX> PipelineMap;
-    std::vector<CachedMap<uint32_t, uint32_t, 16, UINT32_MAX>> GeoMaps;
-    std::vector<std::vector<std::vector<SceneObject>>> Temp; // [denseP][denseG]
-
-    PassBuilder(RenderPassBatch& pass) : Pass(&pass) {}
-    PassBuilder() = default;
-
-    void SetPass(RenderPassBatch& pass)
-    {
-        Pass = &pass;
-    }
+    std::vector<SceneObject>  Objects; // flat, sorted by pipeline
+    std::vector<PipelineSpan> Spans;   // one per unique pipeline
 
     void Clear()
     {
-        Pass->Clear();
-        PipelineMap.Clear();
-        for (auto& geoMap : GeoMaps) geoMap.Clear();
-        GeoMaps.clear();
-        for (auto& p : Temp) for (auto& g : p) g.clear();
-        Temp.clear();
-    }
-
-
-    uint32_t GetOrAddPipeline(uint32_t sparseID)
-    {
-        if (auto* found = PipelineMap.Find(sparseID)) return *found;
-
-        uint32_t dense = (uint32_t)Pass->PipelineCount();
-        PipelineMap.Set(sparseID, dense);
-        Pass->Instances.emplace_back();
-        Pass->PipelineIDs.push_back(sparseID);
-        Pass->GeoIDs.emplace_back();
-        GeoMaps.emplace_back();
-        Temp.emplace_back();
-        return dense;
-    }
-
-    uint32_t GetOrAddGeo(uint32_t sparseGeoID, uint32_t denseP)
-    {
-        auto* found = GeoMaps[denseP].Find(sparseGeoID);
-        if (found) return *found;
-
-        uint32_t dense = (uint32_t)Pass->GeoCount(denseP);
-        GeoMaps[denseP].Set(sparseGeoID, dense);
-        Pass->Instances[denseP].emplace_back();
-        Pass->GeoIDs[denseP].push_back(sparseGeoID);
-        Temp[denseP].emplace_back();
-        return dense;
-    }
-
-    void Add(uint32_t denseP, uint32_t denseG, const SceneObject& obj)
-    {
-        Temp[denseP][denseG].push_back(obj);
+        Objects.clear();
+        Spans.clear();
     }
 };
+
+
+
 
 struct SceneData {           
     uint8_t        LastFrameContextBit   = 0;
@@ -270,11 +175,14 @@ struct SceneContext {
     std::vector<PendingComponent> PendingComponents; 
 
 
-    PassBuilder MainPassBuilder;
-    PassBuilder ShadowPassBuilder;
-    PassBuilder DepthPassBuilder;
+    // Persistent pipeline index map — never cleared
+    CachedMap<uint32_t, uint32_t, 16, UINT32_MAX> PipelineIndexMap;
 
-};  
+    // Pipeline buckets — cleared each frame, sized to match PipelineIndexMap
+    std::vector<std::vector<SceneObject>> PipelineBuckets;
+    std::vector<uint32_t>                 PipelineBucketIDs; // [denseP] -> sparse pipelineID, never cleared
+};
+
 
 
 namespace Scene

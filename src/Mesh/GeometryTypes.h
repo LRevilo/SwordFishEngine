@@ -27,7 +27,7 @@ enum class VertexLayout : uint32_t
 };
 
 
-enum class VertexType : uint32_t {   
+enum class VertexType : uint8_t {   
     Simple,
     Tangents,    
     Full,     

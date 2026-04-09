@@ -21,14 +21,8 @@ struct HierarchyNode
     uint32_t                ParentIndex         { INVALID_ID };
     PoolSpan<HierarchyNode> Children            {};
     uint32_t                SkinIndex           { INVALID_ID };
-    //uint32_t                InverseBindMatrix   { INVALID_ID };
     PoolSpan<Primitive>     PrimitiveSpan       {};    
     
-    // replaced by 'Primitive Span'
-    //uint32_t                GeometryID          { INVALID_ID };
-    //uint32_t                MaterialID          { INVALID_ID };
-    //uint32_t                BoundingSphereID    { INVALID_ID }; 
-    //VertexType              VertexID            { VertexType::Simple };
     std::string             Name                {};
     bool                    IsBone              { false };
 };

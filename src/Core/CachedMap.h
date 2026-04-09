@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-
+#include <unordered_map>
 // CachedMap -- a cache-fronted unordered_map for fast repeated lookups
 // CacheSize must be a power of 2 -- enforced by static_assert
 // This allows replacing expensive modulo with a fast bitwise AND

@@ -40,7 +40,7 @@ struct Timer {
             SDL_DelayPrecise(TargetDeadlineNS - NowNS);
         }
     }
-
+    
     // Static wrapper for the SDL3 high-resolution timer
     static uint64_t GetGlobalTicksNS() {
         return SDL_GetTicksNS();

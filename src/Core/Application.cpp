@@ -642,14 +642,14 @@ void Application::AppLoop() {
         UICtx.PVModel.AppFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
         //PerformanceViewer::Update(PVModel);
 
-        LOG("Frame: {:.2f}ms | AssetComponents: {:.2f}ms | UpdateScene: {:.2f}ms | BuildScene: {:.2f}ms | FlushTransforms: {:.2f}ms | FlushMaterials: {:.2f}ms",
-            (Timer::GetGlobalTicksNS() - tFrameStart)              / 1e6,
-            (tAssetComponentsEnd - tAssetComponentStart)            / 1e6,
-            (tUpdateSceneEnd - tUpdateSceneStart)                   / 1e6,
-            (tBuildSceneEnd - tBuildSceneStart)                     / 1e6,
-            (tFlushTransformsEnd - tFlushTransformsStart)           / 1e6,
-            (tFlushMaterialsEnd - tFlushMaterialsStart)             / 1e6
-        );
+       // LOG("Frame: {:.2f}ms | AssetComponents: {:.2f}ms | UpdateScene: {:.2f}ms | BuildScene: {:.2f}ms | FlushTransforms: {:.2f}ms | FlushMaterials: {:.2f}ms",
+       //     (Timer::GetGlobalTicksNS() - tFrameStart)              / 1e6,
+       //     (tAssetComponentsEnd - tAssetComponentStart)            / 1e6,
+       //     (tUpdateSceneEnd - tUpdateSceneStart)                   / 1e6,
+       //     (tBuildSceneEnd - tBuildSceneStart)                     / 1e6,
+       //     (tFlushTransformsEnd - tFlushTransformsStart)           / 1e6,
+       //     (tFlushMaterialsEnd - tFlushMaterialsStart)             / 1e6
+       // );
         AppTimer.SleepUntil(AppInterval);
     }
 }
@@ -754,7 +754,7 @@ void Application::RenderLoop()
     // Frame context rotates every frame independently
     uint8_t                      FrameContextIndex         = 0;
     Renderer::FrameContext*      ActiveFrameContext  = &RenderCtx.FrameContexts[FrameContextIndex];
-    Renderer::AllocatedImage*    ActiveDepthImage    = &RenderCtx.DepthImages[FrameContextIndex];
+    //Renderer::AllocatedImage*    ActiveDepthImage    = &RenderCtx.DepthImages[FrameContextIndex];
 
     // Rendered frame producer
     uint8_t                      SceneFrameIndex    = 0;
@@ -770,7 +770,7 @@ void Application::RenderLoop()
         // --- Advance frame context ---
         FrameContextIndex  = (FrameContextIndex + 1) % Renderer::FRAME_CONTEXT_COUNT;
         ActiveFrameContext = &RenderCtx.FrameContexts[FrameContextIndex];
-        ActiveDepthImage   = &RenderCtx.DepthImages[FrameContextIndex];
+        //ActiveDepthImage   = &RenderCtx.DepthImages[FrameContextIndex];
   
         // Wait on this frame context's fence before reusing it
 
@@ -783,6 +783,7 @@ void Application::RenderLoop()
         if (SceneIndexExchange.HasNew()) {   
             SceneIndexExchange.Swap(SceneIndex, false);
             ActiveScene = &SceneSlots[SceneIndex];
+ 
         }
 
         // --- Process app thread commands --- 
@@ -794,7 +795,7 @@ void Application::RenderLoop()
 
    
 
-        Renderer::Render::ResizeRenderedFrame(RenderCtx, PresentCtx, DeviceCtx, SceneFrameProducer, ActiveDepthImage);
+        Renderer::Render::ResizeRenderedFrame(RenderCtx, PresentCtx, DeviceCtx, SceneFrameProducer);
 
         CurrentFramePacketID++;
         SceneFrameProducer->FrameSyncID = CurrentFramePacketID;  
@@ -803,7 +804,7 @@ void Application::RenderLoop()
 
        
         uint64_t tBeginStart = Timer::GetGlobalTicksNS();
-        Renderer::Render::Begin(RenderCtx, DeviceCtx, ActiveScene, ActiveFrameContext, SceneFrameProducer, ActiveDepthImage, FrameContextIndex); 
+        Renderer::Render::Begin(RenderCtx, DeviceCtx, ActiveScene, ActiveFrameContext, SceneFrameProducer, FrameContextIndex); 
         UICtx.PVModel.RenderBeginMs.Store((Timer::GetGlobalTicksNS() - tBeginStart) / 1e6f);
 
         

@@ -1,7 +1,4 @@
 
-#extension GL_GOOGLE_include_directive : enable
-#include "common/MaterialFlags.glsl"
-
 struct MaterialData
 {
     uint  AlbedoTextureID;
@@ -11,7 +8,7 @@ struct MaterialData
     uint  SamplerID;
     float Roughness;
     float Metallic;
-    uint  Flags;
+    float Custom;
     vec4  BaseColor;
     vec4  EmissiveFactor;
 };

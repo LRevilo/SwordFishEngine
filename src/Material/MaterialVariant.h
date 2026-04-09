@@ -2,58 +2,6 @@
 #include <cstdint>
 #include <algorithm>
 
-// ---------------------------------------------------------------------------
-// BlendMode — 2 bits in MaterialHeader, determines blend pipeline state
-// ---------------------------------------------------------------------------
-enum class BlendMode : uint32_t
-{
-    Opaque      = 0,
-    Masked      = 1,
-    Translucent = 2,
-    Additive    = 3,
-};
-
-// ---------------------------------------------------------------------------
-// MaterialHeader — CPU only, never copied to GPU buffer
-// Used on the CPU to determine pipeline ID
-// ---------------------------------------------------------------------------
-// Bit layout:
-//
-//  [31:24]  Always 0      — top byte unused, vertex type slotted in here when forming PipelineID
-//  [23:8]   Flags         — 16 bits, pipeline state flags, grow upward from bit 8
-//             [9:8]   BlendMode   2 bits
-//             [10]    DoubleSided 1 bit
-//             [11:23] Reserved    — future flags
-//  [7:0]    MaterialType  — 8 bits, 256 possible types, stable IDs, never reorder
-// ---------------------------------------------------------------------------
-struct MaterialHeader
-{
-    uint32_t Data = 0;
-
-    static constexpr uint32_t MATERIAL_TYPE_MASK  = 0x000000FF; // bits 0-7
-    static constexpr uint32_t BLEND_MODE_MASK     = 0x3 << 8;   // bits 8-9
-    static constexpr uint32_t DOUBLE_SIDED_BIT    = 1 << 10;    // bit 10
-    // bits 11-23 reserved for future flags — grow upward from bit 11
-    // bits 24-31 always 0 — vertex type inserted here when forming PipelineID
-
-    static constexpr uint32_t MATERIAL_TYPE_SHIFT = 0;
-    static constexpr uint32_t BLEND_MODE_SHIFT    = 8;
-
-    uint32_t  GetMaterialType() const { return Data & MATERIAL_TYPE_MASK; }
-
-    BlendMode GetBlendMode() const { return (BlendMode)((Data & BLEND_MODE_MASK) >> BLEND_MODE_SHIFT); }
-    void      SetBlendMode(BlendMode b) { Data = (Data & ~BLEND_MODE_MASK) | (((uint32_t)b & 0x3) << BLEND_MODE_SHIFT);}
-
-    bool IsDoubleSided() const { return Data & DOUBLE_SIDED_BIT; }
-    void SetDoubleSided(bool v) { v ? Data |= DOUBLE_SIDED_BIT : Data &= ~DOUBLE_SIDED_BIT; }  
-
-    private:
-    // Only MaterialVariant can set the type — it's an immutable tag set at construction
-    void SetMaterialType(uint32_t t) { Data = (Data & ~MATERIAL_TYPE_MASK) | (t & MATERIAL_TYPE_MASK); }
-
-    template<typename... Entries>
-    friend struct MaterialVariant;
-};
 
 // ---------------------------------------------------------------------------
 // MaterialEntry — pairs a material struct type with its stable MaterialType enum value
@@ -77,10 +25,12 @@ struct MaterialVariant
     // std::max on an initializer list picks the largest
     // constexpr means this is computed at compile time
     // So SIZE is the size of the largest type in the variant, evaluated once, never recomputed
-    static constexpr size_t SIZE      = std::max({sizeof(typename Entries::Type)...});
+    static constexpr size_t SIZE = std::max({sizeof(typename Entries::Type)...});
 
-    // Same idea but for alignment — picks the strictest alignment requirement across all types
-    static constexpr size_t ALIGNMENT = std::max({alignof(typename Entries::Type)..., alignof(MaterialHeader)});
+    // Picks the strictest alignment across all material types, minimum 4 bytes
+    // Minimum 4 ensures the 4 header bytes are always naturally aligned
+    static constexpr size_t MIN_ALIGNMENT = 4;
+    static constexpr size_t ALIGNMENT = std::max({alignof(typename Entries::Type)..., MIN_ALIGNMENT});
 
     // This recursively walks the entry list at compile time to find the stable enum value for T
     //
@@ -105,31 +55,36 @@ struct MaterialVariant
     template<typename T>
     static constexpr auto TypeOf() { return TypeOf<T, Entries...>(); }
 
-    // Header — CPU only, never copied to GPU buffer
-    // Contains material type + render flags — everything needed to determine pipeline ID
-    // Top byte always 0 — vertex type inserted here when forming PipelineID
-    MaterialHeader                 Header;
+    // CPU only — never copied to GPU buffer
+    // 4 bytes total, always naturally aligned
+    // MaterialType and Flags are the only meaningful fields
+    // _pad0 and _pad1 reserved for future use
+    uint8_t MaterialType = 0; // stable ID, never reorder — set once at construction, immutable
+    uint8_t Flags        = 0; // PipelineFlags — DoubleSided, BlendMode etc
+    uint8_t _pad0        = 0;
+    uint8_t _pad1        = 0;
 
     // alignas(ALIGNMENT) ensures the raw byte array starts at the correct memory alignment for whichever type is stored.
     // Without this, reinterpret_cast could give you misaligned access which is undefined behavior.
     // uint8_t Data[SIZE] - just raw bytes, large enough for any type in Entries...
-    alignas(ALIGNMENT) uint8_t     Data[SIZE];
+    alignas(ALIGNMENT) uint8_t Data[SIZE];
 
-    MaterialVariant() : Header{}, Data{} {}    
-    
-    // TypeOf<T>() - resolves the stable enum value at compile time, stores it in the header at runtime
+    MaterialVariant() : MaterialType(0), Flags(0), _pad0(0), _pad1(0), Data{} {}
+
+    // TypeOf<T>() - resolves the stable enum value at compile time, stores it in MaterialType at runtime
     // new (Data) T(val) — placement new. Doesn't allocate memory — constructs a T at the address Data.
     // This is how you put a typed object into raw bytes.
     template<typename T>
     void Set(const T& val)
     {
-        Header.SetMaterialType((uint32_t)TypeOf<T>());
+        MaterialType = (uint8_t)TypeOf<T>();
         new (Data) T(val);
     }
+
     template<typename T>
-    MaterialVariant(const T& val)
+    MaterialVariant(const T& val) : MaterialType(0), Flags(0), _pad0(0), _pad1(0), Data{}
     {
-        Header.SetMaterialType((uint32_t)TypeOf<T>());
+        MaterialType = (uint8_t)TypeOf<T>();
         new (Data) T(val);
     }
 
@@ -146,21 +101,21 @@ struct MaterialVariant
     template<typename T>
     T* GetIf()
     {
-        if (Header.GetMaterialType() == (uint32_t)TypeOf<T>()) return reinterpret_cast<T*>(Data);
+        if (MaterialType == (uint8_t)TypeOf<T>()) return reinterpret_cast<T*>(Data);
         return nullptr;
     }
 
     template<typename T>
     const T* GetIf() const
     {
-        if (Header.GetMaterialType() == (uint32_t)TypeOf<T>()) return reinterpret_cast<const T*>(Data);
+        if (MaterialType == (uint8_t)TypeOf<T>()) return reinterpret_cast<const T*>(Data);
         return nullptr;
-    } 
+    }
 
     template<typename T>
     bool HoldsAlternative() const
     {
-        return Header.GetMaterialType() == (uint32_t)TypeOf<T>();
+        return MaterialType == (uint8_t)TypeOf<T>();
     }
 
     // Fn&& - universal reference, accepts both lvalues and rvalues.
@@ -184,25 +139,21 @@ struct MaterialVariant
     auto Type() const
     {
         using EnumType = decltype(std::tuple_element_t<0, std::tuple<Entries...>>::EnumValue);
-        return (EnumType)Header.GetMaterialType();
+        return (EnumType)MaterialType;
     }
 
-    bool HasType() const { return Header.GetMaterialType() != 0xFF; }
+    bool HasType() const { return MaterialType != 0xFF; }
 
 private:
-
-
-
-
     // This recursively checks each entry at compile time, but dispatches at runtime:
     // Check if the stored type matches First::EnumValue - if so, call fn with the correctly typed reference
     // if constexpr (sizeof...(Rest) > 0) - if there are more entries to check, recurse with Rest...
     // The final return fn(Get<First::Type>()) is the unreachable fallback that satisfies the compiler's return type deduction
-    // In practice you never reach it if Header.GetMaterialType() is valid
+    // In practice you never reach it if MaterialType is valid
     template<typename Fn, typename First, typename... Rest>
     decltype(auto) VisitImpl(Fn&& fn)
     {
-        if (Header.GetMaterialType() == (uint32_t)First::EnumValue)
+        if (MaterialType == (uint8_t)First::EnumValue)
             return fn(Get<typename First::Type>());
         if constexpr (sizeof...(Rest) > 0)
             return VisitImpl<Fn, Rest...>(std::forward<Fn>(fn));
@@ -212,7 +163,7 @@ private:
     template<typename Fn, typename First, typename... Rest>
     decltype(auto) VisitImpl(Fn&& fn) const
     {
-        if (Header.GetMaterialType() == (uint32_t)First::EnumValue)
+        if (MaterialType == (uint8_t)First::EnumValue)
             return fn(Get<typename First::Type>());
         if constexpr (sizeof...(Rest) > 0)
             return VisitImpl<Fn, Rest...>(std::forward<Fn>(fn));

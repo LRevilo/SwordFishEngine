@@ -1,9 +1,15 @@
 // PipelineCommon.h
 #pragma once
-#include "ShaderUtils.h"
-#include "PipelineRegistry.h"
-#include "RenderContext.h"
-#include "DeviceContext.h" 
+#include <cstdint>     
+#include "ObjectHeader.h"
+#include "GeometryTypes.h"
+#include "MaterialTypes.h" 
+#include "PipelineFlags.h"
+
+struct PipelineInfo {
+    uint64_t     Handle   = 0;
+};   
+
 
 
 inline const char* GetVertexDefine(VertexType type)
@@ -52,13 +58,5 @@ inline const char* GetMaterialShader(MaterialType material)
 
 
 
-PipelineInfo BuildBindlessPipeline(
-    Renderer::RenderContext&            ctx,
-    Renderer::DeviceContext&            dev,
-    VkPipelineShaderStageCreateInfo*    stages,
-    uint32_t                            stageCount,
-    VertexType                          vertex,
-    MaterialType                        material,
-    const char*                         name,
-    PipelineParams                      params);
+
 
