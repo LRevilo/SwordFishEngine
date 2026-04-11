@@ -160,10 +160,12 @@ struct SceneContext {
 
     entt::registry              Entities;  
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
-    PoolArray<glm::mat4>        InstanceTransforms   { 1'000'000 };  
+    PoolArray<glm::mat4>        InstanceTransforms   { 1'000'000 }; 
+
+
 
     PoolArray<MaterialInstance>       InstanceMaterials    { 1'000'000 };
-    PoolAllocator                     MaterialInstanceAllocator  { Renderer::BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
+    PoolAllocator                     MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
     std::vector<DeferredMaterialFree> DeferredMaterialFrees;
 
     std::vector<DirtyTransformInfo>                 DirtyInstanceTransforms;

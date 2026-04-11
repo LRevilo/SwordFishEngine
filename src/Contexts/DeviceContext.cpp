@@ -338,14 +338,18 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
     maintenanceFeatures.swapchainMaintenance1 = VK_TRUE;
 
 
-    VkPhysicalDeviceDynamicRenderingFeatures dynamicRenderingFeatures{};
-    dynamicRenderingFeatures.sType            = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
-    dynamicRenderingFeatures.dynamicRendering = VK_TRUE;
+    // VkPhysicalDeviceDynamicRenderingFeatures dynamicRenderingFeatures{};
+    // dynamicRenderingFeatures.sType            = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
+    // dynamicRenderingFeatures.dynamicRendering = VK_TRUE;
 
     VkPhysicalDeviceVulkan13Features features13{};
     features13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
-    features13.shaderDemoteToHelperInvocation = VK_TRUE;     
+    features13.shaderDemoteToHelperInvocation = VK_TRUE; 
+    features13.dynamicRendering               = VK_TRUE;    
 
+    VkPhysicalDeviceVulkan14Features features14{};
+    features14.sType          = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
+    features14.pushDescriptor = VK_TRUE;
 
     std::vector<const char*> extensions = { 
         VK_KHR_SWAPCHAIN_EXTENSION_NAME,
@@ -355,7 +359,6 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
 
     VkDeviceCreateInfo createInfo{};
     createInfo.sType                   = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-    createInfo.pNext                   = &dynamicRenderingFeatures;
     createInfo.queueCreateInfoCount    = static_cast<uint32_t>(queueCreateInfos.size());
     createInfo.pQueueCreateInfos       = queueCreateInfos.data();
     
@@ -364,12 +367,12 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
     createInfo.pEnabledFeatures        = &deviceFeatures;
 
     Renderer::Device::ChainFeatures(&createInfo,
-        dynamicRenderingFeatures,
         maintenanceFeatures,
         timelineFeatures,
         bdaFeatures,
         indexingFeatures,
-        features13);   
+        features13,
+        features14);   
 
                                                                                 //
     if (VK_OK(vkCreateDevice(ctx.PhysicalDevice, &createInfo, nullptr, &ctx.Device))) {

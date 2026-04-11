@@ -1077,6 +1077,7 @@ void Application::Shutdown() {
     vkDeviceWaitIdle(DeviceCtx.Device);
     SDL_RemoveEventWatch(ResizeEventWatcher, this);
 
+
     UI::Shutdown(UICtx,UIRenderCtx, DeviceCtx);
 
     // Free pending uploads for all render slots    

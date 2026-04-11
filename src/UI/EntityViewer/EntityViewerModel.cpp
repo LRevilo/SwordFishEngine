@@ -2,9 +2,7 @@
 #include "EntityViewerModel.h"
 #include "Entity.h"  
 #include "ComponentInspector.h"
-#include "Components/NameComponent.h"
-#include "Components/TransformComponent.h"
-#include "Components/ModelInstanceComponent.h"
+#include "ComponentRegistry.h"
 #include <glm/gtx/matrix_decompose.hpp>
 #include <format>  
 
@@ -219,13 +217,19 @@ void InitModel(UIContext& ctx, EntityViewerModel& model, SceneContext* scene) {
 
     // bind events
     constructor.BindEventCallback("on_select_entity",
-        [&model](Rml::DataModelHandle handle, Rml::Event& event, const Rml::VariantList& args) {
+        [&model, &scene](Rml::DataModelHandle handle, Rml::Event& event, const Rml::VariantList& args) {
             if (args.size() < 1) return;
             uint32_t id = args[0].Get<uint32_t>();
             model.selected_entity = (entt::entity)id;
 
-            for (auto& entry : model.all_entities)
-                entry.selected = ((entt::entity)entry.id == model.selected_entity);
+            for (auto& entry : model.all_entities) {
+                entry.selected = ((entt::entity)entry.id == model.selected_entity);  
+
+               Entity e { (entt::entity)entry.id, model.scene };
+               EntityFlagsComponent* flags = e.TryAdd<EntityFlagsComponent>(); 
+               if (flags) {flags->IsSelected = entry.selected;}
+    
+            }
 
             std::string previous_component = model.selected_component;
             model.selected_component.clear();

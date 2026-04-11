@@ -107,11 +107,11 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
 
     GeometryResource freeRes;
     while (uploadCtx.GeometryFreeQueue.pop(freeRes))
-    {
+    {  
         uint32_t vertexByteSize = freeRes.VertexCount * freeRes.VertexStride;
         uint32_t indexByteSize  = freeRes.IndexCount  * sizeof(uint32_t);
-        renderCtx.GeometryVertexAllocator.Free({ freeRes.VertexByteOffset, vertexByteSize });
-        renderCtx.GeometryIndexAllocator.Free({ freeRes.IndexByteOffset,  indexByteSize  });
+        renderCtx.Bindless.GeometryVertexAllocator.Free({ freeRes.VertexByteOffset, vertexByteSize });
+        renderCtx.Bindless.GeometryIndexAllocator.Free({ freeRes.IndexByteOffset,  indexByteSize  });
     }
 
     AssetCommand cmd;
@@ -192,14 +192,16 @@ GeometryResource UploadMesh(UploadContext& ctx, DeviceContext& dev, RenderContex
     size_t vertexByteSize = cpuMesh.Vertices.Size() * cpuMesh.Vertices.Stride();
     size_t indexByteSize  = cpuMesh.Indices.size()  * sizeof(uint32_t);
 
-    PoolSpan<uint32_t> vertexSpan = renderCtx.GeometryVertexAllocator.Allocate(static_cast<uint32_t>(vertexByteSize));
-    PoolSpan<uint32_t> indexSpan  = renderCtx.GeometryIndexAllocator.Allocate(static_cast<uint32_t>(indexByteSize));
+    PoolSpan<uint32_t> vertexSpan = renderCtx.Bindless.GeometryVertexAllocator.Allocate(static_cast<uint32_t>(vertexByteSize));
+    PoolSpan<uint32_t> indexSpan  = renderCtx.Bindless.GeometryIndexAllocator.Allocate(static_cast<uint32_t>(indexByteSize));
+
+    //LOG("UPLOADING MESH, CMD BUFFER: {}, GEO BUFFER: {} ", (void*)ctx.CommandBuffer, (void*)renderCtx.Bindless.GeometryVertexBuffer.Buffer);
 
     ctx.PendingUploads.push_back(UploadToBuffer(dev, ctx.CommandBuffer,
-        renderCtx.GeometryVertexBuffer, vertexSpan.Start, vertexByteSize, cpuMesh.Vertices.RawData()));
+        renderCtx.Bindless.GeometryVertexBuffer, vertexSpan.Start, vertexByteSize, cpuMesh.Vertices.RawData()));
 
     ctx.PendingUploads.push_back(UploadToBuffer(dev, ctx.CommandBuffer,
-        renderCtx.GeometryIndexBuffer, indexSpan.Start, indexByteSize, cpuMesh.Indices.data()));
+        renderCtx.Bindless.GeometryIndexBuffer, indexSpan.Start, indexByteSize, cpuMesh.Indices.data()));
 
     resource.VertexByteOffset = vertexSpan.Start;
     resource.VertexCount      = static_cast<uint32_t>(cpuMesh.Vertices.Size());

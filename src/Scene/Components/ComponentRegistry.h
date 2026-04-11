@@ -26,14 +26,18 @@ namespace ComponentRegistry {
 
 
 #include "NameComponent.h"
-RegisterComponent(NameComponent,          "Name",           "background-color:rgb(219, 187, 60);")
+RegisterComponent(NameComponent,          "Name",           "background-color:rgb(219, 187, 60);");
 
 #include "TransformComponent.h"
-RegisterComponent(TransformComponent,     "Transform",      "background-color:rgb(74, 144, 217);")
+RegisterComponent(TransformComponent,     "Transform",      "background-color:rgb(74, 144, 217);");
 
 #include "ModelInstanceComponent.h"
-RegisterComponent(ModelInstanceComponent, "ModelInstance",  "background-color:rgb(42, 157, 124);")
+RegisterComponent(ModelInstanceComponent, "ModelInstance",  "background-color:rgb(42, 157, 124);");
 
 
+#include "AABBComponent.h"
+RegisterComponent(AABBComponent,          "AABB",           "background-color:rgb(157, 59, 42);");
 
 
+#include "EntityFlagsComponent.h"
+RegisterComponent(EntityFlagsComponent,   "EntityFlags",    "background-color:rgb(255, 255, 255);");

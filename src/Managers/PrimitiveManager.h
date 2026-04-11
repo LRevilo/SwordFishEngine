@@ -13,11 +13,16 @@
 struct PendingAsset;
 
 struct Primitive
-{
+{   
+    uint8_t   VertexType       { 0 };
+    uint8_t   MaterialType     { 0 };
+    uint8_t   PipelineFlags    { 0 };
+    uint8_t   RenderFlags      { 0 }; 
+
     uint32_t                GeometryID          { INVALID_ID };
     uint32_t                MaterialID          { INVALID_ID };
     uint32_t                BoundingSphereID    { INVALID_ID }; 
-    VertexType              VertexID            { VertexType::Simple };   
+ 
 };
 
 namespace PrimitiveCommands

@@ -87,569 +87,10 @@ void CreateTimelineSemaphore_(Renderer::RenderContext& ctx, Renderer::DeviceCont
     }
 }
 
-void CreateDescriptorPool_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev) {
-    // Game pool — general purpose
-    VkDescriptorPoolSize gameSizes[] = {
-        { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,         1000 },
-        { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1000 },
-        { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,         1000 },
-    };
-    VkDescriptorPoolCreateInfo gamePoolInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO };
-    gamePoolInfo.flags         = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    gamePoolInfo.maxSets       = 1000;
-    gamePoolInfo.poolSizeCount = static_cast<uint32_t>(std::size(gameSizes));
-    gamePoolInfo.pPoolSizes    = gameSizes;
 
-    if (VK_OK(vkCreateDescriptorPool(dev.Device, &gamePoolInfo, nullptr, &ctx.DescriptorPool))) {
-        VkDescriptorPool p = ctx.DescriptorPool;
-        VkDevice         d = dev.Device;
-        ctx.Deletions.PushFunction([d, p]() { vkDestroyDescriptorPool(d, p, nullptr); });
-    }
-}
 
-void CreateMeshPipeline_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    //Pipeline layout - 2 descriptor sets + push constants 
-    VkDescriptorSetLayout setLayouts[] = {
-        ctx.Bindless.Layout,       // set 0 - static (address table, samplers, textures)
-        ctx.Bindless.FrameDataLayout  // set 1 - per frame (FrameData UBO)
-    };
 
-    VkPipelineLayoutCreateInfo pipelineLayoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
-    pipelineLayoutInfo.setLayoutCount         = 2;
-    pipelineLayoutInfo.pSetLayouts            = setLayouts;
-    pipelineLayoutInfo.pushConstantRangeCount = 0;
-    pipelineLayoutInfo.pPushConstantRanges    = nullptr;
 
-
-    if (VK_OK(vkCreatePipelineLayout(dev.Device, &pipelineLayoutInfo, nullptr, &ctx.MeshPipelineLayout))) {
-        VkPipelineLayout l = ctx.MeshPipelineLayout;
-        VkDevice         d = dev.Device;
-        ctx.Deletions.PushFunction([d, l]() { vkDestroyPipelineLayout(d, l, nullptr); });
-    }
-
-    // --- Shaders ---
-    VkShaderModule vertModule = Renderer::LoadShader(dev.Device, "shaders/mesh.vert", shaderc_glsl_vertex_shader);
-    VkShaderModule fragModule = Renderer::LoadShader(dev.Device, "shaders/mesh.frag", shaderc_glsl_fragment_shader);
-
-    VkPipelineShaderStageCreateInfo shaderStages[2] = {};
-    shaderStages[0] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
-    shaderStages[0].stage  = VK_SHADER_STAGE_VERTEX_BIT;
-    shaderStages[0].module = vertModule;
-    shaderStages[0].pName  = "main";
-    shaderStages[1] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
-    shaderStages[1].stage  = VK_SHADER_STAGE_FRAGMENT_BIT;
-    shaderStages[1].module = fragModule;
-    shaderStages[1].pName  = "main";
-
-    // --- No vertex input - vertices fetched via buffer device address in shader ---
-    VkPipelineVertexInputStateCreateInfo vertexInput{ VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO };
-    vertexInput.vertexBindingDescriptionCount   = 0;
-    vertexInput.pVertexBindingDescriptions      = nullptr;
-    vertexInput.vertexAttributeDescriptionCount = 0;
-    vertexInput.pVertexAttributeDescriptions    = nullptr;
-
-    VkPipelineInputAssemblyStateCreateInfo inputAssembly{ VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO };
-    inputAssembly.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
-
-    VkPipelineRasterizationStateCreateInfo rasterizer{ VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO };
-    rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
-    rasterizer.cullMode    = VK_CULL_MODE_BACK_BIT;
-    rasterizer.frontFace   = VK_FRONT_FACE_COUNTER_CLOCKWISE;
-    rasterizer.lineWidth   = 1.0f;
-
-    VkPipelineMultisampleStateCreateInfo multisampling{ VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO };
-    multisampling.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
-
-    VkPipelineColorBlendAttachmentState colorBlend{};
-    colorBlend.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
-                                VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-    colorBlend.blendEnable    = VK_FALSE;
-
-    VkPipelineColorBlendStateCreateInfo blending{ VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO };
-    blending.attachmentCount = 1;
-    blending.pAttachments    = &colorBlend;
-
-    VkPipelineDepthStencilStateCreateInfo depthStencil{ VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO };
-    depthStencil.depthTestEnable  = VK_TRUE;
-    depthStencil.depthWriteEnable = VK_TRUE;
-    depthStencil.depthCompareOp   = VK_COMPARE_OP_LESS;
-
-    VkDynamicState dynStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
-    VkPipelineDynamicStateCreateInfo dynamicInfo{ VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO };
-    dynamicInfo.dynamicStateCount = 2;
-    dynamicInfo.pDynamicStates    = dynStates;
-
-    VkPipelineViewportStateCreateInfo viewportState{ VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO };
-    viewportState.viewportCount = 1;
-    viewportState.scissorCount  = 1;
-
-    VkFormat depthFormat = VK_FORMAT_D32_SFLOAT;
-    VkPipelineRenderingCreateInfo renderingInfo{ VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO };
-    renderingInfo.colorAttachmentCount    = 1;
-    renderingInfo.pColorAttachmentFormats = &ctx.SwapchainImageFormat;
-    renderingInfo.depthAttachmentFormat   = depthFormat;
-
-    VkGraphicsPipelineCreateInfo pipelineInfo{ VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO };
-    pipelineInfo.pNext               = &renderingInfo;
-    pipelineInfo.stageCount          = 2;
-    pipelineInfo.pStages             = shaderStages;
-    pipelineInfo.pVertexInputState   = &vertexInput;
-    pipelineInfo.pInputAssemblyState = &inputAssembly;
-    pipelineInfo.pViewportState      = &viewportState;
-    pipelineInfo.pRasterizationState = &rasterizer;
-    pipelineInfo.pMultisampleState   = &multisampling;
-    pipelineInfo.pColorBlendState    = &blending;
-    pipelineInfo.pDepthStencilState  = &depthStencil;
-    pipelineInfo.pDynamicState       = &dynamicInfo;
-    pipelineInfo.layout              = ctx.MeshPipelineLayout;
-
-    if (VK_OK(vkCreateGraphicsPipelines(dev.Device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &ctx.MeshPipeline))) {
-        VkPipeline p = ctx.MeshPipeline;
-        VkDevice   d = dev.Device;
-        ctx.Deletions.PushFunction([d, p]() { vkDestroyPipeline(d, p, nullptr); });
-    }
-
-    vkDestroyShaderModule(dev.Device, vertModule, nullptr);
-    vkDestroyShaderModule(dev.Device, fragModule, nullptr);
-}
-
-
-
-// --- Bindless resources init ---
-
-void CreateBindlessDescriptorPool_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    const uint32_t frameCount = ctx.FrameContextCount;
-
-    VkDescriptorPoolSize poolSizes[] = {
-        { VK_DESCRIPTOR_TYPE_SAMPLER,        Renderer::BindlessResource::MAX_SAMPLERS },
-        { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,  Renderer::BindlessResource::MAX_TEXTURES },
-        { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, frameCount + 1                           },  // frameData UBOs + address table
-    };
-
-    VkDescriptorPoolCreateInfo poolInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO };
-    poolInfo.flags         = VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT;
-    poolInfo.maxSets       = 1 + frameCount;  // 1 static set + frameCount per-frame sets
-    poolInfo.poolSizeCount = static_cast<uint32_t>(std::size(poolSizes));
-    poolInfo.pPoolSizes    = poolSizes;
-
-    if (VK_OK(vkCreateDescriptorPool(dev.Device, &poolInfo, nullptr, &ctx.Bindless.Pool)))
-    {
-        VkDescriptorPool p = ctx.Bindless.Pool;
-        VkDevice         d = dev.Device;
-        ctx.Deletions.PushFunction([d, p]() { vkDestroyDescriptorPool(d, p, nullptr); });
-    }
-}
-
-void CreateBindlessDescriptorSetLayouts_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    // --- Static set layout (set 0) ---
-    // Binding 0 - address table
-    // Binding 1 - samplers
-    // Binding 2 - textures
-    VkDescriptorSetLayoutBinding staticBindings[3] = {};
-
-    staticBindings[0].binding         = (uint32_t)Renderer::BindlessResource::StaticBindingSlot::AddressTable;
-    staticBindings[0].descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-    staticBindings[0].descriptorCount = 1;
-    staticBindings[0].stageFlags      = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
-
-    staticBindings[1].binding         = (uint32_t)Renderer::BindlessResource::StaticBindingSlot::Samplers;
-    staticBindings[1].descriptorType  = VK_DESCRIPTOR_TYPE_SAMPLER;
-    staticBindings[1].descriptorCount = Renderer::BindlessResource::MAX_SAMPLERS;
-    staticBindings[1].stageFlags      = VK_SHADER_STAGE_FRAGMENT_BIT;
-
-    staticBindings[2].binding         = (uint32_t)Renderer::BindlessResource::StaticBindingSlot::Textures;
-    staticBindings[2].descriptorType  = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
-    staticBindings[2].descriptorCount = Renderer::BindlessResource::MAX_TEXTURES;
-    staticBindings[2].stageFlags      = VK_SHADER_STAGE_FRAGMENT_BIT;
-
-    VkDescriptorBindingFlags staticBindingFlags[3] = {
-        0,
-        0,
-        VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT,
-    };
-
-    VkDescriptorSetLayoutBindingFlagsCreateInfo staticFlagsInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_BINDING_FLAGS_CREATE_INFO };
-    staticFlagsInfo.bindingCount  = 3;
-    staticFlagsInfo.pBindingFlags = staticBindingFlags;
-
-    VkDescriptorSetLayoutCreateInfo staticLayoutInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO };
-    staticLayoutInfo.pNext        = &staticFlagsInfo;
-    staticLayoutInfo.flags        = VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT;
-    staticLayoutInfo.bindingCount = 3;
-    staticLayoutInfo.pBindings    = staticBindings;
-
-    if (VK_OK(vkCreateDescriptorSetLayout(dev.Device, &staticLayoutInfo, nullptr, &ctx.Bindless.Layout)))
-    {
-        VkDescriptorSetLayout l = ctx.Bindless.Layout;
-        VkDevice              d = dev.Device;
-        ctx.Deletions.PushFunction([d, l]() { vkDestroyDescriptorSetLayout(d, l, nullptr); });
-    }
-
-    // --- Per-frame set layout (set 1) ---
-    // Binding 0 - FrameData UBO
-    VkDescriptorSetLayoutBinding frameDataBinding{};
-    frameDataBinding.binding         = (uint32_t)Renderer::BindlessResource::FrameBindingSlot::FrameData;
-    frameDataBinding.descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-    frameDataBinding.descriptorCount = 1;
-    frameDataBinding.stageFlags      = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
-
-    VkDescriptorSetLayoutCreateInfo frameDataLayoutInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO };
-    frameDataLayoutInfo.bindingCount = 1;
-    frameDataLayoutInfo.pBindings    = &frameDataBinding;
-
-    if (VK_OK(vkCreateDescriptorSetLayout(dev.Device, &frameDataLayoutInfo, nullptr, &ctx.Bindless.FrameDataLayout)))
-    {
-        VkDescriptorSetLayout l = ctx.Bindless.FrameDataLayout;
-        VkDevice              d = dev.Device;
-        ctx.Deletions.PushFunction([d, l]() { vkDestroyDescriptorSetLayout(d, l, nullptr); });
-    }
-}
-
-void AllocateBindlessDescriptorSets_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    const uint32_t frameCount = ctx.FrameContextCount;
-
-    // Allocate static set
-    VkDescriptorSetAllocateInfo staticAllocInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO };
-    staticAllocInfo.descriptorPool     = ctx.Bindless.Pool;
-    staticAllocInfo.descriptorSetCount = 1;
-    staticAllocInfo.pSetLayouts        = &ctx.Bindless.Layout;
-    VK_CHECK(vkAllocateDescriptorSets(dev.Device, &staticAllocInfo, &ctx.Bindless.Set));
-
-    // Allocate per-frame sets
-    ctx.Bindless.FrameDataSets.resize(frameCount);
-    std::vector<VkDescriptorSetLayout> frameLayouts(frameCount, ctx.Bindless.FrameDataLayout);
-
-    VkDescriptorSetAllocateInfo frameAllocInfo{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO };
-    frameAllocInfo.descriptorPool     = ctx.Bindless.Pool;
-    frameAllocInfo.descriptorSetCount = frameCount;
-    frameAllocInfo.pSetLayouts        = frameLayouts.data();
-    VK_CHECK(vkAllocateDescriptorSets(dev.Device, &frameAllocInfo, ctx.Bindless.FrameDataSets.data()));
-}
-
-void CreateBindlessSamplers_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    auto CreateSampler = [&](SamplerType type, VkFilter filter, VkSamplerAddressMode addressMode,
-        bool anisotropy = false, bool compare = false)
-    {
-        VkSamplerCreateInfo samplerInfo{ VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO };
-        samplerInfo.magFilter        = filter;
-        samplerInfo.minFilter        = filter;
-        samplerInfo.mipmapMode       = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-        samplerInfo.addressModeU     = addressMode;
-        samplerInfo.addressModeV     = addressMode;
-        samplerInfo.addressModeW     = addressMode;
-        samplerInfo.anisotropyEnable = anisotropy ? VK_TRUE : VK_FALSE;
-        samplerInfo.maxAnisotropy    = anisotropy ? 16.0f : 1.0f;
-        samplerInfo.compareEnable    = compare ? VK_TRUE : VK_FALSE;
-        samplerInfo.compareOp        = compare ? VK_COMPARE_OP_LESS_OR_EQUAL : VK_COMPARE_OP_NEVER;
-        samplerInfo.borderColor      = VK_BORDER_COLOR_FLOAT_OPAQUE_WHITE;
-        samplerInfo.maxLod           = VK_LOD_CLAMP_NONE;
-
-        VK_CHECK(vkCreateSampler(dev.Device, &samplerInfo, nullptr,
-            &ctx.Bindless.Samplers[(uint32_t)type]));
-    };
-
-    CreateSampler(SamplerType::LinearRepeat,  VK_FILTER_LINEAR,  VK_SAMPLER_ADDRESS_MODE_REPEAT);
-    CreateSampler(SamplerType::LinearClamp,   VK_FILTER_LINEAR,  VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);
-    CreateSampler(SamplerType::NearestRepeat, VK_FILTER_NEAREST, VK_SAMPLER_ADDRESS_MODE_REPEAT);
-    CreateSampler(SamplerType::NearestClamp,  VK_FILTER_NEAREST, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE);
-    CreateSampler(SamplerType::Anisotropic,   VK_FILTER_LINEAR,  VK_SAMPLER_ADDRESS_MODE_REPEAT,          true);
-    CreateSampler(SamplerType::ShadowCompare, VK_FILTER_LINEAR,  VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER, false, true);
-    CreateSampler(SamplerType::LinearBorder,  VK_FILTER_LINEAR,  VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER);
-    ctx.Bindless.SamplerCount = (uint32_t)SamplerType::Count;
-
-    ctx.Deletions.PushFunction([&ctx, &dev]() {
-        for (uint32_t i = 0; i < ctx.Bindless.SamplerCount; i++)
-            if (ctx.Bindless.Samplers[i] != VK_NULL_HANDLE)
-                vkDestroySampler(dev.Device, ctx.Bindless.Samplers[i], nullptr);
-    });
-}
-
-void AllocateBindlessBuffers_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{   
-    LOG("AllocateBindlessBuffers_ start");
-    using BR = Renderer::BindlessResource;   
-    auto AllocateBuffer = [&](Renderer::AllocatedBuffer& buffer, VkDeviceSize size, VkBufferUsageFlags usage)
-    {
-        VmaAllocationCreateInfo vmaAllocInfo{};
-        vmaAllocInfo.usage = VMA_MEMORY_USAGE_CPU_TO_GPU;
-        vmaAllocInfo.flags = VMA_ALLOCATION_CREATE_MAPPED_BIT;
-
-        VkBufferCreateInfo bufferInfo{ VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
-        bufferInfo.size  = size;
-        bufferInfo.usage = usage;
-
-
-        LOG("Allocating");
-        VmaAllocationInfo vmaInfo{};
-        auto result = vmaCreateBuffer(dev.Allocator, &bufferInfo, &vmaAllocInfo,
-            &buffer.Buffer, &buffer.Allocation, &vmaInfo);
-        buffer.pMappedData = vmaInfo.pMappedData;
-        buffer.Size        = size;    
-        LOG("Allocating Done");
-
-        if (result != VK_SUCCESS)
-        {
-            LOG("vmaCreateBuffer FAILED: {} bytes, result={}", size, (int)result);
-            return;
-        }
-        ctx.Deletions.PushFunction([&buffer, &dev]() {
-            vmaDestroyBuffer(dev.Allocator, buffer.Buffer, buffer.Allocation);
-        });
-    };
-
-
-    const uint32_t frameCount = ctx.FrameContextCount;
-    const uint32_t perFrameCount = (uint32_t)BR::PerFrameAddressSlot::Count;
-    const uint32_t staticCount   = (uint32_t)BR::StaticAddressSlot::Count;
-    const VkDeviceSize addressTableSize = sizeof(BR::PaddedAddress) * (frameCount * perFrameCount + staticCount);  
-
-    AllocateBuffer(ctx.Bindless.AddressBuffer, addressTableSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
-
-
-    ctx.Bindless.TransformBuffers.resize(frameCount);
-    ctx.Bindless.MaterialBuffers.resize(frameCount);
-    ctx.Bindless.FrameDataBuffers.resize(frameCount); 
-
-    ctx.Bindless.RenderableObjectBuffers.resize(frameCount);
-    ctx.Bindless.IndirectDrawBuffers.resize(frameCount);      
-
-    ctx.Bindless.MainInstanceIDListBuffers.resize(frameCount);
-    ctx.Bindless.PrePassInstanceIDListBuffers.resize(frameCount);
-    ctx.Bindless.ShadowInstanceIDListBuffers.resize(frameCount);
-    ctx.Bindless.TransparentInstanceIDListBuffers.resize(frameCount);  
-
-
-
-    constexpr VkBufferUsageFlags kSSBOFlags =
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;  
-
-    constexpr VkBufferUsageFlags kIndirectFlags =
-        VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-
-    constexpr VkBufferUsageFlags kInstanceIDListFlags =
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-
-    glm::mat4 identity = glm::mat4(1.0f);
-
-    for (uint32_t i = 0; i < frameCount; i++)
-    {
-        AllocateBuffer(ctx.Bindless.TransformBuffers[i],
-            sizeof(glm::mat4) * BR::MAX_TRANSFORMS, kSSBOFlags);
-
-        AllocateBuffer(ctx.Bindless.MaterialBuffers[i],
-            BR::MAX_MATERIAL_BUFFER_MB * 1024 * 1024,
-            kSSBOFlags);
-
-        AllocateBuffer(ctx.Bindless.FrameDataBuffers[i],
-            sizeof(Renderer::FrameData),
-            VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
-
-        memcpy((glm::mat4*)ctx.Bindless.TransformBuffers[i].pMappedData, &identity, sizeof(glm::mat4)); 
-
-        AllocateBuffer(ctx.Bindless.RenderableObjectBuffers[i],
-            sizeof(Renderer::RenderableObject) * BR::MAX_SCENE_OBJECTS, kSSBOFlags);
-
-        AllocateBuffer(ctx.Bindless.IndirectDrawBuffers[i],
-            sizeof(VkDrawIndexedIndirectCommand) * BR::MAX_DRAW_COMMANDS, kIndirectFlags); 
-
-        // Ids for different render passes     
-        AllocateBuffer(ctx.Bindless.MainInstanceIDListBuffers[i],
-            sizeof(uint32_t) * BR::MAX_SCENE_OBJECTS, kInstanceIDListFlags); 
-
-        AllocateBuffer(ctx.Bindless.PrePassInstanceIDListBuffers[i],
-            sizeof(uint32_t) * BR::MAX_SCENE_OBJECTS, kInstanceIDListFlags);
-
-        AllocateBuffer(ctx.Bindless.ShadowInstanceIDListBuffers[i],
-            sizeof(uint32_t) * BR::MAX_SCENE_OBJECTS, kInstanceIDListFlags);
-
-        AllocateBuffer(ctx.Bindless.TransparentInstanceIDListBuffers[i],
-            sizeof(uint32_t) * BR::MAX_SCENE_OBJECTS, kInstanceIDListFlags);
-    }                      
-
-    LOG("AllocateBindlessBuffers_ end");
-}
-
-void BuildBindlessAddressTable_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{  
-    LOG("BuildBindlessAddressTable_ start");
-    using BR = Renderer::BindlessResource;
-    const uint32_t frameCount    = ctx.FrameContextCount;
-    BR::PaddedAddress* addressTable = (BR::PaddedAddress*)ctx.Bindless.AddressBuffer.pMappedData;
-    auto PerFrame = [&](BR::PerFrameAddressSlot slot) -> BR::PaddedAddress* {
-        return addressTable + (uint32_t)slot * frameCount;
-    };
-    auto Static = [&](BR::StaticAddressSlot slot) -> BR::PaddedAddress* {
-        return addressTable + (uint32_t)BR::PerFrameAddressSlot::Count * frameCount + (uint32_t)slot;
-    };
-    VkBufferDeviceAddressInfo addrInfo{ VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO };   
-    for (uint32_t i = 0; i < frameCount; i++)
-    {
-        addrInfo.buffer = ctx.Bindless.TransformBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::Transforms)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: Transforms:        0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::Transforms)[i].address);
-
-        addrInfo.buffer = ctx.Bindless.MaterialBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::Materials)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: Materials:         0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::Materials)[i].address);
-
-        addrInfo.buffer = ctx.Bindless.RenderableObjectBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::RenderableObjects)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: RenderableObjects: 0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::RenderableObjects)[i].address);
-
-        addrInfo.buffer = ctx.Bindless.MainInstanceIDListBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::MainInstanceIDs)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: MainInstanceIDs:   0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::MainInstanceIDs)[i].address);
-
-        addrInfo.buffer = ctx.Bindless.PrePassInstanceIDListBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::PrePassInstanceIDs)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: PrePassInstanceIDs:0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::PrePassInstanceIDs)[i].address);
-
-        addrInfo.buffer = ctx.Bindless.ShadowInstanceIDListBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::ShadowInstanceIDs)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: ShadowInstanceIDs: 0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::ShadowInstanceIDs)[i].address);
-
-        addrInfo.buffer = ctx.Bindless.TransparentInstanceIDListBuffers[i].Buffer;
-        PerFrame(BR::PerFrameAddressSlot::TransparentInstanceIDs)[i].address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-        LOG("Frame {}: TransparentIDs:    0x{:x}", i, PerFrame(BR::PerFrameAddressSlot::TransparentInstanceIDs)[i].address);
-    }
-
-    addrInfo.buffer = ctx.GeometryVertexBuffer.Buffer;
-    Static(BR::StaticAddressSlot::VertexBuffer)->address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-    LOG("VertexBuffer address:  0x{:x}", Static(BR::StaticAddressSlot::VertexBuffer)->address);
-
-    addrInfo.buffer = ctx.GeometryIndexBuffer.Buffer;
-    Static(BR::StaticAddressSlot::IndexBuffer)->address = vkGetBufferDeviceAddress(dev.Device, &addrInfo);
-    LOG("IndexBuffer address:   0x{:x}", Static(BR::StaticAddressSlot::IndexBuffer)->address);
-    
-    LOG("BuildBindlessAddressTable_ end");
-}
-
-
-void WriteBindlessDescriptorSets_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    const uint32_t frameCount = ctx.FrameContextCount;
-
-    // --- Write static set ---
-    VkDescriptorBufferInfo addrBufInfo{};
-    addrBufInfo.buffer = ctx.Bindless.AddressBuffer.Buffer;
-    addrBufInfo.offset = 0;
-    addrBufInfo.range  = VK_WHOLE_SIZE;
-
-    VkDescriptorImageInfo samplerInfos[Renderer::BindlessResource::MAX_SAMPLERS] = {};
-    for (uint32_t i = 0; i < ctx.Bindless.SamplerCount; i++)
-        samplerInfos[i].sampler = ctx.Bindless.Samplers[i];
-
-    VkWriteDescriptorSet staticWrites[2] = {};
-
-    staticWrites[0].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    staticWrites[0].dstSet          = ctx.Bindless.Set;
-    staticWrites[0].dstBinding      = (uint32_t)Renderer::BindlessResource::StaticBindingSlot::AddressTable;
-    staticWrites[0].descriptorCount = 1;
-    staticWrites[0].descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-    staticWrites[0].pBufferInfo     = &addrBufInfo;
-
-    staticWrites[1].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    staticWrites[1].dstSet          = ctx.Bindless.Set;
-    staticWrites[1].dstBinding      = (uint32_t)Renderer::BindlessResource::StaticBindingSlot::Samplers;
-    staticWrites[1].descriptorCount = ctx.Bindless.SamplerCount;
-    staticWrites[1].descriptorType  = VK_DESCRIPTOR_TYPE_SAMPLER;
-    staticWrites[1].pImageInfo      = samplerInfos;
-
-    vkUpdateDescriptorSets(dev.Device, 2, staticWrites, 0, nullptr);
-
-    // --- Write per-frame sets ---
-    for (uint32_t i = 0; i < frameCount; i++)
-    {
-        VkDescriptorBufferInfo frameDataInfo{};
-        frameDataInfo.buffer = ctx.Bindless.FrameDataBuffers[i].Buffer;
-        frameDataInfo.offset = 0;
-        frameDataInfo.range  = VK_WHOLE_SIZE;
-
-        VkWriteDescriptorSet frameWrite{ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
-        frameWrite.dstSet          = ctx.Bindless.FrameDataSets[i];
-        frameWrite.dstBinding      = (uint32_t)Renderer::BindlessResource::FrameBindingSlot::FrameData;
-        frameWrite.descriptorCount = 1;
-        frameWrite.descriptorType  = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-        frameWrite.pBufferInfo     = &frameDataInfo;
-
-        vkUpdateDescriptorSets(dev.Device, 1, &frameWrite, 0, nullptr);
-    }
-}
-
-void CreateBindlessPipelineLayout_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    VkDescriptorSetLayout setLayouts[] = {
-        ctx.Bindless.Layout,
-        ctx.Bindless.FrameDataLayout
-    };
-
-    VkPipelineLayoutCreateInfo layoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
-    layoutInfo.setLayoutCount         = 2;
-    layoutInfo.pSetLayouts            = setLayouts;
-    layoutInfo.pushConstantRangeCount = 0;
-    layoutInfo.pPushConstantRanges    = nullptr;
-
-    if (VK_OK(vkCreatePipelineLayout(dev.Device, &layoutInfo, nullptr, &ctx.Bindless.PipelineLayout))) {
-        VkPipelineLayout l = ctx.Bindless.PipelineLayout;
-        VkDevice         d = dev.Device;
-        ctx.Deletions.PushFunction([d, l]() { vkDestroyPipelineLayout(d, l, nullptr); });
-    }
-}
-
-void CreateBindlessResources_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    CreateBindlessDescriptorPool_       (ctx, dev);
-    CreateBindlessDescriptorSetLayouts_ (ctx, dev);
-    AllocateBindlessDescriptorSets_     (ctx, dev);
-    CreateBindlessSamplers_             (ctx, dev);
-    AllocateBindlessBuffers_            (ctx, dev);
-    BuildBindlessAddressTable_          (ctx, dev);
-    WriteBindlessDescriptorSets_        (ctx, dev); 
-    CreateBindlessPipelineLayout_       (ctx, dev); 
-}
-
-
-void AllocateGeometryBuffers_(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
-{
-    auto AllocateGPUBuffer = [&](Renderer::AllocatedBuffer& buffer, VkDeviceSize size, VkBufferUsageFlags usage)
-    {
-        VmaAllocationCreateInfo vmaAllocInfo{};
-        vmaAllocInfo.usage = VMA_MEMORY_USAGE_GPU_ONLY;
-
-        VkBufferCreateInfo bufferInfo{ VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
-        bufferInfo.size  = size;
-        bufferInfo.usage = usage;
-
-        vmaCreateBuffer(dev.Allocator, &bufferInfo, &vmaAllocInfo,
-            &buffer.Buffer, &buffer.Allocation, nullptr);
-        buffer.Size = size;
-
-        ctx.Deletions.PushFunction([&buffer, &dev]() {
-            vmaDestroyBuffer(dev.Allocator, buffer.Buffer, buffer.Allocation);
-        });
-    };
-
-    constexpr VkBufferUsageFlags kVertexFlags =
-        VK_BUFFER_USAGE_VERTEX_BUFFER_BIT   |
-        VK_BUFFER_USAGE_TRANSFER_DST_BIT    |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-    
-    constexpr VkBufferUsageFlags kIndexFlags =
-        VK_BUFFER_USAGE_INDEX_BUFFER_BIT    |
-        VK_BUFFER_USAGE_TRANSFER_DST_BIT    |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-    
-    AllocateGPUBuffer(ctx.GeometryVertexBuffer, ctx.GeometryVertexAllocator.Capacity(), kVertexFlags);
-    AllocateGPUBuffer(ctx.GeometryIndexBuffer,  ctx.GeometryIndexAllocator.Capacity(),  kIndexFlags);
-}
 
 
 // ------
@@ -738,12 +179,12 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     CreateCommandInfrastructure_(ctx, dev);
     CreateFrameSlots_(ctx, dev);
     CreateTimelineSemaphore_(ctx, dev);
-    CreateDescriptorPool_(ctx, dev);    
+    //CreateDescriptorPool_(ctx, dev);    
 
 
-    AllocateGeometryBuffers_(ctx, dev);
-    
-    CreateBindlessResources_(ctx, dev);    
+    //AllocateGeometryBuffers_(ctx, dev);
+    //
+    //CreateBindlessResources_(ctx, dev);    
 
 
 
@@ -752,11 +193,16 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     //BuildAllPipelines(ctx, dev);  
     // Pipelines now handled by 'RenderPasses'
 
-
+    Bindless::Init(ctx.Bindless, ctx, dev); 
+    
     ctx.MainPass.Init(ctx, dev, ctx.FrameContextCount);
     ctx.ShadowPass.Init(ctx, dev, ctx.FrameContextCount);
     ctx.DepthPrePass.Init(ctx, dev, ctx.FrameContextCount);
 
+    LOG("SelectionPass INIT"); 
+    ctx.SelectionPass.Init(ctx, dev, ctx.FrameContextCount);
+    LOG("SelectionPass INIT Complete"); 
+    
     // Wire pass connections
     ctx.MainPass.ShadowMaps         = &ctx.ShadowPass.ShadowMaps;
     ctx.MainPass.DepthPrePassImages = nullptr;// &ctx.DepthPrePass.DepthImages;
@@ -768,6 +214,8 @@ void DestroyContext(RenderContext& ctx, DeviceContext& dev) {
     LOG("DestroyContext Render"); 
     // destroy all pipelines on shutdown    
 
+    Bindless::Destroy(ctx.Bindless, ctx, dev); 
+
     ctx.Timer.Destroy(dev.Device);
 
     
@@ -775,11 +223,10 @@ void DestroyContext(RenderContext& ctx, DeviceContext& dev) {
     ctx.ShadowPass.Destroy(dev);
     ctx.DepthPrePass.Destroy(dev);
 
+ 
+    ctx.SelectionPass.Destroy(dev);
+ 
 
-    for (auto& pipeline : ctx.Pipelines) {if (pipeline.Handle != 0) {
-            vkDestroyPipeline(dev.Device, (VkPipeline)pipeline.Handle, nullptr);
-        }
-    }
     FreeGeometryAndTextures_(ctx,dev);  
     ctx.Deletions.Flush();  
 }  
@@ -926,7 +373,7 @@ void RegisterTexture(RenderContext& ctx, DeviceContext& dev, size_t index)
     VkWriteDescriptorSet write{ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
     write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
     write.dstSet          = ctx.Bindless.Set;
-    write.dstBinding      = (uint32_t)Renderer::BindlessResource::StaticBindingSlot::Textures;
+    write.dstBinding      = (uint32_t)BindlessResource::StaticBindingSlot::Textures;
     write.dstArrayElement = (uint32_t)index;
     write.descriptorCount = 1;
     write.descriptorType  = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
@@ -1053,25 +500,32 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         //        uint32_t pB = b.PipelineID();
         //        if (pA != pB) return pA < pB;
         //        return a.GeometryID < b.GeometryID;
-        //    });
-        
+        //    });  
 
-        // Set pass GPU buffers for this frame context
+        ctx.DepthPrePass.Clear();
+        ctx.ShadowPass.Clear(); 
+
+        // Set pass GPU buffers for this frame context 
+        ctx.MainPass.Clear();
         ctx.MainPass.InstanceIDBuffer = &ctx.Bindless.MainInstanceIDListBuffers[frameContextIndex];
         ctx.MainPass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
         ctx.MainPass.ColorOutput      = &renderedFrame->Frame; // main pass renders to this 
 
 
-
+        ctx.SelectionPass.Clear();
+        ctx.SelectionPass.InstanceIDBuffer = &ctx.Bindless.SelectionInstanceIDListBuffers[frameContextIndex]; 
+        ctx.SelectionPass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
+        ctx.SelectionPass.ColorOutput      = &renderedFrame->Frame; 
+       
  
         //ctx.DepthPrePass.InstanceIDBuffer = &ctx.Bindless.PrePassInstanceIDListBuffers[frameContextIndex];
         //ctx.DepthPrePass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
         //ctx.DepthPrePass.ColorOutput      = &renderedFrame->Frame;
         // only used for resizing
 
-        ctx.MainPass.Clear();
-        ctx.ShadowPass.Clear();
-        ctx.DepthPrePass.Clear();  
+        
+
+       
         
 
 
@@ -1089,7 +543,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             bool inMain   = obj.RenderFlags & RenderFlags::MAIN_FRUSTUM;
             bool inShadow = (obj.RenderFlags & RenderFlags::SHADOW_FRUSTUM) &&
                             (obj.RenderFlags & RenderFlags::CAST_SHADOWS);
-        
+            bool inSelection =  RenderFlags::IsHighlighted(obj.RenderFlags);
             if (!inMain && !inShadow) continue;
         
             GeometryResource& geo = ctx.Geometry.Get(obj.GeometryID);
@@ -1114,8 +568,13 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
                                             
                 ctx.MainPass.AddInstance(ctx, dev, obj.PipelineID(), obj.GeometryID, ssboOffset);
             }
+            if (inSelection) {
+                uint32_t pipelineKey = ObjectHeader::Pack(obj.VertexType,0,0,0);
+                ctx.MainPass.AddInstance(ctx, dev, pipelineKey, obj.GeometryID, ssboOffset);    
+            }
             if (inShadow) {
-                ctx.ShadowPass.AddInstance(ctx, dev, obj.VertexType, obj.GeometryID, ssboOffset);
+                uint32_t pipelineKey = ObjectHeader::Pack(obj.VertexType,0,0,0);
+                ctx.ShadowPass.AddInstance(ctx, dev, pipelineKey, obj.GeometryID, ssboOffset);
             }
             // Depth pre-pass stub:
             // if (inMain)
@@ -1146,7 +605,7 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
 
 
     vkCmdBindIndexBuffer(frame->CommandBuffer,
-        ctx.GeometryIndexBuffer.Buffer, 0, VK_INDEX_TYPE_UINT32);
+        ctx.Bindless.GeometryIndexBuffer.Buffer, 0, VK_INDEX_TYPE_UINT32);
 
     vkCmdBindDescriptorSets(frame->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
         ctx.Bindless.PipelineLayout, 0, 1, &ctx.Bindless.Set, 0, nullptr);
@@ -1168,6 +627,8 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
     ctx.Timer.Begin(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::MainPass);
     ctx.MainPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
     ctx.Timer.End(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::MainPass);   
+
+    ctx.SelectionPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
 
 
     ctx.Timer.SetReady(frameContextIndex); // last thing, after all End calls

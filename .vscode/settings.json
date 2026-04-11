@@ -143,6 +143,7 @@
         "memory_resource": "cpp",
         "stdfloat": "cpp",
         "future": "cpp",
-        "resumable": "cpp"
+        "resumable": "cpp",
+        "*.h_ex": "cpp"
     }
 }

@@ -28,12 +28,27 @@ struct Entity
         {
             return &Scene->Entities.emplace<T>(ID, std::forward<Args>(args)...);
         }
+    }  
+
+    
+    template<typename T, typename... Args>
+    T* TryAdd(Args&&... args)
+    {
+        if (Has<T>()) return TryGet<T>();
+        return Add<T>(std::forward<Args>(args)...);
     }
+
 
     template<typename T>
     T& Get()
     {
         return Scene->Entities.get<T>(ID);
+    }   
+    
+    template<typename T>
+    T* TryGet()
+    {
+        return Scene->Entities.try_get<T>(ID);
     }
 
     template<typename T>

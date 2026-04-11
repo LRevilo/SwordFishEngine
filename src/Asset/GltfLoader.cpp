@@ -5,6 +5,7 @@
 #include "RenderContext.h"
 #include "SceneContext.h"   
 
+#include "ObjectHeader.h"
 #include "GeometryTypes.h"
 #include "MaterialTypes.h"
 
@@ -204,7 +205,7 @@ void LoadGeometry(
             Primitive prim;
             prim.GeometryID       = slot;       // relative index into outMeshes
             prim.BoundingSphereID = slot;       // relative index into outBoundingSpheres
-            prim.VertexID         = cpuMesh.Vertices.VertexID; // vertex type, no offset needed.
+            prim.VertexType       = (uint8_t)cpuMesh.Vertices.VertexID; // vertex type, no offset needed.
             prim.MaterialID       = gltfPrim.materialIndex.has_value()  // relative index into this models material span
                                     ? static_cast<uint32_t>(gltfPrim.materialIndex.value()) 
                                     : INVALID_ID;

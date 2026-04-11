@@ -5,8 +5,7 @@
 #include "TextureManager.h"  
 #include "Log.h"
 
-#include "ModelInstanceComponent.h"
-#include "TransformComponent.h"  
+#include "ComponentRegistry.h"
 #include "Timer.h"    
 
 #include "RenderFlags.h"
@@ -38,10 +37,20 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
     auto entityView = scene.Entities.view<ModelInstanceComponent, TransformComponent>();
     for (auto entityID : entityView)
-    {
+    {   
+
+
         auto& model = entityView.get<ModelInstanceComponent>(entityID);
         if (!model.Asset) continue;
         const Asset& asset = *model.Asset;
+
+        EntityFlagsComponent* entityFlags = scene.Entities.try_get<EntityFlagsComponent>(entityID);
+        bool highlighted = (entityFlags && entityFlags->IsSelected);
+
+
+        AABBComponent* aabb = scene.Entities.try_get<AABBComponent>(entityID);
+        if (aabb) aabb->Reset();
+
 
         for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
         {
@@ -70,6 +79,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                     glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
                     float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
 
+                    if (aabb) aabb->Expand(worldCenter, glm::sqrt(radiusSq));
+
                     inMainFrustum = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
                 }
 
@@ -80,10 +91,12 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 auto&    materialInstance = scene.InstanceMaterials[instanceIndex];
                 
                 SceneObject obj;
-                obj.VertexType         = (uint8_t)prim.VertexID;
+                obj.VertexType         = (uint8_t)prim.VertexType;
                 obj.MaterialType       = materialInstance.Data.MaterialType;
                 obj.PipelineFlags      = materialInstance.Data.Flags;
-                obj.RenderFlags        = RenderFlags::CAST_SHADOWS | RenderFlags::RECEIVE_SHADOWS;  
+
+                RenderFlags::SetHighlighted(obj.RenderFlags, highlighted);
+                obj.RenderFlags        |= RenderFlags::CAST_SHADOWS | RenderFlags::RECEIVE_SHADOWS;  
 
                 if (inMainFrustum)   obj.RenderFlags |= RenderFlags::MAIN_FRUSTUM;
                 if (inShadowFrustum) obj.RenderFlags |= RenderFlags::SHADOW_FRUSTUM;  
