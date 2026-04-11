@@ -31,6 +31,11 @@ private:
     VkPipelineLayout SeedPipelineLayout      = VK_NULL_HANDLE;
     VkPipelineLayout JFAPipelineLayout       = VK_NULL_HANDLE;
     VkPipelineLayout CompositePipelineLayout = VK_NULL_HANDLE;
+
+    VkDescriptorSetLayout JFASetLayout       = VK_NULL_HANDLE;
+    VkDescriptorSetLayout CompositeSetLayout = VK_NULL_HANDLE;
+
+
     PipelineInfo     JFAPipeline             = {};
     PipelineInfo     CompositePipeline       = {};   
 

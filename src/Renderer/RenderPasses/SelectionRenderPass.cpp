@@ -64,7 +64,10 @@ void SelectionRenderPass::Destroy(Renderer::DeviceContext& dev)
     if (SeedPipelineLayout)
         vkDestroyPipelineLayout(dev.Device, SeedPipelineLayout, nullptr);
 
-
+    if (JFASetLayout)       
+        vkDestroyDescriptorSetLayout(dev.Device, JFASetLayout, nullptr);
+    if (CompositeSetLayout) 
+        vkDestroyDescriptorSetLayout(dev.Device, CompositeSetLayout, nullptr);
         
     RenderPass::Destroy(dev);
 }
@@ -212,6 +215,7 @@ void SelectionRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceC
     }
 
     
+
     RecordSeedPass(ctx, dev, frame, frameContextIndex, commandOffset);
     RecordJFAPasses(ctx, dev, frame, frameContextIndex);
     RecordComposite(ctx, dev, frame, frameContextIndex);
@@ -220,7 +224,9 @@ void SelectionRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceC
 void SelectionRenderPass::RecordSeedPass(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev,
                                          Renderer::FrameContext* frame, uint32_t frameContextIndex,
                                          uint32_t& commandOffset)
-{
+{   
+
+
     Renderer::AllocatedImage& mask = MaskImages[frameContextIndex];
 
     Renderer::TransitionImageLayout(frame->CommandBuffer, mask.Image,
@@ -369,6 +375,8 @@ void SelectionRenderPass::RecordComposite(Renderer::RenderContext& ctx, Renderer
     // Renderer::TransitionImageLayout(frame->CommandBuffer, ColorOutput->Image,
     //     VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
 
+
+
     VkRenderingAttachmentInfo colorAttachment{ VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
     colorAttachment.imageView   = ColorOutput->ImageView;
     colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
@@ -469,7 +477,8 @@ void SelectionRenderPass::BuildJFAPipeline(Renderer::RenderContext& ctx, Rendere
     layoutInfo.pPushConstantRanges    = &pushRange;
 
     vkCreatePipelineLayout(dev.Device, &layoutInfo, nullptr, &JFAPipelineLayout);
-    vkDestroyDescriptorSetLayout(dev.Device, setLayout, nullptr);
+    JFASetLayout = setLayout;
+
 
     // shaders
     VkShaderModule vert = Renderer::LoadShader(dev.Device, "shaders/fullscreen.vert", shaderc_glsl_vertex_shader, {});
@@ -579,7 +588,7 @@ void SelectionRenderPass::BuildCompositePipeline(Renderer::RenderContext& ctx, R
     layoutInfo.pPushConstantRanges    = &pushRange;
 
     vkCreatePipelineLayout(dev.Device, &layoutInfo, nullptr, &CompositePipelineLayout);
-    vkDestroyDescriptorSetLayout(dev.Device, setLayout, nullptr);
+    CompositeSetLayout = setLayout;
 
     VkShaderModule vert = Renderer::LoadShader(dev.Device, "shaders/fullscreen.vert",          shaderc_glsl_vertex_shader,   {});
     VkShaderModule frag = Renderer::LoadShader(dev.Device, "shaders/selection/composite.frag", shaderc_glsl_fragment_shader, {});

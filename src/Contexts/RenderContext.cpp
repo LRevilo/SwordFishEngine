@@ -542,9 +542,10 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         
             bool inMain   = obj.RenderFlags & RenderFlags::MAIN_FRUSTUM;
             bool inShadow = (obj.RenderFlags & RenderFlags::SHADOW_FRUSTUM) &&
-                            (obj.RenderFlags & RenderFlags::CAST_SHADOWS);
-            bool inSelection =  RenderFlags::IsHighlighted(obj.RenderFlags);
-            if (!inMain && !inShadow) continue;
+                            (obj.RenderFlags & RenderFlags::CAST_SHADOWS); 
+                            
+            bool inSelection =  RenderFlags::IsHighlighted(obj.RenderFlags); 
+
         
             GeometryResource& geo = ctx.Geometry.Get(obj.GeometryID);
             if (!geo.Ready) continue;
@@ -570,7 +571,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             }
             if (inSelection) {
                 uint32_t pipelineKey = ObjectHeader::Pack(obj.VertexType,0,0,0);
-                ctx.MainPass.AddInstance(ctx, dev, pipelineKey, obj.GeometryID, ssboOffset);    
+                ctx.SelectionPass.AddInstance(ctx, dev, pipelineKey, obj.GeometryID, ssboOffset);    
             }
             if (inShadow) {
                 uint32_t pipelineKey = ObjectHeader::Pack(obj.VertexType,0,0,0);
