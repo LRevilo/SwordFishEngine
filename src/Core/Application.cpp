@@ -333,7 +333,7 @@ void Application::AppLoop() {
 
         CurrentPacketID++;
         ActiveSceneData->SyncID         = CurrentPacketID;
-        ActiveUIData->SyncID            = CurrentPacketID;
+        //ActiveUIData->SyncID            = CurrentPacketID;
 
         int w = WindowWidth;
         int h = WindowHeight;
@@ -370,7 +370,8 @@ void Application::AppLoop() {
 
             std::shared_ptr<PendingAsset> pending;
             auto SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
-            UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(1,0,0))) });
+            UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(1,0,0))) }); 
+            
             SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
             SponzaEntity.Add<NameComponent>("SponzaEntity");
             SponzaEntity.Add<TransformComponent>();
@@ -625,10 +626,16 @@ void Application::AppLoop() {
         //PerformanceViewer::Update(UICtx.PVModel); 
         EntityViewer::RefreshInspector(UICtx.EVModel);
 
+
+
+        // Update mouse pos again before UI update 
         Input::UpdateLocalMouseState(LocalInput, SharedInput);  
         //EntityViewer::UpdateVirtualScroll(UICtx.EVModel);  
- 
         UI::Update(UICtx, ActiveUIData, LocalInput); 
+
+
+
+
 
         UI::End(UICtx, UIRenderCtx, ActiveUIData);
 
@@ -636,6 +643,8 @@ void Application::AppLoop() {
         auto tUpdateSceneEnd = Timer::GetGlobalTicksNS(); 
 
 
+
+        // end scene  -------------------------------
         auto tBuildSceneStart = Timer::GetGlobalTicksNS();
         Scene::BuildSceneObjects(SceneCtx, *ActiveSceneData);
         UICtx.PVModel.BuildSceneObjectsMs.Store((Timer::GetGlobalTicksNS() - tBuildSceneStart) / 1e6f); 
@@ -652,7 +661,7 @@ void Application::AppLoop() {
         uint64_t tFlushMaterialsEnd = Timer::GetGlobalTicksNS();
 
         ActiveSceneData->LastFrameContextBit = 0;
-
+        // -------------------------------
 
         SceneIndexExchange.Swap(SceneIndex, true);
         ActiveSceneData = &SceneSlots[SceneIndex];
