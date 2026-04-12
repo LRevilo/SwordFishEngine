@@ -138,17 +138,53 @@ inline BoundingSphere ComputeBoundingSphere(const Mesh& mesh)
         if constexpr (!requires { VertType::position; })
             return;
 
-        glm::vec3 minBounds = glm::vec3( FLT_MAX);
-        glm::vec3 maxBounds = glm::vec3(-FLT_MAX);
+       //    glm::vec3 minBounds = glm::vec3( FLT_MAX);
+       //    glm::vec3 maxBounds = glm::vec3(-FLT_MAX);
+       //    
+       //    for (auto& v : verts)
+       //    {
+       //        minBounds = glm::min(minBounds, v.position);
+       //        maxBounds = glm::max(maxBounds, v.position);
+       //    }
+       //    
+       //    glm::vec3 center = (minBounds + maxBounds) * 0.5f;
+       //    float     radius = glm::distance(center, maxBounds); 
 
+        //for (auto& v : verts)
+        //    radius = glm::max(radius, glm::distance(center, v.position));  
+
+        // Ritter's algorithm
+        glm::vec3 center = verts[0].position;
+        float radius = 0.0f;
+
+        // find farthest point from first point
+        glm::vec3 A = verts[0].position;
+        for (auto& v : verts)
+            if (glm::distance(v.position, center) > glm::distance(A, center))
+                A = v.position;
+
+        // find farthest point from A
+        glm::vec3 B = A;
+        for (auto& v : verts)
+            if (glm::distance(v.position, A) > glm::distance(B, A))
+                B = v.position;
+
+        // initial sphere
+        center = (A + B) * 0.5f;
+        radius = glm::distance(A, B) * 0.5f;
+
+        // expand to include all points
         for (auto& v : verts)
         {
-            minBounds = glm::min(minBounds, v.position);
-            maxBounds = glm::max(maxBounds, v.position);
+            float dist = glm::distance(v.position, center);
+            if (dist > radius)
+            {
+                float diff = (dist - radius) * 0.5f;
+                center += glm::normalize(v.position - center) * diff;
+                radius += diff;
+            }
         }
 
-        glm::vec3 center = (minBounds + maxBounds) * 0.5f;
-        float     radius = glm::distance(center, maxBounds);
 
         result = glm::vec4(center, radius);
 

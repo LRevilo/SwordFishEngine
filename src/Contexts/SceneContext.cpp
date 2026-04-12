@@ -13,6 +13,7 @@
 namespace Scene
 {
     void InitContext(SceneContext& sceneCtx, Renderer::UploadContext& upCtx) {
+        sceneCtx.Grid.Init(8.0f);
 
         sceneCtx.Assets.OnLoad = [&upCtx](std::shared_ptr<PendingAsset> pending) {
             AssetCommand cmd = AssetCommands::Load{ pending };
@@ -33,6 +34,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     auto& batches = sceneData.Batches;
     batches.Clear();
 
+    sceneData.DebugAABBs.clear();
+    if (!scene.DebugDrawAABBs && !scene.DebugDrawGrid) {sceneData.DebugAABBs.resize(0);} 
+
     auto mainFrustum = BuildFrustum(sceneData.ProjectionMatrix * sceneData.ViewMatrix);
 
     auto entityView = scene.Entities.view<ModelInstanceComponent, TransformComponent>();
@@ -51,7 +55,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         AABBComponent* aabb = scene.Entities.try_get<AABBComponent>(entityID);
         if (aabb) aabb->Reset();
 
-
+        bool anyVisible = false;
         for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
         {
             const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
@@ -65,7 +69,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
                 bool inMainFrustum   = true;
                 bool inShadowFrustum = false;
-
                 if (prim.BoundingSphereID != INVALID_ID)
                 {
                     const BoundingSphere& sphere = scene.AssetBoundingSpheres.Get(prim.BoundingSphereID);
@@ -79,11 +82,14 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                     glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
                     float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
 
-                    if (aabb) aabb->Expand(worldCenter, glm::sqrt(radiusSq));
+                    if (aabb) { 
+                        aabb->Expand(worldCenter, glm::sqrt(radiusSq)); 
+                    }
+
 
                     inMainFrustum = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
                 }
-
+                if (inMainFrustum || inShadowFrustum) anyVisible = true;
                 if (!inMainFrustum && !inShadowFrustum) continue;
                 
                 uint32_t localIndex       = prim.MaterialID - asset.MaterialSpan.Start;
@@ -109,8 +115,40 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 batches.Objects.push_back(obj);
             }
         }
+    
+        // after all primitives have expanded the aabb
+        if (scene.DebugDrawAABBs && aabb && anyVisible) {
+            AABBPushConstant pc;
+            pc.min   = aabb->Min;
+            pc._pad0 = 0.0f;
+            pc.max   = aabb->Max;
+            pc.color = AABBDebug::PackColor(0, 255, 0);
+            sceneData.DebugAABBs.push_back(pc);
+        }
     }
 
+
+
+    if (scene.DebugDrawGrid)
+    {
+        glm::ivec2 gridMin = scene.Grid.WorldOrigin - glm::ivec2(scene.Grid.Size / 2);
+        glm::ivec2 gridMax = scene.Grid.WorldOrigin + glm::ivec2(scene.Grid.Size / 2 - 1);
+    
+        for (int y = gridMin.y; y <= gridMax.y; y++)
+        for (int x = gridMin.x; x <= gridMax.x; x++)
+        {
+            auto* cell = scene.Grid.GetCell({x, y});
+            // if (!cell || cell->empty()) continue;
+    
+            AABBPushConstant pc;
+            pc.min   = glm::vec3(x * scene.Grid.CellSize,       y * scene.Grid.CellSize,       -5.0f);
+            pc._pad0 = 0.0f;
+            pc.max   = glm::vec3((x + 1) * scene.Grid.CellSize, (y + 1) * scene.Grid.CellSize,  5.0f);
+            pc.color = AABBDebug::PackColor(0, 0, 255);
+    
+            sceneData.DebugAABBs.push_back(pc);
+        }
+    }
     //std::sort(batches.Objects.begin(), batches.Objects.end(),
     //    [](const SceneObject& a, const SceneObject& b)
     //    {

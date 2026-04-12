@@ -73,6 +73,6 @@ struct Entity
     void SetTransform(const glm::mat4& transform); 
     void SetTransform(const TRSNode& trs);
 
-
+    void MovePosition(const glm::vec3& position);
 
 };

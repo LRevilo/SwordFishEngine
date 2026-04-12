@@ -67,4 +67,12 @@ void Entity::SetScale(const glm::vec3& scale)
     TRSNode& trs = Scene->EntityTransforms[tc.TransformID];
     trs.Scale = scale;
     CascadeTransform(*this, trs);
+} 
+
+void Entity::MovePosition(const glm::vec3& movement) {
+    if (!Has<TransformComponent>()) return;
+    auto&    tc  = Get<TransformComponent>();
+    TRSNode& trs = Scene->EntityTransforms[tc.TransformID];
+    trs.Translation += movement;
+    CascadeTransform(*this, trs);   
 }

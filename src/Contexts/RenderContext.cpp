@@ -207,6 +207,9 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     ctx.MainPass.ShadowMaps         = &ctx.ShadowPass.ShadowMaps;
     ctx.MainPass.DepthPrePassImages = nullptr;// &ctx.DepthPrePass.DepthImages;
 
+    ctx.DebugRender.Init(ctx, dev);
+
+
     ctx.Timer.Init(dev.Device, dev.PhysicalDevice, ctx.FrameContextCount);
 }
 
@@ -214,8 +217,14 @@ void DestroyContext(RenderContext& ctx, DeviceContext& dev) {
     LOG("DestroyContext Render"); 
     // destroy all pipelines on shutdown    
 
+
+
+
     Bindless::Destroy(ctx.Bindless, ctx, dev); 
 
+
+    ctx.DebugRender.Destroy(dev);  
+    
     ctx.Timer.Destroy(dev.Device);
 
     
@@ -470,7 +479,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->ProjectionMatrix     = data->ProjectionMatrix;
         frameData->ViewProjectionMatrix = data->ProjectionMatrix * data->ViewMatrix;
         frameData->CameraPosition       = glm::vec4(data->CameraPos, 0.f);
-        frameData->LightPosition        = glm::vec4(2.0f, 10.f, 2.f, 0.f);
+        frameData->LightPosition        = glm::vec4(2.0f, 20.f, 2.f, 0.f);
         frameData->LightColor           = glm::vec4(1.0f);
         frameData->FrameContextIndex    = frameContextIndex;
         frameData->DeltaTime            = data->DeltaTime;
@@ -502,6 +511,8 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         //        return a.GeometryID < b.GeometryID;
         //    });  
 
+
+
         ctx.DepthPrePass.Clear();
         ctx.ShadowPass.Clear(); 
 
@@ -523,7 +534,8 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         //ctx.DepthPrePass.ColorOutput      = &renderedFrame->Frame;
         // only used for resizing
 
-        
+        ctx.DebugRender.ColorOutput = &renderedFrame->Frame;
+        ctx.DebugRender.DepthOutput = &ctx.MainPass.DepthImages[frameContextIndex]; 
 
        
         
@@ -594,7 +606,17 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
     vkCmdPipelineBarrier(frame->CommandBuffer,
         VK_PIPELINE_STAGE_HOST_BIT,
         VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-        0, 1, &barrier, 0, nullptr, 0, nullptr);
+        0, 1, &barrier, 0, nullptr, 0, nullptr); 
+
+
+    Renderer::TransitionImageLayout(
+    frame->CommandBuffer,
+    renderedFrame->Frame.Image,
+    VK_IMAGE_LAYOUT_UNDEFINED,
+    VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);    
+
+
+
 }
 
 void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
@@ -602,7 +624,7 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
                         RenderedFrameData* renderedFrame,
                         uint32_t frameContextIndex)
 {
-    if (!data || data->Batches.Objects.empty()) return;
+    if (!data) return;
 
 
     vkCmdBindIndexBuffer(frame->CommandBuffer,
@@ -631,6 +653,7 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
 
     ctx.SelectionPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
 
+    ctx.DebugRender.RecordAABBs(ctx,dev, frame, frameContextIndex, data->DebugAABBs);
 
     ctx.Timer.SetReady(frameContextIndex); // last thing, after all End calls
     // ctx.ShadowPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);

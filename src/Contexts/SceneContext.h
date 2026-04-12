@@ -21,7 +21,11 @@
 #include <filesystem>
 
 #include "RenderContext.h"
- 
+
+#include "SpatialGrid.h"
+
+#include "AABBPushConstant.h"
+
 namespace Renderer { 
     //struct RenderContext;
     struct UploadContext;
@@ -110,22 +114,12 @@ enum class ObjectFlags : uint32_t
 
 
 
-
-struct PipelineSpan {
-    uint32_t Start;
-    uint32_t Count;
-    uint32_t PipelineID; // sparse pipeline ID for render thread
-};
-
 struct SceneBatches
 {
-    std::vector<SceneObject>  Objects; // flat, sorted by pipeline
-    std::vector<PipelineSpan> Spans;   // one per unique pipeline
-
+    std::vector<SceneObject>  Objects; 
     void Clear()
     {
         Objects.clear();
-        Spans.clear();
     }
 };
 
@@ -145,7 +139,11 @@ struct SceneData {
     SceneBatches Batches;
 
     std::vector<DirtyTransform> DirtyTransforms;
-    std::vector<DirtyMaterial>  DirtyMaterials;
+    std::vector<DirtyMaterial>  DirtyMaterials;   
+
+
+
+    std::vector<AABBPushConstant>    DebugAABBs;
 
 }; 
 
@@ -176,13 +174,10 @@ struct SceneContext {
 
     std::vector<PendingComponent> PendingComponents; 
 
-
-    // Persistent pipeline index map — never cleared
-    CachedMap<uint32_t, uint32_t, 16, UINT32_MAX> PipelineIndexMap;
-
-    // Pipeline buckets — cleared each frame, sized to match PipelineIndexMap
-    std::vector<std::vector<SceneObject>> PipelineBuckets;
-    std::vector<uint32_t>                 PipelineBucketIDs; // [denseP] -> sparse pipelineID, never cleared
+    SpatialGrid<16> Grid;      
+    
+    bool DebugDrawGrid  = false;
+    bool DebugDrawAABBs = false;
 };
 
 

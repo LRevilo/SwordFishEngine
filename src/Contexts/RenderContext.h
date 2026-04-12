@@ -16,13 +16,17 @@
 
 #include "CachedMap.h"
 
+
+
 #include "BindlessResource.h"
 
 #include "GpuTimer.h"
 #include "MainRenderPass.h" 
 #include "DepthPreRenderPass.h"
 #include "ShadowRenderPass.h"
-#include "SelectionRenderPass.h"
+#include "SelectionRenderPass.h" 
+
+#include "DebugRenderer.h"
 
 struct SceneData; 
 struct SceneObject;
@@ -119,6 +123,7 @@ struct RenderContext
     DeletionQueue    Deletions;
 
     GpuTimer Timer;
+    DebugRenderer DebugRender;
 }; 
 
 

@@ -308,8 +308,15 @@ void Application::AppLoop() {
                 SDL_SetWindowRelativeMouseMode(Window, false);
                 SDL_ShowCursor();
             }
-        }
+        }  
 
+        if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F2)) {
+            SceneCtx.DebugDrawAABBs = !SceneCtx.DebugDrawAABBs;
+        } 
+        
+        if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F3)) {
+            SceneCtx.DebugDrawGrid = !SceneCtx.DebugDrawGrid;
+        }
 
         UICtx.bProcessInputs = !bFreeCam;
 
@@ -424,8 +431,9 @@ void Application::AppLoop() {
                         int id = z*N*N+y*N+x;
                         BulkEntity.Add<NameComponent>("En" + std::to_string(id));
 
-                        BulkEntity.Add<TransformComponent>();   
-                        auto rand = 1;//(id%4);
+                        BulkEntity.Add<TransformComponent>();
+                        BulkEntity.Add<AABBComponent>();   
+                        auto rand = 1;//(id%4);         
                         auto rand_model = (rand==0)?modelHandle:(rand==1)?modelHandle2:(rand==2)?modelHandle3:modelHandle4;
 
                         float s_r = std::max(0.2f, (float)std::cos(7777.32685*id +27.f ));
@@ -496,7 +504,10 @@ void Application::AppLoop() {
                 glm::vec3 axis = glm::normalize(glm::vec3(x, y, z));
 
                 glm::quat rotation = glm::angleAxis(angle, axis);
-                entity.SetRotation(rotation);
+                entity.SetRotation(rotation); 
+
+                glm::vec3 pos = {x+30*y*cos(2.f*z*currentTime), y+30*z*sin(3.f*z*currentTime), z + 30.f*(x*y)*(cos(1.5f*x*currentTime)+ sin(y*currentTime))};
+                entity.SetPosition(pos);
             }  
         } 
         else 
@@ -536,7 +547,10 @@ void Application::AppLoop() {
                         glm::vec3 axis     = glm::normalize(glm::vec3(x, y, z));
                         glm::quat rotation = glm::angleAxis(angle, axis);
 
-                        Entity entity = { e, &SceneCtx };
+                        Entity entity = { e, &SceneCtx };    
+
+                        glm::vec3 pos = {x+30*y*cos(0.3f*z*currentTime), y+30*z*sin(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cos(0.2f*x*currentTime)+ sin(0.15*y*currentTime))};
+                        entity.SetPosition(2.f*pos);
                         entity.SetRotation(rotation);
                     }
                 });
@@ -572,15 +586,21 @@ void Application::AppLoop() {
         
         if (bFreeCam)
         {    
+            float multiplier = Input::IsKeyDown(LocalInput, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
 
             glm::vec3 right = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 0.0f, 1.0f)));
-            float     speed = sceneCamera.Speed * (float)AppTimer.DeltaTime;
+            float     speed = sceneCamera.Speed * (float)AppTimer.DeltaTime*multiplier;
         
             if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_W)) sceneCamera.Position += forward * speed;
             if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_S)) sceneCamera.Position -= forward * speed;
             if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_D)) sceneCamera.Position += right   * speed;
             if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_A)) sceneCamera.Position -= right   * speed;
-        }
+        } 
+
+        glm::ivec2 cameraCell = glm::ivec2(glm::floor(glm::vec2(sceneCamera.Position.x, sceneCamera.Position.y) * SceneCtx.Grid.InvCellSize));
+        SceneCtx.Grid.SetOrigin(cameraCell);
+
+
 
         ActiveSceneData->ViewMatrix = glm::lookAt(
             sceneCamera.Position,
@@ -592,7 +612,8 @@ void Application::AppLoop() {
             (float)WindowWidth / (float)WindowHeight,
             0.1f, 100.0f);
 
-        ActiveSceneData->CameraPos = sceneCamera.Position;
+        ActiveSceneData->CameraPos = sceneCamera.Position; 
+    
 
         static double lastPerfUpdate = 0.0;
         double now = SDL_GetTicks() / 1000.0;
