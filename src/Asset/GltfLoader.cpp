@@ -420,7 +420,7 @@ void LoadTextures(
                 if constexpr (std::is_same_v<T, fastgltf::TRS>)
                 {
                     trs.Translation = { transform.translation[0], transform.translation[1], transform.translation[2] };
-                    trs.Rotation    = { transform.rotation[3], transform.rotation[0], transform.rotation[1], transform.rotation[2] };
+                    trs.Rotation    = { transform.rotation[0], transform.rotation[1], transform.rotation[2], transform.rotation[3] };
                     trs.Scale       = { transform.scale[0], transform.scale[1], transform.scale[2] };
                 }
                 else if constexpr (std::is_same_v<T, fastgltf::math::fmat4x4>)
@@ -429,7 +429,7 @@ void LoadTextures(
                     memcpy(&matrix, &transform, sizeof(Maths::Mat4));
                     Maths::Vec3 skew;
                     Maths::Vec4 perspective;
-                    Maths::Decompose(matrix, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
+                    Maths::Decompose(matrix, trs.Translation, trs.Rotation, trs.Scale, skew, perspective);
                 }
             }, gltfNode.transform);
 

@@ -30,7 +30,7 @@ void Entity::SetTransform(const Maths::Mat4& transform)
     auto&    tc  = Get<TransformComponent>();
     TRSNode& trs = Scene->EntityTransforms[tc.TransformID];
     Maths::Vec3 skew; Maths::Vec4 perspective;
-    Maths::Decompose(transform, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
+    Maths::Decompose(transform, trs.Translation, trs.Rotation, trs.Scale, skew, perspective);
     CascadeTransform(*this, trs);
 } 
 
