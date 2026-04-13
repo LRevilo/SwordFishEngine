@@ -6,8 +6,8 @@ struct MaterialTexture
 {
     uint32_t  AlbedoTextureID;
     uint32_t  SamplerID;
-    glm::vec2 _pad;
-    glm::vec4 BaseColor; 
+    Maths::Vec2 _pad;
+    Maths::Vec4 BaseColor; 
 
 
     void OffsetTextureIDs(uint32_t offset)

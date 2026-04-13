@@ -22,11 +22,11 @@ inline void InspectTransform(Entity& entity, std::vector<FieldGroup>& groups) {
     if (tc.TransformID == UINT32_MAX) return;
     TRSNode& trs = entity.Scene->EntityTransforms[tc.TransformID]; 
 
-    glm::vec3 scale = trs.Scale;
-    glm::vec3 translation = trs.Translation; 
-    glm::quat rotation = trs.Rotation; 
+    Maths::Vec3 scale = trs.Scale;
+    Maths::Vec3 translation = trs.Translation; 
+    Maths::Quat rotation = trs.Rotation; 
 
-    glm::vec3 euler = glm::degrees(glm::eulerAngles(rotation));
+    Maths::Vec3 euler = Maths::Degrees(Maths::QuatToEulerAngles(rotation));
     FieldGroup transform_group;
     transform_group.label = "transform";
     Field pos; pos.key = "position"; pos.type = "vec3";

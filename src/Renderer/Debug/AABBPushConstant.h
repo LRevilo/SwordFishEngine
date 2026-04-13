@@ -2,9 +2,9 @@
 #include "Maths.h" 
 
 struct AABBPushConstant {
-    glm::vec3 min;
+    Maths::Vec3 min;
     float     _pad0;
-    glm::vec3 max;
+    Maths::Vec3 max;
     uint32_t  color; // 0xRRGGBB
 };
 

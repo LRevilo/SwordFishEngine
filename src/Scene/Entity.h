@@ -67,12 +67,12 @@ struct Entity
         return (ID == other.ID && Scene == other.Scene);
     }
 
-    void SetPosition(const glm::vec3& position);
-    void SetRotation(const glm::quat& rotation);
-    void SetScale(const glm::vec3& scale);
-    void SetTransform(const glm::mat4& transform); 
+    void SetPosition(const Maths::Vec3& position);
+    void SetRotation(const Maths::Quat& rotation);
+    void SetScale(const Maths::Vec3& scale);
+    void SetTransform(const Maths::Mat4& transform); 
     void SetTransform(const TRSNode& trs);
 
-    void MovePosition(const glm::vec3& position);
+    void MovePosition(const Maths::Vec3& position);
 
 };

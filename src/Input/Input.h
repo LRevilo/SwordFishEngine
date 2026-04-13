@@ -10,8 +10,8 @@ namespace Input {
         float Y;
 
         // Templated conversion operator
-        // This allows: glm::vec2 p = GetMousePos(Local); 
-        // without Input.h needing to know what a glm::vec2 is.
+        // This allows: Maths::Vec2 p = GetMousePos(Local); 
+        // without Input.h needing to know what a Maths::Vec2 is.
         template <typename T>
         operator T() const {
             return T{ X, Y };

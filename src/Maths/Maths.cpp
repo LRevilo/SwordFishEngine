@@ -3,7 +3,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
-#include <glm/gtx/quaternion.hpp>    
+#include <glm/gtx/quaternion.hpp>
+#include <glm/gtx/matrix_decompose.hpp>    
 
 #include <cstring>
 
@@ -21,6 +22,11 @@ static_assert(sizeof(Maths::TVec3<uint32_t>) == sizeof(glm::vec<3, uint32_t>));
 static_assert(sizeof(Maths::TVec4<uint32_t>) == sizeof(glm::vec<4, uint32_t>));
 static_assert(sizeof(Maths::Quat)            == sizeof(glm::quat));
 static_assert(sizeof(Maths::Mat4)            == sizeof(glm::mat4));
+static_assert(sizeof(Maths::Mat3)            == sizeof(glm::mat3));
+static_assert(sizeof(Maths::Mat2)            == sizeof(glm::mat2)); 
+
+static_assert(alignof(Maths::Mat3)           == alignof(glm::mat3));
+
 
 // ---------------------------------------------------------------------------
 // ToGLM / FromGLM — reinterpret between Maths and GLM types, zero cost
@@ -31,14 +37,19 @@ namespace
     template<typename T> const glm::vec<3,T>& ToGLM(const Maths::TVec3<T>& v) { return reinterpret_cast<const glm::vec<3,T>&>(v); }
     template<typename T> const glm::vec<4,T>& ToGLM(const Maths::TVec4<T>& v) { return reinterpret_cast<const glm::vec<4,T>&>(v); }
 
-    template<typename T> Maths::TVec2<T> FromGLM(glm::vec<2,T> r) { return reinterpret_cast<Maths::TVec2<T>&>(r); }
-    template<typename T> Maths::TVec3<T> FromGLM(glm::vec<3,T> r) { return reinterpret_cast<Maths::TVec3<T>&>(r); }
-    template<typename T> Maths::TVec4<T> FromGLM(glm::vec<4,T> r) { return reinterpret_cast<Maths::TVec4<T>&>(r); }
+    template<typename T> const Maths::TVec2<T>& FromGLM(const glm::vec<2,T>& r) { return reinterpret_cast<const Maths::TVec2<T>&>(r); }
+    template<typename T> const Maths::TVec3<T>& FromGLM(const glm::vec<3,T>& r) { return reinterpret_cast<const Maths::TVec3<T>&>(r); }
+    template<typename T> const Maths::TVec4<T>& FromGLM(const glm::vec<4,T>& r) { return reinterpret_cast<const Maths::TVec4<T>&>(r); }
 
     const glm::quat& ToGLM(const Maths::Quat& q) { return reinterpret_cast<const glm::quat&>(q); }
     const glm::mat4& ToGLM(const Maths::Mat4& m) { return reinterpret_cast<const glm::mat4&>(m); }
-    Maths::Quat      FromGLM(glm::quat r)         { return reinterpret_cast<Maths::Quat&>(r); }
-    Maths::Mat4      FromGLM(glm::mat4 r)         { return reinterpret_cast<Maths::Mat4&>(r); }
+    const glm::mat3& ToGLM(const Maths::Mat3& m) { return reinterpret_cast<const glm::mat3&>(m); }
+    const glm::mat2& ToGLM(const Maths::Mat2& m) { return reinterpret_cast<const glm::mat2&>(m); }
+
+    const Maths::Quat& FromGLM(const glm::quat& r) { return reinterpret_cast<const Maths::Quat&>(r); }
+    const Maths::Mat4& FromGLM(const glm::mat4& r) { return reinterpret_cast<const Maths::Mat4&>(r); }
+    const Maths::Mat3& FromGLM(const glm::mat3& r) { return reinterpret_cast<const Maths::Mat3&>(r); }
+    const Maths::Mat2& FromGLM(const glm::mat2& r) { return reinterpret_cast<const Maths::Mat2&>(r); }
 }
 
 // ---------------------------------------------------------------------------
@@ -47,54 +58,63 @@ namespace
 namespace Maths
 {
 
-template<typename T> TVec2<T> Add  (const TVec2<T>& a, const TVec2<T>& b) { return FromGLM(ToGLM(a) + ToGLM(b)); }
-template<typename T> TVec2<T> Sub  (const TVec2<T>& a, const TVec2<T>& b) { return FromGLM(ToGLM(a) - ToGLM(b)); }
-template<typename T> TVec2<T> Mul  (const TVec2<T>& a, const TVec2<T>& b) { return FromGLM(ToGLM(a) * ToGLM(b)); }
-template<typename T> TVec2<T> Scale(const TVec2<T>& v, T s)               { return FromGLM(ToGLM(v) * s); }
-template<typename T> TVec2<T> Div  (const TVec2<T>& v, T s)               { return FromGLM(ToGLM(v) / s); }
-template<typename T> TVec2<T> Min  (const TVec2<T>& a, const TVec2<T>& b) { return FromGLM(glm::min(ToGLM(a), ToGLM(b))); }
-template<typename T> TVec2<T> Max  (const TVec2<T>& a, const TVec2<T>& b) { return FromGLM(glm::max(ToGLM(a), ToGLM(b))); }
-template<typename T> T        Dot  (const TVec2<T>& a, const TVec2<T>& b) { return a.x*b.x + a.y*b.y; }
+template<typename T> TVec2<T> Add  (const TVec2<T>& a, const TVec2<T>& b)         { return FromGLM(ToGLM(a) + ToGLM(b)); }
+template<typename T> TVec2<T> Sub  (const TVec2<T>& a, const TVec2<T>& b)         { return FromGLM(ToGLM(a) - ToGLM(b)); }
+template<typename T> TVec2<T> Mul  (const TVec2<T>& a, const TVec2<T>& b)         { return FromGLM(ToGLM(a) * ToGLM(b)); }
+template<typename T> TVec2<T> Scale(const TVec2<T>& v, T s)                       { return FromGLM(ToGLM(v) * s); }
+template<typename T> TVec2<T> Div  (const TVec2<T>& v, T s)                       { return FromGLM(ToGLM(v) / s); }
+template<typename T> TVec2<T> Min  (const TVec2<T>& a, const TVec2<T>& b)         { return FromGLM(glm::min(ToGLM(a), ToGLM(b))); }
+template<typename T> TVec2<T> Max  (const TVec2<T>& a, const TVec2<T>& b)         { return FromGLM(glm::max(ToGLM(a), ToGLM(b))); }
+template<typename T> T        Dot  (const TVec2<T>& a, const TVec2<T>& b)         { return a.x*b.x + a.y*b.y; }
 template<>           float    Dot  (const TVec2<float>& a, const TVec2<float>& b) { return glm::dot(ToGLM(a), ToGLM(b)); }
 
-TVec2<float> Lerp    (const TVec2<float>& a, const TVec2<float>& b, float t) { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
+TVec2<float> Lerp    (const TVec2<float>& a, const TVec2<float>& b, float t)  { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
 TVec2<float> Normalise(const TVec2<float>& v)                                 { return FromGLM(glm::normalize(ToGLM(v))); }
+TVec2<float> Floor(const TVec2<float>& v)                                     { return FromGLM(glm::floor(ToGLM(v))); }
 float        Length  (const TVec2<float>& v)                                  { return glm::length(ToGLM(v)); }
 float        LengthSq(const TVec2<float>& v)                                  { return glm::dot(ToGLM(v), ToGLM(v)); }
+float        Distance  (const TVec2<float>& a, const TVec2<float>& b)         { return glm::distance(ToGLM(a), ToGLM(b)); }
+float        DistanceSq(const TVec2<float>& a, const TVec2<float>& b)         { auto d = a - b; return d.x*d.x + d.y*d.y; }
 
-template<typename T> TVec3<T> Add  (const TVec3<T>& a, const TVec3<T>& b) { return FromGLM(ToGLM(a) + ToGLM(b)); }
-template<typename T> TVec3<T> Sub  (const TVec3<T>& a, const TVec3<T>& b) { return FromGLM(ToGLM(a) - ToGLM(b)); }
-template<typename T> TVec3<T> Mul  (const TVec3<T>& a, const TVec3<T>& b) { return FromGLM(ToGLM(a) * ToGLM(b)); }
-template<typename T> TVec3<T> Scale(const TVec3<T>& v, T s)               { return FromGLM(ToGLM(v) * s); }
-template<typename T> TVec3<T> Div  (const TVec3<T>& v, T s)               { return FromGLM(ToGLM(v) / s); }
-template<typename T> TVec3<T> Min  (const TVec3<T>& a, const TVec3<T>& b) { return FromGLM(glm::min(ToGLM(a), ToGLM(b))); }
-template<typename T> TVec3<T> Max  (const TVec3<T>& a, const TVec3<T>& b) { return FromGLM(glm::max(ToGLM(a), ToGLM(b))); }
-template<typename T> T        Dot  (const TVec3<T>& a, const TVec3<T>& b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
+
+template<typename T> TVec3<T> Add  (const TVec3<T>& a, const TVec3<T>& b)         { return FromGLM(ToGLM(a) + ToGLM(b)); }
+template<typename T> TVec3<T> Sub  (const TVec3<T>& a, const TVec3<T>& b)         { return FromGLM(ToGLM(a) - ToGLM(b)); }
+template<typename T> TVec3<T> Mul  (const TVec3<T>& a, const TVec3<T>& b)         { return FromGLM(ToGLM(a) * ToGLM(b)); }
+template<typename T> TVec3<T> Scale(const TVec3<T>& v, T s)                       { return FromGLM(ToGLM(v) * s); }
+template<typename T> TVec3<T> Div  (const TVec3<T>& v, T s)                       { return FromGLM(ToGLM(v) / s); }
+template<typename T> TVec3<T> Min  (const TVec3<T>& a, const TVec3<T>& b)         { return FromGLM(glm::min(ToGLM(a), ToGLM(b))); }
+template<typename T> TVec3<T> Max  (const TVec3<T>& a, const TVec3<T>& b)         { return FromGLM(glm::max(ToGLM(a), ToGLM(b))); }
+template<typename T> T        Dot  (const TVec3<T>& a, const TVec3<T>& b)         { return a.x*b.x + a.y*b.y + a.z*b.z; }
 template<>           float    Dot  (const TVec3<float>& a, const TVec3<float>& b) { return glm::dot(ToGLM(a), ToGLM(b)); }
 
-TVec3<float> Lerp    (const TVec3<float>& a, const TVec3<float>& b, float t) { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
-TVec3<float> Normalise(const TVec3<float>& v)                                 { return FromGLM(glm::normalize(ToGLM(v))); }
-TVec3<float> Cross   (const TVec3<float>& a, const TVec3<float>& b)          { return FromGLM(glm::cross(ToGLM(a), ToGLM(b))); }
-float        Length  (const TVec3<float>& v)                                  { return glm::length(ToGLM(v)); }
-float        LengthSq(const TVec3<float>& v)                                  { return glm::dot(ToGLM(v), ToGLM(v)); }
+TVec3<float> Lerp    (const TVec3<float>& a, const TVec3<float>& b, float t)   { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
+TVec3<float> Normalise(const TVec3<float>& v)                                  { return FromGLM(glm::normalize(ToGLM(v))); }
+TVec3<float> Floor(const TVec3<float>& v)                                      { return FromGLM(glm::floor(ToGLM(v))); }
+TVec3<float> Cross   (const TVec3<float>& a, const TVec3<float>& b)            { return FromGLM(glm::cross(ToGLM(a), ToGLM(b))); }
+float        Length  (const TVec3<float>& v)                                   { return glm::length(ToGLM(v)); }
+float        LengthSq(const TVec3<float>& v)                                   { return glm::dot(ToGLM(v), ToGLM(v)); }
+float        Distance  (const TVec3<float>& a, const TVec3<float>& b)          { return glm::distance(ToGLM(a), ToGLM(b)); }
+float        DistanceSq(const TVec3<float>& a, const TVec3<float>& b)          { auto d = a - b; return d.x*d.x + d.y*d.y + d.z*d.z; }
 
 
-template<typename T> TVec4<T> Add  (const TVec4<T>& a, const TVec4<T>& b) { return FromGLM(ToGLM(a) + ToGLM(b)); }
-template<typename T> TVec4<T> Sub  (const TVec4<T>& a, const TVec4<T>& b) { return FromGLM(ToGLM(a) - ToGLM(b)); }
-template<typename T> TVec4<T> Mul  (const TVec4<T>& a, const TVec4<T>& b) { return FromGLM(ToGLM(a) * ToGLM(b)); }
-template<typename T> TVec4<T> Scale(const TVec4<T>& v, T s)               { return FromGLM(ToGLM(v) * s); }
-template<typename T> TVec4<T> Div  (const TVec4<T>& v, T s)               { return FromGLM(ToGLM(v) / s); }
-template<typename T> TVec4<T> Min  (const TVec4<T>& a, const TVec4<T>& b) { return FromGLM(glm::min(ToGLM(a), ToGLM(b))); }
-template<typename T> TVec4<T> Max  (const TVec4<T>& a, const TVec4<T>& b) { return FromGLM(glm::max(ToGLM(a), ToGLM(b))); }
-template<typename T> T        Dot  (const TVec4<T>& a, const TVec4<T>& b) { return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w; }
+template<typename T> TVec4<T> Add  (const TVec4<T>& a, const TVec4<T>& b)         { return FromGLM(ToGLM(a) + ToGLM(b)); }
+template<typename T> TVec4<T> Sub  (const TVec4<T>& a, const TVec4<T>& b)         { return FromGLM(ToGLM(a) - ToGLM(b)); }
+template<typename T> TVec4<T> Mul  (const TVec4<T>& a, const TVec4<T>& b)         { return FromGLM(ToGLM(a) * ToGLM(b)); }
+template<typename T> TVec4<T> Scale(const TVec4<T>& v, T s)                       { return FromGLM(ToGLM(v) * s); }
+template<typename T> TVec4<T> Div  (const TVec4<T>& v, T s)                       { return FromGLM(ToGLM(v) / s); }
+template<typename T> TVec4<T> Min  (const TVec4<T>& a, const TVec4<T>& b)         { return FromGLM(glm::min(ToGLM(a), ToGLM(b))); }
+template<typename T> TVec4<T> Max  (const TVec4<T>& a, const TVec4<T>& b)         { return FromGLM(glm::max(ToGLM(a), ToGLM(b))); }
+template<typename T> T        Dot  (const TVec4<T>& a, const TVec4<T>& b)         { return a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w; }
 template<>           float    Dot  (const TVec4<float>& a, const TVec4<float>& b) { return glm::dot(ToGLM(a), ToGLM(b)); }
 
 
-TVec4<float> Lerp    (const TVec4<float>& a, const TVec4<float>& b, float t) { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
-TVec4<float> Normalise(const TVec4<float>& v)                                 { return FromGLM(glm::normalize(ToGLM(v))); }
+TVec4<float> Lerp    (const TVec4<float>& a, const TVec4<float>& b, float t)  { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
+TVec4<float> Normalise(const TVec4<float>& v)                                 { return FromGLM(glm::normalize(ToGLM(v))); } 
+TVec4<float> Floor(const TVec4<float>& v)                                     { return FromGLM(glm::floor(ToGLM(v))); }
 float        Length  (const TVec4<float>& v)                                  { return glm::length(ToGLM(v)); }
 float        LengthSq(const TVec4<float>& v)                                  { return glm::dot(ToGLM(v), ToGLM(v)); }
-
+float        Distance  (const TVec4<float>& a, const TVec4<float>& b)         { return glm::distance(ToGLM(a), ToGLM(b)); }
+float        DistanceSq(const TVec4<float>& a, const TVec4<float>& b)         { auto d = a - b; return d.x*d.x + d.y*d.y + d.z*d.z + d.w*d.w; }
 
 // ---------------------------------------------------------------------------
 // Explicit instantiation macro
@@ -142,9 +162,11 @@ INSTANTIATE_VEC(uint32_t)
 Quat Multiply    (const Quat& a, const Quat& b)          { return FromGLM(ToGLM(a) * ToGLM(b)); }
 Quat Normalise   (const Quat& q)                         { return FromGLM(glm::normalize(ToGLM(q))); }
 Quat Slerp       (const Quat& a, const Quat& b, float t) { return FromGLM(glm::slerp(ToGLM(a), ToGLM(b), t)); }
-Quat FromAxisAngle(const Vec3& axis, float angle)         { return FromGLM(glm::angleAxis(angle, ToGLM(axis))); }
-Quat FromEuler   (const Vec3& euler)                     { return FromGLM(glm::quat(ToGLM(euler))); }
-Vec3 Rotate      (const Quat& q, const Vec3& v)          { return FromGLM(glm::rotate(ToGLM(q), ToGLM(v))); }
+Quat QuatFromAxisAngle(const Vec3& axis, float angle)    { return FromGLM(glm::angleAxis(angle, ToGLM(axis))); }
+Quat QuatFromEuler   (const Vec3& euler)                 { return FromGLM(glm::quat(ToGLM(euler))); }
+Vec3 QuatToEulerAngles(const Quat& q)                    { return FromGLM(glm::eulerAngles(ToGLM(q))); }
+Vec3 Rotate      (const Quat& q, const Vec3& v)          { return FromGLM(glm::rotate(ToGLM(q), ToGLM(v))); } 
+
 
 Quat  Quat::operator* (const Quat& o) const { return Multiply(*this, o); }
 Quat& Quat::operator*=(const Quat& o)       { *this = Multiply(*this, o); return *this; }
@@ -161,7 +183,11 @@ Mat4 Transpose     (const Mat4& m)                     { return FromGLM(glm::tra
 Mat4 Inverse       (const Mat4& m)                     { return FromGLM(glm::inverse(ToGLM(m))); }
 Mat4 Scale         (const Mat4& m, float s)            { return FromGLM(ToGLM(m) * s); }
 Mat4 Translate     (const Vec3& t)                     { return FromGLM(glm::translate(glm::mat4(1.f), ToGLM(t))); }
+Mat4 Translate     (const Mat4& m, const Vec3& t)      { return FromGLM(glm::translate(ToGLM(m), ToGLM(t))); }    
+
 Mat4 Rotate        (const Quat& q)                     { return FromGLM(glm::toMat4(ToGLM(q))); }
+Mat4 Rotate        (const Mat4& m, float angle, const Vec3& axis) { return FromGLM(glm::rotate(ToGLM(m), angle, ToGLM(axis))); }   
+
 Mat4 Scale         (const Vec3& s)                     { return FromGLM(glm::scale(glm::mat4(1.f), ToGLM(s))); }
 Vec3 TransformPoint(const Mat4& m, const Vec3& v)      { return FromGLM(glm::vec3(ToGLM(m) * glm::vec4(ToGLM(v), 1.f))); }
 Vec3 TransformDirection(const Mat4& m, const Vec3& v)  { return FromGLM(glm::vec3(ToGLM(m) * glm::vec4(ToGLM(v), 0.f))); }
@@ -185,6 +211,18 @@ Mat4 Orthographic(float left, float right, float bottom, float top, float near, 
 {
     return FromGLM(glm::ortho(left, right, bottom, top, near, far));
 }
+void Decompose(const Mat4& m, Vec3& translation, Quat& rotation, Vec3& scale, Vec3& skew, Vec4& perspective)
+{
+    glm::vec3 t, s, sk;
+    glm::vec4 persp;
+    glm::quat r;
+    glm::decompose(ToGLM(m), s, r, t, sk, persp);
+    translation = FromGLM(t);
+    rotation    = FromGLM(r);
+    scale       = FromGLM(s);
+    skew        = FromGLM(sk);
+    perspective = FromGLM(persp);
+}
 
 Mat4  Mat4::operator* (const Mat4& o)  const { return Multiply(*this, o); }
 Vec4  Mat4::operator* (const Vec4& o)  const { return Transform(*this, o); }
@@ -194,6 +232,41 @@ bool  Mat4::operator!=(const Mat4& o)  const { return !(*this == o); }
 
 Mat4 operator*(float s, const Mat4& m) { return Scale(m, s); }
 Mat4 operator*(const Mat4& m, float s) { return Scale(m, s); }
+
+
+// ---------------------------------------------------------------------------
+// Mat3
+// ---------------------------------------------------------------------------
+Mat3 Mat3::Identity()                        { return FromGLM(glm::identity<glm::mat3>()); }
+Mat3::Mat3(const Mat4& m)                    { *this = FromGLM(glm::mat3(ToGLM(m))); }
+Mat3 Multiply  (const Mat3& a, const Mat3& b){ return FromGLM(ToGLM(a) * ToGLM(b)); }
+Mat3 Transpose (const Mat3& m)               { return FromGLM(glm::transpose(ToGLM(m))); }
+Mat3 Inverse   (const Mat3& m)               { return FromGLM(glm::inverse(ToGLM(m))); }
+Vec3 Transform (const Mat3& m, const Vec3& v){ return FromGLM(ToGLM(m) * ToGLM(v)); }
+
+Mat3  Mat3::operator* (const Mat3& o)  const { return Multiply(*this, o); }
+Vec3  Mat3::operator* (const Vec3& v)  const { return Transform(*this, v); }
+Mat3& Mat3::operator*=(const Mat3& o)        { *this = Multiply(*this, o); return *this; }
+bool  Mat3::operator==(const Mat3& o)  const { return memcmp(data, o.data, sizeof(data)) == 0; }
+bool  Mat3::operator!=(const Mat3& o)  const { return !(*this == o); }
+
+
+// ---------------------------------------------------------------------------
+// Mat2
+// ---------------------------------------------------------------------------
+Mat2 Mat2::Identity()                        { return FromGLM(glm::identity<glm::mat2>()); }
+Mat2 Multiply  (const Mat2& a, const Mat2& b){ return FromGLM(ToGLM(a) * ToGLM(b)); }
+Mat2 Transpose (const Mat2& m)               { return FromGLM(glm::transpose(ToGLM(m))); }
+Mat2 Inverse   (const Mat2& m)               { return FromGLM(glm::inverse(ToGLM(m))); }
+Vec2 Transform (const Mat2& m, const Vec2& v){ return FromGLM(ToGLM(m) * ToGLM(v)); }
+
+Mat2  Mat2::operator* (const Mat2& o)  const { return Multiply(*this, o); }
+Vec2  Mat2::operator* (const Vec2& v)  const { return Transform(*this, v); }
+Mat2& Mat2::operator*=(const Mat2& o)        { *this = Multiply(*this, o); return *this; }
+bool  Mat2::operator==(const Mat2& o)  const { return memcmp(data, o.data, sizeof(data)) == 0; }
+bool  Mat2::operator!=(const Mat2& o)  const { return !(*this == o); }
+
+
 
 
 // ---------------------------------------------------------------------------
@@ -207,8 +280,23 @@ float Abs    (float v)                     { return glm::abs(v); }
 float Sqrt   (float v)                     { return glm::sqrt(v); }
 float Sin    (float v)                     { return glm::sin(v); }
 float Cos    (float v)                     { return glm::cos(v); }
-float Tan    (float v)                     { return glm::tan(v); }
+float Tan    (float v)                     { return glm::tan(v); }  
+
+
+int32_t Abs(int32_t v)                     { return v < 0 ? -v : v; }
+int32_t Min(int32_t a, int32_t b)          { return a < b ? a : b; }
+int32_t Max(int32_t a, int32_t b)          { return a > b ? a : b; }
+
+uint32_t Abs(uint32_t v)                   { return v < 0 ? -v : v; }
+uint32_t Min(uint32_t a, uint32_t b)       { return a < b ? a : b; }
+uint32_t Max(uint32_t a, uint32_t b)       { return a > b ? a : b; }
+
 float Radians(float degrees)               { return glm::radians(degrees); }
+Vec3 Radians(const Vec3& v)                { return FromGLM(glm::radians(ToGLM(v))); }
+
 float Degrees(float radians)               { return glm::degrees(radians); }
+Vec3 Degrees(const Vec3& v)                { return FromGLM(glm::degrees(ToGLM(v))); }
+
+
 
 } // namespace Maths

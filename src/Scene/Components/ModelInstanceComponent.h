@@ -11,7 +11,7 @@ struct ModelInstanceComponent
 {   
     // One transform per hierarchy node in the asset
     // Access: InstanceTransforms[TransformSpan.Start + i] where i < TransformSpan.Count
-    PoolSpan<glm::mat4>        TransformSpan; 
+    PoolSpan<Maths::Mat4>        TransformSpan; 
 
 
     // One material instance per unique material in the asset

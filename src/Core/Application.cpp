@@ -140,8 +140,8 @@ void Application::Initialise() {
         SceneSlots[i].SyncID          = (SCENE_SLOT_COUNT - i);
         SceneSlots[i].DeltaTime       = 0.0f;
         SceneSlots[i].TotalTime       = 0.0;
-        SceneSlots[i].ViewMatrix      = glm::mat4(1.0f);
-        SceneSlots[i].ProjectionMatrix= glm::mat4(1.0f);
+        SceneSlots[i].ViewMatrix      = Maths::Mat4(1.0f);
+        SceneSlots[i].ProjectionMatrix= Maths::Mat4(1.0f);
     }
         // --- Pre-reserve UI slots ---
     for (int i = 0; i < UI_SLOT_COUNT; i++) {
@@ -186,7 +186,7 @@ void Application::Initialise() {
             Renderer::TransitionImageLayout(RenderCtx.Immediate.CommandBuffer, UIFrameSlots[i].Frame.Image,
                 VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
-            SceneFrameSlots[i].WarpMatrix = glm::mat4(1.0f);
+            SceneFrameSlots[i].WarpMatrix = Maths::Mat4(1.0f);
 
             VkDescriptorImageInfo sceneInfo{};
             sceneInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -370,7 +370,7 @@ void Application::AppLoop() {
 
             std::shared_ptr<PendingAsset> pending;
             auto SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
-            UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(1,0,0))) }); 
+            UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, Maths::Mat3(Maths::Rotate(Maths::Mat4(1.0f), Maths::Radians(90.0f), Maths::Vec3(1,0,0))) }); 
             
             SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
             SponzaEntity.Add<NameComponent>("SponzaEntity");
@@ -408,19 +408,20 @@ void Application::AppLoop() {
         
         float x = std::sin(2.f * AppTimer.CurrentTimeSeconds);
         float y = std::cos(2.5f * AppTimer.CurrentTimeSeconds);
-        testEntity.SetRotation(glm::quat(glm::vec3(3.f*x, 0, 0)));
+        testEntity.SetRotation(Maths::QuatFromEuler(Maths::Vec3(3.f*x, 0, 0)));
         testEntity.SetPosition({ 3.f*x,  3.0f, -5.0f });
         
-        testEntity2.SetRotation(glm::quat(glm::vec3(0, 3.f*y, 0)));
+        testEntity2.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 3.f*y, 0)));
         testEntity2.SetPosition({ 1.f, 0.0f, 1.0f });
         testEntity2.SetScale({ 6.f, 6.0f, 6.0f });
 
-        testEntity3.SetRotation(glm::quat(glm::vec3(0, 0, 3.f*x)));
+        testEntity3.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 0, 3.f*x)));
         testEntity3.SetPosition({ 0.0f, 1.f*y, 0.0f });
         
-        testEntity4.SetRotation(glm::quat(glm::vec3(0.f, 3.f*y, 0)));
+        testEntity4.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0.f, 3.f*y, 0)));
         testEntity4.SetPosition({ -32.0f, 0.f, -64.0f });
 
+         
 
         static bool has_run = false;
         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
@@ -471,7 +472,7 @@ void Application::AppLoop() {
                         float y_r = std::cos(4.1333333333*id+ 4*N );
                         float z_r = std::sin(5.13487133*id + x + y + z*z + 3*N );
                         BulkEntity.SetPosition({10.f*x_r,  10.f*y_r, -25.f -25.f*z_r*z_r });
-                        BulkEntity.SetRotation(glm::quat(glm::vec3(r_r, r_r*y_r, z_r+ x_r)));
+                        BulkEntity.SetRotation(Maths::QuatFromEuler(Maths::Vec3(r_r, r_r*y_r, z_r+ x_r)));
                         BulkEntity.SetScale({ s_r, s_r, s_r });
                     }
                 }
@@ -502,12 +503,12 @@ void Application::AppLoop() {
                 float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
 
                 float angle = currentTime * speed;
-                glm::vec3 axis = glm::normalize(glm::vec3(x, y, z));
+                Maths::Vec3 axis = Maths::Normalise(Maths::Vec3(x, y, z));
 
-                glm::quat rotation = glm::angleAxis(angle, axis);
+                Maths::Quat rotation = Maths::QuatFromAxisAngle(axis, angle);
                 entity.SetRotation(rotation); 
 
-                glm::vec3 pos = {x+30*y*cos(2.f*z*currentTime), y+30*z*sin(3.f*z*currentTime), z + 30.f*(x*y)*(cos(1.5f*x*currentTime)+ sin(y*currentTime))};
+                Maths::Vec3 pos = {x+30*y*cosf(2.f*z*currentTime), y+30*z*sinf(3.f*z*currentTime), z + 30.f*(x*y)*(cosf(1.5f*x*currentTime)+ sinf(y*currentTime))};
                 entity.SetPosition(pos);
             }  
         } 
@@ -528,7 +529,7 @@ void Application::AppLoop() {
             for (uint32_t t = 0; t < threadCount; t++)
             {
                 uint32_t start = t * chunkSize;
-                uint32_t end   = glm::min(start + chunkSize, count);
+                uint32_t end   = Maths::Min(start + chunkSize, count);
                 if (start >= end) break;
 
                 threads.emplace_back([&, start, end]()
@@ -545,12 +546,12 @@ void Application::AppLoop() {
                         float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
 
                         float     angle    = currentTime * speed;
-                        glm::vec3 axis     = glm::normalize(glm::vec3(x, y, z));
-                        glm::quat rotation = glm::angleAxis(angle, axis);
+                        Maths::Vec3 axis     = Maths::Normalise(Maths::Vec3(x, y, z));
+                        Maths::Quat rotation = Maths::QuatFromAxisAngle(axis, angle);
 
                         Entity entity = { e, &SceneCtx };    
 
-                        glm::vec3 pos = {x+30*y*cos(0.3f*z*currentTime), y+30*z*sin(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cos(0.2f*x*currentTime)+ sin(0.15*y*currentTime))};
+                        Maths::Vec3 pos = {x+30*y*cosf(0.3f*z*currentTime), y+30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime)+ sinf(0.15f*y*currentTime))};
                         entity.SetPosition(2.f*pos);
                         entity.SetRotation(rotation);
                     }
@@ -576,11 +577,11 @@ void Application::AppLoop() {
     
             sceneCamera.Yaw   -= dx * sceneCamera.Sensitivity;
             sceneCamera.Pitch -= dy * sceneCamera.Sensitivity;
-            sceneCamera.Pitch  = glm::clamp(sceneCamera.Pitch, -glm::half_pi<float>() + 0.01f, glm::half_pi<float>() - 0.01f);
+            sceneCamera.Pitch  = Maths::Clamp(sceneCamera.Pitch, -glm::half_pi<float>() + 0.01f, glm::half_pi<float>() - 0.01f);
         }
         
         // always compute forward from current yaw/pitch
-        glm::vec3 forward;
+        Maths::Vec3 forward;
         forward.x = cos(sceneCamera.Pitch) * cos(sceneCamera.Yaw);
         forward.y = cos(sceneCamera.Pitch) * sin(sceneCamera.Yaw);
         forward.z = sin(sceneCamera.Pitch);
@@ -589,7 +590,7 @@ void Application::AppLoop() {
         {    
             float multiplier = Input::IsKeyDown(LocalInput, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
 
-            glm::vec3 right = glm::normalize(glm::cross(forward, glm::vec3(0.0f, 0.0f, 1.0f)));
+            Maths::Vec3 right = Maths::Normalise(Maths::Cross(forward, Maths::Vec3(0.0f, 0.0f, 1.0f)));
             float     speed = sceneCamera.Speed * (float)AppTimer.DeltaTime*multiplier;
         
             if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_W)) sceneCamera.Position += forward * speed;
@@ -598,18 +599,18 @@ void Application::AppLoop() {
             if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_A)) sceneCamera.Position -= right   * speed;
         } 
 
-        glm::ivec2 cameraCell = glm::ivec2(glm::floor(glm::vec2(sceneCamera.Position.x, sceneCamera.Position.y) * SceneCtx.Grid.InvCellSize));
+        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(sceneCamera.Position.x, sceneCamera.Position.y) * SceneCtx.Grid.InvCellSize));
         SceneCtx.Grid.SetOrigin(cameraCell);
 
 
 
-        ActiveSceneData->ViewMatrix = glm::lookAt(
+        ActiveSceneData->ViewMatrix = Maths::LookAt(
             sceneCamera.Position,
             sceneCamera.Position + forward,
-            glm::vec3(0.0f, 0.0f, 1.0f));
+            Maths::Vec3(0.0f, 0.0f, 1.0f));
 
-        ActiveSceneData->ProjectionMatrix = glm::perspective(
-            glm::radians(60.0f),
+        ActiveSceneData->ProjectionMatrix = Maths::Perspective(
+            Maths::Radians(60.0f),
             (float)WindowWidth / (float)WindowHeight,
             0.1f, 100.0f);
 

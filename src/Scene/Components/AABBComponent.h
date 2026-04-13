@@ -5,21 +5,21 @@ struct Entity;
 
 struct AABBComponent
 {
-    glm::vec3 Min { 0.f };
-    glm::vec3 Max { 0.f };
+    Maths::Vec3 Min { 0.f };
+    Maths::Vec3 Max { 0.f };
 
-    void Expand(glm::vec3 center, float radius)
+    void Expand(Maths::Vec3 center, float radius)
     {
-        Min = glm::min(Min, center - radius);
-        Max = glm::max(Max, center + radius);
+        Min = Maths::Min(Min, center - Maths::Vec3(radius));
+        Max = Maths::Max(Max, center + Maths::Vec3(radius));
     }
 
     void Reset()
     {
-        Min = glm::vec3( std::numeric_limits<float>::max());
-        Max = glm::vec3(-std::numeric_limits<float>::max());
+        Min = Maths::Vec3( std::numeric_limits<float>::max());
+        Max = Maths::Vec3(-std::numeric_limits<float>::max());
     }
 
-    glm::vec3 Center() const { return (Min + Max) * 0.5f; }
-    glm::vec3 Extents() const { return (Max - Min) * 0.5f; }
+    Maths::Vec3 Center() const { return (Min + Max) * 0.5f; }
+    Maths::Vec3 Extents() const { return (Max - Min) * 0.5f; }
 };

@@ -71,56 +71,56 @@ struct Mesh
 }; 
 
 template<typename T>
-void ApplyAxisCorrection(T& v, const glm::mat3& m)
+void ApplyAxisCorrection(T& v, const Maths::Mat3& m)
 {
     if constexpr (requires { v.position; })
         v.position = m * v.position;
     if constexpr (requires { v.normal; })
-        v.normal = glm::normalize(m * v.normal);
+        v.normal = Maths::Normalise(m * v.normal);
     if constexpr (requires { v.tangent; })
-        v.tangent = glm::vec4(m * glm::vec3(v.tangent), v.tangent.w);
+        v.tangent = Maths::Vec4(m * Maths::Vec3(v.tangent), v.tangent.w);
 }
 
 struct Frustum
 {
-    glm::vec4 Planes[6]; // left, right, bottom, top, near, far
+    Maths::Vec4 Planes[6]; // left, right, bottom, top, near, far
 };
 
-using BoundingSphere = glm::vec4; // xyz = center, w = radius
-inline Frustum BuildFrustum(const glm::mat4& m)
+using BoundingSphere = Maths::Vec4; // xyz = center, w = radius
+inline Frustum BuildFrustum(const Maths::Mat4& m)
 {
     Frustum f;
     // left, right, bottom, top, near, far
-    f.Planes[0] = glm::vec4(m[0][3] + m[0][0], m[1][3] + m[1][0], m[2][3] + m[2][0], m[3][3] + m[3][0]);
-    f.Planes[1] = glm::vec4(m[0][3] - m[0][0], m[1][3] - m[1][0], m[2][3] - m[2][0], m[3][3] - m[3][0]);
-    f.Planes[2] = glm::vec4(m[0][3] + m[0][1], m[1][3] + m[1][1], m[2][3] + m[2][1], m[3][3] + m[3][1]);
-    f.Planes[3] = glm::vec4(m[0][3] - m[0][1], m[1][3] - m[1][1], m[2][3] - m[2][1], m[3][3] - m[3][1]);
-    f.Planes[4] = glm::vec4(m[0][3] + m[0][2], m[1][3] + m[1][2], m[2][3] + m[2][2], m[3][3] + m[3][2]);
-    f.Planes[5] = glm::vec4(m[0][3] - m[0][2], m[1][3] - m[1][2], m[2][3] - m[2][2], m[3][3] - m[3][2]);
+    f.Planes[0] = Maths::Vec4(m[0][3] + m[0][0], m[1][3] + m[1][0], m[2][3] + m[2][0], m[3][3] + m[3][0]);
+    f.Planes[1] = Maths::Vec4(m[0][3] - m[0][0], m[1][3] - m[1][0], m[2][3] - m[2][0], m[3][3] - m[3][0]);
+    f.Planes[2] = Maths::Vec4(m[0][3] + m[0][1], m[1][3] + m[1][1], m[2][3] + m[2][1], m[3][3] + m[3][1]);
+    f.Planes[3] = Maths::Vec4(m[0][3] - m[0][1], m[1][3] - m[1][1], m[2][3] - m[2][1], m[3][3] - m[3][1]);
+    f.Planes[4] = Maths::Vec4(m[0][3] + m[0][2], m[1][3] + m[1][2], m[2][3] + m[2][2], m[3][3] + m[3][2]);
+    f.Planes[5] = Maths::Vec4(m[0][3] - m[0][2], m[1][3] - m[1][2], m[2][3] - m[2][2], m[3][3] - m[3][2]);
 
     for (auto& p : f.Planes)
-        p /= glm::length(glm::vec3(p));
+        p /= Maths::Length(Maths::Vec3(p));
 
     return f;
 }
 
 inline bool SphereInFrustum(const Frustum& frustum, const BoundingSphere& sphere)
 {
-    glm::vec3 center = glm::vec3(sphere);
+    Maths::Vec3 center = Maths::Vec3(sphere);
     float     radius = sphere.w;
 
     for (auto& plane : frustum.Planes)
-        if (glm::dot(glm::vec3(plane), center) + plane.w < -radius)
+        if (Maths::Dot(Maths::Vec3(plane), center) + plane.w < -radius)
             return false;
 
     return true;
 } 
 
-inline bool SphereInFrustum(const Frustum& frustum, const glm::vec3& center, float radiusSq)
+inline bool SphereInFrustum(const Frustum& frustum, const Maths::Vec3& center, float radiusSq)
 {
     for (auto& plane : frustum.Planes)
     {
-        float dist = glm::dot(glm::vec3(plane), center) + plane.w;
+        float dist = Maths::Dot(Maths::Vec3(plane), center) + plane.w;
         if (dist < 0.0f && dist * dist > radiusSq)
             return false;
     }
@@ -129,7 +129,7 @@ inline bool SphereInFrustum(const Frustum& frustum, const glm::vec3& center, flo
 
 inline BoundingSphere ComputeBoundingSphere(const Mesh& mesh)
 {
-    glm::vec4 result = glm::vec4(0);
+    Maths::Vec4 result = Maths::Vec4(0);
 
     std::visit([&](auto& verts)
     {
@@ -138,55 +138,55 @@ inline BoundingSphere ComputeBoundingSphere(const Mesh& mesh)
         if constexpr (!requires { VertType::position; })
             return;
 
-       //    glm::vec3 minBounds = glm::vec3( FLT_MAX);
-       //    glm::vec3 maxBounds = glm::vec3(-FLT_MAX);
+       //    Maths::Vec3 minBounds = Maths::Vec3( FLT_MAX);
+       //    Maths::Vec3 maxBounds = Maths::Vec3(-FLT_MAX);
        //    
        //    for (auto& v : verts)
        //    {
-       //        minBounds = glm::min(minBounds, v.position);
-       //        maxBounds = glm::max(maxBounds, v.position);
+       //        minBounds = Maths::Min(minBounds, v.position);
+       //        maxBounds = Maths::Max(maxBounds, v.position);
        //    }
        //    
-       //    glm::vec3 center = (minBounds + maxBounds) * 0.5f;
-       //    float     radius = glm::distance(center, maxBounds); 
+       //    Maths::Vec3 center = (minBounds + maxBounds) * 0.5f;
+       //    float     radius = Maths::Distance(center, maxBounds); 
 
         //for (auto& v : verts)
-        //    radius = glm::max(radius, glm::distance(center, v.position));  
+        //    radius = Maths::Max(radius, Maths::Distance(center, v.position));  
 
         // Ritter's algorithm
-        glm::vec3 center = verts[0].position;
+        Maths::Vec3 center = verts[0].position;
         float radius = 0.0f;
 
         // find farthest point from first point
-        glm::vec3 A = verts[0].position;
+        Maths::Vec3 A = verts[0].position;
         for (auto& v : verts)
-            if (glm::distance(v.position, center) > glm::distance(A, center))
+            if (Maths::Distance(v.position, center) > Maths::Distance(A, center))
                 A = v.position;
 
         // find farthest point from A
-        glm::vec3 B = A;
+        Maths::Vec3 B = A;
         for (auto& v : verts)
-            if (glm::distance(v.position, A) > glm::distance(B, A))
+            if (Maths::Distance(v.position, A) > Maths::Distance(B, A))
                 B = v.position;
 
         // initial sphere
         center = (A + B) * 0.5f;
-        radius = glm::distance(A, B) * 0.5f;
+        radius = Maths::Distance(A, B) * 0.5f;
 
         // expand to include all points
         for (auto& v : verts)
         {
-            float dist = glm::distance(v.position, center);
+            float dist = Maths::Distance(v.position, center);
             if (dist > radius)
             {
                 float diff = (dist - radius) * 0.5f;
-                center += glm::normalize(v.position - center) * diff;
+                center += Maths::Normalise(v.position - center) * diff;
                 radius += diff;
             }
         }
 
 
-        result = glm::vec4(center, radius);
+        result = Maths::Vec4(center, radius);
 
     }, mesh.Vertices.Data);
 

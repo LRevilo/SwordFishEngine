@@ -112,7 +112,7 @@ struct ImmediateContext {
 struct RenderedFrameData {
     uint64_t        FrameSyncID        = 0;
     AllocatedImage  Frame;
-    glm::mat4       WarpMatrix         = glm::mat4(1.0f);
+    Maths::Mat4       WarpMatrix         = Maths::Mat4(1.0f);
     VkDescriptorSet WarpDescriptorSet  = VK_NULL_HANDLE;
 
     // Signaled by the present thread after compositing this slot.
@@ -137,10 +137,10 @@ struct FrameContext {
 };
 
 struct UIVertex {
-    glm::vec2 Position;
+    Maths::Vec2 Position;
     uint8_t   Color[4];  // 4 bytes   
     uint32_t  _pad = 0;  // 4 bytes padding
-    glm::vec2 TexCoord;
+    Maths::Vec2 TexCoord;
 };
 
 

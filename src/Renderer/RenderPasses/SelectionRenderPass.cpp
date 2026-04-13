@@ -290,7 +290,7 @@ void SelectionRenderPass::RecordJFAPasses(Renderer::RenderContext& ctx, Renderer
 {
     uint32_t width  = MaskImages[frameContextIndex].Extent.width;
     uint32_t height = MaskImages[frameContextIndex].Extent.height;
-    uint32_t steps  = (uint32_t)glm::ceil(glm::log2((float)glm::max(width, height)));
+    uint32_t steps  = (uint32_t)glm::ceil(glm::log2((float)Maths::Max(width, height)));
 
     Renderer::AllocatedImage* src = &MaskImages[frameContextIndex];
     Renderer::AllocatedImage* dst = &JFA_A[frameContextIndex];
@@ -425,12 +425,12 @@ void SelectionRenderPass::RecordComposite(Renderer::RenderContext& ctx, Renderer
         float    texelWidth;
         float    texelHeight;
         float    _pad;
-        glm::vec4 outlineColor;
+        Maths::Vec4 outlineColor;
     } pc;
     pc.outlineThickness = 2.0f;
     pc.texelWidth       = 1.0f / (float)ColorOutput->Extent.width;
     pc.texelHeight      = 1.0f / (float)ColorOutput->Extent.height;
-    pc.outlineColor     = glm::vec4(1.0f, 0.75f, 0.25f, 1.0f);
+    pc.outlineColor     = Maths::Vec4(1.0f, 0.75f, 0.25f, 1.0f);
 
     vkCmdPushConstants(frame->CommandBuffer, CompositePipelineLayout,
         VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(CompositePushConstants), &pc);
@@ -579,7 +579,7 @@ void SelectionRenderPass::BuildCompositePipeline(Renderer::RenderContext& ctx, R
     VkPushConstantRange pushRange{};
     pushRange.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
     pushRange.offset     = 0;
-    pushRange.size       = sizeof(float) * 4 + sizeof(glm::vec4); // thickness, texelW, texelH, pad, color
+    pushRange.size       = sizeof(float) * 4 + sizeof(Maths::Vec4); // thickness, texelW, texelH, pad, color
 
     VkPipelineLayoutCreateInfo layoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
     layoutInfo.setLayoutCount         = 1;

@@ -13,7 +13,7 @@ static void CascadeTransform(Entity& entity, const TRSNode& entityTRS)
     const Asset& asset = *model.Asset;
     if (!model.Asset) return;
 
-    glm::mat4 entityMat = entityTRS.ToMatrix();
+    Maths::Mat4 entityMat = entityTRS.ToMatrix();
 
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
@@ -24,13 +24,13 @@ static void CascadeTransform(Entity& entity, const TRSNode& entityTRS)
     }
 }
 
-void Entity::SetTransform(const glm::mat4& transform)
+void Entity::SetTransform(const Maths::Mat4& transform)
 {
     if (!Has<TransformComponent>()) return;
     auto&    tc  = Get<TransformComponent>();
     TRSNode& trs = Scene->EntityTransforms[tc.TransformID];
-    glm::vec3 skew; glm::vec4 perspective;
-    glm::decompose(transform, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
+    Maths::Vec3 skew; Maths::Vec4 perspective;
+    Maths::Decompose(transform, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
     CascadeTransform(*this, trs);
 } 
 
@@ -42,7 +42,7 @@ void Entity::SetTransform(const TRSNode& trs)
     CascadeTransform(*this, trs);
 }
 
-void Entity::SetPosition(const glm::vec3& position)
+void Entity::SetPosition(const Maths::Vec3& position)
 {
     if (!Has<TransformComponent>()) return;
     auto&    tc  = Get<TransformComponent>();
@@ -51,7 +51,7 @@ void Entity::SetPosition(const glm::vec3& position)
     CascadeTransform(*this, trs);
 }
 
-void Entity::SetRotation(const glm::quat& rotation)
+void Entity::SetRotation(const Maths::Quat& rotation)
 {
     if (!Has<TransformComponent>()) return;
     auto&    tc  = Get<TransformComponent>();
@@ -60,7 +60,7 @@ void Entity::SetRotation(const glm::quat& rotation)
     CascadeTransform(*this, trs);
 }
 
-void Entity::SetScale(const glm::vec3& scale)
+void Entity::SetScale(const Maths::Vec3& scale)
 {
     if (!Has<TransformComponent>()) return;
     auto&    tc  = Get<TransformComponent>();
@@ -69,7 +69,7 @@ void Entity::SetScale(const glm::vec3& scale)
     CascadeTransform(*this, trs);
 } 
 
-void Entity::MovePosition(const glm::vec3& movement) {
+void Entity::MovePosition(const Maths::Vec3& movement) {
     if (!Has<TransformComponent>()) return;
     auto&    tc  = Get<TransformComponent>();
     TRSNode& trs = Scene->EntityTransforms[tc.TransformID];

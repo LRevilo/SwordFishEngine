@@ -13,15 +13,15 @@ struct PendingAsset;
 
 struct TRSNode
 {
-    glm::vec3 Translation {};
-    glm::quat Rotation    {};
-    glm::vec3 Scale       { 1.f, 1.f, 1.f };
+    Maths::Vec3 Translation {};
+    Maths::Quat Rotation    {};
+    Maths::Vec3 Scale       { 1.f, 1.f, 1.f };
 
-    glm::mat4 ToMatrix() const
+    Maths::Mat4 ToMatrix() const
     {
-        return glm::translate(glm::mat4(1.0f), Translation)
-             * glm::mat4_cast(Rotation)
-             * glm::scale(glm::mat4(1.0f), Scale);
+        return Maths::Translate(Translation)
+             * Maths::Rotate(Rotation)
+             * Maths::Scale(Scale);
     }
 };
 

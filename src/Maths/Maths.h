@@ -14,6 +14,8 @@ template<typename T> struct TVec2;
 template<typename T> struct TVec3;
 template<typename T> struct TVec4;
 struct Quat;
+struct Mat2;
+struct Mat3;
 struct Mat4;
 
 
@@ -27,7 +29,13 @@ struct TVec2
 
     TVec2() = default;
     TVec2(T x, T y) : x(x), y(y) {}
-    explicit TVec2(T v) : x(v), y(v) {}
+    explicit TVec2(T v) : x(v), y(v) {} 
+
+    template<typename U>
+    explicit TVec2(const TVec2<U>& v) requires (!std::is_same_v<T, U>) : x((T)v.x), y((T)v.y) {}
+
+    T&       operator[](int i)              { return (&x)[i]; }
+    const T& operator[](int i) const        { return (&x)[i]; }
 
     TVec2  operator+ (const TVec2& o) const { return Add(*this, o); }
     TVec2  operator- (const TVec2& o) const { return Sub(*this, o); }
@@ -41,6 +49,9 @@ struct TVec2
     TVec2& operator/=(T s)                  { *this = Div(*this, s);   return *this; }
     bool   operator==(const TVec2& o) const { return x == o.x && y == o.y; }
     bool   operator!=(const TVec2& o) const { return !(*this == o); }
+
+    TVec2  operator& (const TVec2& o) const requires std::is_integral_v<T> { return { x & o.x, y & o.y }; }
+    TVec2& operator&=(const TVec2& o)       requires std::is_integral_v<T> { x &= o.x; y &= o.y; return *this; }
 
     SWZ2(T, x, y)
     SWZ2(T, y, x)
@@ -58,10 +69,12 @@ template<typename T> TVec2<T> Max  (const TVec2<T>& a, const TVec2<T>& b);
 template<typename T> T        Dot  (const TVec2<T>& a, const TVec2<T>& b);
 
 TVec2<float> Lerp    (const TVec2<float>& a, const TVec2<float>& b, float t);
-TVec2<float> Normalise(const TVec2<float>& v);
+TVec2<float> Normalise(const TVec2<float>& v);  
+TVec2<float> Floor(const TVec2<float>& v);
 float        Length  (const TVec2<float>& v);
 float        LengthSq(const TVec2<float>& v);
-
+float        Distance  (const TVec2<float>& a, const TVec2<float>& b);
+float        DistanceSq(const TVec2<float>& a, const TVec2<float>& b);
 
 // ---------------------------------------------------------------------------
 // TVec3
@@ -73,9 +86,20 @@ struct TVec3
 
     TVec3() = default;
     TVec3(T x, T y, T z) : x(x), y(y), z(z) {}
-    explicit TVec3(T v) : x(v), y(v), z(v) {}
+    explicit TVec3(T v) : x(v), y(v), z(v) {}   
+
+    template<typename U>
+    explicit TVec3(const TVec3<U>& v) requires (!std::is_same_v<T, U>) : x((T)v.x), y((T)v.y), z((T)v.z) {}
+
+
+    TVec3(const TVec4<T>& v) : x(v.x), y(v.y), z(v.z) {}
+
     TVec3(const TVec2<T>& v, T z) : x(v.x), y(v.y), z(z) {}
     TVec3(T x, const TVec2<T>& v) : x(x), y(v.x), z(v.y) {}
+
+
+    T&       operator[](int i)              { return (&x)[i]; }
+    const T& operator[](int i) const        { return (&x)[i]; }
 
     TVec3  operator+ (const TVec3& o) const { return Add(*this, o); }
     TVec3  operator- (const TVec3& o) const { return Sub(*this, o); }
@@ -89,6 +113,10 @@ struct TVec3
     TVec3& operator/=(T s)                  { *this = Div(*this, s);   return *this; }
     bool   operator==(const TVec3& o) const { return x == o.x && y == o.y && z == o.z; }
     bool   operator!=(const TVec3& o) const { return !(*this == o); }
+
+    TVec3  operator& (const TVec3& o) const requires std::is_integral_v<T> { return { x & o.x, y & o.y, z & o.z }; }
+    TVec3& operator&=(const TVec3& o)       requires std::is_integral_v<T> { x &= o.x; y &= o.y; z &= o.z; return *this; }
+
 
     template<typename U = T>
     TVec3 operator^(const TVec3& o) const requires std::is_same_v<U, float>
@@ -119,10 +147,12 @@ template<typename T> T        Dot  (const TVec3<T>& a, const TVec3<T>& b);
 
 TVec3<float> Lerp    (const TVec3<float>& a, const TVec3<float>& b, float t);
 TVec3<float> Normalise(const TVec3<float>& v);
+TVec3<float> Floor(const TVec3<float>& v);
 TVec3<float> Cross   (const TVec3<float>& a, const TVec3<float>& b);
 float        Length  (const TVec3<float>& v);
 float        LengthSq(const TVec3<float>& v);
-
+float        Distance  (const TVec3<float>& a, const TVec3<float>& b);
+float        DistanceSq(const TVec3<float>& a, const TVec3<float>& b);
 
 
 // ---------------------------------------------------------------------------
@@ -136,12 +166,22 @@ struct TVec4
     TVec4() = default;
     TVec4(T x, T y, T z, T w) : x(x), y(y), z(z), w(w) {}
     explicit TVec4(T v) : x(v), y(v), z(v), w(v) {}
+
+
+    template<typename U>
+    explicit TVec4(const TVec4<U>& v) requires (!std::is_same_v<T, U>) : x((T)v.x), y((T)v.y), z((T)v.z), w((T)v.w) {}
+
+
     TVec4(const TVec2<T>& v, T z, T w)          : x(v.x), y(v.y), z(z),   w(w)   {}
     TVec4(T x, const TVec2<T>& v, T w)          : x(x),   y(v.x), z(v.y), w(w)   {}
     TVec4(T x, T y, const TVec2<T>& v)          : x(x),   y(y),   z(v.x), w(v.y) {}
     TVec4(const TVec3<T>& v, T w)               : x(v.x), y(v.y), z(v.z), w(w)   {}
     TVec4(T x, const TVec3<T>& v)               : x(x),   y(v.x), z(v.y), w(v.z) {}
     TVec4(const TVec2<T>& a, const TVec2<T>& b) : x(a.x), y(a.y), z(b.x), w(b.y) {}
+
+
+    T&       operator[](int i)       { return (&x)[i]; }
+    const T& operator[](int i) const { return (&x)[i]; }
 
     TVec4  operator+ (const TVec4& o) const { return Add(*this, o); }
     TVec4  operator- (const TVec4& o) const { return Sub(*this, o); }
@@ -155,6 +195,9 @@ struct TVec4
     TVec4& operator/=(T s)                  { *this = Div(*this, s);   return *this; }
     bool   operator==(const TVec4& o) const { return x == o.x && y == o.y && z == o.z && w == o.w; }
     bool   operator!=(const TVec4& o) const { return !(*this == o); }
+
+    TVec4  operator& (const TVec4& o) const requires std::is_integral_v<T> { return { x & o.x, y & o.y, z & o.z, w & o.w }; }
+    TVec4& operator&=(const TVec4& o)       requires std::is_integral_v<T> { x &= o.x; y &= o.y; z &= o.z; w &= o.w; return *this; }
 
     SWZ2(T, x, y)  SWZ2(T, x, z)  SWZ2(T, x, w)
     SWZ2(T, y, x)  SWZ2(T, y, z)  SWZ2(T, y, w)
@@ -193,9 +236,11 @@ template<typename T> T        Dot  (const TVec4<T>& a, const TVec4<T>& b);
 
 TVec4<float> Lerp    (const TVec4<float>& a, const TVec4<float>& b, float t);
 TVec4<float> Normalise(const TVec4<float>& v);
+TVec4<float> Floor(const TVec4<float>& v);
 float        Length  (const TVec4<float>& v);
 float        LengthSq(const TVec4<float>& v);
-
+float        Distance  (const TVec4<float>& a, const TVec4<float>& b);
+float        DistanceSq(const TVec4<float>& a, const TVec4<float>& b);
 
 // ---------------------------------------------------------------------------
 // Aliases
@@ -219,7 +264,8 @@ struct Quat
     float x = 0.f, y = 0.f, z = 0.f, w = 1.f;
 
     Quat() = default;
-    Quat(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
+    Quat(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {} 
+
 
     static Quat Identity() { return {}; }
 
@@ -232,8 +278,10 @@ struct Quat
 Quat Multiply    (const Quat& a, const Quat& b);
 Quat Normalise   (const Quat& q);
 Quat Slerp       (const Quat& a, const Quat& b, float t);
-Quat FromAxisAngle(const Vec3& axis, float angle);
-Quat FromEuler   (const Vec3& euler);
+Quat QuatFromAxisAngle(const Vec3& axis, float angle);
+Quat QuatFromEuler   (const Vec3& euler);
+Vec3 QuatToEulerAngles(const Quat& q);  
+
 Vec3 Rotate      (const Quat& q, const Vec3& v);
 
 
@@ -245,14 +293,24 @@ struct Mat4
     float data[16] = {};
 
     Mat4() { *this = Identity(); }
+    explicit Mat4(float s) { *this = Identity(); for (int i = 0; i < 4; i++) data[i*5] = s; }
+    static Mat4 Identity();   
 
-    static Mat4 Identity();
+
+    // float*       operator[](int col)       { return &data[col * 4]; }
+    // const float* operator[](int col) const { return &data[col * 4]; }
+    Vec4&       operator[](int col)       { return reinterpret_cast<Vec4&>(data[col * 4]); }
+    const Vec4& operator[](int col) const { return reinterpret_cast<const Vec4&>(data[col * 4]); }
+
 
     Mat4  operator* (const Mat4& o)  const;
     Vec4  operator* (const Vec4& o)  const;
     Mat4& operator*=(const Mat4& o);
     bool  operator==(const Mat4& o)  const;
     bool  operator!=(const Mat4& o)  const;
+
+    
+    
 };
 
 Mat4 operator*(float s, const Mat4& m);
@@ -262,8 +320,10 @@ Mat4 Multiply        (const Mat4& a, const Mat4& b);
 Mat4 Transpose       (const Mat4& m);
 Mat4 Inverse         (const Mat4& m);
 Mat4 Scale           (const Mat4& m, float s);
-Mat4 Translate       (const Vec3& t);
+Mat4 Translate       (const Vec3& t); 
+Mat4 Translate       (const Mat4& m, const Vec3& t);
 Mat4 Rotate          (const Quat& q);
+Mat4 Rotate          (const Mat4& m, float angle, const Vec3& axis);
 Mat4 Scale           (const Vec3& s);
 Mat4 TRS             (const Vec3& t, const Quat& r, const Vec3& s);
 Mat4 LookAt          (const Vec3& eye, const Vec3& center, const Vec3& up);
@@ -272,6 +332,73 @@ Mat4 Orthographic    (float left, float right, float bottom, float top, float ne
 Vec3 TransformPoint  (const Mat4& m, const Vec3& v);
 Vec3 TransformDirection(const Mat4& m, const Vec3& v);
 Vec4 Transform       (const Mat4& m, const Vec4& v);
+void Decompose(const Mat4& m, Vec3& translation, Quat& rotation, Vec3& scale, Vec3& skew, Vec4& perspective);
+
+
+// ---------------------------------------------------------------------------
+// Mat3
+// ---------------------------------------------------------------------------
+struct Mat3
+{
+    float data[9] = {};
+
+    Mat3() { *this = Identity(); }
+    explicit Mat3(float s) { *this = Identity(); data[0] = s; data[4] = s; data[8] = s; }
+    explicit Mat3(const Mat4& m);
+
+    static Mat3 Identity();
+
+    Vec3  operator*(const Vec3& v) const;
+    Mat3  operator*(const Mat3& o) const;
+    Mat3& operator*=(const Mat3& o);
+    bool  operator==(const Mat3& o) const;
+    bool  operator!=(const Mat3& o) const;
+
+    float*       operator[](int col)       { return &data[col * 3]; }
+    const float* operator[](int col) const { return &data[col * 3]; }
+};
+
+Mat3 Multiply        (const Mat3& a, const Mat3& b);
+Mat3 Transpose       (const Mat3& m);
+Mat3 Inverse         (const Mat3& m);
+Vec3 Transform       (const Mat3& m, const Vec3& v);
+
+
+
+
+
+
+
+
+// ---------------------------------------------------------------------------
+// Mat2
+// ---------------------------------------------------------------------------
+struct Mat2
+{
+    float data[4] = {};
+
+    Mat2() { *this = Identity(); }
+    explicit Mat2(float s) { *this = Identity(); data[0] = s; data[3] = s; }
+
+    static Mat2 Identity();
+
+    Vec2  operator*(const Vec2& v) const;
+    Mat2  operator*(const Mat2& o) const;
+    Mat2& operator*=(const Mat2& o);
+    bool  operator==(const Mat2& o) const;
+    bool  operator!=(const Mat2& o) const;
+
+    float*       operator[](int col)       { return &data[col * 2]; }
+    const float* operator[](int col) const { return &data[col * 2]; }
+};  
+
+Mat2 Multiply  (const Mat2& a, const Mat2& b);
+Mat2 Transpose (const Mat2& m);
+Mat2 Inverse   (const Mat2& m);
+Vec2 Transform (const Mat2& m, const Vec2& v);
+
+
+
 
 
 // ---------------------------------------------------------------------------
@@ -285,9 +412,22 @@ float Abs    (float v);
 float Sqrt   (float v);
 float Sin    (float v);
 float Cos    (float v);
-float Tan    (float v);
+float Tan    (float v); 
+
+
+int32_t Abs(int32_t v);
+int32_t Min(int32_t a, int32_t b);
+int32_t Max(int32_t a, int32_t b);
+
+uint32_t Abs(uint32_t v);
+uint32_t Min(uint32_t a, uint32_t b);
+uint32_t Max(uint32_t a, uint32_t b); 
+
 float Radians(float degrees);
+Vec3  Radians(const Vec3& v); 
+
 float Degrees(float radians);
+Vec3  Degrees(const Vec3& v);
 
 } // namespace Maths
 

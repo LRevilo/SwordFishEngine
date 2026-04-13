@@ -873,7 +873,7 @@ void Render(UIRenderContext& ctx,
     viewport.maxDepth = 1.0f;
     vkCmdSetViewport(frameCtx->CommandBuffer, 0, 1, &viewport);
 
-    glm::mat4 projection = glm::ortho(0.0f, viewport.width, 0.0f, viewport.height, -1.0f, 1.0f);  
+    Maths::Mat4 projection = Maths::Orthographic(0.0f, viewport.width, 0.0f, viewport.height, -1.0f, 1.0f);  
 
         // bind bindless descriptor set once
     vkCmdBindDescriptorSets(frameCtx->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,

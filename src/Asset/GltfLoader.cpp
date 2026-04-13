@@ -152,7 +152,7 @@ void LoadGeometry(
     std::vector<Primitive>& outPrimitives,
     std::vector<BoundingSphere>& outBoundingSpheres,
     std::vector<std::vector<uint32_t>>& outMeshPrimitiveSlots,
-    const glm::mat3& correction)
+    const Maths::Mat3& correction)
 {
     LOG("LoadGeometry start");
 
@@ -189,7 +189,7 @@ void LoadGeometry(
             }
             // Apply axis correction to vertex data before bounding sphere computation
             // so the bounding sphere is also in the corrected space
-            if (correction != glm::mat3(1.0f))
+            if (correction != Maths::Mat3(1.0f))
             {
                 std::visit([&](auto& verts) {
                     for (auto& v : verts)
@@ -246,7 +246,7 @@ void LoadGeometry(
 
 MaterialData BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type)
 {
-    glm::vec4 baseColor = {
+    Maths::Vec4 baseColor = {
         gltfMat.pbrData.baseColorFactor[0],
         gltfMat.pbrData.baseColorFactor[1],
         gltfMat.pbrData.baseColorFactor[2],
@@ -425,11 +425,11 @@ void LoadTextures(
                 }
                 else if constexpr (std::is_same_v<T, fastgltf::math::fmat4x4>)
                 {
-                    glm::mat4 matrix;
-                    memcpy(&matrix, &transform, sizeof(glm::mat4));
-                    glm::vec3 skew;
-                    glm::vec4 perspective;
-                    glm::decompose(matrix, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
+                    Maths::Mat4 matrix;
+                    memcpy(&matrix, &transform, sizeof(Maths::Mat4));
+                    Maths::Vec3 skew;
+                    Maths::Vec4 perspective;
+                    Maths::Decompose(matrix, trs.Scale, trs.Rotation, trs.Translation, skew, perspective);
                 }
             }, gltfNode.transform);
 
@@ -499,7 +499,7 @@ void LoadTextures(
                         SkinJoint sj;
                         sj.SkinIndex  = skinIdx;
                         sj.LocalIndex = gltfToLocal[skin.joints[i]]; // relative
-                        memcpy(&sj.InverseBindMatrix, &mat, sizeof(glm::mat4));
+                        memcpy(&sj.InverseBindMatrix, &mat, sizeof(Maths::Mat4));
                         outSkinJoints.push_back(sj);
                     });
             }
@@ -510,7 +510,7 @@ void LoadTextures(
                     SkinJoint sj;
                     sj.SkinIndex         = skinIdx;
                     sj.LocalIndex        = gltfToLocal[skin.joints[i]]; // relative
-                    sj.InverseBindMatrix = glm::mat4(1.0f);
+                    sj.InverseBindMatrix = Maths::Mat4(1.0f);
                     outSkinJoints.push_back(sj);
                 }
             }

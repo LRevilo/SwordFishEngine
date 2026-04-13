@@ -12,8 +12,8 @@ struct MaterialPBR
     float         Roughness         { 1.0f };
     float         Metallic          { 1.0f };
     float         Custom            { 0.f  };
-    glm::vec4     BaseColor         { 1.0f };
-    glm::vec4     EmissiveFactor    { 0.0f };
+    Maths::Vec4     BaseColor         { 1.0f };
+    Maths::Vec4     EmissiveFactor    { 0.0f };
 
 
 

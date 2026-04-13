@@ -478,16 +478,16 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->ViewMatrix           = data->ViewMatrix;
         frameData->ProjectionMatrix     = data->ProjectionMatrix;
         frameData->ViewProjectionMatrix = data->ProjectionMatrix * data->ViewMatrix;
-        frameData->CameraPosition       = glm::vec4(data->CameraPos, 0.f);
-        frameData->LightPosition        = glm::vec4(2.0f, 20.f, 2.f, 0.f);
-        frameData->LightColor           = glm::vec4(1.0f);
+        frameData->CameraPosition       = Maths::Vec4(data->CameraPos, 0.f);
+        frameData->LightPosition        = Maths::Vec4(2.0f, 20.f, 2.f, 0.f);
+        frameData->LightColor           = Maths::Vec4(1.0f);
         frameData->FrameContextIndex    = frameContextIndex;
         frameData->DeltaTime            = data->DeltaTime;
         frameData->TotalTime            = (float)data->TotalTime;
         frameData->_pad                 = 0;
 
         // --- Dirty transforms ---
-        glm::mat4* transformBuffer = (glm::mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
+        Maths::Mat4* transformBuffer = (Maths::Mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
         for (auto& dirty : data->DirtyTransforms)
             transformBuffer[dirty.InstanceID] = dirty.Transform;
 

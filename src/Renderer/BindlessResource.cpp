@@ -229,12 +229,12 @@ void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContex
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
         VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
 
-    glm::mat4 identity = glm::mat4(1.0f);
+    Maths::Mat4 identity = Maths::Mat4(1.0f);
 
     for (uint32_t i = 0; i < frameCount; i++)
     {
         AllocateBuffer(bindless.TransformBuffers[i],
-            sizeof(glm::mat4) * BR::MAX_TRANSFORMS, kSSBOFlags);
+            sizeof(Maths::Mat4) * BR::MAX_TRANSFORMS, kSSBOFlags);
 
         AllocateBuffer(bindless.MaterialBuffers[i],
             BR::MAX_MATERIAL_BUFFER_MB * 1024 * 1024,
@@ -244,7 +244,7 @@ void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContex
             sizeof(Renderer::FrameData),
             VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
 
-        memcpy((glm::mat4*)bindless.TransformBuffers[i].pMappedData, &identity, sizeof(glm::mat4)); 
+        memcpy((Maths::Mat4*)bindless.TransformBuffers[i].pMappedData, &identity, sizeof(Maths::Mat4)); 
 
         AllocateBuffer(bindless.RenderableObjectBuffers[i],
             sizeof(Renderer::RenderableObject) * BR::MAX_SCENE_OBJECTS, kSSBOFlags);

@@ -3,10 +3,10 @@
 
 struct VertexTangents
 {
-    glm::vec3  position;
+    Maths::Vec3  position;
     float      uv0x;
-    glm::vec3  normal;
+    Maths::Vec3  normal;
     float      uv0y;
-    glm::vec4  tangent;
+    Maths::Vec4  tangent;
 
 };

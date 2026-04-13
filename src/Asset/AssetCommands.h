@@ -9,7 +9,7 @@ namespace AssetCommands
     struct Load
     {
         std::shared_ptr<PendingAsset> Pending; 
-        glm::mat3                     AxisCorrection = glm::mat3(1.0f); // identity = no correction
+        Maths::Mat3                     AxisCorrection = Maths::Mat3(1.0f); // identity = no correction
     };
 
     struct Free

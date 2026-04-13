@@ -5,6 +5,23 @@
 #include "Maths.h"
 #include <vector>
 
+
+
+template<> struct fastgltf::ElementTraits<Maths::Vec2> : fastgltf::ElementTraitsBase<Maths::Vec2, fastgltf::AccessorType::Vec2, float> {};
+template<> struct fastgltf::ElementTraits<Maths::Vec3> : fastgltf::ElementTraitsBase<Maths::Vec3, fastgltf::AccessorType::Vec3, float> {};
+template<> struct fastgltf::ElementTraits<Maths::Vec4> : fastgltf::ElementTraitsBase<Maths::Vec4, fastgltf::AccessorType::Vec4, float> {};
+template<> struct fastgltf::ElementTraits<Maths::IVec2> : fastgltf::ElementTraitsBase<Maths::IVec2, fastgltf::AccessorType::Vec2, int32_t> {};
+template<> struct fastgltf::ElementTraits<Maths::IVec3> : fastgltf::ElementTraitsBase<Maths::IVec3, fastgltf::AccessorType::Vec3, int32_t> {};
+template<> struct fastgltf::ElementTraits<Maths::IVec4> : fastgltf::ElementTraitsBase<Maths::IVec4, fastgltf::AccessorType::Vec4, int32_t> {};
+template<> struct fastgltf::ElementTraits<Maths::UVec2> : fastgltf::ElementTraitsBase<Maths::UVec2, fastgltf::AccessorType::Vec2, uint32_t> {};
+template<> struct fastgltf::ElementTraits<Maths::UVec3> : fastgltf::ElementTraitsBase<Maths::UVec3, fastgltf::AccessorType::Vec3, uint32_t> {};
+template<> struct fastgltf::ElementTraits<Maths::UVec4> : fastgltf::ElementTraitsBase<Maths::UVec4, fastgltf::AccessorType::Vec4, uint32_t> {};
+template<> struct fastgltf::ElementTraits<Maths::Quat>  : fastgltf::ElementTraitsBase<Maths::Quat,  fastgltf::AccessorType::Vec4, float> {};
+template<> struct fastgltf::ElementTraits<Maths::Mat2>  : fastgltf::ElementTraitsBase<Maths::Mat2,  fastgltf::AccessorType::Mat2, float> {};
+template<> struct fastgltf::ElementTraits<Maths::Mat3>  : fastgltf::ElementTraitsBase<Maths::Mat3,  fastgltf::AccessorType::Mat3, float> {};
+template<> struct fastgltf::ElementTraits<Maths::Mat4>  : fastgltf::ElementTraitsBase<Maths::Mat4,  fastgltf::AccessorType::Mat4, float> {};
+
+
 namespace GltfUtils {
 
 
@@ -28,8 +45,8 @@ inline void LoadVecComponent(const fastgltf::Asset& asset, const fastgltf::Primi
     auto it = primitive.findAttribute(name);
     if (it == primitive.attributes.end()) return;
     auto& accessor = asset.accessors[it->accessorIndex];
-    fastgltf::iterateAccessorWithIndex<glm::vec2>(asset, accessor,
-        [&](glm::vec2 v, size_t i){ verts[i].*member = v[componentIndex]; });
+    fastgltf::iterateAccessorWithIndex<Maths::Vec2>(asset, accessor,
+        [&](Maths::Vec2 v, size_t i){ verts[i].*member = v[componentIndex]; });
 }
 
 

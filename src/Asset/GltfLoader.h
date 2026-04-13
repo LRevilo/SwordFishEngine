@@ -38,7 +38,7 @@ namespace GltfLoader
         std::vector<Primitive>& outPrimitives,
         std::vector<BoundingSphere>& outBoundingSpheres,
         std::vector<std::vector<uint32_t>>& outMeshPrimitiveSlots,
-        const glm::mat3& correction = glm::mat3(1.0f));
+        const Maths::Mat3& correction = Maths::Mat3(1.0f));
     
     void LoadTextures(
         const fastgltf::Asset& asset,

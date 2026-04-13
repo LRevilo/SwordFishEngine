@@ -54,8 +54,8 @@ void RmlRenderInterface::RenderGeometry(
     UIElement element;
     element.Geometry       = geometry;
     element.Texture        = texture;
-    element.Transform      = glm::translate(UICtx->Transform,
-                                glm::vec3(translation.x, translation.y, 0.0f));
+    element.Transform      = Maths::Translate(UICtx->Transform,
+                                Maths::Vec3(translation.x, translation.y, 0.0f));
     element.ScissorEnabled = UICtx->ScissorEnabled;
     element.ScissorRect    = UICtx->ScissorRect;
 
@@ -153,8 +153,8 @@ void RmlRenderInterface::SetScissorRegion(Rml::Rectanglei region) {
 
 void RmlRenderInterface::SetTransform(const Rml::Matrix4f* transform) {
     if (transform) {
-        memcpy(&UICtx->Transform, transform->data(), sizeof(glm::mat4));
+        memcpy(&UICtx->Transform, transform->data(), sizeof(Maths::Mat4));
     } else {
-        UICtx->Transform = glm::mat4(1.0f);
+        UICtx->Transform = Maths::Mat4(1.0f);
     }
 }

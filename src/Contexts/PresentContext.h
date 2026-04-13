@@ -32,8 +32,8 @@ namespace Renderer {
 
 
 struct WarpPushConstant {
-    glm::mat4 WarpMatrix;
-    glm::vec2 UVScale;
+    Maths::Mat4 WarpMatrix;
+    Maths::Vec2 UVScale;
 };
 
 struct SwapchainContext {

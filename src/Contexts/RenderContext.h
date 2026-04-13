@@ -59,12 +59,12 @@ struct RenderableObject
 
 struct FrameData
 {
-    glm::mat4  ViewMatrix;
-    glm::mat4  ProjectionMatrix;
-    glm::mat4  ViewProjectionMatrix;
-    glm::vec4  CameraPosition;
-    glm::vec4  LightPosition;
-    glm::vec4  LightColor;
+    Maths::Mat4  ViewMatrix;
+    Maths::Mat4  ProjectionMatrix;
+    Maths::Mat4  ViewProjectionMatrix;
+    Maths::Vec4  CameraPosition;
+    Maths::Vec4  LightPosition;
+    Maths::Vec4  LightColor;
     uint32_t   FrameContextIndex;
     float      DeltaTime;
     float      TotalTime;

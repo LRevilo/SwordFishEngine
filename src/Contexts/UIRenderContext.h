@@ -91,7 +91,7 @@ namespace Renderer { namespace UI {
 // UIPushConstants
 // ---------------------------------------------------------------------------
 struct alignas(16) PushConstants {
-    glm::mat4 Transform; 
+    Maths::Mat4 Transform; 
     uint64_t  VertexBufferAddress; 
     uint32_t  TextureIndex;
     uint32_t  _pad;

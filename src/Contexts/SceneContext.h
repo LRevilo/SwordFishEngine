@@ -56,7 +56,7 @@ namespace Renderer {
 struct UIElement {
     Rml::CompiledGeometryHandle Geometry;
     Rml::TextureHandle          Texture;
-    glm::mat4                   Transform;
+    Maths::Mat4                   Transform;
     bool                        ScissorEnabled;
     VkRect2D                    ScissorRect;
 };
@@ -91,7 +91,7 @@ struct DirtyTransformInfo
 struct DirtyTransform
 {
     uint32_t  InstanceID;
-    glm::mat4 Transform;
+    Maths::Mat4 Transform;
 };
  
 
@@ -131,9 +131,9 @@ struct SceneData {
     uint64_t       SyncID      = 0;
     float          DeltaTime   = 0.0f;
     double         TotalTime   = 0.0;
-    glm::mat4      ViewMatrix;
-    glm::mat4      ProjectionMatrix;
-    glm::vec3      CameraPos;    
+    Maths::Mat4      ViewMatrix;
+    Maths::Mat4      ProjectionMatrix;
+    Maths::Vec3      CameraPos;    
 
 
     SceneBatches Batches;
@@ -158,7 +158,7 @@ struct SceneContext {
 
     entt::registry              Entities;  
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
-    PoolArray<glm::mat4>        InstanceTransforms   { 1'000'000 }; 
+    PoolArray<Maths::Mat4>        InstanceTransforms   { 1'000'000 }; 
 
 
 

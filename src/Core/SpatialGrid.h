@@ -14,12 +14,12 @@ struct SpatialGrid
     static constexpr uint32_t Size = N;
 
     
-    void Init(float cellSize, glm::ivec2 origin = glm::ivec2(0))
+    void Init(float cellSize, Maths::IVec2 origin = Maths::IVec2(0))
     {
         CellSize    = cellSize;
         InvCellSize = 1.0f / cellSize;
         WorldOrigin = origin;
-        Offset      = glm::ivec2(0);
+        Offset      = Maths::IVec2(0);
     }
 
 
@@ -28,19 +28,19 @@ struct SpatialGrid
 
     int        HysteresisThreshold = 2;
 
-    glm::ivec2 WorldOrigin;
-    glm::ivec2 Offset;
+    Maths::IVec2 WorldOrigin;
+    Maths::IVec2 Offset;
 
     std::array<std::vector<entt::entity>, N * N> Cells;
 
-    glm::ivec2 WorldToCell(glm::vec3 worldPos) const
+    Maths::IVec2 WorldToCell(Maths::Vec3 worldPos) const
     {
-        return glm::ivec2(glm::floor(glm::vec2(worldPos.x, worldPos.y) * InvCellSize));
+        return Maths::IVec2(Maths::Floor(Maths::Vec2(worldPos.x, worldPos.y) * InvCellSize));
     }
 
-    std::vector<entt::entity>* GetCell(glm::ivec2 worldCell)
+    std::vector<entt::entity>* GetCell(Maths::IVec2 worldCell)
     {
-        glm::ivec2 relative = worldCell - WorldOrigin + glm::ivec2(N / 2);
+        Maths::IVec2 relative = worldCell - WorldOrigin + Maths::IVec2(N / 2);
 
         if (relative.x < 0 || relative.x >= (int)N ||
             relative.y < 0 || relative.y >= (int)N)
@@ -52,10 +52,10 @@ struct SpatialGrid
         return &Cells[y * N + x];
     }
 
-    void Insert(entt::entity e, glm::vec3 aabbMin, glm::vec3 aabbMax)
+    void Insert(entt::entity e, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
     {
-        glm::ivec2 cellMin = WorldToCell(aabbMin);
-        glm::ivec2 cellMax = WorldToCell(aabbMax);
+        Maths::IVec2 cellMin = WorldToCell(aabbMin);
+        Maths::IVec2 cellMax = WorldToCell(aabbMax);
 
         for (int y = cellMin.y; y <= cellMax.y; y++)
         for (int x = cellMin.x; x <= cellMax.x; x++)
@@ -63,10 +63,10 @@ struct SpatialGrid
                 cell->push_back(e);
     }
 
-    void Remove(entt::entity e, glm::vec3 aabbMin, glm::vec3 aabbMax)
+    void Remove(entt::entity e, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
     {
-        glm::ivec2 cellMin = WorldToCell(aabbMin);
-        glm::ivec2 cellMax = WorldToCell(aabbMax);
+        Maths::IVec2 cellMin = WorldToCell(aabbMin);
+        Maths::IVec2 cellMax = WorldToCell(aabbMax);
 
         for (int y = cellMin.y; y <= cellMax.y; y++)
         for (int x = cellMin.x; x <= cellMax.x; x++)
@@ -86,11 +86,11 @@ struct SpatialGrid
     }
 
     // inserts results into a vector (can be slot)
-    void GetCells(glm::vec3 aabbMin, glm::vec3 aabbMax,
+    void GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax,
                   std::vector<entt::entity>& results)
     {
-        glm::ivec2 cellMin = WorldToCell(aabbMin);
-        glm::ivec2 cellMax = WorldToCell(aabbMax);
+        Maths::IVec2 cellMin = WorldToCell(aabbMin);
+        Maths::IVec2 cellMax = WorldToCell(aabbMax);
 
         for (int y = cellMin.y; y <= cellMax.y; y++)
         for (int x = cellMin.x; x <= cellMax.x; x++)
@@ -100,25 +100,25 @@ struct SpatialGrid
     
     // returns iterator for all cells
     // for (auto e : grid.GetCells(aabbmin, aabbmax) ) { doSomething(e);}
-    CellQueryView<N> GetCells(glm::vec3 aabbMin, glm::vec3 aabbMax)
+    CellQueryView<N> GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
     {
-        glm::ivec2 cellMin = WorldToCell(aabbMin);
-        glm::ivec2 cellMax = WorldToCell(aabbMax);
+        Maths::IVec2 cellMin = WorldToCell(aabbMin);
+        Maths::IVec2 cellMax = WorldToCell(aabbMax);
 
-        glm::ivec2 gridMin = WorldOrigin - glm::ivec2(N / 2);
-        glm::ivec2 gridMax = WorldOrigin + glm::ivec2(N / 2 - 1);
+        Maths::IVec2 gridMin = WorldOrigin - Maths::IVec2(N / 2);
+        Maths::IVec2 gridMax = WorldOrigin + Maths::IVec2(N / 2 - 1);
 
-        cellMin = glm::max(cellMin, gridMin);
-        cellMax = glm::min(cellMax, gridMax);
+        cellMin = Maths::Max(cellMin, gridMin);
+        cellMax = Maths::Min(cellMax, gridMax);
 
         return { this, cellMin, cellMax };
     }
 
-    void Shift(glm::ivec2 delta)
+    void Shift(Maths::IVec2 delta)
     {
         // clamp clear count to N — if delta >= N, everything gets cleared
-        int clearX = glm::min(glm::abs(delta.x), (int)N);
-        int clearY = glm::min(glm::abs(delta.y), (int)N);
+        int clearX = Maths::Min(Maths::Abs(delta.x), (int32_t)N);
+        int clearY = Maths::Min(Maths::Abs(delta.y), (int32_t)N);
 
         // clear exposed columns in X
         for (int i = 0; i < clearX; i++)
@@ -128,7 +128,7 @@ struct SpatialGrid
                 : WorldOrigin.x - N/2 + i;
 
             for (int y = 0; y < (int)N; y++)
-                if (auto* cell = GetCell({exposedX, WorldOrigin.y - N/2 + y}))
+                if (auto* cell = GetCell({exposedX, WorldOrigin.y - (int32_t)N/2 + y}))
                     cell->clear();
         }
 
@@ -140,23 +140,23 @@ struct SpatialGrid
                 : WorldOrigin.y - N/2 + i;
 
             for (int x = 0; x < (int)N; x++)
-                if (auto* cell = GetCell({WorldOrigin.x - N/2 + x, exposedY}))
+                if (auto* cell = GetCell({WorldOrigin.x - (int32_t)N/2 + x, exposedY}))
                     cell->clear();
         }
 
         WorldOrigin += delta;
-        Offset = (Offset + delta + glm::ivec2(N)) & glm::ivec2(N - 1);
+        Offset = (Offset + delta + Maths::IVec2((int32_t)N)) & Maths::IVec2((int32_t)(N - 1));
     }
 
-void SetOrigin(glm::ivec2 newOrigin)
+void SetOrigin(Maths::IVec2 newOrigin)
 {
-    glm::ivec2 delta = newOrigin - WorldOrigin;
+    Maths::IVec2 delta = newOrigin - WorldOrigin;
 
-    glm::ivec2 shiftDelta = glm::ivec2(0);
-    if (glm::abs(delta.x) >= HysteresisThreshold) shiftDelta.x = delta.x;
-    if (glm::abs(delta.y) >= HysteresisThreshold) shiftDelta.y = delta.y;
+    Maths::IVec2 shiftDelta = Maths::IVec2(0);
+    if (Maths::Abs(delta.x) >= HysteresisThreshold) shiftDelta.x = delta.x;
+    if (Maths::Abs(delta.y) >= HysteresisThreshold) shiftDelta.y = delta.y;
 
-    if (shiftDelta == glm::ivec2(0)) return;
+    if (shiftDelta == Maths::IVec2(0)) return;
 
     Shift(shiftDelta);
 
@@ -167,15 +167,15 @@ template<uint32_t N>
 struct CellQueryView
 {
     SpatialGrid<N>* Grid;
-    glm::ivec2      CellMin;
-    glm::ivec2      CellMax;
+    Maths::IVec2      CellMin;
+    Maths::IVec2      CellMax;
 
     struct Iterator
     {
         SpatialGrid<N>* Grid;
-        glm::ivec2      CellMin;
-        glm::ivec2      CellMax;
-        glm::ivec2      Cell;
+        Maths::IVec2      CellMin;
+        Maths::IVec2      CellMax;
+        Maths::IVec2      Cell;
         uint32_t        EntityIndex;
 
         void AdvanceToValid()

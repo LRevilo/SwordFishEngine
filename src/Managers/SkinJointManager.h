@@ -11,7 +11,7 @@ struct PendingAsset;
 struct SkinJoint {
     uint32_t  SkinIndex         { UINT32_MAX };
     uint32_t  LocalIndex        { UINT32_MAX };
-    glm::mat4 InverseBindMatrix { glm::mat4(1.0f) };
+    Maths::Mat4 InverseBindMatrix { Maths::Mat4(1.0f) };
 };
 
 namespace SkinJointCommands

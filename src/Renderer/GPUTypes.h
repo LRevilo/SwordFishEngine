@@ -40,5 +40,5 @@ using VkQueueFamilyIndices = Renderer::QueueFamilyIndices;
 //  };
 
 struct alignas(16) RmlPushConstants {
-    glm::mat4 Transform;
+    Maths::Mat4 Transform;
 };

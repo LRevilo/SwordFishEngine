@@ -60,7 +60,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         {
             const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
             if (node.PrimitiveSpan.Count == 0) continue;
-            const glm::mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i];
+            const Maths::Mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i];
 
             for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
             {
@@ -73,13 +73,13 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 {
                     const BoundingSphere& sphere = scene.AssetBoundingSpheres.Get(prim.BoundingSphereID);
 
-                    float maxScaleSq = glm::max(
-                        glm::dot(glm::vec3(instanceTransform[0]), glm::vec3(instanceTransform[0])),
-                        glm::max(
-                            glm::dot(glm::vec3(instanceTransform[1]), glm::vec3(instanceTransform[1])),
-                            glm::dot(glm::vec3(instanceTransform[2]), glm::vec3(instanceTransform[2]))));
+                    float maxScaleSq = Maths::Max(
+                        Maths::Dot(Maths::Vec3(instanceTransform[0]), Maths::Vec3(instanceTransform[0])),
+                        Maths::Max(
+                            Maths::Dot(Maths::Vec3(instanceTransform[1]), Maths::Vec3(instanceTransform[1])),
+                            Maths::Dot(Maths::Vec3(instanceTransform[2]), Maths::Vec3(instanceTransform[2]))));
 
-                    glm::vec3 worldCenter = glm::vec3(instanceTransform * glm::vec4(glm::vec3(sphere), 1.0f));
+                    Maths::Vec3 worldCenter = Maths::Vec3(instanceTransform * Maths::Vec4(Maths::Vec3(sphere), 1.0f));
                     float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
 
                     if (aabb) { 
@@ -131,8 +131,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
     if (scene.DebugDrawGrid)
     {
-        glm::ivec2 gridMin = scene.Grid.WorldOrigin - glm::ivec2(scene.Grid.Size / 2);
-        glm::ivec2 gridMax = scene.Grid.WorldOrigin + glm::ivec2(scene.Grid.Size / 2 - 1);
+        Maths::IVec2 gridMin = scene.Grid.WorldOrigin - Maths::IVec2(scene.Grid.Size / 2);
+        Maths::IVec2 gridMax = scene.Grid.WorldOrigin + Maths::IVec2(scene.Grid.Size / 2 - 1);
     
         for (int y = gridMin.y; y <= gridMax.y; y++)
         for (int x = gridMin.x; x <= gridMax.x; x++)
@@ -141,9 +141,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             // if (!cell || cell->empty()) continue;
     
             AABBPushConstant pc;
-            pc.min   = glm::vec3(x * scene.Grid.CellSize,       y * scene.Grid.CellSize,       -5.0f);
+            pc.min   = Maths::Vec3(x * scene.Grid.CellSize,       y * scene.Grid.CellSize,       -5.0f);
             pc._pad0 = 0.0f;
-            pc.max   = glm::vec3((x + 1) * scene.Grid.CellSize, (y + 1) * scene.Grid.CellSize,  5.0f);
+            pc.max   = Maths::Vec3((x + 1) * scene.Grid.CellSize, (y + 1) * scene.Grid.CellSize,  5.0f);
             pc.color = AABBDebug::PackColor(0, 0, 255);
     
             sceneData.DebugAABBs.push_back(pc);

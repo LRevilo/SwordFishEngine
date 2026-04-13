@@ -3,5 +3,5 @@
 
 struct MaterialUnlit
 {
-    glm::vec4 BaseColor;
+    Maths::Vec4 BaseColor;
 };
