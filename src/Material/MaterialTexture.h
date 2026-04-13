@@ -1,6 +1,6 @@
 #pragma once
 #include "Common.h"
-#include <glm/glm.hpp>
+#include "Maths.h"
 
 struct MaterialTexture
 {

@@ -7,7 +7,7 @@
 #include <atomic>
 #include <functional>
 
-#include <glm/glm.hpp>
+#include "Maths.h"
 
 #include "RendererTypes.h"
 #include "DeviceContext.h"

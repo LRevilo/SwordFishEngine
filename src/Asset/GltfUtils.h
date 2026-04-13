@@ -2,7 +2,7 @@
 #pragma once
 #include <fastgltf/core.hpp> 
 #include <fastgltf/glm_element_traits.hpp>
-#include <glm/glm.hpp>
+#include "Maths.h"
 #include <vector>
 
 namespace GltfUtils {

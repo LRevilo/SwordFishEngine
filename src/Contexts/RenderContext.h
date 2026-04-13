@@ -4,7 +4,7 @@
 #include <vector>
 #include <atomic>
 
-#include <glm/glm.hpp>
+#include "Maths.h"
 
 #include "RendererTypes.h"
 #include "DeviceContext.h"

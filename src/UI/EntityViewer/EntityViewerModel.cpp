@@ -3,7 +3,7 @@
 #include "Entity.h"  
 #include "ComponentInspector.h"
 #include "ComponentRegistry.h"
-#include <glm/gtx/matrix_decompose.hpp>
+
 #include <format>  
 
 

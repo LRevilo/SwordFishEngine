@@ -2,7 +2,7 @@
 #include <volk.h>
 #include <vk_mem_alloc.h>
 
-#include <glm/glm.hpp>
+#include "Maths.h"
 
 #include <RmlUi/Core/Vertex.h>
 #include <vector>

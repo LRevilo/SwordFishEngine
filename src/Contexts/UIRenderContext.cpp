@@ -7,7 +7,7 @@
 #include "Timer.h"
 
 #include <RmlUi/Core/Vertex.h>
-#include <glm/glm.hpp>
+#include "Maths.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <stb_image.h>
 #include <cstring>

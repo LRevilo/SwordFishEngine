@@ -2,8 +2,8 @@
 
 #include <vector>
 #include <string>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_access.hpp>
+#include "Maths.h"
+
 #include <variant>
 
 #include "VertexSimple.h"

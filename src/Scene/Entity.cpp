@@ -3,7 +3,7 @@
 
 #include "ModelInstanceComponent.h"
 #include "TransformComponent.h" 
-#include <glm/gtx/matrix_decompose.hpp>
+
 
 
 static void CascadeTransform(Entity& entity, const TRSNode& entityTRS)

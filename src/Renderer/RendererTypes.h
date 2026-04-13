@@ -4,7 +4,7 @@
 #include <deque>
 #include <functional>
 #include <optional>
-#include <glm/glm.hpp>
+#include "Maths.h"
 
 
 // RendererTypes.h

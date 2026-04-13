@@ -1,6 +1,6 @@
 #pragma once
 #include <atomic>
-#include <glm/glm.hpp>
+#include "Maths.h"
 
 #include "DeviceContext.h"
 #include "RenderContext.h"

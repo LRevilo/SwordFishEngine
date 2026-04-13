@@ -16,10 +16,10 @@
 #include <fastgltf/types.hpp>
 #include <fastgltf/tools.hpp>
 
-#include <glm/glm.hpp>
+#include "Maths.h"
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/matrix_decompose.hpp>
+
 
 #include "GltfUtils.h"
 
