@@ -346,6 +346,17 @@ target_compile_definitions(${PROJECT_NAME} PUBLIC
     GLM_FORCE_DEPTH_ZERO_TO_ONE
 )      
 
+
+if(MSVC)
+    target_compile_options(${PROJECT_NAME} PRIVATE 
+    /GL
+    )
+
+
+    target_link_options(${PROJECT_NAME} PRIVATE /LTCG)
+endif()
+
+
 if(WIN32)
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         # 1. Move ONLY the executable, not the entire project tree

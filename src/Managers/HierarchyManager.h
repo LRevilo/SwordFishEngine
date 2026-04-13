@@ -24,6 +24,7 @@ struct HierarchyNode
     PoolSpan<Primitive>     PrimitiveSpan       {};    
     
     std::string             Name                {};
+    uint32_t                SkinJointIndex      { INVALID_ID }; // absolute index into AssetSkinJoints, INVALID_ID if not a bone
     bool                    IsBone              { false };
 };
 

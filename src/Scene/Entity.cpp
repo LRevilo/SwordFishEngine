@@ -16,11 +16,16 @@ static void CascadeTransform(Entity& entity, const TRSNode& entityTRS)
     Maths::Mat4 entityMat = entityTRS.ToMatrix();
 
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
-    {
-        const TRSNode& nodeTRS = entity.Scene->AssetTransforms.Get(asset.TRSSpan.Start + i);
-        uint32_t       slot    = model.TransformSpan.Start + i;
-        entity.Scene->InstanceTransforms[slot] = entityMat * nodeTRS.ToMatrix();
-        Scene::MarkTransformDirty(*entity.Scene, slot);
+    {    
+        const HierarchyNode& node = entity.Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+        uint32_t skinJointIndex   = node.SkinJointIndex;    
+
+        const TRSNode& nodeTRS    = entity.Scene->AssetTransforms.Get(asset.TRSSpan.Start + i);
+        uint32_t slot             = model.TransformSpan.Start + i;   
+
+        entity.Scene->InstanceTransforms[slot] = entityMat * nodeTRS.ToMatrix();  
+
+        Scene::MarkTransformDirty(*entity.Scene, slot, skinJointIndex);
     }
 }
 

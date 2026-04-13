@@ -84,7 +84,8 @@ struct DirtyMaterial
 
 struct DirtyTransformInfo
 {
-    uint32_t InstanceID;
+    uint32_t InstanceID;                     // TransformID
+    uint32_t SkinJointIndex { INVALID_ID };  // index into AssetSkinJoints, or INVALID_ID if not a bone
     uint8_t  FrameContextBit { 0 };
 };   
 
@@ -158,7 +159,7 @@ struct SceneContext {
 
     entt::registry              Entities;  
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
-    PoolArray<Maths::Mat4>        InstanceTransforms   { 1'000'000 }; 
+    PoolArray<Maths::Mat4>      InstanceTransforms   { 1'000'000 }; 
 
 
 
@@ -190,7 +191,7 @@ namespace Scene
        void BuildSceneObjects(SceneContext& scene, SceneData& sceneData);
 
        void ProcessAssetCommands(SceneContext& sceneCtx);
-       void MarkTransformDirty(SceneContext& scene, uint32_t id); 
+       void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t skinJointIndex = INVALID_ID); 
        void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData); 
 
        void MarkMaterialDirty(SceneContext& scene, uint32_t id); 

@@ -16,7 +16,10 @@
 #include "common/FrameData.glsl"
 
 layout(buffer_reference, std430) readonly buffer VertexBuffer { Vertex vertices[]; };
-layout(buffer_reference, std430) readonly buffer InstanceIDListBuffer { uint ids[]; };
+layout(buffer_reference, std430) readonly buffer InstanceIDListBuffer { uint ids[]; }; 
+#if defined(VERTEX_FULL)
+layout(buffer_reference, std430) readonly buffer SkinBuffer { uint joints[]; };
+#endif
 
 
 layout(location = 0) out vec3 outNormal;
@@ -26,6 +29,7 @@ layout(location = 3) out vec3 outWorldPos;
 #if defined(VERTEX_FULL) || defined(VERTEX_TANGENTS)
 layout(location = 4) out vec4 outTangent;
 #endif
+
 
 void main()
 {   
@@ -39,7 +43,28 @@ void main()
     TransformBuffer        tb  = TransformBuffer(addressTable.TransformAddresses[frameData.FrameContextIndex]);
 
     Vertex v         = vb.vertices[gl_VertexIndex];
-    mat4   transform = tb.transforms[obj.TransformID];
+
+
+    mat4 transform;
+    #if defined(VERTEX_FULL)
+    if (obj.SkinAddress != 0)
+    {
+        SkinBuffer sb = SkinBuffer(obj.SkinAddress);
+        transform =
+            tb.transforms[obj.TransformID + sb.joints[v.joints.x]] * v.weights.x +
+            tb.transforms[obj.TransformID + sb.joints[v.joints.y]] * v.weights.y +
+            tb.transforms[obj.TransformID + sb.joints[v.joints.z]] * v.weights.z +
+            tb.transforms[obj.TransformID + sb.joints[v.joints.w]] * v.weights.w;
+    }
+    else
+        transform = tb.transforms[obj.TransformID];
+    #else
+        transform = tb.transforms[obj.TransformID];
+    #endif
+
+
+
+
     mat3   normalMat = transpose(inverse(mat3(transform)));
     vec4   worldPos  = transform * vec4(v.position, 1.0);
 

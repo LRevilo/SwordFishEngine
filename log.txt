@@ -1,525 +1,511 @@
-[16:13:05.685743700] [Init   ] [info] Enabled Instance Extensions:
-[16:13:05.685752400] [Init   ] [info]   - VK_KHR_surface
-[16:13:05.685753000] [Init   ] [info]   - VK_KHR_win32_surface
-[16:13:05.685753300] [Init   ] [info]   - VK_EXT_surface_maintenance1
-[16:13:05.685753600] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
-[16:13:05.685753800] [Init   ] [info]   - VK_EXT_debug_utils
-[16:13:05.687040300] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
-[16:13:05.687053400] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
-[16:13:05.687053900] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
-[16:13:05.687054100] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
-[16:13:05.687054300] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
-[16:13:05.687054500] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
-[16:13:05.687068800] [Init   ] [info]   - Queue Support:            PASS
-[16:13:05.687069100] [Init   ] [info]   - Dynamic Rendering:        PASS
-[16:13:05.687069400] [Init   ] [info]   - Maintenance1:             PASS
-[16:13:05.687069800] [Init   ] [info]   - Buffer Device Address:    PASS
-[16:13:05.687072200] [Init   ] [info]   - Shader Int64:             PASS
-[16:13:05.687072400] [Init   ] [info]   - Partially Bound:          PASS
-[16:13:05.687072600] [Init   ] [info]   - Update After Bind:        PASS
-[16:13:05.687072700] [Init   ] [info]   - Runtime Descriptor Array: PASS
-[16:13:05.687073000] [Init   ] [info]   - Dedicated Transfer:       YES
-[16:13:05.687073100] [Init   ] [info]   - Dedicated Compute:        YES
-[16:13:05.687073500] [Init   ] [info]   - Update Unused While Pending: PASS
-[16:13:05.687073700] [Init   ] [info]   - NonUniform Indexing: PASS
-[16:13:05.687076100] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
-[16:13:05.812811600] [Init   ] [info] Queue Configuration:
-[16:13:05.812818300] [Init   ] [info]   RenderQueue:  Family 0, Index 0
-[16:13:05.812827200] [Init   ] [info]   UIQueue:      Family 0, Index 1
-[16:13:05.812827600] [Init   ] [info]   PresentQueue: Family 0, Index 2
-[16:13:05.812828100] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
-[16:13:05.812828700] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
-[16:13:05.824528500] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[16:13:05.824534600] [Init   ] [info]   Image[0]: 0x60000000006
-[16:13:05.824534900] [Init   ] [info]   Image[1]: 0x70000000007
-[16:13:05.824535100] [Init   ] [info]   Image[2]: 0x80000000008
-[16:13:05.824575700] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
-[16:13:05.824576000] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
-[16:13:05.824591100] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
-[16:13:05.824591300] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
-[16:13:05.824609100] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
-[16:13:05.824609300] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
-[16:13:05.824616800] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
-[16:13:05.824617000] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
-[16:13:05.824617200] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
-[16:13:05.824636900] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
-[16:13:05.824637100] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
-[16:13:05.824637200] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
-[16:13:05.824644400] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
-[16:13:05.824644600] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
-[16:13:05.824644700] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
-[16:13:05.924836100] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
-[16:13:05.927764100] [Init   ] [info] BINDLESS GEO BUFFER: 0x2b000000002b
-[16:13:05.927766100] [Init   ] [info] BINDLESS INDEX BUFFER: 0x2d000000002d
-[16:13:05.927933200] [Init   ] [info] AllocateBindlessBuffers_ start
-[16:13:05.948961600] [Init   ] [info] AllocateBindlessBuffers_ end
-[16:13:05.948963600] [Init   ] [info] BuildBindlessAddressTable_ start
-[16:13:05.948979200] [Init   ] [info] Frame 0: Transforms:        0x19200000
-[16:13:05.948980900] [Init   ] [info] Frame 0: Materials:         0x2a0400000
-[16:13:05.948982600] [Init   ] [info] Frame 0: RenderableObjects: 0x1d000000
-[16:13:05.948984000] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1e6f0000
-[16:13:05.948985600] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1eac0900
-[16:13:05.948987600] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x1ee91200
-[16:13:05.948989000] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x1f600000
-[16:13:05.948990300] [Init   ] [info] Frame 0: TransparentIDs:    0x1fa00000
-[16:13:05.948991600] [Init   ] [info] Frame 1: Transforms:        0x2a4400000
-[16:13:05.948992800] [Init   ] [info] Frame 1: Materials:         0x2a8109000
-[16:13:05.948994100] [Init   ] [info] Frame 1: RenderableObjects: 0x2ac200000
-[16:13:05.948995300] [Init   ] [info] Frame 1: MainInstanceIDs:   0x2ada00000
-[16:13:05.948996500] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x2ade00000
-[16:13:05.948997700] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x2ae200000
-[16:13:05.948998900] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x2ae600000
-[16:13:05.949000100] [Init   ] [info] Frame 1: TransparentIDs:    0x2ae9e0000
-[16:13:05.949002000] [Init   ] [info] Frame 2: Transforms:        0x2b09e0000
-[16:13:05.949003200] [Init   ] [info] Frame 2: Materials:         0x2b46e9000
-[16:13:05.949004300] [Init   ] [info] Frame 2: RenderableObjects: 0x2aedb0900
-[16:13:05.949005600] [Init   ] [info] Frame 2: MainInstanceIDs:   0x2b0493f00
-[16:13:05.949006700] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x2b86e9000
-[16:13:05.949007900] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x2b8ab9900
-[16:13:05.949010000] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x2b8e8a200
-[16:13:05.949011200] [Init   ] [info] Frame 2: TransparentIDs:    0x2b925ab00
-[16:13:05.949013000] [Init   ] [info] VertexBuffer address:  0x280200000
-[16:13:05.949014400] [Init   ] [info] IndexBuffer address:   0x8a00000
-[16:13:05.949014600] [Init   ] [info] BuildBindlessAddressTable_ end
-[16:13:05.981460600] [Init   ] [info] SelectionPass INIT
-[16:13:05.981547700] [Init   ] [info] BUILD JFA PIPELINE
-[16:13:06.080507200] [Init   ] [info] BUILD COMPOSITE PIPELINE
-[16:13:06.182591400] [Init   ] [info] SelectionPass INIT Complete
-[16:13:06.285363800] [Init   ] [info] Bindless texture capacity: 4096
-[16:13:06.400724700] [Init   ] [info] col0: 0.99999994,0,0
-[16:13:06.400728400] [Init   ] [info] col1: 0,-4.371139e-08,1
-[16:13:06.400728700] [Init   ] [info] col2: 0,-1,-4.371139e-08
-[16:13:06.400729200] [Init   ] [info] glm col0: 0.99999994,0,0
-[16:13:06.400729500] [Init   ] [info] glm col1: 0,-4.371139e-08,1
-[16:13:06.400729700] [Init   ] [info] glm col2: 0,-1,-4.371139e-08
-[16:13:06.400730000] [Init   ] [info] Maths: 0.99999994,-1,0.99999994
-[16:13:06.400730200] [Init   ] [info] GLM:   0.99999994,-1,0.99999994
-[16:13:06.400730300] [Init   ] [info] Application Initialised
-[16:13:06.404751100] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0
-[16:13:06.404754500] [Upload ] [info] LoadGeometry start
-[16:13:06.405224800] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
-[16:13:06.405303800] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[16:13:06.405304400] [Upload ] [info] LoadTextures start
-[16:13:06.408014500] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: FIFO
-[16:13:06.408017700] [Present] [info]   Image[0]: 0xd700000000d7
-[16:13:06.408018000] [Present] [info]   Image[1]: 0xd800000000d8
-[16:13:06.408018200] [Present] [info]   Image[2]: 0xd900000000d9
-[16:13:06.456290400] [Upload ] [info] [Timing] DecodeTextures: 50.97ms
-[16:13:06.456293800] [Upload ] [info] LoadTextures end — 5 images decoded
-[16:13:06.456294500] [Upload ] [info] LoadMaterials start
-[16:13:06.456295200] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.456296600] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
-[16:13:06.456297000] [Upload ] [info] MaterialType: PBR
-[16:13:06.456297900] [Upload ] [info] LoadMaterials end
-[16:13:06.456298900] [Upload ] [info] LoadHierarchy start
-[16:13:06.456299200] [Upload ] [info] Total gltf nodes: 1
-[16:13:06.456300000] [Upload ] [info] Root nodes found: 1
-[16:13:06.456300900] [Upload ] [info] Total nodes processed: 1
-[16:13:06.456301500] [Upload ] [info] LoadHierarchy end
-[16:13:06.492764900] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
-[16:13:06.498563300] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0
-[16:13:06.498566000] [Upload ] [info] LoadGeometry start
-[16:13:06.498585800] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
-[16:13:06.498590400] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[16:13:06.498590700] [Upload ] [info] LoadTextures start
-[16:13:06.526898700] [Upload ] [info] [Timing] DecodeTextures: 28.30ms
-[16:13:06.526901600] [Upload ] [info] LoadTextures end — 3 images decoded
-[16:13:06.526902300] [Upload ] [info] LoadMaterials start
-[16:13:06.526903100] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.526904400] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
-[16:13:06.526904600] [Upload ] [info] MaterialType: PBR
-[16:13:06.526905100] [Upload ] [info] LoadMaterials end
-[16:13:06.526905700] [Upload ] [info] LoadHierarchy start
-[16:13:06.526905900] [Upload ] [info] Total gltf nodes: 1
-[16:13:06.526906600] [Upload ] [info] Root nodes found: 1
-[16:13:06.526907700] [Upload ] [info] Total nodes processed: 1
-[16:13:06.526908300] [Upload ] [info] LoadHierarchy end
-[16:13:06.530846400] [Upload ] [info] Asset 'model2' pendingCount set to 7
-[16:13:06.539937200] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[16:13:06.539940400] [Present] [info]   Image[0]: 0x1bf00000001bf
-[16:13:06.539940700] [Present] [info]   Image[1]: 0x1c000000001c0
-[16:13:06.539941000] [Present] [info]   Image[2]: 0x1c100000001c1
-[16:13:06.546860700] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0
-[16:13:06.546863600] [Upload ] [info] LoadGeometry start
-[16:13:06.546905100] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
-[16:13:06.546980800] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
-[16:13:06.547538300] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
-[16:13:06.547615500] [Upload ] [info] LoadGeometry end - 3 primitives loaded
-[16:13:06.547616000] [Upload ] [info] LoadTextures start
-[16:13:06.602647000] [Upload ] [info] [Timing] DecodeTextures: 55.03ms
-[16:13:06.602650800] [Upload ] [info] LoadTextures end — 5 images decoded
-[16:13:06.602651500] [Upload ] [info] LoadMaterials start
-[16:13:06.602652200] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.602654000] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
-[16:13:06.602654200] [Upload ] [info] MaterialType: PBR
-[16:13:06.602654800] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
-[16:13:06.602655100] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
-[16:13:06.602655200] [Upload ] [info] MaterialType: Unlit
-[16:13:06.602655600] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
-[16:13:06.602655800] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
-[16:13:06.602655900] [Upload ] [info] MaterialType: Texture
-[16:13:06.602656200] [Upload ] [info] LoadMaterials end
-[16:13:06.602657100] [Upload ] [info] LoadHierarchy start
-[16:13:06.602657300] [Upload ] [info] Total gltf nodes: 10
-[16:13:06.602659700] [Upload ] [info] Root nodes found: 1
-[16:13:06.602667000] [Upload ] [info] Total nodes processed: 10
-[16:13:06.602667600] [Upload ] [info] LoadHierarchy end
-[16:13:06.615764100] [Upload ] [info] Asset 'model3' pendingCount set to 7
-[16:13:06.635711700] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0
-[16:13:06.635714400] [Upload ] [info] LoadGeometry start
-[16:13:06.637930800] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
-[16:13:06.638339300] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[16:13:06.638340600] [Upload ] [info] LoadTextures start
-[16:13:06.687216000] [Upload ] [info] [Timing] DecodeTextures: 48.87ms
-[16:13:06.687220200] [Upload ] [info] LoadTextures end — 4 images decoded
-[16:13:06.687222100] [Upload ] [info] LoadMaterials start
-[16:13:06.687223000] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.687224600] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
-[16:13:06.687224700] [Upload ] [info] MaterialType: PBR
-[16:13:06.687225500] [Upload ] [info] LoadMaterials end
-[16:13:06.687226000] [Upload ] [info] LoadHierarchy start
-[16:13:06.687226100] [Upload ] [info] Total gltf nodes: 2
-[16:13:06.687227100] [Upload ] [info] Root nodes found: 2
-[16:13:06.687229100] [Upload ] [info] Total nodes processed: 2
-[16:13:06.687229700] [Upload ] [info] LoadHierarchy end
-[16:13:06.693126100] [Upload ] [info] Asset 'model4' pendingCount set to 7
-[16:13:06.731932200] [Upload ] [info] meshCount: 1, textureCount: 69, materialCount: 25, nodeCount: 1, skinsCount: 0
-[16:13:06.731934900] [Upload ] [info] LoadGeometry start
-[16:13:06.732032500] [Upload ] [info] [GltfLoader] Loaded '_0' - 3175 vertices, 10920 indices, type: Tangents
-[16:13:06.732145800] [Upload ] [info] [GltfLoader] Loaded '_1' - 533 vertices, 1404 indices, type: Tangents
-[16:13:06.732202800] [Upload ] [info] [GltfLoader] Loaded '_2' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.732265600] [Upload ] [info] [GltfLoader] Loaded '_3' - 753 vertices, 4086 indices, type: Tangents
-[16:13:06.732295300] [Upload ] [info] [GltfLoader] Loaded '_4' - 128 vertices, 324 indices, type: Tangents
-[16:13:06.732323200] [Upload ] [info] [GltfLoader] Loaded '_5' - 560 vertices, 840 indices, type: Tangents
-[16:13:06.732414200] [Upload ] [info] [GltfLoader] Loaded '_6' - 1864 vertices, 6996 indices, type: Tangents
-[16:13:06.732543900] [Upload ] [info] [GltfLoader] Loaded '_7' - 1708 vertices, 4368 indices, type: Tangents
-[16:13:06.732730500] [Upload ] [info] [GltfLoader] Loaded '_8' - 3192 vertices, 8688 indices, type: Tangents
-[16:13:06.732827800] [Upload ] [info] [GltfLoader] Loaded '_9' - 16 vertices, 48 indices, type: Tangents
-[16:13:06.732912800] [Upload ] [info] [GltfLoader] Loaded '_10' - 1864 vertices, 6996 indices, type: Tangents
-[16:13:06.733018600] [Upload ] [info] [GltfLoader] Loaded '_11' - 1172 vertices, 3288 indices, type: Tangents
-[16:13:06.733300000] [Upload ] [info] [GltfLoader] Loaded '_12' - 6368 vertices, 11040 indices, type: Tangents
-[16:13:06.733505400] [Upload ] [info] [GltfLoader] Loaded '_13' - 216 vertices, 612 indices, type: Tangents
-[16:13:06.733522700] [Upload ] [info] [GltfLoader] Loaded '_14' - 212 vertices, 612 indices, type: Tangents
-[16:13:06.733535800] [Upload ] [info] [GltfLoader] Loaded '_15' - 138 vertices, 444 indices, type: Tangents
-[16:13:06.733545600] [Upload ] [info] [GltfLoader] Loaded '_16' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733554500] [Upload ] [info] [GltfLoader] Loaded '_17' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733564700] [Upload ] [info] [GltfLoader] Loaded '_18' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733573700] [Upload ] [info] [GltfLoader] Loaded '_19' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733583800] [Upload ] [info] [GltfLoader] Loaded '_20' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733592000] [Upload ] [info] [GltfLoader] Loaded '_21' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733601300] [Upload ] [info] [GltfLoader] Loaded '_22' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733612700] [Upload ] [info] [GltfLoader] Loaded '_23' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733625300] [Upload ] [info] [GltfLoader] Loaded '_24' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733635800] [Upload ] [info] [GltfLoader] Loaded '_25' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733646700] [Upload ] [info] [GltfLoader] Loaded '_26' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733657400] [Upload ] [info] [GltfLoader] Loaded '_27' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733668000] [Upload ] [info] [GltfLoader] Loaded '_28' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733679500] [Upload ] [info] [GltfLoader] Loaded '_29' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733689600] [Upload ] [info] [GltfLoader] Loaded '_30' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733702300] [Upload ] [info] [GltfLoader] Loaded '_31' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733714500] [Upload ] [info] [GltfLoader] Loaded '_32' - 126 vertices, 480 indices, type: Tangents
-[16:13:06.733725800] [Upload ] [info] [GltfLoader] Loaded '_33' - 122 vertices, 336 indices, type: Tangents
-[16:13:06.733766500] [Upload ] [info] [GltfLoader] Loaded '_34' - 880 vertices, 1320 indices, type: Tangents
-[16:13:06.733796500] [Upload ] [info] [GltfLoader] Loaded '_35' - 56 vertices, 96 indices, type: Tangents
-[16:13:06.733820500] [Upload ] [info] [GltfLoader] Loaded '_36' - 560 vertices, 840 indices, type: Tangents
-[16:13:06.733843300] [Upload ] [info] [GltfLoader] Loaded '_37' - 66 vertices, 162 indices, type: Tangents
-[16:13:06.733857500] [Upload ] [info] [GltfLoader] Loaded '_38' - 314 vertices, 726 indices, type: Tangents
-[16:13:06.733872900] [Upload ] [info] [GltfLoader] Loaded '_39' - 48 vertices, 72 indices, type: Tangents
-[16:13:06.733882200] [Upload ] [info] [GltfLoader] Loaded '_40' - 98 vertices, 246 indices, type: Tangents
-[16:13:06.733888800] [Upload ] [info] [GltfLoader] Loaded '_41' - 48 vertices, 72 indices, type: Tangents
-[16:13:06.733922800] [Upload ] [info] [GltfLoader] Loaded '_42' - 688 vertices, 1668 indices, type: Tangents
-[16:13:06.733951400] [Upload ] [info] [GltfLoader] Loaded '_43' - 92 vertices, 150 indices, type: Tangents
-[16:13:06.734192500] [Upload ] [info] [GltfLoader] Loaded '_44' - 5904 vertices, 10224 indices, type: Tangents
-[16:13:06.734383200] [Upload ] [info] [GltfLoader] Loaded '_45' - 92 vertices, 150 indices, type: Tangents
-[16:13:06.734387800] [Upload ] [info] [GltfLoader] Loaded '_46' - 7 vertices, 15 indices, type: Tangents
-[16:13:06.734466100] [Upload ] [info] [GltfLoader] Loaded '_47' - 1824 vertices, 4080 indices, type: Tangents
-[16:13:06.734671900] [Upload ] [info] [GltfLoader] Loaded '_48' - 3764 vertices, 11208 indices, type: Tangents
-[16:13:06.735603800] [Upload ] [info] [GltfLoader] Loaded '_49' - 23038 vertices, 69624 indices, type: Tangents
-[16:13:06.736293700] [Upload ] [info] [GltfLoader] Loaded '_50' - 36 vertices, 54 indices, type: Simple
-[16:13:06.736300200] [Upload ] [info] [GltfLoader] Loaded '_51' - 120 vertices, 192 indices, type: Tangents
-[16:13:06.736474900] [Upload ] [info] [GltfLoader] Loaded '_52' - 3952 vertices, 16368 indices, type: Tangents
-[16:13:06.737461400] [Upload ] [info] [GltfLoader] Loaded '_53' - 20987 vertices, 83388 indices, type: Tangents
-[16:13:06.738300700] [Upload ] [info] [GltfLoader] Loaded '_54' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.738545700] [Upload ] [info] [GltfLoader] Loaded '_55' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.738818600] [Upload ] [info] [GltfLoader] Loaded '_56' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.739090000] [Upload ] [info] [GltfLoader] Loaded '_57' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.739346100] [Upload ] [info] [GltfLoader] Loaded '_58' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.739597900] [Upload ] [info] [GltfLoader] Loaded '_59' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.739840600] [Upload ] [info] [GltfLoader] Loaded '_60' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.740082400] [Upload ] [info] [GltfLoader] Loaded '_61' - 3260 vertices, 16512 indices, type: Tangents
-[16:13:06.740531500] [Upload ] [info] [GltfLoader] Loaded '_62' - 8340 vertices, 33120 indices, type: Tangents
-[16:13:06.740910100] [Upload ] [info] [GltfLoader] Loaded '_63' - 2615 vertices, 14592 indices, type: Tangents
-[16:13:06.741105900] [Upload ] [info] [GltfLoader] Loaded '_64' - 2509 vertices, 13824 indices, type: Tangents
-[16:13:06.741308700] [Upload ] [info] [GltfLoader] Loaded '_65' - 2615 vertices, 14592 indices, type: Tangents
-[16:13:06.741503400] [Upload ] [info] [GltfLoader] Loaded '_66' - 2615 vertices, 14592 indices, type: Tangents
-[16:13:06.741707500] [Upload ] [info] [GltfLoader] Loaded '_67' - 2509 vertices, 13824 indices, type: Tangents
-[16:13:06.741903300] [Upload ] [info] [GltfLoader] Loaded '_68' - 2615 vertices, 14592 indices, type: Tangents
-[16:13:06.742126400] [Upload ] [info] [GltfLoader] Loaded '_69' - 2509 vertices, 13824 indices, type: Tangents
-[16:13:06.742357900] [Upload ] [info] [GltfLoader] Loaded '_70' - 2615 vertices, 14592 indices, type: Tangents
-[16:13:06.742621000] [Upload ] [info] [GltfLoader] Loaded '_71' - 2509 vertices, 13824 indices, type: Tangents
-[16:13:06.742826400] [Upload ] [info] [GltfLoader] Loaded '_72' - 2615 vertices, 14592 indices, type: Tangents
-[16:13:06.742907700] [Upload ] [info] [GltfLoader] Loaded '_73' - 16 vertices, 24 indices, type: Tangents
-[16:13:06.743042000] [Upload ] [info] [GltfLoader] Loaded '_74' - 2957 vertices, 14871 indices, type: Tangents
-[16:13:06.743133100] [Upload ] [info] [GltfLoader] Loaded '_75' - 16 vertices, 24 indices, type: Tangents
-[16:13:06.743269500] [Upload ] [info] [GltfLoader] Loaded '_76' - 2957 vertices, 14871 indices, type: Tangents
-[16:13:06.743373100] [Upload ] [info] [GltfLoader] Loaded '_77' - 16 vertices, 24 indices, type: Tangents
-[16:13:06.743515700] [Upload ] [info] [GltfLoader] Loaded '_78' - 2957 vertices, 14871 indices, type: Tangents
-[16:13:06.743608000] [Upload ] [info] [GltfLoader] Loaded '_79' - 16 vertices, 24 indices, type: Tangents
-[16:13:06.743746100] [Upload ] [info] [GltfLoader] Loaded '_80' - 2957 vertices, 14871 indices, type: Tangents
-[16:13:06.743859900] [Upload ] [info] [GltfLoader] Loaded '_81' - 533 vertices, 1404 indices, type: Tangents
-[16:13:06.743939900] [Upload ] [info] [GltfLoader] Loaded '_82' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.743996700] [Upload ] [info] [GltfLoader] Loaded '_83' - 533 vertices, 1404 indices, type: Tangents
-[16:13:06.744074100] [Upload ] [info] [GltfLoader] Loaded '_84' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.744131400] [Upload ] [info] [GltfLoader] Loaded '_85' - 533 vertices, 1404 indices, type: Tangents
-[16:13:06.744203600] [Upload ] [info] [GltfLoader] Loaded '_86' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.744254900] [Upload ] [info] [GltfLoader] Loaded '_87' - 450 vertices, 1200 indices, type: Tangents
-[16:13:06.744325100] [Upload ] [info] [GltfLoader] Loaded '_88' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.744375800] [Upload ] [info] [GltfLoader] Loaded '_89' - 450 vertices, 1200 indices, type: Tangents
-[16:13:06.744445600] [Upload ] [info] [GltfLoader] Loaded '_90' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.744502100] [Upload ] [info] [GltfLoader] Loaded '_91' - 450 vertices, 1200 indices, type: Tangents
-[16:13:06.744572400] [Upload ] [info] [GltfLoader] Loaded '_92' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.744626700] [Upload ] [info] [GltfLoader] Loaded '_93' - 450 vertices, 1200 indices, type: Tangents
-[16:13:06.744693800] [Upload ] [info] [GltfLoader] Loaded '_94' - 1231 vertices, 6633 indices, type: Tangents
-[16:13:06.744969500] [Upload ] [info] [GltfLoader] Loaded '_95' - 5308 vertices, 27552 indices, type: Tangents
-[16:13:06.745168200] [Upload ] [info] [GltfLoader] Loaded '_96' - 866 vertices, 4563 indices, type: Tangents
-[16:13:06.745231000] [Upload ] [info] [GltfLoader] Loaded '_97' - 753 vertices, 4086 indices, type: Tangents
-[16:13:06.745296000] [Upload ] [info] [GltfLoader] Loaded '_98' - 866 vertices, 4563 indices, type: Tangents
-[16:13:06.745354900] [Upload ] [info] [GltfLoader] Loaded '_99' - 753 vertices, 4086 indices, type: Tangents
-[16:13:06.745383500] [Upload ] [info] [GltfLoader] Loaded '_100' - 50 vertices, 84 indices, type: Tangents
-[16:13:06.745869100] [Upload ] [info] [GltfLoader] Loaded '_101' - 11890 vertices, 43452 indices, type: Tangents
-[16:13:06.746260000] [Upload ] [info] [GltfLoader] Loaded '_102' - 20 vertices, 30 indices, type: Tangents
-[16:13:06.746262300] [Upload ] [info] LoadGeometry end - 103 primitives loaded
-[16:13:06.746262800] [Upload ] [info] LoadTextures start
-[16:13:06.851968300] [Upload ] [info] [Timing] DecodeTextures: 105.70ms
-[16:13:06.851971100] [Upload ] [info] LoadTextures end — 69 images decoded
-[16:13:06.851972300] [Upload ] [info] LoadMaterials start
-[16:13:06.851972900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851975200] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
-[16:13:06.851975400] [Upload ] [info] MaterialType: PBR
-[16:13:06.851976100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851976300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851976400] [Upload ] [info] MaterialType: PBR
-[16:13:06.851977100] [Upload ] [info] Material '': hasTexture=true hasNormal=false hasRoughness=false
-[16:13:06.851977400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851977500] [Upload ] [info] MaterialType: Texture
-[16:13:06.851977800] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851978000] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
-[16:13:06.851978100] [Upload ] [info] MaterialType: PBR
-[16:13:06.851978300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851978500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851978700] [Upload ] [info] MaterialType: PBR
-[16:13:06.851979000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851979200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851979300] [Upload ] [info] MaterialType: PBR
-[16:13:06.851979500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851979600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851979700] [Upload ] [info] MaterialType: PBR
-[16:13:06.851980300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851980400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851980500] [Upload ] [info] MaterialType: PBR
-[16:13:06.851980600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851980800] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851980900] [Upload ] [info] MaterialType: PBR
-[16:13:06.851981100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851981400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851981500] [Upload ] [info] MaterialType: PBR
-[16:13:06.851981900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851982100] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851982200] [Upload ] [info] MaterialType: PBR
-[16:13:06.851982300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851982400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851982500] [Upload ] [info] MaterialType: PBR
-[16:13:06.851982600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851982900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851983100] [Upload ] [info] MaterialType: PBR
-[16:13:06.851983200] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851983300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851983400] [Upload ] [info] MaterialType: PBR
-[16:13:06.851984100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851984200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851984300] [Upload ] [info] MaterialType: PBR
-[16:13:06.851984500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851984600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851985000] [Upload ] [info] MaterialType: PBR
-[16:13:06.851985200] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851985400] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851985500] [Upload ] [info] MaterialType: PBR
-[16:13:06.851985700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851985900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851985900] [Upload ] [info] MaterialType: PBR
-[16:13:06.851986100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851986200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851986300] [Upload ] [info] MaterialType: PBR
-[16:13:06.851986500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851986700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851986800] [Upload ] [info] MaterialType: PBR
-[16:13:06.851987200] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851987400] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
-[16:13:06.851987400] [Upload ] [info] MaterialType: PBR
-[16:13:06.851987600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851987800] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851987800] [Upload ] [info] MaterialType: PBR
-[16:13:06.851988000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851988300] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851988400] [Upload ] [info] MaterialType: PBR
-[16:13:06.851988600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851988700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851988900] [Upload ] [info] MaterialType: PBR
-[16:13:06.851989000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
-[16:13:06.851989200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
-[16:13:06.851989200] [Upload ] [info] MaterialType: PBR
-[16:13:06.851989300] [Upload ] [info] LoadMaterials end
-[16:13:06.851989800] [Upload ] [info] LoadHierarchy start
-[16:13:06.851990000] [Upload ] [info] Total gltf nodes: 1
-[16:13:06.851991600] [Upload ] [info] Root nodes found: 1
-[16:13:06.851992900] [Upload ] [info] Total nodes processed: 1
-[16:13:06.851993300] [Upload ] [info] LoadHierarchy end
-[16:13:06.880057600] [Upload ] [info] Asset 'SponzaModel' pendingCount set to 7
-[16:13:06.884406000] [Render ] [info] [Render] Geometry ready at span [0, 1]
-[16:13:06.884407500] [Render ] [info] [Render] Geometry ready at span [1, 1]
-[16:13:06.884407900] [Render ] [info] [Render] Geometry ready at span [2, 3]
-[16:13:06.884408300] [Render ] [info] [Render] Geometry ready at span [5, 1]
-[16:13:06.884409100] [Render ] [info] [Render] Geometry ready at span [6, 103]
-[16:13:06.884423800] [Render ] [info] RegisterTexture at index 0
-[16:13:06.884426200] [Render ] [info] RegisterTexture at index 1
-[16:13:06.884428200] [Render ] [info] RegisterTexture at index 2
-[16:13:06.884430100] [Render ] [info] RegisterTexture at index 3
-[16:13:06.884432300] [Render ] [info] RegisterTexture at index 4
-[16:13:06.884432600] [Render ] [info] [Render] Textures ready at span [0, 5]
-[16:13:06.884434800] [Render ] [info] RegisterTexture at index 5
-[16:13:06.884437300] [Render ] [info] RegisterTexture at index 6
-[16:13:06.884439200] [Render ] [info] RegisterTexture at index 7
-[16:13:06.884439500] [Render ] [info] [Render] Textures ready at span [5, 3]
-[16:13:06.884441500] [Render ] [info] RegisterTexture at index 8
-[16:13:06.884443600] [Render ] [info] RegisterTexture at index 9
-[16:13:06.884445700] [Render ] [info] RegisterTexture at index 10
-[16:13:06.884447800] [Render ] [info] RegisterTexture at index 11
-[16:13:06.884449700] [Render ] [info] RegisterTexture at index 12
-[16:13:06.884450000] [Render ] [info] [Render] Textures ready at span [8, 5]
-[16:13:06.884452100] [Render ] [info] RegisterTexture at index 13
-[16:13:06.884454000] [Render ] [info] RegisterTexture at index 14
-[16:13:06.884456000] [Render ] [info] RegisterTexture at index 15
-[16:13:06.884458100] [Render ] [info] RegisterTexture at index 16
-[16:13:06.884458700] [Render ] [info] [Render] Textures ready at span [13, 4]
-[16:13:06.884460500] [Render ] [info] RegisterTexture at index 17
-[16:13:06.884462800] [Render ] [info] RegisterTexture at index 18
-[16:13:06.884464800] [Render ] [info] RegisterTexture at index 19
-[16:13:06.884466900] [Render ] [info] RegisterTexture at index 20
-[16:13:06.884468700] [Render ] [info] RegisterTexture at index 21
-[16:13:06.884470800] [Render ] [info] RegisterTexture at index 22
-[16:13:06.884472400] [Render ] [info] RegisterTexture at index 23
-[16:13:06.884474200] [Render ] [info] RegisterTexture at index 24
-[16:13:06.884476000] [Render ] [info] RegisterTexture at index 25
-[16:13:06.884478400] [Render ] [info] RegisterTexture at index 26
-[16:13:06.884480300] [Render ] [info] RegisterTexture at index 27
-[16:13:06.884482300] [Render ] [info] RegisterTexture at index 28
-[16:13:06.884484100] [Render ] [info] RegisterTexture at index 29
-[16:13:06.884485900] [Render ] [info] RegisterTexture at index 30
-[16:13:06.884487600] [Render ] [info] RegisterTexture at index 31
-[16:13:06.884489600] [Render ] [info] RegisterTexture at index 32
-[16:13:06.884491700] [Render ] [info] RegisterTexture at index 33
-[16:13:06.884493700] [Render ] [info] RegisterTexture at index 34
-[16:13:06.884495500] [Render ] [info] RegisterTexture at index 35
-[16:13:06.884497400] [Render ] [info] RegisterTexture at index 36
-[16:13:06.884499200] [Render ] [info] RegisterTexture at index 37
-[16:13:06.884500800] [Render ] [info] RegisterTexture at index 38
-[16:13:06.884502600] [Render ] [info] RegisterTexture at index 39
-[16:13:06.884504200] [Render ] [info] RegisterTexture at index 40
-[16:13:06.884506200] [Render ] [info] RegisterTexture at index 41
-[16:13:06.884507900] [Render ] [info] RegisterTexture at index 42
-[16:13:06.884509800] [Render ] [info] RegisterTexture at index 43
-[16:13:06.884511300] [Render ] [info] RegisterTexture at index 44
-[16:13:06.884512700] [Render ] [info] RegisterTexture at index 45
-[16:13:06.884514800] [Render ] [info] RegisterTexture at index 46
-[16:13:06.884516500] [Render ] [info] RegisterTexture at index 47
-[16:13:06.884518300] [Render ] [info] RegisterTexture at index 48
-[16:13:06.884519700] [Render ] [info] RegisterTexture at index 49
-[16:13:06.884521200] [Render ] [info] RegisterTexture at index 50
-[16:13:06.884522600] [Render ] [info] RegisterTexture at index 51
-[16:13:06.884524300] [Render ] [info] RegisterTexture at index 52
-[16:13:06.884526500] [Render ] [info] RegisterTexture at index 53
-[16:13:06.884527800] [Render ] [info] RegisterTexture at index 54
-[16:13:06.884529100] [Render ] [info] RegisterTexture at index 55
-[16:13:06.884530600] [Render ] [info] RegisterTexture at index 56
-[16:13:06.884532100] [Render ] [info] RegisterTexture at index 57
-[16:13:06.884533400] [Render ] [info] RegisterTexture at index 58
-[16:13:06.884534500] [Render ] [info] RegisterTexture at index 59
-[16:13:06.884535500] [Render ] [info] RegisterTexture at index 60
-[16:13:06.884536700] [Render ] [info] RegisterTexture at index 61
-[16:13:06.884538400] [Render ] [info] RegisterTexture at index 62
-[16:13:06.884539600] [Render ] [info] RegisterTexture at index 63
-[16:13:06.884540900] [Render ] [info] RegisterTexture at index 64
-[16:13:06.884542100] [Render ] [info] RegisterTexture at index 65
-[16:13:06.884543400] [Render ] [info] RegisterTexture at index 66
-[16:13:06.884544700] [Render ] [info] RegisterTexture at index 67
-[16:13:06.884545900] [Render ] [info] RegisterTexture at index 68
-[16:13:06.884547100] [Render ] [info] RegisterTexture at index 69
-[16:13:06.884548200] [Render ] [info] RegisterTexture at index 70
-[16:13:06.884549200] [Render ] [info] RegisterTexture at index 71
-[16:13:06.884550400] [Render ] [info] RegisterTexture at index 72
-[16:13:06.884551600] [Render ] [info] RegisterTexture at index 73
-[16:13:06.884552700] [Render ] [info] RegisterTexture at index 74
-[16:13:06.884554100] [Render ] [info] RegisterTexture at index 75
-[16:13:06.884555300] [Render ] [info] RegisterTexture at index 76
-[16:13:06.884557400] [Render ] [info] RegisterTexture at index 77
-[16:13:06.884558700] [Render ] [info] RegisterTexture at index 78
-[16:13:06.884560000] [Render ] [info] RegisterTexture at index 79
-[16:13:06.884561100] [Render ] [info] RegisterTexture at index 80
-[16:13:06.884562300] [Render ] [info] RegisterTexture at index 81
-[16:13:06.884563800] [Render ] [info] RegisterTexture at index 82
-[16:13:06.884565000] [Render ] [info] RegisterTexture at index 83
-[16:13:06.884566200] [Render ] [info] RegisterTexture at index 84
-[16:13:06.884567300] [Render ] [info] RegisterTexture at index 85
-[16:13:06.884567500] [Render ] [info] [Render] Textures ready at span [17, 69]
-[16:13:06.886618000] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
-[16:13:06.886619300] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
-[16:13:06.886619600] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
-[16:13:06.886620100] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
-[16:13:06.886620300] [App    ] [info] Hierarchy ready, span [14, 1], 1 nodes
-[16:13:06.886621100] [App    ] [info] Primitives ready, span [0, 1], 1 primitives
-[16:13:06.886621500] [App    ] [info] Primitives ready, span [1, 1], 1 primitives
-[16:13:06.886621700] [App    ] [info] Primitives ready, span [2, 3], 3 primitives
-[16:13:06.886621900] [App    ] [info] Primitives ready, span [5, 1], 1 primitives
-[16:13:06.886622200] [App    ] [info] Primitives ready, span [6, 103], 103 primitives
-[16:13:06.886622900] [App    ] [info] TRS ready, span [0, 1], 1 nodes
-[16:13:06.886623700] [App    ] [info] TRS ready, span [1, 1], 1 nodes
-[16:13:06.886623900] [App    ] [info] TRS ready, span [2, 10], 10 nodes
-[16:13:06.886624100] [App    ] [info] TRS ready, span [12, 2], 2 nodes
-[16:13:06.886624400] [App    ] [info] TRS ready, span [14, 1], 1 nodes
-[16:13:06.886624600] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
-[16:13:06.886625000] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
-[16:13:06.886625100] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
-[16:13:06.886625400] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
-[16:13:06.886625600] [App    ] [info] Bounding spheres ready, span [6, 103], 103 nodes
-[16:13:06.886626100] [App    ] [info] Materials ready, span [0, 1], 1 materials
-[16:13:06.886626600] [App    ] [info] Materials ready, span [1, 1], 1 materials
-[16:13:06.886626800] [App    ] [info] Materials ready, span [2, 3], 3 materials
-[16:13:06.886627000] [App    ] [info] Materials ready, span [5, 1], 1 materials
-[16:13:06.886627200] [App    ] [info] Materials ready, span [6, 25], 25 materials
-[16:13:06.886627900] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
-[16:13:06.886628200] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
-[16:13:06.886629700] [App    ] [info] Asset finalised: 'model2' Type: 15
-[16:13:06.886629900] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
-[16:13:06.886631000] [App    ] [info] Asset finalised: 'model3' Type: 15
-[16:13:06.886631200] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
-[16:13:06.886632600] [App    ] [info] Asset finalised: 'model4' Type: 15
-[16:13:06.886632700] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
-[16:13:06.886633700] [App    ] [info] Asset finalised: 'SponzaModel' Type: 15
-[16:13:06.886633900] [App    ] [info] Asset finalised: 'SponzaModel' MaterialSpan: Start=6 Count=25
-[16:13:07.019079000] [Render ] [info] [MainRenderPass] Building pipeline 0x01020100 vertex=1 material=2 doubleSided=false
-[16:13:07.149183200] [Render ] [info] [MainRenderPass] Building pipeline 0x00000100 vertex=0 material=0 doubleSided=false
-[16:13:07.270760200] [Render ] [info] [MainRenderPass] Building pipeline 0x01010100 vertex=1 material=1 doubleSided=false
-[16:13:08.731571600] [Present] [info] Swapchain recreated: 1920x1057 | 3 images | mode: FIFO
-[16:13:08.731576600] [Present] [info]   Image[0]: 0x6d600000006d6
-[16:13:08.731577100] [Present] [info]   Image[1]: 0x6d700000006d7
-[16:13:08.731577300] [Present] [info]   Image[2]: 0x6d800000006d8
-[16:13:08.736679100] [Present] [info] Swapchain recreated: 1920x1057 | 3 images | mode: FIFO
-[16:13:08.736682200] [Present] [info]   Image[0]: 0x7160000000716
-[16:13:08.736682500] [Present] [info]   Image[1]: 0x7170000000717
-[16:13:08.736682700] [Present] [info]   Image[2]: 0x7180000000718
-[16:13:08.793241800] [Present] [info] Swapchain recreated: 1920x1057 | 3 images | mode: IMMEDIATE
-[16:13:08.793245600] [Present] [info]   Image[0]: 0x80e000000080e
-[16:13:08.793245900] [Present] [info]   Image[1]: 0x80f000000080f
-[16:13:08.793246200] [Present] [info]   Image[2]: 0x8100000000810
-[16:13:09.369142000] [Render ] [info] [MainRenderPass] Building pipeline 0x00020100 vertex=0 material=2 doubleSided=false
-[16:13:11.912027500] [Render ] [info] [MainRenderPass] Building pipeline 0x00010100 vertex=0 material=1 doubleSided=false
+[23:42:07.917527400] [Init   ] [info] Enabled Instance Extensions:
+[23:42:07.917533700] [Init   ] [info]   - VK_KHR_surface
+[23:42:07.917534200] [Init   ] [info]   - VK_KHR_win32_surface
+[23:42:07.917534400] [Init   ] [info]   - VK_EXT_surface_maintenance1
+[23:42:07.917534700] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+[23:42:07.917534800] [Init   ] [info]   - VK_EXT_debug_utils
+[23:42:07.919001600] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+[23:42:07.919020700] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+[23:42:07.919021200] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+[23:42:07.919021500] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+[23:42:07.919021700] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+[23:42:07.919021900] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+[23:42:07.919036700] [Init   ] [info]   - Queue Support:            PASS
+[23:42:07.919039200] [Init   ] [info]   - Dynamic Rendering:        PASS
+[23:42:07.919039400] [Init   ] [info]   - Maintenance1:             PASS
+[23:42:07.919039600] [Init   ] [info]   - Buffer Device Address:    PASS
+[23:42:07.919040100] [Init   ] [info]   - Shader Int64:             PASS
+[23:42:07.919040300] [Init   ] [info]   - Partially Bound:          PASS
+[23:42:07.919040500] [Init   ] [info]   - Update After Bind:        PASS
+[23:42:07.919040700] [Init   ] [info]   - Runtime Descriptor Array: PASS
+[23:42:07.919040900] [Init   ] [info]   - Dedicated Transfer:       YES
+[23:42:07.919041100] [Init   ] [info]   - Dedicated Compute:        YES
+[23:42:07.919041300] [Init   ] [info]   - Update Unused While Pending: PASS
+[23:42:07.919043500] [Init   ] [info]   - NonUniform Indexing: PASS
+[23:42:07.919044100] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+[23:42:08.043887600] [Init   ] [info] Queue Configuration:
+[23:42:08.043899200] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+[23:42:08.043899500] [Init   ] [info]   UIQueue:      Family 0, Index 1
+[23:42:08.043899800] [Init   ] [info]   PresentQueue: Family 0, Index 2
+[23:42:08.043900100] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+[23:42:08.043900400] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+[23:42:08.055789600] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[23:42:08.055800300] [Init   ] [info]   Image[0]: 0x60000000006
+[23:42:08.055800700] [Init   ] [info]   Image[1]: 0x70000000007
+[23:42:08.055800800] [Init   ] [info]   Image[2]: 0x80000000008
+[23:42:08.055839800] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
+[23:42:08.055840100] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
+[23:42:08.055857300] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
+[23:42:08.055857400] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
+[23:42:08.055875900] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
+[23:42:08.055876100] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
+[23:42:08.055883700] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
+[23:42:08.055883900] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
+[23:42:08.055884300] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
+[23:42:08.055904100] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
+[23:42:08.055904300] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
+[23:42:08.055904400] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
+[23:42:08.055913900] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
+[23:42:08.055914000] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
+[23:42:08.055914100] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
+[23:42:08.156093900] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
+[23:42:08.158538000] [Init   ] [info] BINDLESS GEO BUFFER: 0x2b000000002b
+[23:42:08.158540400] [Init   ] [info] BINDLESS INDEX BUFFER: 0x2d000000002d
+[23:42:08.158717000] [Init   ] [info] AllocateBindlessBuffers_ start
+[23:42:08.179614700] [Init   ] [info] AllocateBindlessBuffers_ end
+[23:42:08.179617000] [Init   ] [info] BuildBindlessAddressTable_ start
+[23:42:08.179632100] [Init   ] [info] Frame 0: Transforms:        0x19200000
+[23:42:08.179633800] [Init   ] [info] Frame 0: Materials:         0x2a0400000
+[23:42:08.179635600] [Init   ] [info] Frame 0: RenderableObjects: 0x1d000000
+[23:42:08.179636900] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1e6f0000
+[23:42:08.179638300] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1eac0900
+[23:42:08.179639800] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x1ee91200
+[23:42:08.179641100] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x1f600000
+[23:42:08.179642400] [Init   ] [info] Frame 0: TransparentIDs:    0x1fa00000
+[23:42:08.179643700] [Init   ] [info] Frame 1: Transforms:        0x2a4400000
+[23:42:08.179644900] [Init   ] [info] Frame 1: Materials:         0x2a8109000
+[23:42:08.179646200] [Init   ] [info] Frame 1: RenderableObjects: 0x2ac200000
+[23:42:08.179647400] [Init   ] [info] Frame 1: MainInstanceIDs:   0x2ada00000
+[23:42:08.179648700] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x2ade00000
+[23:42:08.179649900] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x2ae200000
+[23:42:08.179651000] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x2ae600000
+[23:42:08.179652200] [Init   ] [info] Frame 1: TransparentIDs:    0x2ae9e0000
+[23:42:08.179653400] [Init   ] [info] Frame 2: Transforms:        0x2b09e0000
+[23:42:08.179654600] [Init   ] [info] Frame 2: Materials:         0x2b46e9000
+[23:42:08.179655800] [Init   ] [info] Frame 2: RenderableObjects: 0x2aedb0900
+[23:42:08.179657000] [Init   ] [info] Frame 2: MainInstanceIDs:   0x2b0493f00
+[23:42:08.179659000] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x2b86e9000
+[23:42:08.179660200] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x2b8ab9900
+[23:42:08.179661400] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x2b8e8a200
+[23:42:08.179662500] [Init   ] [info] Frame 2: TransparentIDs:    0x2b925ab00
+[23:42:08.179664000] [Init   ] [info] VertexBuffer address:  0x280200000
+[23:42:08.179665400] [Init   ] [info] IndexBuffer address:   0x8a00000
+[23:42:08.179665500] [Init   ] [info] BuildBindlessAddressTable_ end
+[23:42:08.212058100] [Init   ] [info] SelectionPass INIT
+[23:42:08.212127600] [Init   ] [info] BUILD JFA PIPELINE
+[23:42:08.310779800] [Init   ] [info] BUILD COMPOSITE PIPELINE
+[23:42:08.407732100] [Init   ] [info] SelectionPass INIT Complete
+[23:42:08.512465100] [Init   ] [info] Bindless texture capacity: 4096
+[23:42:08.629398200] [Init   ] [info] col0: 0.99999994,0,0
+[23:42:08.629401800] [Init   ] [info] col1: 0,-4.371139e-08,1
+[23:42:08.629402200] [Init   ] [info] col2: 0,-1,-4.371139e-08
+[23:42:08.629402600] [Init   ] [info] glm col0: 0.99999994,0,0
+[23:42:08.629403100] [Init   ] [info] glm col1: 0,-4.371139e-08,1
+[23:42:08.629403200] [Init   ] [info] glm col2: 0,-1,-4.371139e-08
+[23:42:08.629403500] [Init   ] [info] Maths: 0.99999994,-1,0.99999994
+[23:42:08.629403800] [Init   ] [info] GLM:   0.99999994,-1,0.99999994
+[23:42:08.629405500] [Init   ] [info] Application Initialised
+[23:42:08.641193200] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0
+[23:42:08.641197100] [Upload ] [info] LoadGeometry start
+[23:42:08.641721600] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
+[23:42:08.641794700] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[23:42:08.641797000] [Upload ] [info] LoadTextures start
+[23:42:08.653669400] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: FIFO
+[23:42:08.653672800] [Present] [info]   Image[0]: 0x19a000000019a
+[23:42:08.653673100] [Present] [info]   Image[1]: 0x19b000000019b
+[23:42:08.653673300] [Present] [info]   Image[2]: 0x19c000000019c
+[23:42:08.688785300] [Upload ] [info] [Timing] DecodeTextures: 46.97ms
+[23:42:08.688787800] [Upload ] [info] LoadTextures end — 5 images decoded
+[23:42:08.688788500] [Upload ] [info] LoadMaterials start
+[23:42:08.688789300] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:08.688791700] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
+[23:42:08.688791900] [Upload ] [info] MaterialType: PBR
+[23:42:08.688792500] [Upload ] [info] LoadMaterials end
+[23:42:08.688793100] [Upload ] [info] LoadHierarchy start
+[23:42:08.688793200] [Upload ] [info] Total gltf nodes: 1
+[23:42:08.688797100] [Upload ] [info] Root nodes found: 1
+[23:42:08.688798800] [Upload ] [info] Total nodes processed: 1
+[23:42:08.688799200] [Upload ] [info] LoadHierarchy end
+[23:42:08.730309900] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
+[23:42:08.736073000] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0
+[23:42:08.736075500] [Upload ] [info] LoadGeometry start
+[23:42:08.736101900] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
+[23:42:08.736106100] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[23:42:08.736106400] [Upload ] [info] LoadTextures start
+[23:42:08.758969500] [Upload ] [info] [Timing] DecodeTextures: 22.86ms
+[23:42:08.758973300] [Upload ] [info] LoadTextures end — 3 images decoded
+[23:42:08.758974200] [Upload ] [info] LoadMaterials start
+[23:42:08.758975100] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:08.758977300] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
+[23:42:08.758977500] [Upload ] [info] MaterialType: PBR
+[23:42:08.758978200] [Upload ] [info] LoadMaterials end
+[23:42:08.758978800] [Upload ] [info] LoadHierarchy start
+[23:42:08.758979000] [Upload ] [info] Total gltf nodes: 1
+[23:42:08.758979900] [Upload ] [info] Root nodes found: 1
+[23:42:08.758981300] [Upload ] [info] Total nodes processed: 1
+[23:42:08.758981700] [Upload ] [info] LoadHierarchy end
+[23:42:08.763309100] [Upload ] [info] Asset 'model2' pendingCount set to 7
+[23:42:08.769529200] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[23:42:08.769532600] [Present] [info]   Image[0]: 0x1bf00000001bf
+[23:42:08.769533000] [Present] [info]   Image[1]: 0x1c000000001c0
+[23:42:08.769533200] [Present] [info]   Image[2]: 0x1c100000001c1
+[23:42:08.779821300] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0
+[23:42:08.779823900] [Upload ] [info] LoadGeometry start
+[23:42:08.779864400] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
+[23:42:08.779953800] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
+[23:42:08.780560500] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
+[23:42:08.780636400] [Upload ] [info] LoadGeometry end - 3 primitives loaded
+[23:42:08.780637400] [Upload ] [info] LoadTextures start
+[23:42:08.832708500] [Upload ] [info] [Timing] DecodeTextures: 52.06ms
+[23:42:08.832713400] [Upload ] [info] LoadTextures end — 5 images decoded
+[23:42:08.832714100] [Upload ] [info] LoadMaterials start
+[23:42:08.832715200] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:08.832717200] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
+[23:42:08.832717500] [Upload ] [info] MaterialType: PBR
+[23:42:08.832718500] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
+[23:42:08.832719300] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
+[23:42:08.832719400] [Upload ] [info] MaterialType: Unlit
+[23:42:08.832720000] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
+[23:42:08.832720300] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
+[23:42:08.832720400] [Upload ] [info] MaterialType: Texture
+[23:42:08.832720600] [Upload ] [info] LoadMaterials end
+[23:42:08.832721200] [Upload ] [info] LoadHierarchy start
+[23:42:08.832721400] [Upload ] [info] Total gltf nodes: 10
+[23:42:08.832724100] [Upload ] [info] Root nodes found: 1
+[23:42:08.832733600] [Upload ] [info] Total nodes processed: 10
+[23:42:08.832734100] [Upload ] [info] LoadHierarchy end
+[23:42:08.846136600] [Upload ] [info] Asset 'model3' pendingCount set to 7
+[23:42:08.866223600] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0
+[23:42:08.866226200] [Upload ] [info] LoadGeometry start
+[23:42:08.868381000] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
+[23:42:08.868732500] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[23:42:08.868733900] [Upload ] [info] LoadTextures start
+[23:42:08.914080900] [Upload ] [info] [Timing] DecodeTextures: 45.34ms
+[23:42:08.914085500] [Upload ] [info] LoadTextures end — 4 images decoded
+[23:42:08.914086200] [Upload ] [info] LoadMaterials start
+[23:42:08.914087500] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:08.914089300] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
+[23:42:08.914089500] [Upload ] [info] MaterialType: PBR
+[23:42:08.914090500] [Upload ] [info] LoadMaterials end
+[23:42:08.914091300] [Upload ] [info] LoadHierarchy start
+[23:42:08.914091500] [Upload ] [info] Total gltf nodes: 2
+[23:42:08.914092600] [Upload ] [info] Root nodes found: 2
+[23:42:08.914094900] [Upload ] [info] Total nodes processed: 2
+[23:42:08.914095500] [Upload ] [info] LoadHierarchy end
+[23:42:08.919879800] [Upload ] [info] Asset 'model4' pendingCount set to 7
+[23:42:08.957969800] [Upload ] [info] meshCount: 1, textureCount: 69, materialCount: 25, nodeCount: 1, skinsCount: 0
+[23:42:08.957972700] [Upload ] [info] LoadGeometry start
+[23:42:08.958070500] [Upload ] [info] [GltfLoader] Loaded '_0' - 3175 vertices, 10920 indices, type: Tangents
+[23:42:08.958192400] [Upload ] [info] [GltfLoader] Loaded '_1' - 533 vertices, 1404 indices, type: Tangents
+[23:42:08.958259800] [Upload ] [info] [GltfLoader] Loaded '_2' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.958327300] [Upload ] [info] [GltfLoader] Loaded '_3' - 753 vertices, 4086 indices, type: Tangents
+[23:42:08.958358900] [Upload ] [info] [GltfLoader] Loaded '_4' - 128 vertices, 324 indices, type: Tangents
+[23:42:08.958380000] [Upload ] [info] [GltfLoader] Loaded '_5' - 560 vertices, 840 indices, type: Tangents
+[23:42:08.958485600] [Upload ] [info] [GltfLoader] Loaded '_6' - 1864 vertices, 6996 indices, type: Tangents
+[23:42:08.958614300] [Upload ] [info] [GltfLoader] Loaded '_7' - 1708 vertices, 4368 indices, type: Tangents
+[23:42:08.958794900] [Upload ] [info] [GltfLoader] Loaded '_8' - 3192 vertices, 8688 indices, type: Tangents
+[23:42:08.958900800] [Upload ] [info] [GltfLoader] Loaded '_9' - 16 vertices, 48 indices, type: Tangents
+[23:42:08.958978800] [Upload ] [info] [GltfLoader] Loaded '_10' - 1864 vertices, 6996 indices, type: Tangents
+[23:42:08.959088100] [Upload ] [info] [GltfLoader] Loaded '_11' - 1172 vertices, 3288 indices, type: Tangents
+[23:42:08.959360600] [Upload ] [info] [GltfLoader] Loaded '_12' - 6368 vertices, 11040 indices, type: Tangents
+[23:42:08.959582500] [Upload ] [info] [GltfLoader] Loaded '_13' - 216 vertices, 612 indices, type: Tangents
+[23:42:08.959601600] [Upload ] [info] [GltfLoader] Loaded '_14' - 212 vertices, 612 indices, type: Tangents
+[23:42:08.959614800] [Upload ] [info] [GltfLoader] Loaded '_15' - 138 vertices, 444 indices, type: Tangents
+[23:42:08.959624500] [Upload ] [info] [GltfLoader] Loaded '_16' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959633300] [Upload ] [info] [GltfLoader] Loaded '_17' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959644900] [Upload ] [info] [GltfLoader] Loaded '_18' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959654700] [Upload ] [info] [GltfLoader] Loaded '_19' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959665100] [Upload ] [info] [GltfLoader] Loaded '_20' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959674800] [Upload ] [info] [GltfLoader] Loaded '_21' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959685000] [Upload ] [info] [GltfLoader] Loaded '_22' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959694600] [Upload ] [info] [GltfLoader] Loaded '_23' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959704700] [Upload ] [info] [GltfLoader] Loaded '_24' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959716000] [Upload ] [info] [GltfLoader] Loaded '_25' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959729000] [Upload ] [info] [GltfLoader] Loaded '_26' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959742700] [Upload ] [info] [GltfLoader] Loaded '_27' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959755400] [Upload ] [info] [GltfLoader] Loaded '_28' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959768000] [Upload ] [info] [GltfLoader] Loaded '_29' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959782200] [Upload ] [info] [GltfLoader] Loaded '_30' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959794400] [Upload ] [info] [GltfLoader] Loaded '_31' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959807200] [Upload ] [info] [GltfLoader] Loaded '_32' - 126 vertices, 480 indices, type: Tangents
+[23:42:08.959818100] [Upload ] [info] [GltfLoader] Loaded '_33' - 122 vertices, 336 indices, type: Tangents
+[23:42:08.959860600] [Upload ] [info] [GltfLoader] Loaded '_34' - 880 vertices, 1320 indices, type: Tangents
+[23:42:08.959895200] [Upload ] [info] [GltfLoader] Loaded '_35' - 56 vertices, 96 indices, type: Tangents
+[23:42:08.959922600] [Upload ] [info] [GltfLoader] Loaded '_36' - 560 vertices, 840 indices, type: Tangents
+[23:42:08.959946400] [Upload ] [info] [GltfLoader] Loaded '_37' - 66 vertices, 162 indices, type: Tangents
+[23:42:08.959963900] [Upload ] [info] [GltfLoader] Loaded '_38' - 314 vertices, 726 indices, type: Tangents
+[23:42:08.959978000] [Upload ] [info] [GltfLoader] Loaded '_39' - 48 vertices, 72 indices, type: Tangents
+[23:42:08.959985100] [Upload ] [info] [GltfLoader] Loaded '_40' - 98 vertices, 246 indices, type: Tangents
+[23:42:08.959991000] [Upload ] [info] [GltfLoader] Loaded '_41' - 48 vertices, 72 indices, type: Tangents
+[23:42:08.960027100] [Upload ] [info] [GltfLoader] Loaded '_42' - 688 vertices, 1668 indices, type: Tangents
+[23:42:08.960059200] [Upload ] [info] [GltfLoader] Loaded '_43' - 92 vertices, 150 indices, type: Tangents
+[23:42:08.960295000] [Upload ] [info] [GltfLoader] Loaded '_44' - 5904 vertices, 10224 indices, type: Tangents
+[23:42:08.960493600] [Upload ] [info] [GltfLoader] Loaded '_45' - 92 vertices, 150 indices, type: Tangents
+[23:42:08.960497800] [Upload ] [info] [GltfLoader] Loaded '_46' - 7 vertices, 15 indices, type: Tangents
+[23:42:08.960573600] [Upload ] [info] [GltfLoader] Loaded '_47' - 1824 vertices, 4080 indices, type: Tangents
+[23:42:08.960792400] [Upload ] [info] [GltfLoader] Loaded '_48' - 3764 vertices, 11208 indices, type: Tangents
+[23:42:08.961746600] [Upload ] [info] [GltfLoader] Loaded '_49' - 23038 vertices, 69624 indices, type: Tangents
+[23:42:08.962498700] [Upload ] [info] [GltfLoader] Loaded '_50' - 36 vertices, 54 indices, type: Simple
+[23:42:08.962506100] [Upload ] [info] [GltfLoader] Loaded '_51' - 120 vertices, 192 indices, type: Tangents
+[23:42:08.962674700] [Upload ] [info] [GltfLoader] Loaded '_52' - 3952 vertices, 16368 indices, type: Tangents
+[23:42:08.963689400] [Upload ] [info] [GltfLoader] Loaded '_53' - 20987 vertices, 83388 indices, type: Tangents
+[23:42:08.964522000] [Upload ] [info] [GltfLoader] Loaded '_54' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.964772600] [Upload ] [info] [GltfLoader] Loaded '_55' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.965017300] [Upload ] [info] [GltfLoader] Loaded '_56' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.965265700] [Upload ] [info] [GltfLoader] Loaded '_57' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.965513400] [Upload ] [info] [GltfLoader] Loaded '_58' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.965760900] [Upload ] [info] [GltfLoader] Loaded '_59' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.966006400] [Upload ] [info] [GltfLoader] Loaded '_60' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.966260500] [Upload ] [info] [GltfLoader] Loaded '_61' - 3260 vertices, 16512 indices, type: Tangents
+[23:42:08.966717400] [Upload ] [info] [GltfLoader] Loaded '_62' - 8340 vertices, 33120 indices, type: Tangents
+[23:42:08.967109700] [Upload ] [info] [GltfLoader] Loaded '_63' - 2615 vertices, 14592 indices, type: Tangents
+[23:42:08.967316900] [Upload ] [info] [GltfLoader] Loaded '_64' - 2509 vertices, 13824 indices, type: Tangents
+[23:42:08.967520900] [Upload ] [info] [GltfLoader] Loaded '_65' - 2615 vertices, 14592 indices, type: Tangents
+[23:42:08.967731500] [Upload ] [info] [GltfLoader] Loaded '_66' - 2615 vertices, 14592 indices, type: Tangents
+[23:42:08.967932600] [Upload ] [info] [GltfLoader] Loaded '_67' - 2509 vertices, 13824 indices, type: Tangents
+[23:42:08.968147400] [Upload ] [info] [GltfLoader] Loaded '_68' - 2615 vertices, 14592 indices, type: Tangents
+[23:42:08.968361000] [Upload ] [info] [GltfLoader] Loaded '_69' - 2509 vertices, 13824 indices, type: Tangents
+[23:42:08.968564500] [Upload ] [info] [GltfLoader] Loaded '_70' - 2615 vertices, 14592 indices, type: Tangents
+[23:42:08.968771800] [Upload ] [info] [GltfLoader] Loaded '_71' - 2509 vertices, 13824 indices, type: Tangents
+[23:42:08.968976000] [Upload ] [info] [GltfLoader] Loaded '_72' - 2615 vertices, 14592 indices, type: Tangents
+[23:42:08.969062900] [Upload ] [info] [GltfLoader] Loaded '_73' - 16 vertices, 24 indices, type: Tangents
+[23:42:08.969202600] [Upload ] [info] [GltfLoader] Loaded '_74' - 2957 vertices, 14871 indices, type: Tangents
+[23:42:08.969301100] [Upload ] [info] [GltfLoader] Loaded '_75' - 16 vertices, 24 indices, type: Tangents
+[23:42:08.969430500] [Upload ] [info] [GltfLoader] Loaded '_76' - 2957 vertices, 14871 indices, type: Tangents
+[23:42:08.969527100] [Upload ] [info] [GltfLoader] Loaded '_77' - 16 vertices, 24 indices, type: Tangents
+[23:42:08.969660200] [Upload ] [info] [GltfLoader] Loaded '_78' - 2957 vertices, 14871 indices, type: Tangents
+[23:42:08.969756100] [Upload ] [info] [GltfLoader] Loaded '_79' - 16 vertices, 24 indices, type: Tangents
+[23:42:08.969883300] [Upload ] [info] [GltfLoader] Loaded '_80' - 2957 vertices, 14871 indices, type: Tangents
+[23:42:08.969994500] [Upload ] [info] [GltfLoader] Loaded '_81' - 533 vertices, 1404 indices, type: Tangents
+[23:42:08.970061100] [Upload ] [info] [GltfLoader] Loaded '_82' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.970123400] [Upload ] [info] [GltfLoader] Loaded '_83' - 533 vertices, 1404 indices, type: Tangents
+[23:42:08.970197800] [Upload ] [info] [GltfLoader] Loaded '_84' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.970258400] [Upload ] [info] [GltfLoader] Loaded '_85' - 533 vertices, 1404 indices, type: Tangents
+[23:42:08.970329000] [Upload ] [info] [GltfLoader] Loaded '_86' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.970385200] [Upload ] [info] [GltfLoader] Loaded '_87' - 450 vertices, 1200 indices, type: Tangents
+[23:42:08.970453300] [Upload ] [info] [GltfLoader] Loaded '_88' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.970511600] [Upload ] [info] [GltfLoader] Loaded '_89' - 450 vertices, 1200 indices, type: Tangents
+[23:42:08.970581400] [Upload ] [info] [GltfLoader] Loaded '_90' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.970637900] [Upload ] [info] [GltfLoader] Loaded '_91' - 450 vertices, 1200 indices, type: Tangents
+[23:42:08.970707800] [Upload ] [info] [GltfLoader] Loaded '_92' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.970765600] [Upload ] [info] [GltfLoader] Loaded '_93' - 450 vertices, 1200 indices, type: Tangents
+[23:42:08.970833000] [Upload ] [info] [GltfLoader] Loaded '_94' - 1231 vertices, 6633 indices, type: Tangents
+[23:42:08.971103800] [Upload ] [info] [GltfLoader] Loaded '_95' - 5308 vertices, 27552 indices, type: Tangents
+[23:42:08.971315000] [Upload ] [info] [GltfLoader] Loaded '_96' - 866 vertices, 4563 indices, type: Tangents
+[23:42:08.971377000] [Upload ] [info] [GltfLoader] Loaded '_97' - 753 vertices, 4086 indices, type: Tangents
+[23:42:08.971442500] [Upload ] [info] [GltfLoader] Loaded '_98' - 866 vertices, 4563 indices, type: Tangents
+[23:42:08.971510000] [Upload ] [info] [GltfLoader] Loaded '_99' - 753 vertices, 4086 indices, type: Tangents
+[23:42:08.971537700] [Upload ] [info] [GltfLoader] Loaded '_100' - 50 vertices, 84 indices, type: Tangents
+[23:42:08.972029600] [Upload ] [info] [GltfLoader] Loaded '_101' - 11890 vertices, 43452 indices, type: Tangents
+[23:42:08.972428200] [Upload ] [info] [GltfLoader] Loaded '_102' - 20 vertices, 30 indices, type: Tangents
+[23:42:08.972430000] [Upload ] [info] LoadGeometry end - 103 primitives loaded
+[23:42:08.972430600] [Upload ] [info] LoadTextures start
+[23:42:09.067829300] [Upload ] [info] [Timing] DecodeTextures: 95.39ms
+[23:42:09.067832000] [Upload ] [info] LoadTextures end — 69 images decoded
+[23:42:09.067833200] [Upload ] [info] LoadMaterials start
+[23:42:09.067835300] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067836600] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
+[23:42:09.067836700] [Upload ] [info] MaterialType: PBR
+[23:42:09.067837600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067837800] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067837900] [Upload ] [info] MaterialType: PBR
+[23:42:09.067838500] [Upload ] [info] Material '': hasTexture=true hasNormal=false hasRoughness=false
+[23:42:09.067838700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067838800] [Upload ] [info] MaterialType: Texture
+[23:42:09.067839100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067839200] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
+[23:42:09.067839300] [Upload ] [info] MaterialType: PBR
+[23:42:09.067839500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067839700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067839800] [Upload ] [info] MaterialType: PBR
+[23:42:09.067840000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067840200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067840200] [Upload ] [info] MaterialType: PBR
+[23:42:09.067840400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067840500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067840600] [Upload ] [info] MaterialType: PBR
+[23:42:09.067841100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067841200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067841300] [Upload ] [info] MaterialType: PBR
+[23:42:09.067841500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067841700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067841800] [Upload ] [info] MaterialType: PBR
+[23:42:09.067842000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067842100] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067842200] [Upload ] [info] MaterialType: PBR
+[23:42:09.067843600] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067843800] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067843800] [Upload ] [info] MaterialType: PBR
+[23:42:09.067844000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067844200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067844300] [Upload ] [info] MaterialType: PBR
+[23:42:09.067844400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067844500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067844600] [Upload ] [info] MaterialType: PBR
+[23:42:09.067844700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067844900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067845000] [Upload ] [info] MaterialType: PBR
+[23:42:09.067845700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067845900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067845900] [Upload ] [info] MaterialType: PBR
+[23:42:09.067846100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067846200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067846300] [Upload ] [info] MaterialType: PBR
+[23:42:09.067846500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067846700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067846700] [Upload ] [info] MaterialType: PBR
+[23:42:09.067846900] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067847000] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067847100] [Upload ] [info] MaterialType: PBR
+[23:42:09.067847500] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067847700] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067847700] [Upload ] [info] MaterialType: PBR
+[23:42:09.067848000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067848200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067848200] [Upload ] [info] MaterialType: PBR
+[23:42:09.067849000] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067849200] [Upload ] [info] Material '': alphaMode=1 alphaCutoff=0.5
+[23:42:09.067849200] [Upload ] [info] MaterialType: PBR
+[23:42:09.067849400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067849500] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067849600] [Upload ] [info] MaterialType: PBR
+[23:42:09.067849700] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067849900] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067849900] [Upload ] [info] MaterialType: PBR
+[23:42:09.067850100] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067850200] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067850300] [Upload ] [info] MaterialType: PBR
+[23:42:09.067850400] [Upload ] [info] Material '': hasTexture=true hasNormal=true hasRoughness=true
+[23:42:09.067850600] [Upload ] [info] Material '': alphaMode=0 alphaCutoff=0.5
+[23:42:09.067850600] [Upload ] [info] MaterialType: PBR
+[23:42:09.067850700] [Upload ] [info] LoadMaterials end
+[23:42:09.067851200] [Upload ] [info] LoadHierarchy start
+[23:42:09.067851300] [Upload ] [info] Total gltf nodes: 1
+[23:42:09.067852100] [Upload ] [info] Root nodes found: 1
+[23:42:09.067853100] [Upload ] [info] Total nodes processed: 1
+[23:42:09.067853500] [Upload ] [info] LoadHierarchy end
+[23:42:09.106645300] [Upload ] [info] Asset 'SponzaModel' pendingCount set to 7
+[23:42:09.110954400] [Render ] [info] [Render] Geometry ready at span [0, 1]
+[23:42:09.110955700] [Render ] [info] [Render] Geometry ready at span [1, 1]
+[23:42:09.110956100] [Render ] [info] [Render] Geometry ready at span [2, 3]
+[23:42:09.110956300] [Render ] [info] [Render] Geometry ready at span [5, 1]
+[23:42:09.110956700] [Render ] [info] [Render] Geometry ready at span [6, 103]
+[23:42:09.110971000] [Render ] [info] RegisterTexture at index 0
+[23:42:09.110973000] [Render ] [info] RegisterTexture at index 1
+[23:42:09.110975200] [Render ] [info] RegisterTexture at index 2
+[23:42:09.110977200] [Render ] [info] RegisterTexture at index 3
+[23:42:09.110979200] [Render ] [info] RegisterTexture at index 4
+[23:42:09.110979500] [Render ] [info] [Render] Textures ready at span [0, 5]
+[23:42:09.110981600] [Render ] [info] RegisterTexture at index 5
+[23:42:09.110983300] [Render ] [info] RegisterTexture at index 6
+[23:42:09.110985000] [Render ] [info] RegisterTexture at index 7
+[23:42:09.110985200] [Render ] [info] [Render] Textures ready at span [5, 3]
+[23:42:09.110987200] [Render ] [info] RegisterTexture at index 8
+[23:42:09.110989000] [Render ] [info] RegisterTexture at index 9
+[23:42:09.110991100] [Render ] [info] RegisterTexture at index 10
+[23:42:09.110992800] [Render ] [info] RegisterTexture at index 11
+[23:42:09.110994600] [Render ] [info] RegisterTexture at index 12
+[23:42:09.110994800] [Render ] [info] [Render] Textures ready at span [8, 5]
+[23:42:09.110996700] [Render ] [info] RegisterTexture at index 13
+[23:42:09.110998700] [Render ] [info] RegisterTexture at index 14
+[23:42:09.111000600] [Render ] [info] RegisterTexture at index 15
+[23:42:09.111002600] [Render ] [info] RegisterTexture at index 16
+[23:42:09.111003000] [Render ] [info] [Render] Textures ready at span [13, 4]
+[23:42:09.111004900] [Render ] [info] RegisterTexture at index 17
+[23:42:09.111006800] [Render ] [info] RegisterTexture at index 18
+[23:42:09.111008400] [Render ] [info] RegisterTexture at index 19
+[23:42:09.111010000] [Render ] [info] RegisterTexture at index 20
+[23:42:09.111011300] [Render ] [info] RegisterTexture at index 21
+[23:42:09.111012800] [Render ] [info] RegisterTexture at index 22
+[23:42:09.111014300] [Render ] [info] RegisterTexture at index 23
+[23:42:09.111015800] [Render ] [info] RegisterTexture at index 24
+[23:42:09.111017500] [Render ] [info] RegisterTexture at index 25
+[23:42:09.111019100] [Render ] [info] RegisterTexture at index 26
+[23:42:09.111020700] [Render ] [info] RegisterTexture at index 27
+[23:42:09.111022000] [Render ] [info] RegisterTexture at index 28
+[23:42:09.111023300] [Render ] [info] RegisterTexture at index 29
+[23:42:09.111024600] [Render ] [info] RegisterTexture at index 30
+[23:42:09.111026000] [Render ] [info] RegisterTexture at index 31
+[23:42:09.111027300] [Render ] [info] RegisterTexture at index 32
+[23:42:09.111028400] [Render ] [info] RegisterTexture at index 33
+[23:42:09.111029700] [Render ] [info] RegisterTexture at index 34
+[23:42:09.111030900] [Render ] [info] RegisterTexture at index 35
+[23:42:09.111032100] [Render ] [info] RegisterTexture at index 36
+[23:42:09.111033800] [Render ] [info] RegisterTexture at index 37
+[23:42:09.111035200] [Render ] [info] RegisterTexture at index 38
+[23:42:09.111036700] [Render ] [info] RegisterTexture at index 39
+[23:42:09.111037900] [Render ] [info] RegisterTexture at index 40
+[23:42:09.111039100] [Render ] [info] RegisterTexture at index 41
+[23:42:09.111040300] [Render ] [info] RegisterTexture at index 42
+[23:42:09.111041500] [Render ] [info] RegisterTexture at index 43
+[23:42:09.111042800] [Render ] [info] RegisterTexture at index 44
+[23:42:09.111044000] [Render ] [info] RegisterTexture at index 45
+[23:42:09.111045300] [Render ] [info] RegisterTexture at index 46
+[23:42:09.111046600] [Render ] [info] RegisterTexture at index 47
+[23:42:09.111047800] [Render ] [info] RegisterTexture at index 48
+[23:42:09.111048800] [Render ] [info] RegisterTexture at index 49
+[23:42:09.111050000] [Render ] [info] RegisterTexture at index 50
+[23:42:09.111051500] [Render ] [info] RegisterTexture at index 51
+[23:42:09.111052700] [Render ] [info] RegisterTexture at index 52
+[23:42:09.111054100] [Render ] [info] RegisterTexture at index 53
+[23:42:09.111055400] [Render ] [info] RegisterTexture at index 54
+[23:42:09.111056500] [Render ] [info] RegisterTexture at index 55
+[23:42:09.111057700] [Render ] [info] RegisterTexture at index 56
+[23:42:09.111058700] [Render ] [info] RegisterTexture at index 57
+[23:42:09.111059700] [Render ] [info] RegisterTexture at index 58
+[23:42:09.111060800] [Render ] [info] RegisterTexture at index 59
+[23:42:09.111061800] [Render ] [info] RegisterTexture at index 60
+[23:42:09.111062700] [Render ] [info] RegisterTexture at index 61
+[23:42:09.111063800] [Render ] [info] RegisterTexture at index 62
+[23:42:09.111064900] [Render ] [info] RegisterTexture at index 63
+[23:42:09.111066000] [Render ] [info] RegisterTexture at index 64
+[23:42:09.111066900] [Render ] [info] RegisterTexture at index 65
+[23:42:09.111067900] [Render ] [info] RegisterTexture at index 66
+[23:42:09.111069000] [Render ] [info] RegisterTexture at index 67
+[23:42:09.111070200] [Render ] [info] RegisterTexture at index 68
+[23:42:09.111071400] [Render ] [info] RegisterTexture at index 69
+[23:42:09.111072500] [Render ] [info] RegisterTexture at index 70
+[23:42:09.111073600] [Render ] [info] RegisterTexture at index 71
+[23:42:09.111074800] [Render ] [info] RegisterTexture at index 72
+[23:42:09.111075800] [Render ] [info] RegisterTexture at index 73
+[23:42:09.111076800] [Render ] [info] RegisterTexture at index 74
+[23:42:09.111077900] [Render ] [info] RegisterTexture at index 75
+[23:42:09.111078800] [Render ] [info] RegisterTexture at index 76
+[23:42:09.111080000] [Render ] [info] RegisterTexture at index 77
+[23:42:09.111081100] [Render ] [info] RegisterTexture at index 78
+[23:42:09.111082100] [Render ] [info] RegisterTexture at index 79
+[23:42:09.111083200] [Render ] [info] RegisterTexture at index 80
+[23:42:09.111084300] [Render ] [info] RegisterTexture at index 81
+[23:42:09.111085500] [Render ] [info] RegisterTexture at index 82
+[23:42:09.111086500] [Render ] [info] RegisterTexture at index 83
+[23:42:09.111087500] [Render ] [info] RegisterTexture at index 84
+[23:42:09.111088500] [Render ] [info] RegisterTexture at index 85
+[23:42:09.111088600] [Render ] [info] [Render] Textures ready at span [17, 69]
+[23:42:09.112377600] [App    ] [info] Hierarchy ready, span [0, 1], 1 nodes
+[23:42:09.112378800] [App    ] [info] Hierarchy ready, span [1, 1], 1 nodes
+[23:42:09.112379100] [App    ] [info] Hierarchy ready, span [2, 10], 10 nodes
+[23:42:09.112379500] [App    ] [info] Hierarchy ready, span [12, 2], 2 nodes
+[23:42:09.112379900] [App    ] [info] Hierarchy ready, span [14, 1], 1 nodes
+[23:42:09.112380700] [App    ] [info] Primitives ready, span [0, 1], 1 primitives
+[23:42:09.112381100] [App    ] [info] Primitives ready, span [1, 1], 1 primitives
+[23:42:09.112381300] [App    ] [info] Primitives ready, span [2, 3], 3 primitives
+[23:42:09.112381500] [App    ] [info] Primitives ready, span [5, 1], 1 primitives
+[23:42:09.112381700] [App    ] [info] Primitives ready, span [6, 103], 103 primitives
+[23:42:09.112382300] [App    ] [info] TRS ready, span [0, 1], 1 nodes
+[23:42:09.112382900] [App    ] [info] TRS ready, span [1, 1], 1 nodes
+[23:42:09.112383200] [App    ] [info] TRS ready, span [2, 10], 10 nodes
+[23:42:09.112383400] [App    ] [info] TRS ready, span [12, 2], 2 nodes
+[23:42:09.112383600] [App    ] [info] TRS ready, span [14, 1], 1 nodes
+[23:42:09.112383900] [App    ] [info] Bounding spheres ready, span [0, 1], 1 nodes
+[23:42:09.112384200] [App    ] [info] Bounding spheres ready, span [1, 1], 1 nodes
+[23:42:09.112384400] [App    ] [info] Bounding spheres ready, span [2, 3], 3 nodes
+[23:42:09.112384600] [App    ] [info] Bounding spheres ready, span [5, 1], 1 nodes
+[23:42:09.112384800] [App    ] [info] Bounding spheres ready, span [6, 103], 103 nodes
+[23:42:09.112385300] [App    ] [info] Materials ready, span [0, 1], 1 materials
+[23:42:09.112385600] [App    ] [info] Materials ready, span [1, 1], 1 materials
+[23:42:09.112386000] [App    ] [info] Materials ready, span [2, 3], 3 materials
+[23:42:09.112386100] [App    ] [info] Materials ready, span [5, 1], 1 materials
+[23:42:09.112386400] [App    ] [info] Materials ready, span [6, 25], 25 materials
+[23:42:09.112387300] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+[23:42:09.112387600] [App    ] [info] Asset finalised: 'damaged_helmet' MaterialSpan: Start=0 Count=1
+[23:42:09.112389200] [App    ] [info] Asset finalised: 'model2' Type: 15
+[23:42:09.112389400] [App    ] [info] Asset finalised: 'model2' MaterialSpan: Start=1 Count=1
+[23:42:09.112390500] [App    ] [info] Asset finalised: 'model3' Type: 15
+[23:42:09.112390600] [App    ] [info] Asset finalised: 'model3' MaterialSpan: Start=2 Count=3
+[23:42:09.112392300] [App    ] [info] Asset finalised: 'model4' Type: 15
+[23:42:09.112392400] [App    ] [info] Asset finalised: 'model4' MaterialSpan: Start=5 Count=1
+[23:42:09.112392900] [App    ] [info] Asset finalised: 'SponzaModel' Type: 15
+[23:42:09.112393100] [App    ] [info] Asset finalised: 'SponzaModel' MaterialSpan: Start=6 Count=25
+[23:42:09.252959700] [Render ] [info] [MainRenderPass] Building pipeline 0x01020100 vertex=1 material=2 doubleSided=false
+[23:42:09.447543200] [Render ] [info] [MainRenderPass] Building pipeline 0x00000100 vertex=0 material=0 doubleSided=false
+[23:42:09.636574400] [Render ] [info] [MainRenderPass] Building pipeline 0x01010100 vertex=1 material=1 doubleSided=false

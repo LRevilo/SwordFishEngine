@@ -19,9 +19,9 @@ struct Primitive
     uint8_t   PipelineFlags    { 0 };
     uint8_t   RenderFlags      { 0 }; 
 
-    uint32_t                GeometryID          { INVALID_ID };
-    uint32_t                MaterialID          { INVALID_ID };
-    uint32_t                BoundingSphereID    { INVALID_ID }; 
+    uint32_t  GeometryID          { INVALID_ID };
+    uint32_t  MaterialID          { INVALID_ID };
+    uint32_t  BoundingSphereID    { INVALID_ID }; 
  
 };
 

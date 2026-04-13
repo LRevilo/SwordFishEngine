@@ -165,7 +165,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
 
 
-    void MarkTransformDirty(SceneContext& scene, uint32_t id)
+    void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t skinJointIndex)
     {   
         // look up transform id, reset frame context bit to 0, 
         // indicating that this id has not yet cycled through all frame context slots   
@@ -177,7 +177,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         else
         {
             uint32_t index = scene.DirtyInstanceTransforms.size();
-            scene.DirtyInstanceTransforms.push_back({ id, 0 });
+            scene.DirtyInstanceTransforms.push_back({ id, skinJointIndex, 0 });
             scene.DirtyInstanceTransformLookup[id] = index;
         }
     }
@@ -220,9 +220,19 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         // Write fresh dirty list into slot
         sceneData.DirtyTransforms.clear();
+
         for (auto& info : scene.DirtyInstanceTransforms)
-            sceneData.DirtyTransforms.push_back({ info.InstanceID, scene.InstanceTransforms[info.InstanceID] });
-        //LOG("DirtyTransforms: {}", scene.DirtyInstanceTransforms.size());
+        {
+            Maths::Mat4 transform = scene.InstanceTransforms[info.InstanceID];
+            // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
+            // then mutliply by that before sending to render thread
+            if (info.SkinJointIndex != INVALID_ID) {
+                const SkinJoint& sj = scene.AssetSkinJoints.Get(info.SkinJointIndex);
+                transform = transform * sj.InverseBindMatrix;
+            }
+            sceneData.DirtyTransforms.push_back({ info.InstanceID, transform });
+        }
+        //LOG("DirtyTransforms: {}", scene.DirtyInstanceTransforms.size()); 
     }
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id)

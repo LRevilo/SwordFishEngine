@@ -482,8 +482,7 @@ void LoadTextures(
 
         // Fill skin joints in skin joint list order.
         // Each skin defines an ordered list of joint node indices — this order matches
-        // the bone indices stored in vertex data (JOINTS_0). So InstanceBones[i] must
-        // contain the transform of the joint at skin.joints[i].
+        // the bone indices stored in vertex data (JOINTS_0).
         // We remap gltf node indices to our hierarchy indices using gltfToLocal.
         // LocalIndex is RELATIVE to the instance's TransformSpan.Start
         // DO NOT offset by HierarchySpan.Start — each instance adds its own base offset at runtime 
@@ -641,10 +640,22 @@ void LoadTextures(
             free(img.Data);
         }   
 
-                // Upload skins — joint offsets stay relative
-        for (auto& jointOffsets : cpuSkinJointOffsets)
+        // Upload skins — joint offsets stay relative
+        // This is PER ASSET,
+        // LoadSkins builds one vector<uint32_t> per skin, where each entry is the relative local hierarchy index of a joint, in JOINTS_0 order.
+        // The TransformID in the SSBO is what makes it instance-specific — 
+        // it's the span start that converts the relative joint index into an absolute transform buffer index at runtime in the shader.
+
+        // In shader code, access the 'bone' transform like so:
+
+        // uint* jointIndices = SkinAddress;
+        // uint localIdx      = jointIndices[JOINTS_0.x];        // relative
+        // mat4 bone          = transforms[TransformID + localIdx]; // TransformID = span start  
+
+        for (auto& jointOffsets : cpuSkinJointOffsets) {
             pending->Resources.Skins.push_back(
                 Renderer::Upload::UploadSkin(uploadCtx, devCtx, jointOffsets));
+        }
         // ---- Phase 3: Acquire spans based on ACTUAL uploaded counts ----
         // Spans now reflect exactly what was uploaded, including any skipped resources
 
@@ -707,8 +718,19 @@ void LoadTextures(
             if (node.Index               != INVALID_ID) node.Index               += pending->Info.HierarchySpan.Start;
             if (node.ParentIndex         != INVALID_ID) node.ParentIndex         += pending->Info.HierarchySpan.Start;
             if (node.Children.Count       > 0)          node.Children.Start      += pending->Info.HierarchySpan.Start;
-            if (node.PrimitiveSpan.Count  > 0)          node.PrimitiveSpan.Start += pending->Info.PrimitiveSpan.Start;
+            if (node.PrimitiveSpan.Count  > 0)          node.PrimitiveSpan.Start += pending->Info.PrimitiveSpan.Start; 
+
+            node.SkinJointIndex = INVALID_ID; // set to invalid by default.
         }
+
+        // iterate through all the skinjoints, and fill in the skinjoint index for the corresponding nodes with skin joints 
+        for (uint32_t j = 0; j < pending->Resources.SkinJoints.size(); j++)
+        {
+            const SkinJoint& sj = pending->Resources.SkinJoints[j];
+            HierarchyNode& node = pending->Resources.HierarchyNodes[sj.LocalIndex];
+            node.SkinJointIndex = pending->Info.SkinJointSpan.Start + j;
+        }
+
 
         // Fix primitives
         // GeometryID references Geometry (relative -> absolute)
@@ -719,16 +741,12 @@ void LoadTextures(
             if (prim.GeometryID       != INVALID_ID) prim.GeometryID       += pending->Info.GeometrySpan.Start;
             if (prim.MaterialID       != INVALID_ID) prim.MaterialID       += pending->Info.MaterialSpan.Start;
             if (prim.BoundingSphereID != INVALID_ID) prim.BoundingSphereID += pending->Info.BoundingSphereSpan.Start;
-        }    
+        } 
 
-    // applies offset to local texture ids (relative -> absolute)
-       //   uint32_t textureOffset = pending->Info.TextureSpan.Start;
-       //   for (auto& matData : pending->Resources.Materials)
-       //       std::visit([textureOffset](auto& mat) {
-       //           if constexpr (HasTextureIDs<decltype(mat)>)
-       //               mat.OffsetTextureIDs(textureOffset);
-       //       }, matData);     
 
+
+
+        // applies offset to local texture ids (relative -> absolute)
         uint32_t textureOffset = pending->Info.TextureSpan.Start;
         for (auto& matData : pending->Resources.Materials)
             matData.Visit([textureOffset](auto& mat) {
