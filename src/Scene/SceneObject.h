@@ -13,10 +13,11 @@ struct SceneObject
     uint8_t  RenderFlags;  
 
     
-    uint32_t GeometryID;
-    uint32_t MaterialByteOffset;
-    uint32_t TransformID;
-    uint32_t SkinID;
+    uint32_t GeometryID;          
+    uint32_t MaterialByteOffset;  // offset into gpu material buffer
+    uint32_t TransformID;         // current node
+    uint32_t SkinID;       
+
 
     // Packs the 4 header bytes into a single uint32_t
     uint32_t PackedHeader() const

@@ -62,7 +62,8 @@ namespace GltfLoader
     void LoadSkins(
         const fastgltf::Asset& asset,
         std::vector<std::vector<uint32_t>>& outSkinJointOffsets,
-        const std::unordered_map<uint32_t, uint32_t>& gltfToLocal);
+        const std::unordered_map<uint32_t, uint32_t>& gltfToLocal,
+        const std::unordered_map<uint32_t, uint32_t>& skinToMeshNode);
     
     void   ProcessLoad  (Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx, Renderer::RenderContext& renderCtx, SceneContext& sceneCtx, AssetCommands::Load& cmd);
     

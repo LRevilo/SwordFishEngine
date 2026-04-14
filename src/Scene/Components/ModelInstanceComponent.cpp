@@ -26,8 +26,8 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
         const TRSNode&       trs  = entity.Scene->AssetTransforms.Get(asset.TRSSpan.Start + i);
 
         // Initialize transform from asset's default TRS
-        entity.Scene->InstanceTransforms[instance.TransformSpan.Start + i] = trs.ToMatrix();
-        Scene::MarkTransformDirty(*entity.Scene, instance.TransformSpan.Start + i);
+        //entity.Scene->InstanceTransforms[instance.TransformSpan.Start + i] = trs.ToMatrix();
+        //Scene::MarkTransformDirty(*entity.Scene, instance.TransformSpan.Start + i);
 
         // Iterate this node's primitives — each may have a different material
         for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
@@ -61,8 +61,26 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             matInstance.ByteSpan = byteSpan;
             Scene::MarkMaterialDirty(*entity.Scene, instanceIndex);
         }
-    }
+    }  
 
+    // Second pass — cascade transforms
+    for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+    {
+        const HierarchyNode& node = entity.Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+        const TRSNode&       trs  = entity.Scene->AssetTransforms.Get(asset.TRSSpan.Start + i);
+        uint32_t             slot = instance.TransformSpan.Start + i;
+
+        if (node.ParentIndex == INVALID_ID)
+            entity.Scene->InstanceTransforms[slot] = trs.ToMatrix();
+        else
+        {
+            uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
+            uint32_t parentSlot  = instance.TransformSpan.Start + parentLocal;
+            entity.Scene->InstanceTransforms[slot] = entity.Scene->InstanceTransforms[parentSlot] * trs.ToMatrix();
+        }
+
+        Scene::MarkTransformDirty(*entity.Scene, slot, node.SkinJointIndex);
+    }
     return &instance;
 }
 

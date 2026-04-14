@@ -153,6 +153,15 @@ void FreeGeometryAndTextures_(Renderer::RenderContext& renderCtx, Renderer::Devi
             FreeDescriptorSet_(renderCtx, devCtx, res.DescriptorSet);
         if (res.GPUImage.Image != VK_NULL_HANDLE)
             DeallocateImage(devCtx, res.GPUImage);
+    } 
+
+
+    for (uint32_t i = 0; i < renderCtx.Skins.Size(); i++)
+    {
+        if (!renderCtx.Skins.Exists(i)) continue;
+        SkinResource& res = renderCtx.Skins.Get(i);
+        if (res.Buffer.Buffer != VK_NULL_HANDLE)
+             DeallocateBuffer(devCtx, res.Buffer);
     }
 }
 
@@ -339,9 +348,10 @@ void ProcessSkinCommand(RenderContext& renderCtx, DeviceContext& devCtx, SkinCom
         auto& task = std::get<SkinCommands::Ready>(cmd);
         auto& span = task.Pending->Info.SkinSpan;
 
-        for (uint32_t i = 0; i < span.Count; i++)
+        for (uint32_t i = 0; i < span.Count; i++){
             renderCtx.Skins.Get(span.Start + i) = std::move(task.Pending->Resources.Skins[i]);
-
+            renderCtx.Skins.Get(span.Start + i).Ready = true;   
+        }
         task.Pending->DecrementPending();
     }
     else if (std::holds_alternative<SkinCommands::Destroy>(cmd))
@@ -571,7 +581,11 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             if (ctx.Skins.Exists(obj.SkinID))
             {
                 SkinResource& skin = ctx.Skins.Get(obj.SkinID);
-                if (skin.Ready) { ssbo[ssboOffset].SkinAddress = skin.Address; ssbo[ssboOffset].BoneCount = skin.JointCount; }
+                if (skin.Ready) { 
+                    LOG("SkinID={} Ready={} Address={} JointCount={}", obj.SkinID, skin.Ready, skin.Address, skin.JointCount);
+                    ssbo[ssboOffset].SkinAddress = skin.Address; 
+                    ssbo[ssboOffset].BoneCount = skin.JointCount; 
+                }
             }
         
             // Route to passes

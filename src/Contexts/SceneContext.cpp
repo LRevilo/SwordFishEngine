@@ -59,6 +59,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
         {
             const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+            //LOG("Node {} Name='{}' SkinIndex={} PrimitiveCount={}", i, node.Name, node.SkinIndex, node.PrimitiveSpan.Count);
+            //LOG("SkinSpan: Start={} Count={}", asset.SkinSpan.Start, asset.SkinSpan.Count);
             if (node.PrimitiveSpan.Count == 0) continue;
             const Maths::Mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i];
 
@@ -110,7 +112,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 obj.GeometryID         = prim.GeometryID;
                 obj.MaterialByteOffset = materialInstance.ByteSpan.Start;
                 obj.TransformID        = model.TransformSpan.Start + i;
-                obj.SkinID             = node.SkinIndex != INVALID_ID ? asset.SkinSpan.Start + node.SkinIndex : INVALID_ID;
+                obj.SkinID             = node.SkinIndex != INVALID_ID ? 
+                asset.SkinSpan.Start + node.SkinIndex : INVALID_ID;
                 
                 batches.Objects.push_back(obj);
             }
@@ -172,8 +175,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         // if the id is not found, then add it to the list of dirty transforms, while
         // also setting the frame context bit to 0
         auto it = scene.DirtyInstanceTransformLookup.find(id);
-        if (it != scene.DirtyInstanceTransformLookup.end())
+        if (it != scene.DirtyInstanceTransformLookup.end()) {
             scene.DirtyInstanceTransforms[it->second].FrameContextBit = 0;
+            scene.DirtyInstanceTransforms[it->second].SkinJointIndex  = skinJointIndex; 
+        }
         else
         {
             uint32_t index = scene.DirtyInstanceTransforms.size();
@@ -193,8 +198,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         for (auto& dirty : sceneData.DirtyTransforms)
         {
             auto it = scene.DirtyInstanceTransformLookup.find(dirty.InstanceID);
-            if (it != scene.DirtyInstanceTransformLookup.end())
+            if (it != scene.DirtyInstanceTransformLookup.end()) {
                 scene.DirtyInstanceTransforms[it->second].FrameContextBit |= sceneData.LastFrameContextBit;
+            }
         }
 
 
@@ -227,6 +233,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
             // then mutliply by that before sending to render thread
             if (info.SkinJointIndex != INVALID_ID) {
+                LOG("Applying inverse bind for InstanceID={} SkinJointIndex={}", info.InstanceID, info.SkinJointIndex);
                 const SkinJoint& sj = scene.AssetSkinJoints.Get(info.SkinJointIndex);
                 transform = transform * sj.InverseBindMatrix;
             }

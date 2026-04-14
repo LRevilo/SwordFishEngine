@@ -431,7 +431,16 @@ void LoadTextures(
                     Maths::Vec4 perspective;
                     Maths::Decompose(matrix, trs.Translation, trs.Rotation, trs.Scale, skew, perspective);
                 }
-            }, gltfNode.transform);
+            }, gltfNode.transform);  
+
+            if (myLocal == 0 && 
+                !gltfNode.meshIndex.has_value() && 
+                !gltfNode.skinIndex.has_value())
+            {
+                trs.Translation = { 0, 0, 0 };
+                trs.Rotation    = { 0, 0, 0, 1 };
+                trs.Scale       = { 1, 1, 1 };
+            }
 
             outTRS.push_back(trs);
 
@@ -440,9 +449,7 @@ void LoadTextures(
             // They will be offset by span starts in the fixup phase
             HierarchyNode node;
             node.Index       = myLocal;           // relative — index into outNodes
-            node.ParentIndex = parentLocalIndex == INVALID_ID
-                            ? INVALID_ID
-                            : parentLocalIndex;  // relative — index into outNodes
+            node.ParentIndex = (parentLocalIndex == INVALID_ID) ? INVALID_ID : parentLocalIndex;  // relative — index into outNodes
             node.Name        = gltfNode.name;
             node.IsBone      = boneSet.contains(gltfIndex);
 
@@ -523,16 +530,24 @@ void LoadTextures(
     void LoadSkins(
         const fastgltf::Asset& asset,
         std::vector<std::vector<uint32_t>>& outSkinJointOffsets,
-        const std::unordered_map<uint32_t, uint32_t>& gltfToLocal)
+        const std::unordered_map<uint32_t, uint32_t>& gltfToLocal,
+        const std::unordered_map<uint32_t, uint32_t>& skinToMeshNode)
     {
         LOG("LoadSkins start");
         outSkinJointOffsets.reserve(asset.skins.size());
-        for (auto& skin : asset.skins)
+        for (uint32_t skinIdx = 0; skinIdx < asset.skins.size(); skinIdx++)
         {
+            auto& skin = asset.skins[skinIdx];
+            uint32_t meshNodeLocal = skinToMeshNode.at(skinIdx);
+
             std::vector<uint32_t> jointOffsets;
             jointOffsets.reserve(skin.joints.size());
-            for (auto joint : skin.joints)
-                jointOffsets.push_back(gltfToLocal.at(joint)); // relative
+            for (auto joint : skin.joints) {
+                // offset by meshNodeLocal, so that in shader code, we can just add the 'TransformID' to the 'joint offset' and have it get the correct bone matrix
+                // rather than having to send a 'RootID' as well as the 'TransformID'
+                jointOffsets.push_back(gltfToLocal.at(joint) - meshNodeLocal);
+            }
+
             outSkinJointOffsets.push_back(std::move(jointOffsets));
         }
         LOG("LoadSkins end");
@@ -560,8 +575,9 @@ void LoadTextures(
         uint32_t nodeCount     = static_cast<uint32_t>(asset->nodes.size());
         uint32_t skinsCount    = static_cast<uint32_t>(asset->skins.size());
         uint32_t jointCount    = 0;
-        for (auto& skin : asset->skins)
+        for (auto& skin : asset->skins) {
             jointCount += static_cast<uint32_t>(skin.joints.size());
+        }
 
         LOG("meshCount: {}, textureCount: {}, materialCount: {}, nodeCount: {}, skinsCount: {}",
             meshCount, textureCount, materialCount, nodeCount, skinsCount);
@@ -582,21 +598,23 @@ void LoadTextures(
         //   resources.Primitives            — relative IDs, MaterialID = INVALID_ID for now
         //   resources.BoundingSpheres       — one per primitive
         //   meshPrimitiveSlots              — (meshIdx, primIdx) -> primitive slot index
-        if (meshCount > 0)
+        if (meshCount > 0) {
             LoadGeometry(*asset, cpuMeshes, pending->Resources.Primitives,
-                        pending->Resources.BoundingSpheres, meshPrimitiveSlots, cmd.AxisCorrection);
+                        pending->Resources.BoundingSpheres, meshPrimitiveSlots, cmd.AxisCorrection);     
+        }
 
         // Decoded pixel data — uploaded to GPU in phase 2
         // textureFormats stores whether each texture is sRGB or UNORM
         std::vector<DecodedImage> cpuImages;
         std::vector<VkFormat>     textureFormats;
-        if (textureCount > 0)
+        if (textureCount > 0) {
             LoadTextures(*asset, cpuImages, textureFormats);
-
+        }
         // Fills resources.Materials with relative material data
         // MaterialID on Primitive references index into this vector (relative)
-        if (materialCount > 0)
-            LoadMaterials(*asset, pending->Resources.Materials);
+        if (materialCount > 0) {
+            LoadMaterials(*asset, pending->Resources.Materials); 
+        }
 
         // Fills:
         //   resources.HierarchyNodes  — all indices relative, PrimitiveSpan relative
@@ -604,29 +622,40 @@ void LoadTextures(
         //   resources.TRSNodes        — one per node, same order as HierarchyNodes
         //   resources.SkinJoints      — joint.LocalIndex relative to HierarchyNodes
         std::unordered_map<uint32_t, uint32_t> gltfToLocal;
-        if (nodeCount > 0)
+        if (nodeCount > 0) {
             LoadHierarchy(*asset, 
             pending->Resources.HierarchyNodes, 
             pending->Resources.TRSNodes,
             pending->Resources.SkinJoints, 
             meshPrimitiveSlots, 
             gltfToLocal); 
+        }
 
+
+        std::unordered_map<uint32_t, uint32_t> skinToMeshNode;
+        for (uint32_t i = 0; i < pending->Resources.HierarchyNodes.size(); i++)
+        {
+            const HierarchyNode& node = pending->Resources.HierarchyNodes[i];
+            if (node.SkinIndex != INVALID_ID)
+                skinToMeshNode[node.SkinIndex] = i;
+        } 
 
         std::vector<std::vector<uint32_t>> cpuSkinJointOffsets;
         // Fills resources.Skins with cpu side skin joint index data
-        if (skinsCount > 0)
-            LoadSkins(*asset, cpuSkinJointOffsets, gltfToLocal);
-
+        if (skinsCount > 0) {
+            LoadSkins(*asset, cpuSkinJointOffsets, gltfToLocal, skinToMeshNode);  
+        }
+        LOG("skinsCount={} cpuSkinJointOffsets size={}", skinsCount, cpuSkinJointOffsets.size());
         // ---- Phase 2: GPU Upload ----
         // Upload CPU data to GPU now so we know exact counts
         // Any invalid/skipped resources won't be pushed, so vector sizes reflect reality
 
         // Upload each primitive's mesh to the geometry vertex/index buffer
         // Stores byte offsets into the big bindless geometry buffer
-        for (auto& mesh : cpuMeshes)
+        for (auto& mesh : cpuMeshes) {
             pending->Resources.Geometry.push_back(
-                Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, mesh));
+                Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, mesh)); 
+        }
 
         // Upload each texture with correct format
         // sRGB for color textures (albedo, emissive)

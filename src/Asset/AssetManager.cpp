@@ -108,12 +108,13 @@ void AssetManager::Tick()
         asset.TRSSpan            = pending.Info.TRSSpan;
         asset.SkinJointSpan      = pending.Info.SkinJointSpan;
         asset.BoundingSphereSpan = pending.Info.BoundingSphereSpan;
-        asset.PrimitiveSpan      = pending.Info.PrimitiveSpan;
+        asset.PrimitiveSpan      = pending.Info.PrimitiveSpan; 
+        asset.SkinSpan           = pending.Info.SkinSpan;
 
         // Set type last — Ready bit is the visibility gate
         asset.Type = pending.Info.Type | AssetType::Ready;
         LOG("Asset finalised: '{}' Type: {}", asset.Name, (uint32_t)asset.Type);
-        LOG("Asset finalised: '{}' MaterialSpan: Start={} Count={}", asset.Name, asset.MaterialSpan.Start, asset.MaterialSpan.Count);
+        //LOG("Asset finalised: '{}' MaterialSpan: Start={} Count={}", asset.Name, asset.MaterialSpan.Start, asset.MaterialSpan.Count);
 
         it = m_Pending.erase(it);
     }

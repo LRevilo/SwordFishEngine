@@ -361,25 +361,26 @@ void Application::AppLoop() {
 
         uint64_t tUpdateSceneStart = Timer::GetGlobalTicksNS();  
 
-        static AssetHandle modelHandle {};
-        static AssetHandle modelHandle2 {};
-        static AssetHandle modelHandle3 {};
-        static AssetHandle modelHandle4 {};     
+
+    
         static AssetHandle SponzaModel {};
-        modelHandle  = SceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
-        modelHandle2 = SceneCtx.Assets.Load("model2", "assets/examples/Avocado/glTF-Binary/Avocado.glb");
-        modelHandle3 = SceneCtx.Assets.Load("model3", "assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
+        static AssetHandle modelHandle  = SceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+        static AssetHandle modelHandle2 = SceneCtx.Assets.Load("model2", "assets/examples/Avocado/glTF-Binary/Avocado.glb");
+        static AssetHandle modelHandle3 = SceneCtx.Assets.Load("model3", "assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
         //modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/Lantern/glTF-Binary/Lantern.glb");
-        modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");  
+        static AssetHandle modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf"); 
+        //modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/Lantern/glTF-Binary/Lantern.glb");              
+        static AssetHandle simpleSkin  = SceneCtx.Assets.Load("simpleSkin", "assets/examples/RiggedFigure/glTF/RiggedFigure.gltf"); 
         
 
               
 
-        static Entity testEntity {};
-        static Entity testEntity2 {};
-        static Entity testEntity3 {};
-        static Entity testEntity4 {};
+        static Entity testEntity   {};
+        static Entity testEntity2  {};
+        static Entity testEntity3  {};
+        static Entity testEntity4  {};
         static Entity SponzaEntity {};
+        static Entity SimpleSkinEntity {};
         static bool initialized = false;
         if (!initialized)
         {
@@ -389,33 +390,39 @@ void Application::AppLoop() {
             auto SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
             UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, Maths::Mat3(Maths::Rotate(Maths::Mat4(1.0f), Maths::Radians(90.0f), Maths::Vec3(1,0,0))) }); 
             
-            SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
-            SponzaEntity.Add<NameComponent>("SponzaEntity");
-            SponzaEntity.Add<TransformComponent>();
-            SponzaEntity.Add<ModelInstanceComponent>(SponzaModel);  
+            // SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
+            // SponzaEntity.Add<NameComponent>("SponzaEntity");
+            // SponzaEntity.Add<TransformComponent>();
+            // SponzaEntity.Add<ModelInstanceComponent>(SponzaModel);  
 
-            testEntity  = { SceneCtx.Entities.create(), &SceneCtx };
-            testEntity2 = { SceneCtx.Entities.create(), &SceneCtx };
-            testEntity3 = { SceneCtx.Entities.create(), &SceneCtx };
-            testEntity4 = { SceneCtx.Entities.create(), &SceneCtx };
+            SimpleSkinEntity  = { SceneCtx.Entities.create(), &SceneCtx };
+            SimpleSkinEntity.Add<NameComponent>("SkinEntity");
+            SimpleSkinEntity.Add<TransformComponent>();
+            SimpleSkinEntity.Add<ModelInstanceComponent>(simpleSkin);
+            SimpleSkinEntity.Add<AABBComponent>();  
 
- 
-
-            testEntity.Add<NameComponent>("Helmet");
-            testEntity.Add<TransformComponent>();
-            testEntity.Add<ModelInstanceComponent>(modelHandle);
-
-            testEntity2.Add<NameComponent>("Avocado");
-            testEntity2.Add<TransformComponent>();
-            testEntity2.Add<ModelInstanceComponent>(modelHandle2);
-
-            testEntity3.Add<NameComponent>("MosquitoInAmber");
-            testEntity3.Add<TransformComponent>();
-            testEntity3.Add<ModelInstanceComponent>(modelHandle3); 
-
-            testEntity4.Add<NameComponent>("Lantern");
-            testEntity4.Add<TransformComponent>();
-            testEntity4.Add<ModelInstanceComponent>(modelHandle4);  
+            // testEntity  = { SceneCtx.Entities.create(), &SceneCtx };
+            // testEntity2 = { SceneCtx.Entities.create(), &SceneCtx };
+            // testEntity3 = { SceneCtx.Entities.create(), &SceneCtx };
+            // testEntity4 = { SceneCtx.Entities.create(), &SceneCtx };
+            // 
+            // 
+            // 
+            // testEntity.Add<NameComponent>("Helmet");
+            // testEntity.Add<TransformComponent>();
+            // testEntity.Add<ModelInstanceComponent>(modelHandle);
+            // 
+            // testEntity2.Add<NameComponent>("Avocado");
+            // testEntity2.Add<TransformComponent>();
+            // testEntity2.Add<ModelInstanceComponent>(modelHandle2);
+            // 
+            // testEntity3.Add<NameComponent>("MosquitoInAmber");
+            // testEntity3.Add<TransformComponent>();
+            // testEntity3.Add<ModelInstanceComponent>(modelHandle3); 
+            // 
+            // testEntity4.Add<NameComponent>("Lantern");
+            // testEntity4.Add<TransformComponent>();
+            // testEntity4.Add<ModelInstanceComponent>(modelHandle4);  
 
 
             //EntityViewer::RefreshEntityList    (EVModel);
@@ -425,24 +432,24 @@ void Application::AppLoop() {
         
         float x = std::sin(2.f * AppTimer.CurrentTimeSeconds);
         float y = std::cos(2.5f * AppTimer.CurrentTimeSeconds);
-        testEntity.SetRotation(Maths::QuatFromEuler(Maths::Vec3(3.f*x, 0, 0)));
-        testEntity.SetPosition({ 3.f*x,  3.0f, -5.0f });
-        
-        testEntity2.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 3.f*y, 0)));
-        testEntity2.SetPosition({ 1.f, 0.0f, 1.0f });
-        testEntity2.SetScale({ 6.f, 6.0f, 6.0f });
-
-        testEntity3.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 0, 3.f*x)));
-        testEntity3.SetPosition({ 0.0f, 1.f*y, 0.0f });
-        
-        testEntity4.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0.f, 3.f*y, 0)));
-        testEntity4.SetPosition({ -32.0f, 0.f, -64.0f });
+        //testEntity.SetRotation(Maths::QuatFromEuler(Maths::Vec3(3.f*x, 0, 0)));
+        //testEntity.SetPosition({ 3.f*x,  3.0f, -5.0f });
+        //
+        //testEntity2.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 3.f*y, 0)));
+        //testEntity2.SetPosition({ 1.f, 0.0f, 1.0f });
+        //testEntity2.SetScale({ 6.f, 6.0f, 6.0f });
+        //
+        //testEntity3.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 0, 3.f*x)));
+        //testEntity3.SetPosition({ 0.0f, 1.f*y, 0.0f });
+        //
+        //testEntity4.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0.f, 3.f*y, 0)));
+        //testEntity4.SetPosition({ -32.0f, 0.f, -64.0f });
 
          
 
         static bool has_run = false;
         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
-            int N = 50;
+            int N = 0;
             for (int z = 0; z < N; z++) {
                 for (int y = 0; y < N; y++){
                     for (int x = 0; x < N; x++){
@@ -504,34 +511,93 @@ void Application::AppLoop() {
 
 
         auto currentTime = Timer::GetGlobalTicksNS()/1000000000.0;  
- 
-        bool threadTest = true;
-        if (!threadTest) {
-            auto view = SceneCtx.Entities.view<TransformComponent>();
-            for (auto e : view)
-            {   
-                Entity entity = { e, &SceneCtx}; 
-                if (entity == SponzaEntity) continue;
-
-                uint32_t id = (uint32_t)e;
-                float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
-                float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
-                float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
-                float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
-
-                float angle = currentTime * speed;
-                Maths::Vec3 axis = Maths::Normalise(Maths::Vec3(x, y, z));
-
-                Maths::Quat rotation = Maths::QuatFromAxisAngle(axis, angle);
-                entity.SetRotation(rotation); 
-
-                Maths::Vec3 pos = {x+30*y*cosf(2.f*z*currentTime), y+30*z*sinf(3.f*z*currentTime), z + 30.f*(x*y)*(cosf(1.5f*x*currentTime)+ sinf(y*currentTime))};
-                entity.SetPosition(pos);
-            }  
-        } 
-        else 
+        // Update scene --------------------------------------------------
         {   
-            
+            static bool loaded = false;
+            if (SimpleSkinEntity.Has<ModelInstanceComponent>()) { 
+
+                auto skin_model = SimpleSkinEntity.Get<ModelInstanceComponent>();   
+
+                if (!skin_model.Asset) continue;
+                auto asset = *skin_model.Asset;
+                //if (!loaded ) {SimpleSkinEntity.SetPosition({0,0,1}); loaded = true;}    
+                
+                //LOG("HierarchySpan: Start={} Count={}", asset.HierarchySpan.Start, asset.HierarchySpan.Count);
+                //LOG("TransformSpan: Start={} Count={}", skin_model.TransformSpan.Start, skin_model.TransformSpan.Count);
+                //LOG("SkinJointSpan: Start={} Count={}", asset.SkinJointSpan.Start, asset.SkinJointSpan.Count);
+                //LOG("TRSSpan: Start={} Count={}", asset.TRSSpan.Start, asset.TRSSpan.Count);
+
+                //for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+                //{
+                //    const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+                //    LOG("Node {}: Name='{}' SkinJointIndex={} ParentIndex={} Children.Start={} Children.Count={}",
+                //        i, node.Name,
+                //        node.SkinJointIndex == INVALID_ID ? -1 : (int)node.SkinJointIndex,
+                //        node.ParentIndex == INVALID_ID ? -1 : (int)node.ParentIndex,
+                //        node.Children.Start, node.Children.Count);
+                //}   
+
+                // temp function to cascade transforms;
+                std::function<void(uint32_t)> cascade = [&](uint32_t absIdx)
+                {
+                    HierarchyNode& node = SceneCtx.AssetHierarchy.Get(absIdx);
+
+
+                    uint32_t localIdx = absIdx - asset.HierarchySpan.Start;
+                    uint32_t slot = skin_model.TransformSpan.Start + localIdx;
+
+                    if (node.ParentIndex != INVALID_ID)
+                    {
+                        uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
+                        uint32_t parentSlot  = skin_model.TransformSpan.Start + parentLocal;
+                        const TRSNode& trs   = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + localIdx);
+                        SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
+                    }
+
+                    Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
+
+                    for (uint32_t c = 0; c < node.Children.Count; c++)
+                        cascade(node.Children.Start + c);
+                };
+
+
+
+
+                auto time_seconds = Timer::GetGlobalTicksNS()/1000000000.0;
+                for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)  
+                {
+                    const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i); 
+                    //LOG("Checking node {} SkinJointIndex={}", i, node.SkinJointIndex);
+                   
+                    if (node.SkinJointIndex == INVALID_ID) continue;
+                    if (node.Name != "arm_joint_L_1") continue; // only animate this bone
+                    //LOG("Found bone at node {}", i);
+                    // override this bone's transform
+                    uint32_t slot = skin_model.TransformSpan.Start + i;
+                    TRSNode trs = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + i);
+                    trs.Rotation = Maths::QuatFromEuler(Maths::Vec3(time_seconds));
+
+                    // write the new world matrix using the parent's current world matrix
+                    if (node.ParentIndex != INVALID_ID)
+                    {
+                        uint32_t parentSlot = skin_model.TransformSpan.Start + (node.ParentIndex - asset.HierarchySpan.Start);
+                        SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
+                    }
+                    else
+                        SceneCtx.InstanceTransforms[slot] = trs.ToMatrix();
+
+                    Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
+
+                    // cascade down to children
+                    for (uint32_t c = 0; c < node.Children.Count; c++)
+                        cascade(node.Children.Start + c);
+
+                    break;
+                } 
+            }
+ 
+ 
+
             auto view = SceneCtx.Entities.view<TransformComponent>();
             auto entities    = std::vector<entt::entity>(view.begin(), view.end());
             uint32_t count       = static_cast<uint32_t>(entities.size());
@@ -554,7 +620,7 @@ void Application::AppLoop() {
                     for (uint32_t i = start; i < end; i++)
                     {
                         auto     e   = entities[i];
-                        if (e == SponzaEntity.ID) continue;
+                        if (e == SponzaEntity.ID || e == SimpleSkinEntity.ID) continue;
                         uint32_t id  = (uint32_t)e;
 
                         float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
@@ -568,15 +634,16 @@ void Application::AppLoop() {
 
                         Entity entity = { e, &SceneCtx };    
 
-                        Maths::Vec3 pos = {x+30*y*cosf(0.3f*z*currentTime), y+30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime)+ sinf(0.15f*y*currentTime))};
-                        entity.SetPosition(2.f*pos);
-                        entity.SetRotation(rotation);
+                        // Maths::Vec3 pos = {x+30*y*cosf(0.3f*z*currentTime), y+30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime)+ sinf(0.15f*y*currentTime))};
+                        // entity.SetPosition(2.f*pos);
+                        // entity.SetRotation(rotation);
                     }
                 });
             }
 
             for (auto& t : threads) t.join();
         }
+        // end update scene ---------------------------------------------------------
 
         UICtx.PVModel.UpdateSceneMs.Store((Timer::GetGlobalTicksNS() - tUpdateSceneStart) / 1e6f);
     
@@ -847,6 +914,7 @@ void Application::RenderLoop()
         uint64_t tCommandsStart = Timer::GetGlobalTicksNS();
         Renderer::Render::ProcessGeometryCommands(RenderCtx, UploadCtx, DeviceCtx);
         Renderer::Render::ProcessTextureCommands(RenderCtx, DeviceCtx);
+        Renderer::Render::ProcessSkinCommands(RenderCtx, DeviceCtx);
         UICtx.PVModel.RenderCommandsMs.Store((Timer::GetGlobalTicksNS() - tCommandsStart) / 1e6f);
 
    
