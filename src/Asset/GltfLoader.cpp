@@ -683,7 +683,7 @@ void LoadTextures(
 
         for (auto& jointOffsets : cpuSkinJointOffsets) {
             pending->Resources.Skins.push_back(
-                Renderer::Upload::UploadSkin(uploadCtx, devCtx, jointOffsets));
+                Renderer::Upload::UploadSkin(uploadCtx, devCtx, renderCtx, jointOffsets));
         }
         // ---- Phase 3: Acquire spans based on ACTUAL uploaded counts ----
         // Spans now reflect exactly what was uploaded, including any skipped resources

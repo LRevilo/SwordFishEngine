@@ -56,7 +56,7 @@ struct UploadContext
 
     // Free spans  (Render thread -> Upload thread)
     RingBuffer<GeometryResource, 1024> GeometryFreeQueue; 
-
+    RingBuffer<SkinResource, 1024>     SkinFreeQueue;
 
     
     ImmediateContext Immediate;
@@ -82,7 +82,7 @@ TextureResource UploadTexture(UploadContext& uploadCtx, DeviceContext& devCtx,
                                const void* data, uint32_t width, uint32_t height,
                                VkFormat format); 
                                
-SkinResource UploadSkin(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
+SkinResource UploadSkin(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx, RenderContext& renderCtx,
                         const std::vector<uint32_t>& jointOffsets);
 
 

@@ -232,23 +232,7 @@ void Application::Initialise() {
         }
     });
 
-    Maths::Mat3 mat = Maths::Mat3(Maths::Rotate(Maths::Mat4(1.0f), Maths::Radians(90.0f), Maths::Vec3(1,0,0)));
-    LOG("col0: {},{},{}", mat[0][0], mat[0][1], mat[0][2]);
-    LOG("col1: {},{},{}", mat[1][0], mat[1][1], mat[1][2]);
-    LOG("col2: {},{},{}", mat[2][0], mat[2][1], mat[2][2]);
 
-    glm::mat3 glmMat = glm::mat3(glm::rotate(glm::mat4(1.0f), glm::radians(90.0f), glm::vec3(1,0,0)));
-    LOG("glm col0: {},{},{}", glmMat[0][0], glmMat[0][1], glmMat[0][2]);
-    LOG("glm col1: {},{},{}", glmMat[1][0], glmMat[1][1], glmMat[1][2]);
-    LOG("glm col2: {},{},{}", glmMat[2][0], glmMat[2][1], glmMat[2][2]);   
-
-
-    Maths::Vec3 testPos = {1, 1, 1};
-    Maths::Vec3 result = mat * testPos;
-    LOG("Maths: {},{},{}", result.x, result.y, result.z);
-
-    glm::vec3 glmResult = glmMat * glm::vec3(1, 1, 1);
-    LOG("GLM:   {},{},{}", glmResult.x, glmResult.y, glmResult.z);
 
 
     //MeshLoader::Inspect("assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
@@ -793,6 +777,8 @@ void Application::UIRenderLoop() {
         UIRenderTimer.Tick();
         uint64_t tFrameStart = Timer::GetGlobalTicksNS(); 
 
+
+
         uint64_t tFenceStart = Timer::GetGlobalTicksNS();
         if (UIIndexExchange.HasNew()) {
             vkWaitForFences(DeviceCtx.Device, 1, &ActiveFrameContext->Fence, VK_TRUE, UINT64_MAX);  
@@ -914,7 +900,7 @@ void Application::RenderLoop()
         uint64_t tCommandsStart = Timer::GetGlobalTicksNS();
         Renderer::Render::ProcessGeometryCommands(RenderCtx, UploadCtx, DeviceCtx);
         Renderer::Render::ProcessTextureCommands(RenderCtx, DeviceCtx);
-        Renderer::Render::ProcessSkinCommands(RenderCtx, DeviceCtx);
+        Renderer::Render::ProcessSkinCommands(RenderCtx, UploadCtx, DeviceCtx);
         UICtx.PVModel.RenderCommandsMs.Store((Timer::GetGlobalTicksNS() - tCommandsStart) / 1e6f);
 
    

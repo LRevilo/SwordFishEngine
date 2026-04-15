@@ -53,8 +53,7 @@ struct RenderableObject
     uint32_t VertexByteOffset;
     uint32_t MaterialByteOffset;
     uint32_t TransformID;
-    uint32_t BoneCount;
-    uint64_t SkinAddress;
+    uint32_t SkinID;
 };
 
 struct FrameData
@@ -110,11 +109,7 @@ struct RenderContext
     TextureManager   Textures;
     SkinManager      Skins;
 
-
-
-
-
-
+  
     std::atomic<bool> bNeedsResize { false };
     std::atomic<int>  TargetWidth  { 0 };
     std::atomic<int>  TargetHeight { 0 };
@@ -148,39 +143,39 @@ void ProcessGeometryCommand(RenderContext& renderCtx, UploadContext& uploadCtx, 
 
 void ProcessGeometryCommands(RenderContext& renderCtx, UploadContext& uploadCtx,  DeviceContext& devCtx);  
 
-void ProcessTextureCommand (RenderContext& ctx, DeviceContext& dev, TextureCommand& cmd);  
+void ProcessTextureCommand (RenderContext& renderCtx, DeviceContext& devCtx, TextureCommand& cmd);  
 
-void ProcessTextureCommands(RenderContext& ctx, DeviceContext& dev);  
+void ProcessTextureCommands(RenderContext& renderCtx, DeviceContext& devCtx);  
 
-void ProcessSkinCommand(RenderContext& renderCtx, DeviceContext& devCtx, SkinCommand& cmd);
+void ProcessSkinCommand(RenderContext& renderCtx, UploadContext& uploadCtx, DeviceContext& devCtx, SkinCommand& cmd);
 
-void ProcessSkinCommands(RenderContext& renderCtx, DeviceContext& devCtx);
-
-
-void RegisterTexture(RenderContext& ctx, DeviceContext& dev, size_t index);
+void ProcessSkinCommands(RenderContext& renderCtx, UploadContext& uploadCtx, DeviceContext& devCtx);
 
 
+void RegisterTexture(RenderContext& renderCtx, DeviceContext& devCtx, size_t index);
 
 
 
 
 
-void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
-    DeviceContext& dev, RenderedFrameData* renderedFrame);      
+
+
+void ResizeRenderedFrame(RenderContext& renderCtx, PresentContext& present,
+    DeviceContext& devCtx, RenderedFrameData* renderedFrame);      
 
     
-void Begin(RenderContext& ctx, DeviceContext& dev, SceneData* data,
-           FrameContext* frame, RenderedFrameData* renderedFrame, 
+void Begin(RenderContext& renderCtx, DeviceContext& devCtx, SceneData* data,
+           FrameContext* frameCtx, RenderedFrameData* renderedFrame, 
            uint32_t frameContextIndex);
 
 
 
-void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
-                        SceneData* data, FrameContext* frame,
+void RenderSceneBatches(RenderContext& renderCtx, DeviceContext& devCtx,
+                        SceneData* data, FrameContext* frameCtx,
                         RenderedFrameData* renderedFrame,
                         uint32_t frameContextIndex);
 
-void End    (RenderContext& ctx, FrameContext* frame, RenderedFrameData* renderedFrame);
-void Submit (RenderContext& ctx, FrameContext* frame, RenderedFrameData* renderedFrame);
+void End    (RenderContext& renderCtx, FrameContext* frameCtx, RenderedFrameData* renderedFrame);
+void Submit (RenderContext& renderCtx, FrameContext* frameCtx, RenderedFrameData* renderedFrame);
 
 }}// namespace Renderer::Render       

@@ -160,6 +160,8 @@ void CreateBindlessSamplers_(BindlessResource& bindless, Renderer::DeviceContext
 
 void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContext& devCtx)
 {   
+
+    
     LOG("AllocateBindlessBuffers_ start");
     using BR = BindlessResource;   
     auto AllocateBuffer = [&](Renderer::AllocatedBuffer& buffer, VkDeviceSize size, VkBufferUsageFlags usage)
@@ -195,10 +197,7 @@ void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContex
     const uint32_t frameCount = bindless.FRAME_COUNT;
     const uint32_t perFrameCount = (uint32_t)BR::PerFrameAddressSlot::Count;
     const uint32_t staticCount   = (uint32_t)BR::StaticAddressSlot::Count;
-    const VkDeviceSize addressTableSize = sizeof(BR::PaddedAddress) * (frameCount * perFrameCount + staticCount);  
-
-    AllocateBuffer(bindless.AddressBuffer, addressTableSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
-
+    const VkDeviceSize addressTableSize = sizeof(BR::PaddedAddress) * (frameCount * perFrameCount + staticCount);    
 
     bindless.TransformBuffers.resize(frameCount);
     bindless.MaterialBuffers.resize(frameCount);
@@ -217,6 +216,21 @@ void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContex
 
 
 
+    constexpr VkBufferUsageFlags kVertexFlags =
+        VK_BUFFER_USAGE_VERTEX_BUFFER_BIT   |
+        VK_BUFFER_USAGE_TRANSFER_DST_BIT    |
+        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+    
+    constexpr VkBufferUsageFlags kIndexFlags =
+        VK_BUFFER_USAGE_INDEX_BUFFER_BIT    |
+        VK_BUFFER_USAGE_TRANSFER_DST_BIT    |
+        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;  
+
+    constexpr VkBufferUsageFlags kSkinFlags =
+        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
+        VK_BUFFER_USAGE_TRANSFER_DST_BIT   |
+        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
+
     constexpr VkBufferUsageFlags kSSBOFlags =
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
         VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;  
@@ -229,7 +243,15 @@ void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContex
         VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
         VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
 
-    Maths::Mat4 identity = Maths::Mat4(1.0f);
+
+
+    AllocateBuffer(bindless.AddressBuffer, addressTableSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);   
+
+    AllocateBuffer(bindless.GeometryVertexBuffer, bindless.GeometryVertexAllocator.Capacity(),                  kVertexFlags);
+    AllocateBuffer(bindless.GeometryIndexBuffer,  bindless.GeometryIndexAllocator.Capacity(),                   kIndexFlags);
+    AllocateBuffer(bindless.SkinBuffer,           bindless.SkinAllocator.Capacity()*sizeof(uint32_t),           kSkinFlags);
+    
+    //Maths::Mat4 identity = Maths::Mat4(1.0f);
 
     for (uint32_t i = 0; i < frameCount; i++)
     {
@@ -244,15 +266,16 @@ void AllocateBindlessBuffers_(BindlessResource& bindless, Renderer::DeviceContex
             sizeof(Renderer::FrameData),
             VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT);
 
-        memcpy((Maths::Mat4*)bindless.TransformBuffers[i].pMappedData, &identity, sizeof(Maths::Mat4)); 
-
+        //memcpy((Maths::Mat4*)bindless.TransformBuffers[i].pMappedData, &identity, sizeof(Maths::Mat4)); 
+        
         AllocateBuffer(bindless.RenderableObjectBuffers[i],
             sizeof(Renderer::RenderableObject) * BR::MAX_SCENE_OBJECTS, kSSBOFlags);
-
+        
+        // indirect draw commands 
         AllocateBuffer(bindless.IndirectDrawBuffers[i],
             sizeof(VkDrawIndexedIndirectCommand) * BR::MAX_DRAW_COMMANDS, kIndirectFlags); 
 
-        // Ids for different render passes     
+        // Ids for different render passes. These index into the 'RenderableObject' buffer     
         AllocateBuffer(bindless.MainInstanceIDListBuffers[i],
             sizeof(uint32_t) * BR::MAX_SCENE_OBJECTS, kInstanceIDListFlags); 
 
@@ -277,7 +300,8 @@ void BuildBindlessAddressTable_(BindlessResource& bindless, Renderer::DeviceCont
     LOG("BuildBindlessAddressTable_ start");
     using BR = BindlessResource;
     const uint32_t frameCount    = bindless.FRAME_COUNT;
-    BR::PaddedAddress* addressTable = (BR::PaddedAddress*)bindless.AddressBuffer.pMappedData;
+    BR::PaddedAddress* addressTable = (BR::PaddedAddress*)bindless.AddressBuffer.pMappedData;  
+
     auto PerFrame = [&](BR::PerFrameAddressSlot slot) -> BR::PaddedAddress* {
         return addressTable + (uint32_t)slot * frameCount;
     };
@@ -328,6 +352,10 @@ void BuildBindlessAddressTable_(BindlessResource& bindless, Renderer::DeviceCont
     Static(BR::StaticAddressSlot::IndexBuffer)->address = vkGetBufferDeviceAddress(devCtx.Device, &addrInfo);
     LOG("IndexBuffer address:   0x{:x}", Static(BR::StaticAddressSlot::IndexBuffer)->address);
     
+    addrInfo.buffer = bindless.SkinBuffer.Buffer;
+    Static(BR::StaticAddressSlot::SkinBuffer)->address = vkGetBufferDeviceAddress(devCtx.Device, &addrInfo);
+    LOG("SkinBuffer address:   0x{:x}", Static(BR::StaticAddressSlot::SkinBuffer)->address);
+
     LOG("BuildBindlessAddressTable_ end");
 }
 
@@ -405,48 +433,12 @@ void CreateBindlessPipelineLayout_(BindlessResource& bindless, Renderer::DeviceC
 
 
 
-void AllocateBindlessGeometryBuffers_(BindlessResource& bindless, Renderer::DeviceContext& devCtx)
-{
-    auto AllocateGPUBuffer = [&](Renderer::AllocatedBuffer& buffer, VkDeviceSize size, VkBufferUsageFlags usage)
-    {
-        VmaAllocationCreateInfo vmaAllocInfo{};
-        vmaAllocInfo.usage = VMA_MEMORY_USAGE_GPU_ONLY;
 
-        VkBufferCreateInfo bufferInfo{ VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
-        bufferInfo.size  = size;
-        bufferInfo.usage = usage;
-
-        vmaCreateBuffer(devCtx.Allocator, &bufferInfo, &vmaAllocInfo,
-            &buffer.Buffer, &buffer.Allocation, nullptr);
-        buffer.Size = size;
-
-        bindless.Deletions.PushFunction([&buffer, &devCtx]() {
-            vmaDestroyBuffer(devCtx.Allocator, buffer.Buffer, buffer.Allocation);
-        });
-    };
-
-    constexpr VkBufferUsageFlags kVertexFlags =
-        VK_BUFFER_USAGE_VERTEX_BUFFER_BIT   |
-        VK_BUFFER_USAGE_TRANSFER_DST_BIT    |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-    
-    constexpr VkBufferUsageFlags kIndexFlags =
-        VK_BUFFER_USAGE_INDEX_BUFFER_BIT    |
-        VK_BUFFER_USAGE_TRANSFER_DST_BIT    |
-        VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
-    
-    AllocateGPUBuffer(bindless.GeometryVertexBuffer, bindless.GeometryVertexAllocator.Capacity(), kVertexFlags);
-    AllocateGPUBuffer(bindless.GeometryIndexBuffer,  bindless.GeometryIndexAllocator.Capacity(),  kIndexFlags);  
-
-
-    LOG("BINDLESS GEO BUFFER: {}", (void*)bindless.GeometryVertexBuffer.Buffer);
-    LOG("BINDLESS INDEX BUFFER: {}", (void*)bindless.GeometryIndexBuffer.Buffer);
-}
 
 
 void CreateBindlessResources_(BindlessResource& bindless, Renderer::DeviceContext& devCtx)
 {   
-    AllocateBindlessGeometryBuffers_    (bindless, devCtx);
+
     CreateBindlessDescriptorPool_       (bindless, devCtx);
     CreateBindlessDescriptorSetLayouts_ (bindless, devCtx);
     AllocateBindlessDescriptorSets_     (bindless, devCtx);

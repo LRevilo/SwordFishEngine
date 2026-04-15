@@ -156,13 +156,13 @@ void FreeGeometryAndTextures_(Renderer::RenderContext& renderCtx, Renderer::Devi
     } 
 
 
-    for (uint32_t i = 0; i < renderCtx.Skins.Size(); i++)
-    {
-        if (!renderCtx.Skins.Exists(i)) continue;
-        SkinResource& res = renderCtx.Skins.Get(i);
-        if (res.Buffer.Buffer != VK_NULL_HANDLE)
-             DeallocateBuffer(devCtx, res.Buffer);
-    }
+    //for (uint32_t i = 0; i < renderCtx.Skins.Size(); i++)
+    //{
+    //    if (!renderCtx.Skins.Exists(i)) continue;
+    //    SkinResource& res = renderCtx.Skins.Get(i);
+    //    if (res.Buffer.Buffer != VK_NULL_HANDLE)
+    //         DeallocateBuffer(devCtx, res.Buffer);
+    //}
 }
 
 
@@ -265,7 +265,6 @@ void ProcessGeometryCommand(RenderContext& renderCtx, UploadContext& uploadCtx, 
             renderCtx.Geometry.Get(span.Start + i).Ready = true;
         }
             
-
         // Signal that geometry is done
         task.Pending->DecrementPending();
 
@@ -341,7 +340,7 @@ void ProcessTextureCommands(RenderContext& renderCtx, DeviceContext& devCtx)
 }
 
 
-void ProcessSkinCommand(RenderContext& renderCtx, DeviceContext& devCtx, SkinCommand& cmd)
+void ProcessSkinCommand(RenderContext& renderCtx, UploadContext& uploadCtx, DeviceContext& devCtx, SkinCommand& cmd)
 {
     if (std::holds_alternative<SkinCommands::Ready>(cmd))
     {
@@ -362,7 +361,7 @@ void ProcessSkinCommand(RenderContext& renderCtx, DeviceContext& devCtx, SkinCom
         for (uint32_t i = 0; i < span.Count; i++)
         {
             SkinResource& res = renderCtx.Skins.Get(span.Start + i);
-            DeallocateBuffer(devCtx, res.Buffer);
+            uploadCtx.SkinFreeQueue.push(res);
             res = {};
         }
 
@@ -370,12 +369,12 @@ void ProcessSkinCommand(RenderContext& renderCtx, DeviceContext& devCtx, SkinCom
     }
 }
 
-void ProcessSkinCommands(RenderContext& renderCtx, DeviceContext& devCtx)
+void ProcessSkinCommands(RenderContext& renderCtx, UploadContext& uploadCtx, DeviceContext& devCtx)
 {
     SkinPacket packet;
     while (renderCtx.Skins.GetNextCommandPacket(packet))
         for (auto& cmd : packet.Commands)
-            ProcessSkinCommand(renderCtx, devCtx, cmd);
+            ProcessSkinCommand(renderCtx,  uploadCtx, devCtx, cmd);
 }
 
 
@@ -576,15 +575,14 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
             ssbo[ssboOffset].VertexByteOffset   = geo.VertexByteOffset;
             ssbo[ssboOffset].MaterialByteOffset = obj.MaterialByteOffset;
             ssbo[ssboOffset].TransformID        = obj.TransformID;
-            ssbo[ssboOffset].SkinAddress        = 0;
-            ssbo[ssboOffset].BoneCount          = 0;
+            ssbo[ssboOffset].SkinID             = INVALID_ID;
+
             if (ctx.Skins.Exists(obj.SkinID))
             {
                 SkinResource& skin = ctx.Skins.Get(obj.SkinID);
                 if (skin.Ready) { 
-                    LOG("SkinID={} Ready={} Address={} JointCount={}", obj.SkinID, skin.Ready, skin.Address, skin.JointCount);
-                    ssbo[ssboOffset].SkinAddress = skin.Address; 
-                    ssbo[ssboOffset].BoneCount = skin.JointCount; 
+                    //LOG("SkinID={} Ready={} SkinOffset={} JointCount={}", obj.SkinID, skin.Ready, skin.SkinOffset, skin.JointCount);
+                    ssbo[ssboOffset].SkinID = skin.SkinOffset; 
                 }
             }
         

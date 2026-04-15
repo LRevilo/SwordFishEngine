@@ -112,8 +112,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 obj.GeometryID         = prim.GeometryID;
                 obj.MaterialByteOffset = materialInstance.ByteSpan.Start;
                 obj.TransformID        = model.TransformSpan.Start + i;
-                obj.SkinID             = node.SkinIndex != INVALID_ID ? 
-                asset.SkinSpan.Start + node.SkinIndex : INVALID_ID;
+                obj.SkinID             = node.SkinIndex != INVALID_ID ? asset.SkinSpan.Start + node.SkinIndex : INVALID_ID;
                 
                 batches.Objects.push_back(obj);
             }
@@ -233,7 +232,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
             // then mutliply by that before sending to render thread
             if (info.SkinJointIndex != INVALID_ID) {
-                LOG("Applying inverse bind for InstanceID={} SkinJointIndex={}", info.InstanceID, info.SkinJointIndex);
+                //LOG("Applying inverse bind for InstanceID={} SkinJointIndex={}", info.InstanceID, info.SkinJointIndex);
                 const SkinJoint& sj = scene.AssetSkinJoints.Get(info.SkinJointIndex);
                 transform = transform * sj.InverseBindMatrix;
             }

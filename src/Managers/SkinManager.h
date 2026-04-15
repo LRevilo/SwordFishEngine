@@ -10,13 +10,15 @@
 struct PendingAsset;
 // ---------------------------------------------------------------------------
 // Resource
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------   
+
+
+// GPU SIDE
 struct SkinResource
 {
-    Renderer::AllocatedBuffer Buffer;
-    VkDeviceAddress           Address    { 0 };
-    uint32_t                  JointCount { 0 };
-    bool                      Ready      { false };
+    uint32_t                  SkinOffset     { 0 };
+    uint32_t                  JointCount     { 0 };
+    bool                      Ready          { false };
 };
 
 

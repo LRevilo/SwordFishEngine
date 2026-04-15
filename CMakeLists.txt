@@ -183,6 +183,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/PoolSpan.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ResourceManager.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/RingBuffer.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpanView.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadedIndexExchange.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Timer.h"

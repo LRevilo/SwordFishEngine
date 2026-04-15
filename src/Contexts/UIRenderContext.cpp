@@ -646,7 +646,8 @@ void ProcessTextureCommand(UIRenderContext& ctx, DeviceContext& dev,
         WriteBindlessTexture(ctx.BindlessTextures, dev, ctx.DefaultSampler, newTex.BindlessIndex, newTex.GPUImage.ImageView);    
 
         ctx.TextureManager.Set(c->Index, std::move(newTex));
-        free(c->pRawData);
+        free(c->pRawData);  
+        LOG("Allocated UI Texture {}", c->Index);
     }
     else if (auto* c = std::get_if<UITextureCommands::Destroy>(&cmd))
     {
@@ -657,7 +658,8 @@ void ProcessTextureCommand(UIRenderContext& ctx, DeviceContext& dev,
             if (tex.GPUImage.Image != VK_NULL_HANDLE && !tex.OwnedByEngine)
                 DeallocateImage(dev, tex.GPUImage);
         }
-        ctx.TextureManager.AddRecycle(c->Index);
+        ctx.TextureManager.AddRecycle(c->Index); 
+        LOG("Deallocated UI Texture {}", c->Index);
     }
     else if (auto* c = std::get_if<UITextureCommands::RegisterGPU>(&cmd))
     {

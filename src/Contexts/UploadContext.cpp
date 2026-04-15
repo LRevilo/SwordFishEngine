@@ -105,13 +105,19 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
     sceneCtx.AssetBoundingSpheres.PopRecycles(); 
     sceneCtx.AssetPrimitives.PopRecycles();
 
-    GeometryResource freeRes;
-    while (uploadCtx.GeometryFreeQueue.pop(freeRes))
+    GeometryResource freeGeoRes;
+    while (uploadCtx.GeometryFreeQueue.pop(freeGeoRes))
     {  
-        uint32_t vertexByteSize = freeRes.VertexCount * freeRes.VertexStride;
-        uint32_t indexByteSize  = freeRes.IndexCount  * sizeof(uint32_t);
-        renderCtx.Bindless.GeometryVertexAllocator.Free({ freeRes.VertexByteOffset, vertexByteSize });
-        renderCtx.Bindless.GeometryIndexAllocator.Free({ freeRes.IndexByteOffset,  indexByteSize  });
+        uint32_t vertexByteSize = freeGeoRes.VertexCount * freeGeoRes.VertexStride;
+        uint32_t indexByteSize  = freeGeoRes.IndexCount  * sizeof(uint32_t);
+        renderCtx.Bindless.GeometryVertexAllocator.Free({ freeGeoRes.VertexByteOffset, vertexByteSize });
+        renderCtx.Bindless.GeometryIndexAllocator.Free({ freeGeoRes.IndexByteOffset,  indexByteSize  });
+    }
+
+    SkinResource freeSkinRes;
+    while (uploadCtx.SkinFreeQueue.pop(freeSkinRes))
+    {  
+        renderCtx.Bindless.SkinAllocator.Free({ freeSkinRes.SkinOffset, freeSkinRes.JointCount });
     }
 
     AssetCommand cmd;
@@ -128,7 +134,7 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
             auto& task    = std::get<AssetCommands::Load>(cmd);
             auto  ext     = task.Pending->Info.Path.extension().string();
 
-            if      (ext == ".gltf" || ext == ".glb") GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, task);
+            if      (ext == ".gltf" || ext == ".glb") {GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, task);}
             else if (ext == ".png"  || ext == ".jpg") ; // ImageLoader::ProcessLoad(...)
             else LOG_WARN("[Upload] No loader for extension: {}", ext);
         }
@@ -238,27 +244,44 @@ TextureResource UploadTexture(UploadContext& uploadCtx, DeviceContext& devCtx,
 
 // SKIN 
 
-SkinResource UploadSkin(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
+SkinResource UploadSkin(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx, RenderContext& renderCtx,
                         const std::vector<uint32_t>& jointOffsets)
 {
+    // SkinResource resource;
+    // resource.JointCount = static_cast<uint32_t>(jointOffsets.size());
+    // 
+    // size_t bufferSize = jointOffsets.size() * sizeof(uint32_t);
+    // 
+    // PendingUpload upload = UploadBuffer(devCtx, uploadCtx.CommandBuffer, resource.Buffer,
+    //     bufferSize,
+    //     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
+    //     VMA_MEMORY_USAGE_GPU_ONLY,
+    //     jointOffsets.data());
+    // 
+    // VkBufferDeviceAddressInfo addrInfo{ VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO };
+    // addrInfo.buffer  = resource.Buffer.Buffer;
+    // resource.Address = vkGetBufferDeviceAddress(devCtx.Device, &addrInfo);
+    // 
+    // uploadCtx.PendingUploads.push_back(upload);
+    // 
+    // return resource;
+
+
     SkinResource resource;
-    resource.JointCount = static_cast<uint32_t>(jointOffsets.size());
 
-    size_t bufferSize = jointOffsets.size() * sizeof(uint32_t);
+    // Allocates 'JOINTS'  not bytes.  
+    PoolSpan<uint32_t> jointSpan = renderCtx.Bindless.SkinAllocator.Allocate(static_cast<uint32_t>(jointOffsets.size()));
 
-    PendingUpload upload = UploadBuffer(devCtx, uploadCtx.CommandBuffer, resource.Buffer,
-        bufferSize,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT,
-        VMA_MEMORY_USAGE_GPU_ONLY,
-        jointOffsets.data());
+    size_t byteSize = jointOffsets.size() * sizeof(uint32_t);
+    uploadCtx.PendingUploads.push_back(UploadToBuffer(devCtx, uploadCtx.CommandBuffer,
+        renderCtx.Bindless.SkinBuffer, jointSpan.Start * sizeof(uint32_t), byteSize, (void*)jointOffsets.data()));
 
-    VkBufferDeviceAddressInfo addrInfo{ VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO };
-    addrInfo.buffer  = resource.Buffer.Buffer;
-    resource.Address = vkGetBufferDeviceAddress(devCtx.Device, &addrInfo);
-
-    uploadCtx.PendingUploads.push_back(upload);
-
+    resource.SkinOffset  = jointSpan.Start;  // joint index, not bytes
+    resource.JointCount  = static_cast<uint32_t>(jointOffsets.size());
+    
     return resource;
 }
+
+
 
 }} // namespace Renderer::Upload

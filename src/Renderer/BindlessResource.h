@@ -55,9 +55,10 @@ struct BindlessResource
     
     enum class StaticAddressSlot : uint32_t
     {
-        VertexBuffer = 0,
-        IndexBuffer  = 1,
-        Count        = 2
+        VertexBuffer, 
+        IndexBuffer,  
+        SkinBuffer,   
+        Count        
     };
 
 
@@ -77,6 +78,8 @@ struct BindlessResource
     PoolAllocator              GeometryVertexAllocator { 512 * 1024 * 1024 };
     PoolAllocator              GeometryIndexAllocator  { 256 * 1024 * 1024 };
 
+    Renderer::AllocatedBuffer  SkinBuffer;
+    PoolAllocator              SkinAllocator { 1'000'000 };  // total allowed joints (uint32_t)
 
 
     // Static descriptor set — address table + samplers + textures

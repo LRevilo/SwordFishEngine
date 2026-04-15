@@ -26,7 +26,8 @@
         "**/lib/": true,
         "**/build/": true,   
         "**/*.exe": true,
-        "**/*.dll": true, 
+        "**/*.dll": true,
+        "**/log.txt": true  
     },
 
     // disable cmake running when loading project

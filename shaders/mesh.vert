@@ -47,14 +47,14 @@ void main()
 
     mat4 transform;
     #if defined(VERTEX_FULL)
-    if (obj.SkinAddress != 0)
+    if (obj.SkinID != 0xFFFFFFFF)
     {
-        SkinBuffer sb = SkinBuffer(obj.SkinAddress);
+        SkinBuffer sb = SkinBuffer(addressTable.SkinBufferAddress);
         transform =
-            tb.transforms[obj.TransformID + sb.joints[v.joints.x]] * v.weights.x +
-            tb.transforms[obj.TransformID + sb.joints[v.joints.y]] * v.weights.y +
-            tb.transforms[obj.TransformID + sb.joints[v.joints.z]] * v.weights.z +
-            tb.transforms[obj.TransformID + sb.joints[v.joints.w]] * v.weights.w;
+            tb.transforms[obj.TransformID + sb.joints[obj.SkinID + v.joints.x]] * v.weights.x +
+            tb.transforms[obj.TransformID + sb.joints[obj.SkinID + v.joints.y]] * v.weights.y +
+            tb.transforms[obj.TransformID + sb.joints[obj.SkinID + v.joints.z]] * v.weights.z +
+            tb.transforms[obj.TransformID + sb.joints[obj.SkinID + v.joints.w]] * v.weights.w;
     }
     else
         transform = tb.transforms[obj.TransformID];
