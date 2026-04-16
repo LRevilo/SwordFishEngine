@@ -419,7 +419,7 @@ void CommitCommands(UIRenderContext& ctx, UIData* data) {
  
     if (!data) return;
     uint64_t id = data->SyncID;
-    //LOG("Committing UI Commands with SyncID: {}", id);
+
     ctx.GeometryManager.CommitCommands(id);
     ctx.TextureManager.CommitCommands(id);
 }
@@ -491,7 +491,11 @@ void UpdateGPUGeometry(UIRenderContext& ctx, DeviceContext& dev,
             if (auto* create  = std::get_if<UIGeometryCommands::Create>(&c))  index = create->Index;
             if (auto* destroy = std::get_if<UIGeometryCommands::Destroy>(&c)) index = destroy->Index;
 
-            if ((indexFlags[index] & 3) == 3) continue;
+            if ((indexFlags[index] & 3) == 3) {
+                //LOG("Index culled: {}", index);
+                continue;
+            }
+
 
             if (std::get_if<UIGeometryCommands::Destroy>(&c))
                 deferred.Commands.push_back(c);
@@ -501,16 +505,6 @@ void UpdateGPUGeometry(UIRenderContext& ctx, DeviceContext& dev,
 
         if (!deferred.Commands.empty())
             ctx.GeometryManager.AddDeferredPacket(std::move(deferred));
-    }
-
-    if (frameCtx)
-    {
-        VkMemoryBarrier barrier{ VK_STRUCTURE_TYPE_MEMORY_BARRIER };
-        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_INDEX_READ_BIT;
-        vkCmdPipelineBarrier(frameCtx->CommandBuffer,
-            VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_VERTEX_INPUT_BIT,
-            0, 1, &barrier, 0, nullptr, 0, nullptr);
     }
 }
 
@@ -559,8 +553,11 @@ void ProcessGeometryCommand(UIRenderContext& ctx, DeviceContext& dev,
             UIGeometryResource& res = ctx.GeometryManager.Get(c->Index);
             DeallocateBuffer(dev, res.VertexBuffer);
             DeallocateBuffer(dev, res.IndexBuffer);
+            ctx.GeometryManager.AddRecycle(c->Index); 
+            //LOG("Deallocating UI Geo: {}", c->Index);
         }
-        ctx.GeometryManager.AddRecycle(c->Index);
+        else {LOG_ERROR("Attempting to destroy non existant Geo {}", c->Index);}
+        
     }
 }
 
@@ -610,16 +607,6 @@ void UpdateGPUTextures(UIRenderContext& ctx, DeviceContext& dev,
 
         if (!deferred.Commands.empty())
             ctx.TextureManager.AddDeferredPacket(std::move(deferred));
-    }
-
-    if (frameCtx)
-    {
-        VkMemoryBarrier barrier{ VK_STRUCTURE_TYPE_MEMORY_BARRIER };
-        barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-        vkCmdPipelineBarrier(frameCtx->CommandBuffer,
-            VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-            0, 1, &barrier, 0, nullptr, 0, nullptr);
     }
 }
 
@@ -681,60 +668,6 @@ void ProcessTextureCommand(UIRenderContext& ctx, DeviceContext& dev,
         }
     }
 }
-
-//  void ProcessTextureCommand(UIRenderContext& ctx, DeviceContext& dev,
-//      FrameContext* frameCtx, UITextureCommand& cmd)
-//  {
-//      if (auto* c = std::get_if<UITextureCommands::Create>(&cmd))
-//      {
-//          if (!frameCtx) {
-//              LOG_ERROR("Attempting to allocate Texture for index {} with no frame context", c->Index);
-//              return;
-//          }
-//          UITextureResource newTex;
-//          VkExtent3D extent = { c->Width, c->Height, 1 };
-//          newTex.GPUImage = AllocateImage(dev, extent, VK_FORMAT_R8G8B8A8_UNORM,
-//              VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
-//          size_t size = (size_t)c->Width * c->Height * 4;
-//          PendingUpload upload = UploadImage(dev, frameCtx->CommandBuffer, newTex.GPUImage, c->pRawData, size);
-//          frameCtx->PendingUploads.push_back(upload);
-//          newTex.DescriptorSet = CreateDescriptorSet(ctx, dev, newTex.GPUImage.ImageView);
-//          ctx.TextureManager.Set(c->Index, std::move(newTex));
-//          free(c->pRawData);
-//      }
-//      else if (auto* c = std::get_if<UITextureCommands::Destroy>(&cmd))
-//      {
-//          if (ctx.TextureManager.Exists(c->Index))
-//          {
-//              UITextureResource& tex = ctx.TextureManager.Get(c->Index);
-//              if (tex.DescriptorSet != VK_NULL_HANDLE)
-//                  FreeDescriptorSet(ctx, dev, tex.DescriptorSet);
-//              if (tex.GPUImage.Image != VK_NULL_HANDLE && !tex.OwnedByEngine)
-//                  DeallocateImage(dev, tex.GPUImage);
-//          }
-//          ctx.TextureManager.AddRecycle(c->Index);
-//      }
-//      else if (auto* c = std::get_if<UITextureCommands::RegisterGPU>(&cmd))
-//      {
-//          UITextureResource newTex;
-//          newTex.GPUImage.ImageView = c->ImageView;
-//          newTex.GPUImage.Image     = VK_NULL_HANDLE;
-//          newTex.DescriptorSet      = CreateDescriptorSet(ctx, dev, c->ImageView);
-//          newTex.OwnedByEngine      = true;
-//          ctx.TextureManager.Set(c->Index, std::move(newTex));
-//      }
-//      else if (auto* c = std::get_if<UITextureCommands::Update>(&cmd))
-//      {
-//          if (ctx.TextureManager.Exists(c->Index))
-//          {
-//              UITextureResource& tex = ctx.TextureManager.Get(c->Index);
-//              if (tex.DescriptorSet != VK_NULL_HANDLE)
-//                  FreeDescriptorSet(ctx, dev, tex.DescriptorSet);
-//              tex.GPUImage.ImageView = c->ImageView;
-//              tex.DescriptorSet      = CreateDescriptorSet(ctx, dev, c->ImageView);
-//          }
-//      }
-//  }
 
 
 
@@ -813,6 +746,8 @@ void Begin(UIRenderContext& ctx, DeviceContext& dev, UIData* data, FrameContext*
     vkResetFences(dev.Device, 1, &frame->Fence);
     vkResetCommandBuffer(frame->CommandBuffer, 0);
 
+
+
     VkCommandBufferBeginInfo BeginInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
     BeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
     vkBeginCommandBuffer(frame->CommandBuffer, &BeginInfo);
@@ -821,10 +756,20 @@ void Begin(UIRenderContext& ctx, DeviceContext& dev, UIData* data, FrameContext*
     UpdateGPUGeometry(ctx, dev, frame, data);
 
     Renderer::TransitionImageLayout(
-        frame->CommandBuffer,
-        renderedFrame->Frame.Image,
-        VK_IMAGE_LAYOUT_UNDEFINED,
-        VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+     frame->CommandBuffer,
+     renderedFrame->Frame.Image,
+     VK_IMAGE_LAYOUT_UNDEFINED,
+     VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+
+           // At the end of Begin, after vkCmdBeginRendering:
+    VkMemoryBarrier barrier{ VK_STRUCTURE_TYPE_MEMORY_BARRIER };
+    barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+    barrier.dstAccessMask = VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_INDEX_READ_BIT | VK_ACCESS_SHADER_READ_BIT;
+    vkCmdPipelineBarrier(frame->CommandBuffer,
+        VK_PIPELINE_STAGE_TRANSFER_BIT, 
+        VK_PIPELINE_STAGE_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+        0, 1, &barrier, 0, nullptr, 0, nullptr);
+
 
     VkRenderingAttachmentInfo ColorAttachment{ VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO };
     ColorAttachment.imageView   = renderedFrame->Frame.ImageView;
@@ -848,7 +793,13 @@ void Begin(UIRenderContext& ctx, DeviceContext& dev, UIData* data, FrameContext*
     VkRect2D Scissor{ {0, 0}, { renderedFrame->Frame.Extent.width, renderedFrame->Frame.Extent.height } };
     vkCmdSetScissor(frame->CommandBuffer, 0, 1, &Scissor);
 
-    vkCmdBeginRendering(frame->CommandBuffer, &RenderInfo);
+    vkCmdBeginRendering(frame->CommandBuffer, &RenderInfo); 
+
+
+
+  
+
+
 }
 
 
@@ -857,7 +808,7 @@ void Render(UIRenderContext& ctx,
             FrameContext* frameCtx,
             RenderedFrameData* renderedFrame)
 {
-    if (!data || data->UIElements.empty()) return;
+    if (!data) return;
 
     vkCmdBindPipeline(frameCtx->CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, ctx.Pipeline);
 
@@ -889,10 +840,18 @@ void Render(UIRenderContext& ctx,
     uint32_t scissorChanges    = 0;
     uint32_t elementIndex = 0;
     for (const auto& element : data->UIElements) {
-        size_t geoIndex = static_cast<size_t>(element.Geometry) - 1;
-        if (element.Geometry == 0 || !ctx.GeometryManager.Exists(geoIndex)) continue;
+        size_t geoIndex = element.Geometry;
+        if (element.Geometry < 0 || !ctx.GeometryManager.Exists(geoIndex)) {
+            LOG("UIGeoIndex: {} doesn't exist.",geoIndex);
+            continue; 
+        }
+
         UIGeometryResource& geo = ctx.GeometryManager.Get(geoIndex);
-        if (geo.VertexBuffer.Buffer == VK_NULL_HANDLE) continue;
+        if (geo.VertexBuffer.Buffer == VK_NULL_HANDLE) {
+            LOG("Buffer doesn't exist for UIGeoIndex {}",geoIndex );
+            continue;  
+        }
+        
 
         vkCmdBindIndexBuffer(frameCtx->CommandBuffer, geo.IndexBuffer.Buffer, 0, VK_INDEX_TYPE_UINT32);
 
@@ -919,21 +878,23 @@ void Render(UIRenderContext& ctx,
         //     descriptorChanges++;
         // }
 
-        uint32_t texIndex = 0;
-        if (element.Texture != 0) {
-            size_t texIdx = static_cast<size_t>(element.Texture) - 1;
-            if (ctx.TextureManager.Exists(texIdx)) {
-                uint32_t bindlessIdx = ctx.TextureManager.Get(texIdx).BindlessIndex;
-                if (bindlessIdx < ctx.BindlessTextures.NextSlot)
-                    texIndex = bindlessIdx;
-            }
+        uint32_t bindlessTextureIndex = 0;
+        size_t texIdx = element.Texture;
+        if (texIdx >= 0 || ctx.TextureManager.Exists(texIdx)) {
+            uint32_t bindlessIdx = ctx.TextureManager.Get(texIdx).BindlessIndex;
+            if (bindlessIdx < ctx.BindlessTextures.NextSlot)
+                bindlessTextureIndex = bindlessIdx;
         }
+        else {
+            LOG("Texture doesn't exist for UITextureIndex {}", texIdx );
+        }
+      
 
 
         Renderer::UI::PushConstants pc;
         pc.Transform           = projection * element.Transform;
         pc.VertexBufferAddress = geo.VertexBufferAddress; 
-        pc.TextureIndex        = texIndex;
+        pc.TextureIndex        = bindlessTextureIndex;
         vkCmdPushConstants(frameCtx->CommandBuffer, ctx.PipelineLayout,
             VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
             0, sizeof(Renderer::UI::PushConstants), &pc);

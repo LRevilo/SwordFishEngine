@@ -46,7 +46,7 @@ void Application::RequestResize(int width, int height) {
 
     PresentCtx.TargetWidth.store(width, std::memory_order_release);
     PresentCtx.TargetHeight.store(height, std::memory_order_release);
-    PresentCtx.bNeedsResize.store(true, std::memory_order_release);
+    //PresentCtx.bNeedsResize.store(true, std::memory_order_release);
 
     RenderCtx.TargetWidth.store(width, std::memory_order_release);
     RenderCtx.TargetHeight.store(height, std::memory_order_release);
@@ -334,7 +334,7 @@ void Application::AppLoop() {
 
         CurrentPacketID++;
         ActiveSceneData->SyncID         = CurrentPacketID;
-        //ActiveUIData->SyncID            = CurrentPacketID;
+        ActiveUIData->SyncID            = CurrentPacketID;
 
         int w = WindowWidth;
         int h = WindowHeight;
@@ -433,7 +433,7 @@ void Application::AppLoop() {
 
         static bool has_run = false;
         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
-            int N = 0;
+            int N = 3;
             for (int z = 0; z < N; z++) {
                 for (int y = 0; y < N; y++){
                     for (int x = 0; x < N; x++){
@@ -688,7 +688,7 @@ void Application::AppLoop() {
         static double lastPerfUpdate = 0.0;
         double now = SDL_GetTicks() / 1000.0;
         if (now - lastPerfUpdate >= 0.2) {
-            PerformanceViewer::Update(UICtx.PVModel);
+            //PerformanceViewer::Update(UICtx.PVModel);
             lastPerfUpdate = now;  
 
         }
@@ -789,6 +789,7 @@ void Application::UIRenderLoop() {
         } 
         else { 
             vkWaitForFences(DeviceCtx.Device, 1, &ActiveFrameContext->Fence, VK_TRUE, UINT64_MAX);
+            //LOG("Rerendering UI");
         }
         uint64_t tFenceEnd = Timer::GetGlobalTicksNS();
 
@@ -985,11 +986,36 @@ void Application::PresentLoop() {
         //LOG("CompositeFinished wait: {:.2f}ms", (t1 - t0) / 1e6f);
 
 
-        Renderer::Present::DestroyPendingSwapchain(PresentCtx, DeviceCtx);
+        //Renderer::Present::DestroyPendingSwapchain(PresentCtx, DeviceCtx);
+        //if (PresentCtx.bNeedsResize.exchange(false, std::memory_order_acq_rel)) {
+        //    uint32_t w = PresentCtx.TargetWidth.load(std::memory_order_acquire);
+        //    uint32_t h = PresentCtx.TargetHeight.load(std::memory_order_acquire);
+        //    if (w > PresentCtx.CurrentSwapchain.Extent.width || 
+        //        h > PresentCtx.CurrentSwapchain.Extent.height) {
+        //        PresentCtx.CurrentSwapchain.UsingFifo        = true;
+        //        PresentCtx.CurrentSwapchain.StableFrameCount = 0;
+        //        Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
+        //    }
+        //} else {
+        //    if (PresentCtx.CurrentSwapchain.UsingFifo) {
+        //        PresentCtx.CurrentSwapchain.StableFrameCount++;                
+        //        if (PresentCtx.CurrentSwapchain.StableFrameCount >= 10) {
+        //            PresentCtx.CurrentSwapchain.UsingFifo        = false;
+        //            PresentCtx.CurrentSwapchain.StableFrameCount = 0;
+        //            Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
+        //        }
+        //    }
+        //}
+
         if (PresentCtx.bNeedsResize.exchange(false, std::memory_order_acq_rel)) {
             PresentCtx.CurrentSwapchain.UsingFifo        = true;
             PresentCtx.CurrentSwapchain.StableFrameCount = 0;
             Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
+            // windows/vulkan bugs after many resizes in a row
+            // without sleeping? why? persists after app restart????
+            // does this wait prevent it, or just delay the inevitable
+            // Also, under heavy gpu load, resizing can cause crash if not using fifo??
+            // PresentTimer.SleepUntil(1.f/60.f);
         } else {
             if (PresentCtx.CurrentSwapchain.UsingFifo) {
                 PresentCtx.CurrentSwapchain.StableFrameCount++;                
@@ -1001,17 +1027,7 @@ void Application::PresentLoop() {
             }
         }
 
-        if (SceneFrameIndexExchange.HasNew()) {
-            SceneFrameIndexExchange.Swap(SceneFrameIndex, false);
-            ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
-        } else {
-            //LOG("No new scene frame, reusing FrameSyncID: {}", ActiveSceneFrame->FrameSyncID);
-        }
 
-        if (UIFrameIndexExchange.HasNew()) {
-            UIFrameIndexExchange.Swap(UIFrameIndex, false);
-            ActiveUIFrame = &UIFrameSlots[UIFrameIndex];
-        }
 
         // ImageAvailableSemaphore is per-submit-context — one per frame in flight.
         // Each outstanding acquire needs its own semaphore since they can overlap.
@@ -1024,8 +1040,19 @@ void Application::PresentLoop() {
         if (acquireResult != VK_SUCCESS) {
             LOG("OUT OF DATE");
             continue;
-        }
+        }  
 
+        
+         if (SceneFrameIndexExchange.HasNew()) {
+            SceneFrameIndexExchange.Swap(SceneFrameIndex, false);
+            ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
+        } 
+           
+          
+        if (UIFrameIndexExchange.HasNew()) {
+            UIFrameIndexExchange.Swap(UIFrameIndex, false);
+            ActiveUIFrame = &UIFrameSlots[UIFrameIndex];
+        }
         // swapSync is keyed by swapchainIndex — the image the presentation engine returned.
         // CompositeFinishedSemaphore lives here because it's passed to vkQueuePresentKHR,
         // and the presentation engine holds it until it's done displaying that specific image.
@@ -1035,7 +1062,9 @@ void Application::PresentLoop() {
 
         // Wait on ImageReleasedFence before rendering into this swapchain image.
         // This guarantees the presentation engine has finished displaying it
-        // and both the image and CompositeFinishedSemaphore are safe to reuse.
+        // and both the image and CompositeFinishedSemaphore are safe to reuse.  
+        //
+ 
         vkWaitForFences(DeviceCtx.Device, 1, &swapSync.ImageReleasedFence, VK_TRUE, UINT64_MAX);
         vkResetFences  (DeviceCtx.Device, 1, &swapSync.ImageReleasedFence);
 
@@ -1139,7 +1168,7 @@ void Application::PresentLoop() {
             swapchainIndex,
             swapSync.CompositeFinishedSemaphore,  // present waits for composite to finish
             swapSync.ImageReleasedFence            // signals when presentation engine releases the image
-        );
+            );
 
 
         

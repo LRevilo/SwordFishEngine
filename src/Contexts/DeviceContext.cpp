@@ -286,7 +286,7 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
     vkGetPhysicalDeviceQueueFamilyProperties(ctx.PhysicalDevice, &count, families.data());
     gfxQueueCount = std::min(gfxQueueCount, families[gfxFam].queueCount);
 
-    float gfxPriorities[]      = { 1.f, 1.0f, 1.f }; // Render, UI, Present
+    float gfxPriorities[]      = { 1.f, 1.0f, 1.f, 1.0f }; // Render, UI, Present, compute
     float transferPriorities[]  = { 1.0f };
     float computePriorities[]   = { 1.0f };
 

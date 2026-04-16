@@ -353,7 +353,6 @@ if(MSVC)
     /GL
     )
 
-
     target_link_options(${PROJECT_NAME} PRIVATE /LTCG)
 endif()
 

@@ -33,8 +33,12 @@ void CreateSwapchain_(Renderer::PresentContext& PRctx, Renderer::DeviceContext& 
         std::max((uint32_t)1, std::clamp(h, capabilities.minImageExtent.height, capabilities.maxImageExtent.height))
     };    
     
+    ctx.Extent = capabilities.currentExtent;
+
     VkSwapchainPresentScalingCreateInfoEXT scalingInfo{ VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_SCALING_CREATE_INFO_EXT };
     scalingInfo.scalingBehavior = VK_PRESENT_SCALING_ONE_TO_ONE_BIT_EXT;  
+
+    
     VkSwapchainCreateInfoKHR createInfo{ VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR };
     createInfo.pNext            = &scalingInfo;
     createInfo.surface          = dev.Surface;
@@ -61,6 +65,9 @@ void CreateSwapchain_(Renderer::PresentContext& PRctx, Renderer::DeviceContext& 
     ctx.ImageViews.clear();
 
     //VK_CHECK(vkCreateSwapchainKHR(dev.Device, &createInfo, nullptr, &ctx.Swapchain));
+
+
+
 
     VK_CHECK(vkCreateSwapchainKHR(dev.Device, &createInfo, nullptr, &ctx.Swapchain));
 
@@ -89,12 +96,20 @@ void CreateSwapchain_(Renderer::PresentContext& PRctx, Renderer::DeviceContext& 
 
 
 
-    LOG("Swapchain recreated: {}x{} | {} images | mode: {}", 
-    ctx.Extent.width, ctx.Extent.height, imgCount,
-    ctx.UsingFifo ? "FIFO" : "IMMEDIATE");
-    for (uint32_t i = 0; i < imgCount; i++) {
-        LOG("  Image[{}]: 0x{:x}", i, (uint64_t)ctx.Images[i]);
-    }
+  // LOG("Swapchain recreated: {}x{} | {} images | mode: {}", 
+  // ctx.Extent.width, ctx.Extent.height, imgCount,
+  // ctx.UsingFifo ? "FIFO" : "IMMEDIATE");
+  // 
+  // LOG("Surface capabilities: min={} max={} current={}x{} target={}x{}",
+  // capabilities.minImageCount,
+  // capabilities.maxImageCount,
+  // capabilities.currentExtent.width,
+  // capabilities.currentExtent.height,
+  // w, h);
+  // for (uint32_t i = 0; i < imgCount; i++) {
+  //     LOG("  Image[{}]: 0x{:x}", i, (uint64_t)ctx.Images[i]);
+  // }
+
 }
 
 
@@ -446,6 +461,7 @@ VkResult AcquireNextFrame(
         outSwapchainIndex);
 
     if (result == VK_ERROR_OUT_OF_DATE_KHR) {
+        LOG("VK_ERROR_OUT_OF_DATE_KHR");
         ctx.bNeedsResize.store(true, std::memory_order_release);
     }
 
@@ -572,40 +588,12 @@ void PresentFrame(
 
     VkResult result = vkQueuePresentKHR(ctx.Queue, &presentInfo);
     if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
+        //LOG("PresentFrame - {}", (result == VK_ERROR_OUT_OF_DATE_KHR)?"Out of date":"Suboptimal" );
         ctx.bNeedsResize.store(true, std::memory_order_release);
     }
 }
 
-void ResizeRenderedFrame(PresentContext& ctx, DeviceContext& dev, RenderedFrameData* renderedFrame) { 
 
-    uint32_t width  = ctx.CurrentSwapchain.Extent.width;
-    uint32_t height = ctx.CurrentSwapchain.Extent.height;
-    
-    bool needsResize = renderedFrame->Frame.Extent.width  != width  ||
-                       renderedFrame->Frame.Extent.height != height; 
-            
-    if (needsResize) {
-        VkFormat format = renderedFrame->Frame.Format;
-        DeallocateImage(dev, renderedFrame->Frame);
-        // Allocate at 120% to avoid frequent resizes
-        uint32_t newWidth  = std::max((uint32_t)1, (uint32_t)(width ));
-        uint32_t newHeight = std::max((uint32_t)1, (uint32_t)(height));
-        VkExtent3D newExtent = { newWidth, newHeight, 1 };
-        VkImageUsageFlags usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-        renderedFrame->Frame = AllocateImage(dev, newExtent, format, usage);  
-        VkDescriptorImageInfo sceneInfo{};
-        sceneInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        sceneInfo.imageView   = renderedFrame->Frame.ImageView;
-        sceneInfo.sampler     = ctx.Sampler;
-        VkWriteDescriptorSet sceneWrite{ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
-        sceneWrite.dstSet          = renderedFrame->WarpDescriptorSet;
-        sceneWrite.dstBinding      = 0;
-        sceneWrite.descriptorCount = 1;
-        sceneWrite.descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        sceneWrite.pImageInfo      = &sceneInfo;
-        vkUpdateDescriptorSets(dev.Device, 1, &sceneWrite, 0, nullptr);
-    }
-}
 
 
 }} // end namespace Renderer::Present

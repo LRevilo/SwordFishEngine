@@ -155,7 +155,7 @@ void PresentFrame(
     VkFence presentFence);
 
 
-void ResizeRenderedFrame(PresentContext& ctx, DeviceContext& dev, RenderedFrameData* renderedFrame);
+
 
 
 }}// namespace Renderer::Present

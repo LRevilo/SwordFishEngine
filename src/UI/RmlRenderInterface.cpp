@@ -52,8 +52,8 @@ void RmlRenderInterface::RenderGeometry(
     if (!UICtx->ActiveUIData || geometry == 0) return;
 
     UIElement element;
-    element.Geometry       = geometry;
-    element.Texture        = texture;
+    element.Geometry       = geometry - 1;  // map to uirender thread manager index
+    element.Texture        = texture  - 1 ;
     element.Transform      = Maths::Translate(UICtx->Transform,
                                 Maths::Vec3(translation.x, translation.y, 0.0f));
     element.ScissorEnabled = UICtx->ScissorEnabled;

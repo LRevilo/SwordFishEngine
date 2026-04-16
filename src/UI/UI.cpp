@@ -63,7 +63,7 @@ namespace UI {
         ctx.RmlContext->SetDimensions(Rml::Vector2i(width, height));
         ctx.Documents.ClampAllWindows(ctx.RmlContext);
 
-    }
+    }                                                                                                                     
 
     void ProcessInput(UIContext& ctx,const Input::LocalState& localInput) {
         if (!ctx.RmlContext) return;
