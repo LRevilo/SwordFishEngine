@@ -28,12 +28,21 @@ void CreateSwapchain_(Renderer::PresentContext& PRctx, Renderer::DeviceContext& 
     }
     uint32_t w = static_cast<uint32_t>(PRctx.TargetWidth.load(std::memory_order_acquire));
     uint32_t h = static_cast<uint32_t>(PRctx.TargetHeight.load(std::memory_order_acquire));
-    ctx.Extent = {
-        std::max((uint32_t)1, std::clamp(w, capabilities.minImageExtent.width,  capabilities.maxImageExtent.width)),
-        std::max((uint32_t)1, std::clamp(h, capabilities.minImageExtent.height, capabilities.maxImageExtent.height))
-    };    
+
+    // when resizing, make swaphcain bigger than it should, to prevent constant resizes.
+    // after a few stable frames, resize back to real size.
+    if (ctx.UsingFifo) {
+        w *= 1.2;
+        h *= 1.2; 
+    }
+    ctx.Extent = {w, h};   
     
-    ctx.Extent = capabilities.currentExtent;
+    //ctx.Extent = {
+    //    std::max((uint32_t)1, std::clamp(w, capabilities.minImageExtent.width,  capabilities.maxImageExtent.width)),
+    //    std::max((uint32_t)1, std::clamp(h, capabilities.minImageExtent.height, capabilities.maxImageExtent.height))
+    //};    
+    //
+    //ctx.Extent = {capabilities.currentExtent.width, capabilities.currentExtent.height};
 
     VkSwapchainPresentScalingCreateInfoEXT scalingInfo{ VK_STRUCTURE_TYPE_SWAPCHAIN_PRESENT_SCALING_CREATE_INFO_EXT };
     scalingInfo.scalingBehavior = VK_PRESENT_SCALING_ONE_TO_ONE_BIT_EXT;  
@@ -96,19 +105,19 @@ void CreateSwapchain_(Renderer::PresentContext& PRctx, Renderer::DeviceContext& 
 
 
 
-  // LOG("Swapchain recreated: {}x{} | {} images | mode: {}", 
-  // ctx.Extent.width, ctx.Extent.height, imgCount,
-  // ctx.UsingFifo ? "FIFO" : "IMMEDIATE");
-  // 
-  // LOG("Surface capabilities: min={} max={} current={}x{} target={}x{}",
-  // capabilities.minImageCount,
-  // capabilities.maxImageCount,
-  // capabilities.currentExtent.width,
-  // capabilities.currentExtent.height,
-  // w, h);
-  // for (uint32_t i = 0; i < imgCount; i++) {
-  //     LOG("  Image[{}]: 0x{:x}", i, (uint64_t)ctx.Images[i]);
-  // }
+  LOG("Swapchain recreated: {}x{} | {} images | mode: {}", 
+  ctx.Extent.width, ctx.Extent.height, imgCount,
+  ctx.UsingFifo ? "FIFO" : "IMMEDIATE");
+  
+  LOG("Surface capabilities: min={} max={} current={}x{} target={}x{}",
+  capabilities.minImageCount,
+  capabilities.maxImageCount,
+  capabilities.currentExtent.width,
+  capabilities.currentExtent.height,
+  w, h);
+  for (uint32_t i = 0; i < imgCount; i++) {
+      LOG("  Image[{}]: 0x{:x}", i, (uint64_t)ctx.Images[i]);
+  }
 
 }
 
@@ -350,15 +359,26 @@ void CreateSampler_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev)
 }
 
 
-void DestroySwapchain_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {
+void DestroySwapchain_(Renderer::PresentContext& ctx, Renderer::DeviceContext& dev) {   
+
+        // Clean up pending destroy first
+    if (ctx.CurrentSwapchain.PendingDestroySwapchain != VK_NULL_HANDLE) {
+        for (auto view : ctx.CurrentSwapchain.PendingDestroyImageViews)
+            vkDestroyImageView(dev.Device, view, nullptr);
+        ctx.CurrentSwapchain.PendingDestroyImageViews.clear();
+        vkDestroySwapchainKHR(dev.Device, ctx.CurrentSwapchain.PendingDestroySwapchain, nullptr);
+        ctx.CurrentSwapchain.PendingDestroySwapchain = VK_NULL_HANDLE;
+    }
+
     for (auto view : ctx.CurrentSwapchain.ImageViews)
         vkDestroyImageView(dev.Device, view, nullptr);
     ctx.CurrentSwapchain.ImageViews.clear();
-
     if (ctx.CurrentSwapchain.Swapchain != VK_NULL_HANDLE) {
         vkDestroySwapchainKHR(dev.Device, ctx.CurrentSwapchain.Swapchain, nullptr);
         ctx.CurrentSwapchain.Swapchain = VK_NULL_HANDLE;
     }
+
+
 }
 
 } // anonymous namespace
@@ -587,7 +607,7 @@ void PresentFrame(
     presentInfo.pImageIndices      = &swapchainIndex;
 
     VkResult result = vkQueuePresentKHR(ctx.Queue, &presentInfo);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR) {
+    if (result == VK_ERROR_OUT_OF_DATE_KHR) { // || result == VK_SUBOPTIMAL_KHR) {
         //LOG("PresentFrame - {}", (result == VK_ERROR_OUT_OF_DATE_KHR)?"Out of date":"Suboptimal" );
         ctx.bNeedsResize.store(true, std::memory_order_release);
     }
@@ -596,4 +616,4 @@ void PresentFrame(
 
 
 
-}} // end namespace Renderer::Present
+}}// end namespace Renderer::Present

@@ -46,7 +46,7 @@ void Application::RequestResize(int width, int height) {
 
     PresentCtx.TargetWidth.store(width, std::memory_order_release);
     PresentCtx.TargetHeight.store(height, std::memory_order_release);
-    //PresentCtx.bNeedsResize.store(true, std::memory_order_release);
+    PresentCtx.bNeedsResize.store(true, std::memory_order_release);
 
     RenderCtx.TargetWidth.store(width, std::memory_order_release);
     RenderCtx.TargetHeight.store(height, std::memory_order_release);
@@ -986,46 +986,36 @@ void Application::PresentLoop() {
         //LOG("CompositeFinished wait: {:.2f}ms", (t1 - t0) / 1e6f);
 
 
-        //Renderer::Present::DestroyPendingSwapchain(PresentCtx, DeviceCtx);
-        //if (PresentCtx.bNeedsResize.exchange(false, std::memory_order_acq_rel)) {
-        //    uint32_t w = PresentCtx.TargetWidth.load(std::memory_order_acquire);
-        //    uint32_t h = PresentCtx.TargetHeight.load(std::memory_order_acquire);
-        //    if (w > PresentCtx.CurrentSwapchain.Extent.width || 
-        //        h > PresentCtx.CurrentSwapchain.Extent.height) {
-        //        PresentCtx.CurrentSwapchain.UsingFifo        = true;
-        //        PresentCtx.CurrentSwapchain.StableFrameCount = 0;
-        //        Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
-        //    }
-        //} else {
-        //    if (PresentCtx.CurrentSwapchain.UsingFifo) {
-        //        PresentCtx.CurrentSwapchain.StableFrameCount++;                
-        //        if (PresentCtx.CurrentSwapchain.StableFrameCount >= 10) {
-        //            PresentCtx.CurrentSwapchain.UsingFifo        = false;
-        //            PresentCtx.CurrentSwapchain.StableFrameCount = 0;
-        //            Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
-        //        }
-        //    }
-        //}
-
+        // windows/vulkan bugs after many fast resizes in a row
+        // without sleeping? why? persists after app restart????
+        // Also, under heavy gpu load, resizing can cause crash if not using fifo??   
+        // Fixed by creating a 1.2x sized swapchain, in FIFO mode when resizing, 
+        // and only actually resizing the swapchain when the window exceeds that bigger 1.2x size.
+        // then after half a second of not resizing, return back to immediate mode and resize to real window size
+        // TODO: Use a 'IsResizing' bool instead of 'UsingFifo', and customise the swapchain multiplier size?
+        Renderer::Present::DestroyPendingSwapchain(PresentCtx, DeviceCtx);
         if (PresentCtx.bNeedsResize.exchange(false, std::memory_order_acq_rel)) {
+            uint32_t w = PresentCtx.TargetWidth.load(std::memory_order_acquire);
+            uint32_t h = PresentCtx.TargetHeight.load(std::memory_order_acquire);
             PresentCtx.CurrentSwapchain.UsingFifo        = true;
-            PresentCtx.CurrentSwapchain.StableFrameCount = 0;
-            Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
-            // windows/vulkan bugs after many resizes in a row
-            // without sleeping? why? persists after app restart????
-            // does this wait prevent it, or just delay the inevitable
-            // Also, under heavy gpu load, resizing can cause crash if not using fifo??
-            // PresentTimer.SleepUntil(1.f/60.f);
+            if (w > PresentCtx.CurrentSwapchain.Extent.width || 
+                h > PresentCtx.CurrentSwapchain.Extent.height) {
+                //PresentCtx.CurrentSwapchain.UsingFifo        = true;
+                PresentCtx.CurrentSwapchain.StableFrameCount = 0;
+                Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
+            }
         } else {
             if (PresentCtx.CurrentSwapchain.UsingFifo) {
                 PresentCtx.CurrentSwapchain.StableFrameCount++;                
-                if (PresentCtx.CurrentSwapchain.StableFrameCount >= 10) {
+                if (PresentCtx.CurrentSwapchain.StableFrameCount >= PresentFPS/2) {
                     PresentCtx.CurrentSwapchain.UsingFifo        = false;
                     PresentCtx.CurrentSwapchain.StableFrameCount = 0;
                     Renderer::Present::RecreateSwapchain(PresentCtx, DeviceCtx);
                 }
             }
         }
+
+
 
 
 
@@ -1037,7 +1027,7 @@ void Application::PresentLoop() {
             PresentCtx, DeviceCtx, &swapchainIndex, sc.ImageAvailableSemaphore
         );
 
-        if (acquireResult != VK_SUCCESS) {
+        if (acquireResult == VK_ERROR_OUT_OF_DATE_KHR) {
             LOG("OUT OF DATE");
             continue;
         }  
