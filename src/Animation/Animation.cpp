@@ -1,0 +1,88 @@
+#include "Animation.h"
+#include "HierarchyManager.h"
+#include "TRSManager.h"
+#include "SceneContext.h"
+#include "Maths.h"
+#include "Log.h"
+namespace Animation
+{
+
+void SampleAnimation(
+    const AnimationClip& clip,
+    float time,
+    ModelInstanceComponent& instance,
+    SceneContext& scene)
+{
+    const Asset& asset = *instance.Asset;
+
+    // Step 1 — sample all channels into a local TRS array
+    std::vector<TRSNode> sampledTRS(asset.HierarchySpan.Count);
+    std::vector<bool>    animated(asset.HierarchySpan.Count, false);
+
+    // Initialize with asset default TRS
+    for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+        sampledTRS[i] = scene.AssetTransforms.Get(asset.TRSSpan.Start + i);
+
+    // Sample each channel
+    for (auto& channel : clip.Channels)
+    {
+        if (channel.Times.empty()) continue;
+
+        float t = Maths::Clamp(time, channel.Times.front(), channel.Times.back());
+
+        uint32_t nextIdx = 0;
+        for (uint32_t i = 0; i < channel.Times.size(); i++)
+        {
+            if (channel.Times[i] > t) { nextIdx = i; break; }
+            nextIdx = i;
+        }
+        uint32_t prevIdx = nextIdx > 0 ? nextIdx - 1 : 0;
+
+        float alpha = 0.0f;
+        if (nextIdx != prevIdx)
+            alpha = (t - channel.Times[prevIdx]) / (channel.Times[nextIdx] - channel.Times[prevIdx]);
+
+        TRSNode& trs = sampledTRS[channel.NodeLocalIndex];
+        animated[channel.NodeLocalIndex] = true;
+
+        switch (channel.Property)
+        {
+            case AnimationTargetProperty::Translation:
+            {
+                trs.Translation = Maths::Lerp(Maths::Vec3(channel.Values[prevIdx]), Maths::Vec3(channel.Values[nextIdx]), alpha);
+                break;
+            }
+            case AnimationTargetProperty::Rotation:
+            {
+                Maths::Quat prev = Maths::Quat( channel.Values[prevIdx].x, channel.Values[prevIdx].y, channel.Values[prevIdx].z, channel.Values[prevIdx].w );
+                Maths::Quat next = Maths::Quat( channel.Values[nextIdx].x, channel.Values[nextIdx].y, channel.Values[nextIdx].z, channel.Values[nextIdx].w );
+                trs.Rotation     = Maths::Slerp(prev, next, alpha);
+                break;
+            }
+            case AnimationTargetProperty::Scale:
+            {
+                trs.Scale = Maths::Lerp(Maths::Vec3(channel.Values[prevIdx]), Maths::Vec3(channel.Values[nextIdx]), alpha);
+                break;
+            }
+        }
+    }
+
+    for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+    {
+        const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+        uint32_t slot = instance.TransformSpan.Start + i;
+
+        if (node.ParentIndex == INVALID_ID)
+            scene.InstanceTransforms[slot] = sampledTRS[i].ToMatrix();
+        else
+        {
+            uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
+            uint32_t parentSlot  = instance.TransformSpan.Start + parentLocal;
+            scene.InstanceTransforms[slot] = scene.InstanceTransforms[parentSlot] * sampledTRS[i].ToMatrix();
+        }
+
+        Scene::MarkTransformDirty(scene, slot, node.SkinJointIndex);
+    }
+}
+
+} // namespace Animation

@@ -8,13 +8,19 @@
 #include "ObjectHeader.h"
 #include "GeometryTypes.h"
 #include "MaterialTypes.h"
+#include "AnimationTypes.h"
+
 
 #include <unordered_set>
 #include <queue>
+#include <numeric>
+
 
 #include <fastgltf/core.hpp>
 #include <fastgltf/types.hpp>
 #include <fastgltf/tools.hpp>
+
+
 
 #include "Maths.h"
 #include <glm/gtc/quaternion.hpp>
@@ -152,7 +158,7 @@ void LoadGeometry(
     std::vector<Primitive>& outPrimitives,
     std::vector<BoundingSphere>& outBoundingSpheres,
     std::vector<std::vector<uint32_t>>& outMeshPrimitiveSlots,
-    const Maths::Mat3& correction)
+    std::optional<Maths::Mat3> correction)
 {
     LOG("LoadGeometry start");
 
@@ -187,13 +193,17 @@ void LoadGeometry(
             if (cpuMesh.Vertices.Size() == 0) {
                 LOG_ERROR("[GltfLoader] Empty primitive '{}' skipped", cpuMesh.name);
             }
+            if (cpuMesh.Indices.empty())
+            {
+                cpuMesh.Indices.resize(cpuMesh.Vertices.Size());
+                std::iota(cpuMesh.Indices.begin(), cpuMesh.Indices.end(), 0);
+            }
             // Apply axis correction to vertex data before bounding sphere computation
             // so the bounding sphere is also in the corrected space
-            if (correction != Maths::Mat3(1.0f))
-            {
+            if (correction) {
                 std::visit([&](auto& verts) {
                     for (auto& v : verts)
-                        ApplyAxisCorrection(v, correction);
+                        ApplyAxisCorrection(v, *correction);
                 }, cpuMesh.Vertices.Data);
             }
 
@@ -368,7 +378,8 @@ void LoadTextures(
         std::vector<TRSNode>& outTRS,
         std::vector<SkinJoint>& outSkinJoints,
         const std::vector<std::vector<uint32_t>>& meshPrimitiveSlots,
-        std::unordered_map<uint32_t, uint32_t>& outGltfToLocal)
+        std::unordered_map<uint32_t, uint32_t>& outGltfToLocal,
+        std::optional<TRSNode> transformCorrection)
     {
         LOG("LoadHierarchy start");
         LOG("Total gltf nodes: {}", asset.nodes.size());
@@ -433,13 +444,23 @@ void LoadTextures(
                 }
             }, gltfNode.transform);  
 
-            if (myLocal == 0 && 
-                !gltfNode.meshIndex.has_value() && 
-                !gltfNode.skinIndex.has_value())
+            if (myLocal == 0)
             {
-                trs.Translation = { 0, 0, 0 };
-                trs.Rotation    = { 0, 0, 0, 1 };
-                trs.Scale       = { 1, 1, 1 };
+                // Strip axis correction nodes
+                if (!gltfNode.meshIndex.has_value() && !gltfNode.skinIndex.has_value())
+                {
+                    trs.Translation = { 0, 0, 0 };
+                    trs.Rotation    = { 0, 0, 0, 1 };
+                    trs.Scale       = { 1, 1, 1 };
+                }
+                // Apply default transform on top
+                if (transformCorrection.has_value())
+                {
+                    const TRSNode& def = transformCorrection.value();
+                    trs.Translation += def.Translation;
+                    trs.Rotation     = trs.Rotation * def.Rotation;
+                    trs.Scale       *= def.Scale;
+                }
             }
 
             outTRS.push_back(trs);
@@ -527,6 +548,89 @@ void LoadTextures(
         LOG("LoadHierarchy end");
     }
 
+
+void LoadAnimations(
+    const fastgltf::Asset& asset,
+    std::vector<AnimationClip>& outClips,
+    const std::unordered_map<uint32_t, uint32_t>& gltfToLocal)
+{
+    LOG("LoadAnimations start");
+    outClips.reserve(asset.animations.size());
+
+    for (auto& anim : asset.animations)
+    {
+        AnimationClip clip;
+        clip.Name = anim.name;
+
+        for (auto& channel : anim.channels)
+        {
+            if (!channel.nodeIndex.has_value()) continue;
+
+            auto it = gltfToLocal.find(static_cast<uint32_t>(channel.nodeIndex.value()));
+            if (it == gltfToLocal.end()) continue;
+
+            AnimationChannel animChannel;
+            animChannel.NodeLocalIndex = it->second;
+
+            // Target property
+            switch (channel.path)
+            {
+                case fastgltf::AnimationPath::Translation: animChannel.Property = AnimationTargetProperty::Translation; break;
+                case fastgltf::AnimationPath::Rotation:    animChannel.Property = AnimationTargetProperty::Rotation;    break;
+                case fastgltf::AnimationPath::Scale:       animChannel.Property = AnimationTargetProperty::Scale;       break;
+                default: continue;
+            }
+
+            // Sampler
+            auto& sampler = anim.samplers[channel.samplerIndex];
+
+            switch (sampler.interpolation)
+            {
+                case fastgltf::AnimationInterpolation::Linear:      animChannel.Interpolation = AnimationInterpolation::Linear;      break;
+                case fastgltf::AnimationInterpolation::Step:        animChannel.Interpolation = AnimationInterpolation::Step;        break;
+                case fastgltf::AnimationInterpolation::CubicSpline: animChannel.Interpolation = AnimationInterpolation::CubicSpline; break;
+            }
+
+            // Times (input accessor)
+            auto& timeAccessor = asset.accessors[sampler.inputAccessor];
+            animChannel.Times.reserve(timeAccessor.count);
+            fastgltf::iterateAccessor<float>(asset, timeAccessor, [&](float t)
+            {
+                animChannel.Times.push_back(t);
+                clip.Duration = Maths::Max(clip.Duration, t);
+            });
+
+            // Values (output accessor)
+            auto& valueAccessor = asset.accessors[sampler.outputAccessor];
+            animChannel.Values.reserve(valueAccessor.count);
+
+            if (animChannel.Property == AnimationTargetProperty::Rotation)
+            {
+                fastgltf::iterateAccessor<fastgltf::math::fvec4>(asset, valueAccessor,
+                    [&](fastgltf::math::fvec4 v)
+                    {
+                        animChannel.Values.push_back({ v.x(), v.y(), v.z(), v.w() });
+                    });
+            }
+            else
+            {
+                fastgltf::iterateAccessor<fastgltf::math::fvec3>(asset, valueAccessor,
+                    [&](fastgltf::math::fvec3 v)
+                    {
+                        animChannel.Values.push_back({ v.x(), v.y(), v.z(), 0.0f });
+                    });
+            }
+
+            clip.Channels.push_back(std::move(animChannel));
+        }
+
+        outClips.push_back(std::move(clip));
+    }
+
+    LOG("LoadAnimations end — {} clips loaded", outClips.size());
+}
+
+
     void LoadSkins(
         const fastgltf::Asset& asset,
         std::vector<std::vector<uint32_t>>& outSkinJointOffsets,
@@ -543,7 +647,8 @@ void LoadTextures(
             std::vector<uint32_t> jointOffsets;
             jointOffsets.reserve(skin.joints.size());
             for (auto joint : skin.joints) {
-                // offset by meshNodeLocal, so that in shader code, we can just add the 'TransformID' to the 'joint offset' and have it get the correct bone matrix
+                // offset by meshNodeLocal, so that in shader code, we can just add the 
+                // 'TransformID' to the 'joint offset' and have it get the correct bone matrix
                 // rather than having to send a 'RootID' as well as the 'TransformID'
                 jointOffsets.push_back(gltfToLocal.at(joint) - meshNodeLocal);
             }
@@ -578,9 +683,9 @@ void LoadTextures(
         for (auto& skin : asset->skins) {
             jointCount += static_cast<uint32_t>(skin.joints.size());
         }
-
-        LOG("meshCount: {}, textureCount: {}, materialCount: {}, nodeCount: {}, skinsCount: {}",
-            meshCount, textureCount, materialCount, nodeCount, skinsCount);
+        LOG("Loading: {}",cmd.Pending->Info.Path.string());
+        LOG("meshCount: {}, textureCount: {}, materialCount: {}, nodeCount: {}, skinsCount: {}, jointCount: {}",
+            meshCount, textureCount, materialCount, nodeCount, skinsCount, jointCount);
 
         // ---- Phase 1: CPU Loading ----
         // All IDs stored are RELATIVE (0-based within this asset)
@@ -600,7 +705,7 @@ void LoadTextures(
         //   meshPrimitiveSlots              — (meshIdx, primIdx) -> primitive slot index
         if (meshCount > 0) {
             LoadGeometry(*asset, cpuMeshes, pending->Resources.Primitives,
-                        pending->Resources.BoundingSpheres, meshPrimitiveSlots, cmd.AxisCorrection);     
+                        pending->Resources.BoundingSpheres, meshPrimitiveSlots, cmd.VertexAxisCorrection);     
         }
 
         // Decoded pixel data — uploaded to GPU in phase 2
@@ -628,7 +733,8 @@ void LoadTextures(
             pending->Resources.TRSNodes,
             pending->Resources.SkinJoints, 
             meshPrimitiveSlots, 
-            gltfToLocal); 
+            gltfToLocal,
+            cmd.DefaultTransform); 
         }
 
 
@@ -645,7 +751,13 @@ void LoadTextures(
         if (skinsCount > 0) {
             LoadSkins(*asset, cpuSkinJointOffsets, gltfToLocal, skinToMeshNode);  
         }
-        LOG("skinsCount={} cpuSkinJointOffsets size={}", skinsCount, cpuSkinJointOffsets.size());
+        LOG("skinsCount={} cpuSkinJointOffsets size={}", skinsCount, cpuSkinJointOffsets.size());  
+
+
+        if (asset->animations.size() > 0)
+            LoadAnimations(*asset, pending->Resources.Animations, gltfToLocal);
+
+
         // ---- Phase 2: GPU Upload ----
         // Upload CPU data to GPU now so we know exact counts
         // Any invalid/skipped resources won't be pushed, so vector sizes reflect reality
@@ -656,6 +768,7 @@ void LoadTextures(
             pending->Resources.Geometry.push_back(
                 Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, mesh)); 
         }
+        LOG("Uploaded Mesh");
 
         // Upload each texture with correct format
         // sRGB for color textures (albedo, emissive)
@@ -667,7 +780,8 @@ void LoadTextures(
             pending->Resources.Textures.push_back(
                 Renderer::Upload::UploadTexture(uploadCtx, devCtx, img.Data, img.Width, img.Height, textureFormats[i]));
             free(img.Data);
-        }   
+        }
+        LOG("Uploaded Textures");   
 
         // Upload skins — joint offsets stay relative
         // This is PER ASSET,
@@ -685,9 +799,10 @@ void LoadTextures(
             pending->Resources.Skins.push_back(
                 Renderer::Upload::UploadSkin(uploadCtx, devCtx, renderCtx, jointOffsets));
         }
+        LOG("Uploaded Skins");
         // ---- Phase 3: Acquire spans based on ACTUAL uploaded counts ----
         // Spans now reflect exactly what was uploaded, including any skipped resources
-
+        // Determine asset type as well.
         int32_t pendingCount = 0;
 
         if (!pending->Resources.Geometry.empty())
@@ -734,6 +849,10 @@ void LoadTextures(
                 pending->Info.SkinSpan = renderCtx.Skins.AcquireSpan(pending->Resources.Skins.size());
                 ++pendingCount;
             }
+        }
+        // Animations don't have a 'manager', stored directly on the asset, no need for a span
+        if (!pending->Resources.Animations.empty()){
+            pending->Info.Type |= AssetType::Animation; 
         }
 
         // ---- Phase 4: Fix up relative IDs to absolute ----

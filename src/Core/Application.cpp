@@ -17,7 +17,7 @@
 
 #include "Entity.h"
 #include "ComponentRegistry.h"
-
+#include "Animation.h"
 
 #include "Camera.h"
 
@@ -355,7 +355,7 @@ void Application::AppLoop() {
         static AssetHandle modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf"); 
         //modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/Lantern/glTF-Binary/Lantern.glb");              
         static AssetHandle simpleSkin  = SceneCtx.Assets.Load("simpleSkin", "assets/examples/RiggedFigure/glTF/RiggedFigure.gltf"); 
-        
+        static AssetHandle foxAsset  {};
 
               
 
@@ -365,25 +365,43 @@ void Application::AppLoop() {
         static Entity testEntity4  {};
         static Entity SponzaEntity {};
         static Entity SimpleSkinEntity {};
+
+        static Entity FoxEntity {};
         static bool initialized = false;
         if (!initialized)
         {
             initialized = true;
 
             std::shared_ptr<PendingAsset> pending;
-            auto SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
-            UploadCtx.AssetTasks.push(AssetCommands::Load{ pending, Maths::Mat3(Maths::Rotate(Maths::Mat4(1.0f), Maths::Radians(90.0f), Maths::Vec3(1,0,0))) }); 
+            SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
+            UploadCtx.AssetTasks.push(AssetCommands::Load{ 
+                pending,
+                std::nullopt, 
+                Maths::Mat3(Maths::Rotate(Maths::Mat4(1.0f), Maths::Radians(90.0f), Maths::Vec3(1,0,0))) 
+            }); 
             
+
+            TRSNode fox_node;
+            fox_node.Scale = { 0.05f, 0.05f, 0.05f };
+            fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
+            std::shared_ptr<PendingAsset> fox_pending;
+            foxAsset  = SceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf",&fox_pending); 
+            UploadCtx.AssetTasks.push(AssetCommands::Load{ 
+                fox_pending, 
+                fox_node, 
+                std::nullopt
+            }); 
+
             // SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
             // SponzaEntity.Add<NameComponent>("SponzaEntity");
             // SponzaEntity.Add<TransformComponent>();
             // SponzaEntity.Add<ModelInstanceComponent>(SponzaModel);  
 
-            SimpleSkinEntity  = { SceneCtx.Entities.create(), &SceneCtx };
-            SimpleSkinEntity.Add<NameComponent>("SkinEntity");
-            SimpleSkinEntity.Add<TransformComponent>();
-            SimpleSkinEntity.Add<ModelInstanceComponent>(simpleSkin);
-            SimpleSkinEntity.Add<AABBComponent>();  
+            FoxEntity  = { SceneCtx.Entities.create(), &SceneCtx };
+            FoxEntity.Add<NameComponent>("FoxSkinEntity");
+            FoxEntity.Add<TransformComponent>();
+            FoxEntity.Add<ModelInstanceComponent>(foxAsset);
+            FoxEntity.Add<AABBComponent>();  
 
             // testEntity  = { SceneCtx.Entities.create(), &SceneCtx };
             // testEntity2 = { SceneCtx.Entities.create(), &SceneCtx };
@@ -496,89 +514,102 @@ void Application::AppLoop() {
 
         auto currentTime = Timer::GetGlobalTicksNS()/1000000000.0;  
         // Update scene --------------------------------------------------
+        
         {   
-            static bool loaded = false;
-            if (SimpleSkinEntity.Has<ModelInstanceComponent>()) { 
 
-                auto skin_model = SimpleSkinEntity.Get<ModelInstanceComponent>();   
+            if (FoxEntity.Has<ModelInstanceComponent>())
+            {
+                auto& model = FoxEntity.Get<ModelInstanceComponent>();
+                const Asset& asset = *model.Asset;
 
-                if (!skin_model.Asset) continue;
-                auto asset = *skin_model.Asset;
-                //if (!loaded ) {SimpleSkinEntity.SetPosition({0,0,1}); loaded = true;}    
-                
-                //LOG("HierarchySpan: Start={} Count={}", asset.HierarchySpan.Start, asset.HierarchySpan.Count);
-                //LOG("TransformSpan: Start={} Count={}", skin_model.TransformSpan.Start, skin_model.TransformSpan.Count);
-                //LOG("SkinJointSpan: Start={} Count={}", asset.SkinJointSpan.Start, asset.SkinJointSpan.Count);
-                //LOG("TRSSpan: Start={} Count={}", asset.TRSSpan.Start, asset.TRSSpan.Count);
-
-                //for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
-                //{
-                //    const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-                //    LOG("Node {}: Name='{}' SkinJointIndex={} ParentIndex={} Children.Start={} Children.Count={}",
-                //        i, node.Name,
-                //        node.SkinJointIndex == INVALID_ID ? -1 : (int)node.SkinJointIndex,
-                //        node.ParentIndex == INVALID_ID ? -1 : (int)node.ParentIndex,
-                //        node.Children.Start, node.Children.Count);
-                //}   
-
-                // temp function to cascade transforms;
-                std::function<void(uint32_t)> cascade = [&](uint32_t absIdx)
+                if (!asset.Animations.empty())
                 {
-                    HierarchyNode& node = SceneCtx.AssetHierarchy.Get(absIdx);
-
-
-                    uint32_t localIdx = absIdx - asset.HierarchySpan.Start;
-                    uint32_t slot = skin_model.TransformSpan.Start + localIdx;
-
-                    if (node.ParentIndex != INVALID_ID)
-                    {
-                        uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
-                        uint32_t parentSlot  = skin_model.TransformSpan.Start + parentLocal;
-                        const TRSNode& trs   = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + localIdx);
-                        SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
-                    }
-
-                    Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
-
-                    for (uint32_t c = 0; c < node.Children.Count; c++)
-                        cascade(node.Children.Start + c);
-                };
-
-
-
-
-                auto time_seconds = Timer::GetGlobalTicksNS()/1000000000.0;
-                for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)  
-                {
-                    const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i); 
-                    //LOG("Checking node {} SkinJointIndex={}", i, node.SkinJointIndex);
-                   
-                    if (node.SkinJointIndex == INVALID_ID) continue;
-                    if (node.Name != "arm_joint_L_1") continue; // only animate this bone
-                    //LOG("Found bone at node {}", i);
-                    // override this bone's transform
-                    uint32_t slot = skin_model.TransformSpan.Start + i;
-                    TRSNode trs = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + i);
-                    trs.Rotation = Maths::QuatFromEuler(Maths::Vec3(time_seconds));
-
-                    // write the new world matrix using the parent's current world matrix
-                    if (node.ParentIndex != INVALID_ID)
-                    {
-                        uint32_t parentSlot = skin_model.TransformSpan.Start + (node.ParentIndex - asset.HierarchySpan.Start);
-                        SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
-                    }
-                    else
-                        SceneCtx.InstanceTransforms[slot] = trs.ToMatrix();
-
-                    Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
-
-                    // cascade down to children
-                    for (uint32_t c = 0; c < node.Children.Count; c++)
-                        cascade(node.Children.Start + c);
-
-                    break;
-                } 
+                    float time = (float)fmod(Timer::GetGlobalTicksNS() / 1e9, asset.Animations[0].Duration);
+                    Animation::SampleAnimation(asset.Animations[0], time, model, SceneCtx);
+                }
             }
+            // static bool loaded = false;
+            // if (SimpleSkinEntity.Has<ModelInstanceComponent>()) { 
+            // 
+            //     auto skin_model = SimpleSkinEntity.Get<ModelInstanceComponent>();   
+            // 
+            //     if (!skin_model.Asset) continue;
+            //     auto asset = *skin_model.Asset;
+            //     //if (!loaded ) {SimpleSkinEntity.SetPosition({0,0,1}); loaded = true;}    
+            //     
+            //     //LOG("HierarchySpan: Start={} Count={}", asset.HierarchySpan.Start, asset.HierarchySpan.Count);
+            //     //LOG("TransformSpan: Start={} Count={}", skin_model.TransformSpan.Start, skin_model.TransformSpan.Count);
+            //     //LOG("SkinJointSpan: Start={} Count={}", asset.SkinJointSpan.Start, asset.SkinJointSpan.Count);
+            //     //LOG("TRSSpan: Start={} Count={}", asset.TRSSpan.Start, asset.TRSSpan.Count);
+            // 
+            //     //for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+            //     //{
+            //     //    const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+            //     //    LOG("Node {}: Name='{}' SkinJointIndex={} ParentIndex={} Children.Start={} Children.Count={}",
+            //     //        i, node.Name,
+            //     //        node.SkinJointIndex == INVALID_ID ? -1 : (int)node.SkinJointIndex,
+            //     //        node.ParentIndex == INVALID_ID ? -1 : (int)node.ParentIndex,
+            //     //        node.Children.Start, node.Children.Count);
+            //     //}   
+            // 
+            //     // temp function to cascade transforms;
+            //     std::function<void(uint32_t)> cascade = [&](uint32_t absIdx)
+            //     {
+            //         HierarchyNode& node = SceneCtx.AssetHierarchy.Get(absIdx);
+            // 
+            // 
+            //         uint32_t localIdx = absIdx - asset.HierarchySpan.Start;
+            //         uint32_t slot = skin_model.TransformSpan.Start + localIdx;
+            // 
+            //         if (node.ParentIndex != INVALID_ID)
+            //         {
+            //             uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
+            //             uint32_t parentSlot  = skin_model.TransformSpan.Start + parentLocal;
+            //             const TRSNode& trs   = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + localIdx);
+            //             SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
+            //         }
+            // 
+            //         Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
+            // 
+            //         for (uint32_t c = 0; c < node.Children.Count; c++)
+            //             cascade(node.Children.Start + c);
+            //     };
+            // 
+            // 
+            // 
+            // 
+            //     auto time_seconds = Timer::GetGlobalTicksNS()/1000000000.0;
+            //     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)  
+            //     {
+            //         const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i); 
+            //         //LOG("Checking node {} SkinJointIndex={}", i, node.SkinJointIndex);
+            //        
+            //         if (node.SkinJointIndex == INVALID_ID) continue;
+            //         if (node.Name != "arm_joint_L_1") continue; // only animate this bone
+            //         //LOG("Found bone at node {}", i);
+            //         // override this bone's transform
+            //         uint32_t slot = skin_model.TransformSpan.Start + i;
+            //         TRSNode trs = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + i);
+            //         trs.Rotation = Maths::QuatFromEuler(Maths::Vec3(time_seconds));
+            // 
+            //         // write the new world matrix using the parent's current world matrix
+            //         if (node.ParentIndex != INVALID_ID)
+            //         {
+            //             uint32_t parentSlot = skin_model.TransformSpan.Start + (node.ParentIndex - asset.HierarchySpan.Start);
+            //             SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
+            //         }
+            //         else
+            //             SceneCtx.InstanceTransforms[slot] = trs.ToMatrix();
+            // 
+            //         Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
+            // 
+            //         // cascade down to children
+            //         for (uint32_t c = 0; c < node.Children.Count; c++)
+            //             cascade(node.Children.Start + c);
+            // 
+            //         break;
+            //     } 
+            // }
  
  
 

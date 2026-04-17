@@ -38,7 +38,7 @@ namespace GltfLoader
         std::vector<Primitive>& outPrimitives,
         std::vector<BoundingSphere>& outBoundingSpheres,
         std::vector<std::vector<uint32_t>>& outMeshPrimitiveSlots,
-        const Maths::Mat3& correction = Maths::Mat3(1.0f));
+        std::optional<Maths::Mat3> correction);
     
     void LoadTextures(
         const fastgltf::Asset& asset,
@@ -55,9 +55,13 @@ namespace GltfLoader
         std::vector<TRSNode>& outTRS,
         std::vector<SkinJoint>& outSkinJoints,
         const std::vector<std::vector<uint32_t>>& meshPrimitiveSlots,
-        std::unordered_map<uint32_t, uint32_t>& outGltfToLocal);
+        std::unordered_map<uint32_t, uint32_t>& outGltfToLocal,
+        std::optional<TRSNode> transformCorrection);
 
-
+    void LoadAnimations(
+        const fastgltf::Asset& asset,
+        std::vector<AnimationClip>& outClips,
+        const std::unordered_map<uint32_t, uint32_t>& gltfToLocal);
     
     void LoadSkins(
         const fastgltf::Asset& asset,

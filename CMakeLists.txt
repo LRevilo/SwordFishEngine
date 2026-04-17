@@ -145,6 +145,9 @@ set(LIB_FILES
 
 # Automatically handled by script
 set(SRC_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Animation/Animation.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Animation/Animation.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Animation/AnimationTypes.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetCommands.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset/AssetManager.h"
@@ -302,6 +305,7 @@ set(LIB_FOLDERS
 
 # Automatically handled by script
 set(SRC_FOLDERS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Animation"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Contexts"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core"

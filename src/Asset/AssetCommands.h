@@ -9,7 +9,9 @@ namespace AssetCommands
     struct Load
     {
         std::shared_ptr<PendingAsset> Pending; 
-        Maths::Mat3                     AxisCorrection = Maths::Mat3(1.0f); // identity = no correction
+        std::optional<TRSNode>        DefaultTransform {};
+        std::optional<Maths::Mat3>    VertexAxisCorrection   {};
+
     };
 
     struct Free

@@ -15,6 +15,8 @@
 #include "SkinJointManager.h" 
 #include "BoundingSphereManager.h"
 
+#include "AnimationTypes.h"
+
 
 namespace fs = std::filesystem;  
 
@@ -66,11 +68,15 @@ struct Asset
     PoolSpan<TextureResource>  TextureSpan; 
     PoolSpan<SkinResource>     SkinSpan;
 
+    // general non flattenable data
+    std::vector<AnimationClip> Animations;
+
 
 
     bool Has(AssetType flag) const { return (Type & flag) != AssetType::None; }
 };
 
+// temporarily used when loading the asset
 struct AssetResources
 {
     std::vector<HierarchyNode>    HierarchyNodes;
@@ -85,6 +91,9 @@ struct AssetResources
     std::vector<TextureResource>  Textures;
     std::vector<SkinResource>     Skins;
 
+
+    // general non flattenable data
+    std::vector<AnimationClip> Animations;
 };
 
 struct PendingAsset

@@ -111,6 +111,9 @@ void AssetManager::Tick()
         asset.PrimitiveSpan      = pending.Info.PrimitiveSpan; 
         asset.SkinSpan           = pending.Info.SkinSpan;
 
+        // Non mananged data
+        asset.Animations         = std::move(pending.Resources.Animations);
+
         // Set type last — Ready bit is the visibility gate
         asset.Type = pending.Info.Type | AssetType::Ready;
         LOG("Asset finalised: '{}' Type: {}", asset.Name, (uint32_t)asset.Type);
