@@ -242,6 +242,63 @@ void Application::Initialise() {
     // start all thread loops with bool when init is done
     bIsRunning = true;
     LOG("Application Initialised");
+} 
+
+void Application::Shutdown() {
+    Log::SetSynchronous();
+
+    vkDeviceWaitIdle(DeviceCtx.Device);
+    SDL_RemoveEventWatch(ResizeEventWatcher, this);
+
+
+    UI::Shutdown(UICtx,UIRenderCtx, DeviceCtx);
+
+    // Free pending uploads for all render slots    
+    for (int i = 0; i < SCENE_SLOT_COUNT; i++) {
+        for (auto& upload : RenderCtx.FrameContexts[i].PendingUploads) {
+            vmaDestroyBuffer(DeviceCtx.Allocator, upload.Buffer, upload.Allocation);
+        }
+        RenderCtx.FrameContexts[i].PendingUploads.clear();
+    }
+         
+    for (auto& upload : UIRenderCtx.FrameContext.PendingUploads) {
+        vmaDestroyBuffer(DeviceCtx.Allocator, upload.Buffer, upload.Allocation);    
+    }
+    UIRenderCtx.FrameContext.PendingUploads.clear();
+
+    // Free rendered frame images and present done timeline semaphores
+    for (auto& slot : SceneFrameSlots) {
+        Renderer::DeallocateImage(DeviceCtx, slot.Frame);
+        if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
+            vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
+            slot.PresentDoneTimeline = VK_NULL_HANDLE;
+        }
+    }
+    for (auto& slot : UIFrameSlots) {
+        Renderer::DeallocateImage(DeviceCtx, slot.Frame);
+        if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
+            vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
+            slot.PresentDoneTimeline = VK_NULL_HANDLE;
+        }
+    }
+
+
+
+    Scene::DestroyContext(SceneCtx);
+
+    Renderer::UI::DestroyContext(UIRenderCtx, DeviceCtx);
+    Renderer::Upload::DestroyContext(UploadCtx, DeviceCtx);
+    Renderer::Render::DestroyContext(RenderCtx, DeviceCtx); 
+    Renderer::Present::DestroyContext(PresentCtx, DeviceCtx);
+    Renderer::Device::DestroyContext(DeviceCtx);
+
+    if (Window != nullptr) {
+        SDL_DestroyWindow(Window);
+        Window = nullptr;
+    }
+    SDL_Quit();
+
+    LOG("Application Shutdown");
 }
 
 // ---------------------------------------------------------------------------
@@ -402,7 +459,9 @@ void Application::AppLoop() {
             FoxEntity.Add<TransformComponent>();
             FoxEntity.Add<ModelInstanceComponent>(foxAsset);
             FoxEntity.Add<AABBComponent>();  
-
+            auto fox_anim = FoxEntity.Add<AnimationComponent>();
+            fox_anim->ClipIndex = 0;
+            fox_anim->Playing = true;
             // testEntity  = { SceneCtx.Entities.create(), &SceneCtx };
             // testEntity2 = { SceneCtx.Entities.create(), &SceneCtx };
             // testEntity3 = { SceneCtx.Entities.create(), &SceneCtx };
@@ -516,103 +575,9 @@ void Application::AppLoop() {
         // Update scene --------------------------------------------------
         
         {   
+            FoxEntity.MovePosition({sinf(currentTime)/10.f,0.f,0.f});
 
-            //if (FoxEntity.Has<ModelInstanceComponent>())
-            //{
-            //    auto& model = FoxEntity.Get<ModelInstanceComponent>();
-            //    const Asset& asset = *model.Asset;
-            //
-            //    if (!asset.Animations.empty())
-            //    {
-            //        float time = (float)fmod(Timer::GetGlobalTicksNS() / 1e9, asset.Animations[0].Duration);
-            //        Animation::SampleAnimation(asset.Animations[0], time, model, SceneCtx);
-            //    }
-            //}
-            // static bool loaded = false;
-            // if (SimpleSkinEntity.Has<ModelInstanceComponent>()) { 
-            // 
-            //     auto skin_model = SimpleSkinEntity.Get<ModelInstanceComponent>();   
-            // 
-            //     if (!skin_model.Asset) continue;
-            //     auto asset = *skin_model.Asset;
-            //     //if (!loaded ) {SimpleSkinEntity.SetPosition({0,0,1}); loaded = true;}    
-            //     
-            //     //LOG("HierarchySpan: Start={} Count={}", asset.HierarchySpan.Start, asset.HierarchySpan.Count);
-            //     //LOG("TransformSpan: Start={} Count={}", skin_model.TransformSpan.Start, skin_model.TransformSpan.Count);
-            //     //LOG("SkinJointSpan: Start={} Count={}", asset.SkinJointSpan.Start, asset.SkinJointSpan.Count);
-            //     //LOG("TRSSpan: Start={} Count={}", asset.TRSSpan.Start, asset.TRSSpan.Count);
-            // 
-            //     //for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
-            //     //{
-            //     //    const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-            //     //    LOG("Node {}: Name='{}' SkinJointIndex={} ParentIndex={} Children.Start={} Children.Count={}",
-            //     //        i, node.Name,
-            //     //        node.SkinJointIndex == INVALID_ID ? -1 : (int)node.SkinJointIndex,
-            //     //        node.ParentIndex == INVALID_ID ? -1 : (int)node.ParentIndex,
-            //     //        node.Children.Start, node.Children.Count);
-            //     //}   
-            // 
-            //     // temp function to cascade transforms;
-            //     std::function<void(uint32_t)> cascade = [&](uint32_t absIdx)
-            //     {
-            //         HierarchyNode& node = SceneCtx.AssetHierarchy.Get(absIdx);
-            // 
-            // 
-            //         uint32_t localIdx = absIdx - asset.HierarchySpan.Start;
-            //         uint32_t slot = skin_model.TransformSpan.Start + localIdx;
-            // 
-            //         if (node.ParentIndex != INVALID_ID)
-            //         {
-            //             uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
-            //             uint32_t parentSlot  = skin_model.TransformSpan.Start + parentLocal;
-            //             const TRSNode& trs   = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + localIdx);
-            //             SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
-            //         }
-            // 
-            //         Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
-            // 
-            //         for (uint32_t c = 0; c < node.Children.Count; c++)
-            //             cascade(node.Children.Start + c);
-            //     };
-            // 
-            // 
-            // 
-            // 
-            //     auto time_seconds = Timer::GetGlobalTicksNS()/1000000000.0;
-            //     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)  
-            //     {
-            //         const HierarchyNode& node = SceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i); 
-            //         //LOG("Checking node {} SkinJointIndex={}", i, node.SkinJointIndex);
-            //        
-            //         if (node.SkinJointIndex == INVALID_ID) continue;
-            //         if (node.Name != "arm_joint_L_1") continue; // only animate this bone
-            //         //LOG("Found bone at node {}", i);
-            //         // override this bone's transform
-            //         uint32_t slot = skin_model.TransformSpan.Start + i;
-            //         TRSNode trs = SceneCtx.AssetTransforms.Get(asset.TRSSpan.Start + i);
-            //         trs.Rotation = Maths::QuatFromEuler(Maths::Vec3(time_seconds));
-            // 
-            //         // write the new world matrix using the parent's current world matrix
-            //         if (node.ParentIndex != INVALID_ID)
-            //         {
-            //             uint32_t parentSlot = skin_model.TransformSpan.Start + (node.ParentIndex - asset.HierarchySpan.Start);
-            //             SceneCtx.InstanceTransforms[slot] = SceneCtx.InstanceTransforms[parentSlot] * trs.ToMatrix();
-            //         }
-            //         else
-            //             SceneCtx.InstanceTransforms[slot] = trs.ToMatrix();
-            // 
-            //         Scene::MarkTransformDirty(SceneCtx, slot, node.SkinJointIndex);
-            // 
-            //         // cascade down to children
-            //         for (uint32_t c = 0; c < node.Children.Count; c++)
-            //             cascade(node.Children.Start + c);
-            // 
-            //         break;
-            //     } 
-            // }
- 
- 
-
+            Animation::UpdateAnimations(SceneCtx, AppTimer.DeltaTime);
             auto view = SceneCtx.Entities.view<TransformComponent>();
             auto entities    = std::vector<entt::entity>(view.begin(), view.end());
             uint32_t count       = static_cast<uint32_t>(entities.size());
@@ -635,7 +600,7 @@ void Application::AppLoop() {
                     for (uint32_t i = start; i < end; i++)
                     {
                         auto     e   = entities[i];
-                        if (e == SponzaEntity.ID || e == SimpleSkinEntity.ID) continue;
+                        if (e == SponzaEntity.ID || e == SimpleSkinEntity.ID || e == FoxEntity.ID) continue;
                         uint32_t id  = (uint32_t)e;
 
                         float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
@@ -649,9 +614,9 @@ void Application::AppLoop() {
 
                         Entity entity = { e, &SceneCtx };    
 
-                        // Maths::Vec3 pos = {x+30*y*cosf(0.3f*z*currentTime), y+30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime)+ sinf(0.15f*y*currentTime))};
-                        // entity.SetPosition(2.f*pos);
-                        // entity.SetRotation(rotation);
+                        Maths::Vec3 pos = {x+30*y*cosf(0.3f*z*currentTime), y+30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime)+ sinf(0.15f*y*currentTime))};
+                        entity.SetPosition(2.f*pos);
+                        entity.SetRotation(rotation);
                     }
                 });
             }
@@ -1223,61 +1188,7 @@ void Application::UploadLoop()
     }
 }
 
-void Application::Shutdown() {
-    Log::SetSynchronous();
 
-    vkDeviceWaitIdle(DeviceCtx.Device);
-    SDL_RemoveEventWatch(ResizeEventWatcher, this);
-
-
-    UI::Shutdown(UICtx,UIRenderCtx, DeviceCtx);
-
-    // Free pending uploads for all render slots    
-    for (int i = 0; i < SCENE_SLOT_COUNT; i++) {
-        for (auto& upload : RenderCtx.FrameContexts[i].PendingUploads) {
-            vmaDestroyBuffer(DeviceCtx.Allocator, upload.Buffer, upload.Allocation);
-        }
-        RenderCtx.FrameContexts[i].PendingUploads.clear();
-    }
-         
-    for (auto& upload : UIRenderCtx.FrameContext.PendingUploads) {
-        vmaDestroyBuffer(DeviceCtx.Allocator, upload.Buffer, upload.Allocation);    
-    }
-    UIRenderCtx.FrameContext.PendingUploads.clear();
-
-    // Free rendered frame images and present done timeline semaphores
-    for (auto& slot : SceneFrameSlots) {
-        Renderer::DeallocateImage(DeviceCtx, slot.Frame);
-        if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
-            vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
-            slot.PresentDoneTimeline = VK_NULL_HANDLE;
-        }
-    }
-    for (auto& slot : UIFrameSlots) {
-        Renderer::DeallocateImage(DeviceCtx, slot.Frame);
-        if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
-            vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
-            slot.PresentDoneTimeline = VK_NULL_HANDLE;
-        }
-    }
-
-
-
-
-    Renderer::Upload::DestroyContext(UploadCtx, DeviceCtx);
-    Renderer::UI::DestroyContext(UIRenderCtx, DeviceCtx);
-    Renderer::Render::DestroyContext(RenderCtx, DeviceCtx); 
-    Renderer::Present::DestroyContext(PresentCtx, DeviceCtx);
-    Renderer::Device::DestroyContext(DeviceCtx);
-
-    if (Window != nullptr) {
-        SDL_DestroyWindow(Window);
-        Window = nullptr;
-    }
-    SDL_Quit();
-
-    LOG("Application Shutdown");
-}
 
 // ---------------------------------------------------------------------------
 // CreateWindow

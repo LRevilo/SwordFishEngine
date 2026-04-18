@@ -5,14 +5,17 @@
 #include "Maths.h"
 #include "Log.h" 
 #include "AnimationComponent.h"
+#include "TransformComponent.h"
+
 namespace Animation
 {
 
 void SampleAnimation(
+    SceneContext& scene,
     const AnimationClip& clip,
     float time,
     ModelInstanceComponent& instance,
-    SceneContext& scene)
+    uint32_t entityTransformID)
 {
     const Asset& asset = *instance.Asset;
 
@@ -82,7 +85,7 @@ void SampleAnimation(
             scene.InstanceTransforms[slot] = scene.InstanceTransforms[parentSlot] * sampledTRS[i].ToMatrix();
         }
 
-        Scene::MarkTransformDirty(scene, slot, node.SkinJointIndex);
+        Scene::MarkTransformDirty(scene, slot, entityTransformID, node.SkinJointIndex);
     }
 }
 
@@ -97,14 +100,21 @@ void UpdateAnimations(SceneContext& scene, float deltaTime)
         auto& state = view.get<AnimationComponent>(entityID);
         if (!model.Asset || !state.Playing) continue;
         const Asset& asset = *model.Asset;
-        if (asset.Animations.empty() || state.ClipIndex >= asset.Animations.size()) continue;
+        if (asset.Animations.empty() || state.ClipIndex >= asset.Animations.size()) continue; 
+
+        uint32_t entityTransformID = INVALID_ID;
+        if (auto* tc = scene.Entities.try_get<TransformComponent>(entityID))
+            entityTransformID = tc->TransformID;
+
+
+
         const AnimationClip& clip = asset.Animations[state.ClipIndex];
         state.Time += deltaTime * state.Speed;
         if (state.Loop)
             state.Time = fmod(state.Time, clip.Duration);
         else
             state.Time = Maths::Min(state.Time, clip.Duration);
-        SampleAnimation(clip, state.Time, model, scene);
+        SampleAnimation(scene, clip, state.Time, model, entityTransformID);
     }
 }
 

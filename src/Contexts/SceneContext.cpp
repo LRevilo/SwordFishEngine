@@ -25,7 +25,14 @@ namespace Scene
             upCtx.AssetTasks.push(cmd);
         };
 
+
+        sceneCtx.DirtyEntityTransforms.bind(sceneCtx.Entities);  // connect to registry
+        sceneCtx.DirtyEntityTransforms.on_update<TransformComponent>();  // watch for patch/replace calls
+
     }  
+    void DestroyContext(SceneContext& sceneCtx) {
+        sceneCtx.Entities.on_update<TransformComponent>().disconnect(&sceneCtx.DirtyEntityTransforms);
+    }
 
  
 
@@ -172,7 +179,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
 
 
-    void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t skinJointIndex)
+    void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex)
     {   
         // look up transform id, reset frame context bit to 0, 
         // indicating that this id has not yet cycled through all frame context slots   
@@ -186,13 +193,29 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         else
         {
             uint32_t index = scene.DirtyInstanceTransforms.size();
-            scene.DirtyInstanceTransforms.push_back({ id, skinJointIndex, 0 });
+            scene.DirtyInstanceTransforms.push_back({ id, entityTransformID, skinJointIndex, 0 });
             scene.DirtyInstanceTransformLookup[id] = index;
         }
     }
 
-    void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData)
-    {
+    void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData)
+    {   
+
+        for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
+        {
+            auto& model = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
+            auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
+            if (!model.Asset) continue;
+            const Asset& asset = *model.Asset;
+            for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+            {
+                const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+                Scene::MarkTransformDirty(sceneCtx, model.TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
+            }
+        }
+        sceneCtx.DirtyEntityTransforms.clear();
+
+
         // Harvest frame context bits from returning slot
         // The returning 'slot' from render thread has been stamped with
         // which frame context index was last rendered using it (LastFrameContextBit).
@@ -201,29 +224,29 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         // all its gpu buffers with the new info, so we can stop sending it this transform. 
         for (auto& dirty : sceneData.DirtyTransforms)
         {
-            auto it = scene.DirtyInstanceTransformLookup.find(dirty.InstanceID);
-            if (it != scene.DirtyInstanceTransformLookup.end()) {
-                scene.DirtyInstanceTransforms[it->second].FrameContextBit |= sceneData.LastFrameContextBit;
+            auto it = sceneCtx.DirtyInstanceTransformLookup.find(dirty.InstanceID);
+            if (it != sceneCtx.DirtyInstanceTransformLookup.end()) {
+                sceneCtx.DirtyInstanceTransforms[it->second].FrameContextBit |= sceneData.LastFrameContextBit;
             }
         }
 
 
         // Removal pass
       
-        for (int i = (int)scene.DirtyInstanceTransforms.size() - 1; i >= 0; i--){ 
+        for (int i = (int)sceneCtx.DirtyInstanceTransforms.size() - 1; i >= 0; i--){ 
             // Removing dirty transforms whos  frame context bit is full 
             // Swap to the back, then pop, to avoid shifting everything around
             // TODO: un hardcode the 3 bit for 3 slots incase we want to use a different number of slots
-            if (scene.DirtyInstanceTransforms[i].FrameContextBit == 0b111)  {
-                uint32_t id        = scene.DirtyInstanceTransforms[i].InstanceID;
-                uint32_t lastIndex = scene.DirtyInstanceTransforms.size() - 1;
+            if (sceneCtx.DirtyInstanceTransforms[i].FrameContextBit == 0b111)  {
+                uint32_t id        = sceneCtx.DirtyInstanceTransforms[i].InstanceID;
+                uint32_t lastIndex = sceneCtx.DirtyInstanceTransforms.size() - 1;
                 if (i != lastIndex)
                 {
-                    std::swap(scene.DirtyInstanceTransforms[i], scene.DirtyInstanceTransforms[lastIndex]);
-                    scene.DirtyInstanceTransformLookup[scene.DirtyInstanceTransforms[i].InstanceID] = i;
+                    std::swap(sceneCtx.DirtyInstanceTransforms[i], sceneCtx.DirtyInstanceTransforms[lastIndex]);
+                    sceneCtx.DirtyInstanceTransformLookup[sceneCtx.DirtyInstanceTransforms[i].InstanceID] = i;
                 }
-                scene.DirtyInstanceTransforms.pop_back();
-                scene.DirtyInstanceTransformLookup.erase(id);
+                sceneCtx.DirtyInstanceTransforms.pop_back();
+                sceneCtx.DirtyInstanceTransformLookup.erase(id);
             }
         }
   
@@ -231,14 +254,21 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         // Write fresh dirty list into slot
         sceneData.DirtyTransforms.clear();
 
-        for (auto& info : scene.DirtyInstanceTransforms)
+        for (auto& info : sceneCtx.DirtyInstanceTransforms)
         {
-            Maths::Mat4 transform = scene.InstanceTransforms[info.InstanceID];
-            // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
+            Maths::Mat4 transform = sceneCtx.InstanceTransforms[info.InstanceID];
+
+            // if this transform belongs to an entity with a transform, multiply it to convert to world space.
+            if (info.EntityTransformID != INVALID_ID)
+            {
+                const TRSNode& entityTRS = sceneCtx.EntityTransforms[info.EntityTransformID];
+                transform = entityTRS.ToMatrix() * transform;
+            }
+             // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
             // then mutliply by that before sending to render thread
-            if (info.SkinJointIndex != INVALID_ID) {
-                //LOG("Applying inverse bind for InstanceID={} SkinJointIndex={}", info.InstanceID, info.SkinJointIndex);
-                const SkinJoint& sj = scene.AssetSkinJoints.Get(info.SkinJointIndex);
+            if (info.SkinJointIndex != INVALID_ID)
+            {
+                const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(info.SkinJointIndex);
                 transform = transform * sj.InverseBindMatrix;
             }
             sceneData.DirtyTransforms.push_back({ info.InstanceID, transform });

@@ -6,10 +6,11 @@
 namespace Animation
 {
     void SampleAnimation(
+        SceneContext& scene,
         const AnimationClip& clip,
         float time,
         ModelInstanceComponent& instance,
-        SceneContext& scene);
+        uint32_t entityTransformID = INVALID_ID);
 
 
 

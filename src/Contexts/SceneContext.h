@@ -26,6 +26,10 @@
 
 #include "AABBPushConstant.h"
 
+
+using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
+
+
 namespace Renderer { 
     //struct RenderContext;
     struct UploadContext;
@@ -84,9 +88,10 @@ struct DirtyMaterial
 
 struct DirtyTransformInfo
 {
-    uint32_t InstanceID;                     // TransformID
-    uint32_t SkinJointIndex { INVALID_ID };  // index into AssetSkinJoints, or INVALID_ID if not a bone
-    uint8_t  FrameContextBit { 0 };
+    uint32_t InstanceID;                        // TransformID
+    uint32_t EntityTransformID { INVALID_ID };  // 
+    uint32_t SkinJointIndex    { INVALID_ID };  // index into AssetSkinJoints, or INVALID_ID if not a bone
+    uint8_t  FrameContextBit   { 0 };
 };   
 
 struct DirtyTransform
@@ -158,20 +163,22 @@ struct SceneContext {
     BoundingSphereManager AssetBoundingSpheres; 
 
     entt::registry              Entities;  
+    ReactiveStorage             DirtyEntityTransforms;
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
+
+
     PoolArray<Maths::Mat4>      InstanceTransforms   { 1'000'000 }; 
 
 
+    PoolArray<MaterialInstance>                 InstanceMaterials    { 1'000'000 };
+    PoolAllocator                               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
+    std::vector<DeferredMaterialFree>           DeferredMaterialFrees;
 
-    PoolArray<MaterialInstance>       InstanceMaterials    { 1'000'000 };
-    PoolAllocator                     MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
-    std::vector<DeferredMaterialFree> DeferredMaterialFrees;
+    std::vector<DirtyTransformInfo>             DirtyInstanceTransforms;
+    std::unordered_map<uint32_t, uint32_t>      DirtyInstanceTransformLookup; 
 
-    std::vector<DirtyTransformInfo>                 DirtyInstanceTransforms;
-    std::unordered_map<uint32_t, uint32_t>     DirtyInstanceTransformLookup; 
-
-    std::vector<DirtyMaterialInfo>                 DirtyInstanceMaterials;
-    std::unordered_map<uint32_t, uint32_t>     DirtyInstanceMaterialLookup; 
+    std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;
+    std::unordered_map<uint32_t, uint32_t>      DirtyInstanceMaterialLookup; 
 
     std::vector<PendingComponent> PendingComponents; 
 
@@ -186,12 +193,12 @@ struct SceneContext {
 namespace Scene
 {
        void InitContext(SceneContext& sceneCtx, Renderer::UploadContext& upCtx); 
-
+       void DestroyContext(SceneContext& sceneCtx); 
 
        void BuildSceneObjects(SceneContext& scene, SceneData& sceneData);
 
        void ProcessAssetCommands(SceneContext& sceneCtx);
-       void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t skinJointIndex = INVALID_ID); 
+       void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex = INVALID_ID); 
        void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData); 
 
        void MarkMaterialDirty(SceneContext& scene, uint32_t id); 

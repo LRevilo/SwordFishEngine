@@ -1,4 +1,5 @@
-#include "ModelInstanceComponent.h" 
+#include "ModelInstanceComponent.h"
+#include "TransformComponent.h" 
 #include "MaterialTypes.h"
 #include "Entity.h"   
 #include "Log.h"
@@ -7,7 +8,7 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
 {
     const Asset& asset = *handle;
     auto& instance     = entity.Scene->Entities.emplace<ModelInstanceComponent>(entity.ID);
-    instance.Asset         = handle;
+    instance.Asset     = handle;
 
     // One transform per hierarchy node
     instance.TransformSpan = entity.Scene->InstanceTransforms.AllocateSpan(asset.HierarchySpan.Count);
@@ -64,6 +65,10 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
     }  
 
     // Second pass — cascade transforms
+    uint32_t entityTransformID = INVALID_ID;
+    if (auto* tc = entity.Scene->Entities.try_get<TransformComponent>(entity.ID))
+        entityTransformID = tc->TransformID;
+
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         const HierarchyNode& node = entity.Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
@@ -79,7 +84,7 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             entity.Scene->InstanceTransforms[slot] = entity.Scene->InstanceTransforms[parentSlot] * trs.ToMatrix();
         }
 
-        Scene::MarkTransformDirty(*entity.Scene, slot, node.SkinJointIndex);
+        Scene::MarkTransformDirty(*entity.Scene, slot, entityTransformID, node.SkinJointIndex);
     }
     return &instance;
 }
