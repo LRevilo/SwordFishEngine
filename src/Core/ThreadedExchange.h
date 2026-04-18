@@ -1,5 +1,8 @@
 #pragma once
 #include <atomic>
+#include <bit>
+#include <cstdint>
+
 
 template<typename T>
 struct ThreadedIndexExchange {
@@ -28,4 +31,25 @@ struct ThreadedIndexExchange {
     }
 
     std::atomic<T> State;
+};
+
+
+
+
+template<typename TData>
+struct ThreadedSlotExchange {
+    TData                          Slots[3];
+    ThreadedIndexExchange<uint8_t> Exchange{ 1 };
+    uint8_t                        ProducerIndex{ 0 };
+    uint8_t                        ConsumerIndex{ 2 };
+
+    TData* GetProducer() { return &Slots[ProducerIndex]; }
+    void   Publish()     { Exchange.Swap(ProducerIndex, true); }
+
+    TData* GetConsumer() { return &Slots[ConsumerIndex]; }
+    bool   Consume()     {
+        if (!Exchange.HasNew()) return false;
+        Exchange.Swap(ConsumerIndex, false);
+        return true;
+    }
 };

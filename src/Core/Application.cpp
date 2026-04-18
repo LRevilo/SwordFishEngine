@@ -136,17 +136,18 @@ void Application::Initialise() {
 
 
     // --- Pre-reserve scene slots ---
-    for (int i = 0; i < SCENE_SLOT_COUNT; i++) {
-        SceneSlots[i].SyncID          = (SCENE_SLOT_COUNT - i);
-        SceneSlots[i].DeltaTime       = 0.0f;
-        SceneSlots[i].TotalTime       = 0.0;
-        SceneSlots[i].ViewMatrix      = Maths::Mat4(1.0f);
-        SceneSlots[i].ProjectionMatrix= Maths::Mat4(1.0f);
+    for (int i = 0; i < 3; i++) {
+        SceneExchange.Slots[i].SyncID           = (3 - i);
+        SceneExchange.Slots[i].DeltaTime        = 0.0f;
+        SceneExchange.Slots[i].TotalTime        = 0.0;
+        SceneExchange.Slots[i].ViewMatrix       = Maths::Mat4(1.0f);
+        SceneExchange.Slots[i].ProjectionMatrix = Maths::Mat4(1.0f);
     }
-        // --- Pre-reserve UI slots ---
-    for (int i = 0; i < UI_SLOT_COUNT; i++) {
-        UISlots[i].SyncID          = (UI_SLOT_COUNT - i);
-        UISlots[i].UIElements.reserve(1000);
+
+    // --- Pre-reserve UI slots ---
+    for (int i = 0; i < 3; i++) {
+        UIExchange.Slots[i].SyncID = (3 - i);
+        UIExchange.Slots[i].UIElements.reserve(1000);
     }
 
     // --- Init scene and ui frame slots (render → present exchange) ---
@@ -157,44 +158,37 @@ void Application::Initialise() {
             allocInfo.descriptorSetCount = 1;
             allocInfo.pSetLayouts        = &PresentCtx.WarpDescriptorLayout;
 
-            VK_CHECK(vkAllocateDescriptorSets(DeviceCtx.Device, &allocInfo, &SceneFrameSlots[i].WarpDescriptorSet));
-            VK_CHECK(vkAllocateDescriptorSets(DeviceCtx.Device, &allocInfo, &UIFrameSlots[i].WarpDescriptorSet));
+            VK_CHECK(vkAllocateDescriptorSets(DeviceCtx.Device, &allocInfo, &SceneFrameExchange.Slots[i].WarpDescriptorSet));
+            VK_CHECK(vkAllocateDescriptorSets(DeviceCtx.Device, &allocInfo, &UIFrameExchange.Slots[i].WarpDescriptorSet));
 
             VkExtent3D ImageSize = {
                 PresentCtx.CurrentSwapchain.Extent.width,
                 PresentCtx.CurrentSwapchain.Extent.height,
                 1
             };
-                
-            VkExtent3D UIImageSize = {
-                PresentCtx.CurrentSwapchain.Extent.width,
-                PresentCtx.CurrentSwapchain.Extent.height,
-                1
-            };
-
 
             uint32_t usageFlags = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
                                   VK_IMAGE_USAGE_SAMPLED_BIT           |
                                   VK_IMAGE_USAGE_TRANSFER_SRC_BIT      |
                                   VK_IMAGE_USAGE_TRANSFER_DST_BIT;
 
-            SceneFrameSlots[i].Frame   = Renderer::AllocateImage(DeviceCtx, ImageSize, VK_FORMAT_B8G8R8A8_UNORM, usageFlags);
-            UIFrameSlots[i].Frame = Renderer::AllocateImage(DeviceCtx, UIImageSize, VK_FORMAT_B8G8R8A8_UNORM, usageFlags);
+            SceneFrameExchange.Slots[i].Frame = Renderer::AllocateImage(DeviceCtx, ImageSize, VK_FORMAT_B8G8R8A8_UNORM, usageFlags);
+            UIFrameExchange.Slots[i].Frame    = Renderer::AllocateImage(DeviceCtx, ImageSize, VK_FORMAT_B8G8R8A8_UNORM, usageFlags);
 
-            Renderer::TransitionImageLayout(RenderCtx.Immediate.CommandBuffer, SceneFrameSlots[i].Frame.Image,
+            Renderer::TransitionImageLayout(RenderCtx.Immediate.CommandBuffer, SceneFrameExchange.Slots[i].Frame.Image,
                 VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-            Renderer::TransitionImageLayout(RenderCtx.Immediate.CommandBuffer, UIFrameSlots[i].Frame.Image,
+            Renderer::TransitionImageLayout(RenderCtx.Immediate.CommandBuffer, UIFrameExchange.Slots[i].Frame.Image,
                 VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
-            SceneFrameSlots[i].WarpMatrix = Maths::Mat4(1.0f);
+            SceneFrameExchange.Slots[i].WarpMatrix = Maths::Mat4(1.0f);
 
             VkDescriptorImageInfo sceneInfo{};
             sceneInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-            sceneInfo.imageView   = SceneFrameSlots[i].Frame.ImageView;
+            sceneInfo.imageView   = SceneFrameExchange.Slots[i].Frame.ImageView;
             sceneInfo.sampler     = PresentCtx.Sampler;
 
             VkWriteDescriptorSet sceneWrite{ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
-            sceneWrite.dstSet          = SceneFrameSlots[i].WarpDescriptorSet;
+            sceneWrite.dstSet          = SceneFrameExchange.Slots[i].WarpDescriptorSet;
             sceneWrite.dstBinding      = 0;
             sceneWrite.descriptorCount = 1;
             sceneWrite.descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -202,11 +196,11 @@ void Application::Initialise() {
 
             VkDescriptorImageInfo uiInfo{};
             uiInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-            uiInfo.imageView   = UIFrameSlots[i].Frame.ImageView;
+            uiInfo.imageView   = UIFrameExchange.Slots[i].Frame.ImageView;
             uiInfo.sampler     = PresentCtx.Sampler;
 
             VkWriteDescriptorSet uiWrite{ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
-            uiWrite.dstSet          = UIFrameSlots[i].WarpDescriptorSet;
+            uiWrite.dstSet          = UIFrameExchange.Slots[i].WarpDescriptorSet;
             uiWrite.dstBinding      = 0;
             uiWrite.descriptorCount = 1;
             uiWrite.descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -215,20 +209,15 @@ void Application::Initialise() {
             VkWriteDescriptorSet writes[] = { sceneWrite, uiWrite };
             vkUpdateDescriptorSets(DeviceCtx.Device, 2, writes, 0, nullptr);
 
-            // Create PresentDoneTimeline semaphore for each slot.
-            // The present thread signals this after compositing this slot.
-            // The render/UI threads wait on this before resizing/destroying the image.
-            // Initial value is 0 — render thread waits for PresentDoneSyncID which starts at 0,
-            // meaning the first resize must wait for at least one present to complete.
             VkSemaphoreTypeCreateInfo timelineType{ VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO };
             timelineType.semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE;
             timelineType.initialValue  = 0;
             VkSemaphoreCreateInfo semInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
             semInfo.pNext = &timelineType;
-            vkCreateSemaphore(DeviceCtx.Device, &semInfo, nullptr, &SceneFrameSlots[i].PresentDoneTimeline);
-            vkCreateSemaphore(DeviceCtx.Device, &semInfo, nullptr, &UIFrameSlots[i].PresentDoneTimeline);
-            SceneFrameSlots[i].PresentDoneSyncID = 0;
-            UIFrameSlots[i].PresentDoneSyncID    = 0;
+            vkCreateSemaphore(DeviceCtx.Device, &semInfo, nullptr, &SceneFrameExchange.Slots[i].PresentDoneTimeline);
+            vkCreateSemaphore(DeviceCtx.Device, &semInfo, nullptr, &UIFrameExchange.Slots[i].PresentDoneTimeline);
+            SceneFrameExchange.Slots[i].PresentDoneSyncID = 0;
+            UIFrameExchange.Slots[i].PresentDoneSyncID    = 0;
         }
     });
 
@@ -254,7 +243,7 @@ void Application::Shutdown() {
     UI::Shutdown(UICtx,UIRenderCtx, DeviceCtx);
 
     // Free pending uploads for all render slots    
-    for (int i = 0; i < SCENE_SLOT_COUNT; i++) {
+    for (int i = 0; i < Renderer::FRAME_CONTEXT_COUNT; i++) {
         for (auto& upload : RenderCtx.FrameContexts[i].PendingUploads) {
             vmaDestroyBuffer(DeviceCtx.Allocator, upload.Buffer, upload.Allocation);
         }
@@ -267,14 +256,14 @@ void Application::Shutdown() {
     UIRenderCtx.FrameContext.PendingUploads.clear();
 
     // Free rendered frame images and present done timeline semaphores
-    for (auto& slot : SceneFrameSlots) {
+    for (auto& slot : SceneFrameExchange.Slots) {
         Renderer::DeallocateImage(DeviceCtx, slot.Frame);
         if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
             vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
             slot.PresentDoneTimeline = VK_NULL_HANDLE;
         }
     }
-    for (auto& slot : UIFrameSlots) {
+    for (auto& slot : UIFrameExchange.Slots) {
         Renderer::DeallocateImage(DeviceCtx, slot.Frame);
         if (slot.PresentDoneTimeline != VK_NULL_HANDLE) {
             vkDestroySemaphore(DeviceCtx.Device, slot.PresentDoneTimeline, nullptr);
@@ -332,13 +321,10 @@ void Application::AppLoop() {
     Timer AppTimer;
     AppTimer.Start();
 
-    uint8_t    SceneIndex          = 0;
-    SceneData* ActiveSceneData     = &SceneSlots[SceneIndex]; 
-                                 
-    uint8_t    UIIndex             = 0;
-    UIData*    ActiveUIData        = &UISlots[SceneIndex];
-                                 
-    uint64_t   CurrentPacketID     = std::max(SCENE_SLOT_COUNT, UI_SLOT_COUNT);
+    SceneData* ActiveSceneData = SceneExchange.GetProducer();
+    UIData*    ActiveUIData    = UIExchange.GetProducer();
+
+    uint64_t CurrentPacketID = 3; // start at 3 since the 'other' slots contain 1,2
 
     Camera sceneCamera; 
 
@@ -728,11 +714,11 @@ void Application::AppLoop() {
         ActiveSceneData->LastFrameContextBit = 0;
         // -------------------------------
 
-        SceneIndexExchange.Swap(SceneIndex, true);
-        ActiveSceneData = &SceneSlots[SceneIndex];
+        SceneExchange.Publish();
+        ActiveSceneData = SceneExchange.GetProducer();
 
-        UIIndexExchange.Swap(UIIndex, true);
-        ActiveUIData = &UISlots[UIIndex];
+        UIExchange.Publish();
+        ActiveUIData = UIExchange.GetProducer();
 
         UICtx.PVModel.AppFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
         //PerformanceViewer::Update(PVModel);
@@ -759,13 +745,9 @@ void Application::UIRenderLoop() {
     Timer UIRenderTimer;
     UIRenderTimer.Start();
 
-    uint8_t    UIIndex          = 2;
-    UIData*    ActiveUIData     = &UISlots[UIIndex];     
-    Renderer::FrameContext*   ActiveFrameContext   = &UIRenderCtx.FrameContext;
-
-
-    uint8_t    UIFrameIndex          = 0;
-    Renderer::RenderedFrameData* UIFrameProducer      = &UIFrameSlots[UIFrameIndex];  
+    UIData*                      ActiveUIData       = UIExchange.GetConsumer();
+    Renderer::FrameContext*      ActiveFrameContext  = &UIRenderCtx.FrameContext;
+    Renderer::RenderedFrameData* UIFrameProducer    = UIFrameExchange.GetProducer();
 
     uint64_t CurrentUIFramePacketID = 0;
 
@@ -776,17 +758,12 @@ void Application::UIRenderLoop() {
 
 
         uint64_t tFenceStart = Timer::GetGlobalTicksNS();
-        if (UIIndexExchange.HasNew()) {
-            vkWaitForFences(DeviceCtx.Device, 1, &ActiveFrameContext->Fence, VK_TRUE, UINT64_MAX);  
+        vkWaitForFences(DeviceCtx.Device, 1, &ActiveFrameContext->Fence, VK_TRUE, UINT64_MAX); 
+        if (UIExchange.Consume()) { 
             Renderer::UI::FlushDeferredRenderCommands(UIRenderCtx, DeviceCtx, ActiveFrameContext, ActiveUIData->SyncID);
             Renderer::UI::CommitRecycles(UIRenderCtx); 
-            UIIndexExchange.Swap(UIIndex, false);
-            ActiveUIData = &UISlots[UIIndex];
+            ActiveUIData = UIExchange.GetConsumer();
         } 
-        else { 
-            vkWaitForFences(DeviceCtx.Device, 1, &ActiveFrameContext->Fence, VK_TRUE, UINT64_MAX);
-            //LOG("Rerendering UI");
-        }
         uint64_t tFenceEnd = Timer::GetGlobalTicksNS();
 
 
@@ -816,8 +793,8 @@ void Application::UIRenderLoop() {
         Renderer::UI::Submit(UIRenderCtx, ActiveFrameContext, UIFrameProducer);
         uint64_t tSubmitEnd = Timer::GetGlobalTicksNS();
 
-        UIFrameIndexExchange.Swap(UIFrameIndex, true);
-        UIFrameProducer = &UIFrameSlots[UIFrameIndex];
+        UIFrameExchange.Publish();
+        UIFrameProducer = UIFrameExchange.GetProducer();
 
         uint64_t tFrameEnd = Timer::GetGlobalTicksNS();
 
@@ -843,22 +820,16 @@ void Application::RenderLoop()
 {
     Log::SetThreadName("Render", false);
     Timer RenderTimer;
-    RenderTimer.Start();
+    RenderTimer.Start(); 
 
-    // Single scene slot — swapped from exchange when new data arrives
-    uint8_t    SceneIndex    = 2;  // start on a consumer slot
-    SceneData* ActiveScene   = &SceneSlots[SceneIndex];
-
-    // Frame context rotates every frame independently
-    uint8_t                      FrameContextIndex         = 0;
-    Renderer::FrameContext*      ActiveFrameContext  = &RenderCtx.FrameContexts[FrameContextIndex];
-    //Renderer::AllocatedImage*    ActiveDepthImage    = &RenderCtx.DepthImages[FrameContextIndex];
-
-    // Rendered frame producer
-    uint8_t                      SceneFrameIndex    = 0;
-    Renderer::RenderedFrameData* SceneFrameProducer = &SceneFrameSlots[SceneFrameIndex];
-
+    uint8_t  FrameContextIndex    = 0;
     uint64_t CurrentFramePacketID = 0;
+
+    SceneData*                   ActiveScene        = SceneExchange.GetConsumer();
+    Renderer::FrameContext*      ActiveFrameContext  = &RenderCtx.FrameContexts[FrameContextIndex];
+    Renderer::RenderedFrameData* SceneFrameProducer = SceneFrameExchange.GetProducer();
+
+
 
     while (bIsRunning)
     {   
@@ -886,10 +857,8 @@ void Application::RenderLoop()
 
 
         // --- Get latest scene data if available ---
-        if (SceneIndexExchange.HasNew()) {   
-            SceneIndexExchange.Swap(SceneIndex, false);
-            ActiveScene = &SceneSlots[SceneIndex];
- 
+        if (SceneExchange.Consume()) {
+            ActiveScene = SceneExchange.GetConsumer();
         }
 
         // --- Process app thread commands --- 
@@ -933,8 +902,8 @@ void Application::RenderLoop()
 
         // --- Advance rendered frame ---    
         
-        SceneFrameIndexExchange.Swap(SceneFrameIndex, true);
-        SceneFrameProducer = &SceneFrameSlots[SceneFrameIndex];
+        SceneFrameExchange.Publish();
+        SceneFrameProducer = SceneFrameExchange.GetProducer();
 
 
         UICtx.PVModel.RenderFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
@@ -953,10 +922,9 @@ void Application::PresentLoop() {
 
     uint64_t PresentFrameID = 0;
 
-    uint8_t SceneFrameIndex = 2;
-    uint8_t UIFrameIndex    = 2;
-    Renderer::RenderedFrameData* ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
-    Renderer::RenderedFrameData* ActiveUIFrame    = &UIFrameSlots[UIFrameIndex];
+    Renderer::RenderedFrameData* ActiveSceneFrame = SceneFrameExchange.GetConsumer();
+    Renderer::RenderedFrameData* ActiveUIFrame    = UIFrameExchange.GetConsumer();
+
 
     // Track which PresentSubmitContext we're using this frame.
     // Rotates every frame mod FRAME_CONTEXT_COUNT, same pattern as the render thread.
@@ -1029,15 +997,12 @@ void Application::PresentLoop() {
         }  
 
         
-         if (SceneFrameIndexExchange.HasNew()) {
-            SceneFrameIndexExchange.Swap(SceneFrameIndex, false);
-            ActiveSceneFrame = &SceneFrameSlots[SceneFrameIndex];
-        } 
-           
-          
-        if (UIFrameIndexExchange.HasNew()) {
-            UIFrameIndexExchange.Swap(UIFrameIndex, false);
-            ActiveUIFrame = &UIFrameSlots[UIFrameIndex];
+        if (SceneFrameExchange.Consume()) {
+            ActiveSceneFrame = SceneFrameExchange.GetConsumer();
+        }
+        
+        if (UIFrameExchange.Consume()) {
+            ActiveUIFrame = UIFrameExchange.GetConsumer();
         }
         // swapSync is keyed by swapchainIndex — the image the presentation engine returned.
         // CompositeFinishedSemaphore lives here because it's passed to vkQueuePresentKHR,
