@@ -5,7 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include <thread>
-#include <glm/gtc/matrix_transform.hpp>
+
 
 #include "Timer.h"
 #include "Log.h"
@@ -19,7 +19,9 @@
 #include "ComponentRegistry.h"
 #include "Animation.h"
 
-#include "Camera.h"
+#include "Camera.h" 
+
+#include "Scene.h"
 
 // ---------------------------------------------------------------------------
 // Resize event watcher — called from SDL event pump on the event thread
@@ -627,7 +629,7 @@ void Application::AppLoop() {
     
             sceneCamera.Yaw   -= dx * sceneCamera.Sensitivity;
             sceneCamera.Pitch -= dy * sceneCamera.Sensitivity;
-            sceneCamera.Pitch  = Maths::Clamp(sceneCamera.Pitch, -glm::half_pi<float>() + 0.01f, glm::half_pi<float>() - 0.01f);
+            sceneCamera.Pitch  = Maths::Clamp(sceneCamera.Pitch, -Maths::HalfPi + 0.01f, Maths::HalfPi - 0.01f);
         }
         
         // always compute forward from current yaw/pitch

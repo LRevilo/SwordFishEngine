@@ -1,31 +1,28 @@
 #pragma once
 #include <variant>
-#include <vector>
 #include <memory>
 #include "PooledResourceManager.h"
 #include "Maths.h"
-   
 
-struct PendingAsset;   
+struct PendingAsset;
 
 struct SkinJoint {
-    uint32_t  SkinIndex         { UINT32_MAX };
-    uint32_t  LocalIndex        { UINT32_MAX };
-    Maths::Mat4 InverseBindMatrix { Maths::Mat4(1.0f) };
+    uint32_t    SkinIndex          { UINT32_MAX };
+    uint32_t    LocalIndex         { UINT32_MAX };
+    Maths::Mat4 InverseBindMatrix  { Maths::Mat4(1.0f) };
 };
 
 namespace SkinJointCommands
 {
-    struct Ready
-    {
-        std::shared_ptr<PendingAsset> Pending;
-    };
-    struct Destroy
-    {
-        std::shared_ptr<PendingAsset> Pending;
-    };
+    struct Ready   { std::shared_ptr<PendingAsset> Pending; };
+    struct Destroy { std::shared_ptr<PendingAsset> Pending; };
 }
 
 using SkinJointCommand = std::variant<SkinJointCommands::Ready, SkinJointCommands::Destroy>;
 using SkinJointManager = PooledResourceManager<SkinJointCommand, SkinJoint, 1'000'000, 1024>;
 using SkinJointPacket  = SkinJointManager::CommandPacket;
+
+namespace SkinJointCommands
+{
+    void ProcessCommands(SkinJointManager& manager);
+}

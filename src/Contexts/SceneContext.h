@@ -60,7 +60,7 @@ namespace Renderer {
 struct UIElement {
     Rml::CompiledGeometryHandle Geometry;
     Rml::TextureHandle          Texture;
-    Maths::Mat4                   Transform;
+    Maths::Mat4                  Transform;
     bool                        ScissorEnabled;
     VkRect2D                    ScissorRect;
 };
@@ -195,16 +195,6 @@ namespace Scene
        void InitContext(SceneContext& sceneCtx, Renderer::UploadContext& upCtx); 
        void DestroyContext(SceneContext& sceneCtx); 
 
-       void BuildSceneObjects(SceneContext& scene, SceneData& sceneData);
-
-       void ProcessAssetCommands(SceneContext& sceneCtx);
-       void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex = INVALID_ID); 
-       void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData); 
-
-       void MarkMaterialDirty(SceneContext& scene, uint32_t id); 
-       void FlushDirtyMaterials(SceneContext& scene, SceneData& sceneData);     
-
-       void UpdatePendingComponents(SceneContext& sceneCtx);
 } 
 
 

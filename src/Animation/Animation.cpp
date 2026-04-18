@@ -2,6 +2,7 @@
 #include "HierarchyManager.h"
 #include "TRSManager.h"
 #include "SceneContext.h"
+#include "Scene.h"
 #include "Maths.h"
 #include "Log.h" 
 #include "AnimationComponent.h"

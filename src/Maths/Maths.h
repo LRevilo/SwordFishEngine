@@ -10,6 +10,11 @@
 namespace Maths
 {
 
+static constexpr double Pi = 3.141592653589793238462643;
+static constexpr double HalfPi = Pi / 2.0;
+static constexpr double TwoPi  = Pi * 2.0;
+
+
 template<typename T> struct TVec2;
 template<typename T> struct TVec3;
 template<typename T> struct TVec4;

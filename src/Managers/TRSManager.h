@@ -1,13 +1,8 @@
 #pragma once
 #include <variant>
-#include <vector>
 #include <memory>
 #include "PooledResourceManager.h"
-//#include "AssetCommands.h"
 #include "Maths.h"
-#include <glm/gtc/quaternion.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/quaternion.hpp>
 
 struct PendingAsset;
 
@@ -27,16 +22,15 @@ struct TRSNode
 
 namespace TRSCommands
 {
-    struct Ready
-    {
-        std::shared_ptr<PendingAsset> Pending;
-    };
-    struct Destroy
-    {
-        std::shared_ptr<PendingAsset> Pending;
-    };
+    struct Ready   { std::shared_ptr<PendingAsset> Pending; };
+    struct Destroy { std::shared_ptr<PendingAsset> Pending; };
 }
 
 using TRSCommand = std::variant<TRSCommands::Ready, TRSCommands::Destroy>;
 using TRSManager = PooledResourceManager<TRSCommand, TRSNode, 1'000'000, 1024>;
 using TRSPacket  = TRSManager::CommandPacket;
+
+namespace TRSCommands
+{
+    void ProcessCommands(TRSManager& manager);
+}

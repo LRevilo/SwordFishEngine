@@ -1,5 +1,6 @@
 #include "ModelInstanceComponent.h"
 #include "TransformComponent.h" 
+#include "Scene.h"
 #include "MaterialTypes.h"
 #include "Entity.h"   
 #include "Log.h"

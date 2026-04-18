@@ -290,7 +290,7 @@ void SelectionRenderPass::RecordJFAPasses(Renderer::RenderContext& ctx, Renderer
 {
     uint32_t width  = MaskImages[frameContextIndex].Extent.width;
     uint32_t height = MaskImages[frameContextIndex].Extent.height;
-    uint32_t steps  = (uint32_t)glm::ceil(glm::log2((float)Maths::Max(width, height)));
+    uint32_t steps = (uint32_t)std::ceil(std::log2((float)std::max(width, height)));
 
     Renderer::AllocatedImage* src = &MaskImages[frameContextIndex];
     Renderer::AllocatedImage* dst = &JFA_A[frameContextIndex];
