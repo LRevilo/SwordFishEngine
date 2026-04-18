@@ -517,17 +517,17 @@ void Application::AppLoop() {
         
         {   
 
-            if (FoxEntity.Has<ModelInstanceComponent>())
-            {
-                auto& model = FoxEntity.Get<ModelInstanceComponent>();
-                const Asset& asset = *model.Asset;
-
-                if (!asset.Animations.empty())
-                {
-                    float time = (float)fmod(Timer::GetGlobalTicksNS() / 1e9, asset.Animations[0].Duration);
-                    Animation::SampleAnimation(asset.Animations[0], time, model, SceneCtx);
-                }
-            }
+            //if (FoxEntity.Has<ModelInstanceComponent>())
+            //{
+            //    auto& model = FoxEntity.Get<ModelInstanceComponent>();
+            //    const Asset& asset = *model.Asset;
+            //
+            //    if (!asset.Animations.empty())
+            //    {
+            //        float time = (float)fmod(Timer::GetGlobalTicksNS() / 1e9, asset.Animations[0].Duration);
+            //        Animation::SampleAnimation(asset.Animations[0], time, model, SceneCtx);
+            //    }
+            //}
             // static bool loaded = false;
             // if (SimpleSkinEntity.Has<ModelInstanceComponent>()) { 
             // 

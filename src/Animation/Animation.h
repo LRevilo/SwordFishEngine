@@ -10,4 +10,8 @@ namespace Animation
         float time,
         ModelInstanceComponent& instance,
         SceneContext& scene);
+
+
+
+    void UpdateAnimations(SceneContext& scene, float deltaTime);
 }

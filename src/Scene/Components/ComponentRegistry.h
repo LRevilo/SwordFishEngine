@@ -32,12 +32,14 @@ RegisterComponent(NameComponent,          "Name",           "background-color:rg
 RegisterComponent(TransformComponent,     "Transform",      "background-color:rgb(74, 144, 217);");
 
 #include "ModelInstanceComponent.h"
-RegisterComponent(ModelInstanceComponent, "ModelInstance",  "background-color:rgb(42, 157, 124);");
+RegisterComponent(ModelInstanceComponent, "Model Instance",  "background-color:rgb(42, 157, 124);");
 
 
 #include "AABBComponent.h"
 RegisterComponent(AABBComponent,          "AABB",           "background-color:rgb(157, 59, 42);");
 
-
 #include "EntityFlagsComponent.h"
-RegisterComponent(EntityFlagsComponent,   "EntityFlags",    "background-color:rgb(255, 255, 255);");
+RegisterComponent(EntityFlagsComponent,   "Entity Flags",    "background-color:rgb(255, 255, 255);");
+
+#include "AnimationComponent.h"
+RegisterComponent(AnimationComponent,   "Animation",        "background-color:rgb(0, 26, 255);");

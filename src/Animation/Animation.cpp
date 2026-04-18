@@ -3,7 +3,8 @@
 #include "TRSManager.h"
 #include "SceneContext.h"
 #include "Maths.h"
-#include "Log.h"
+#include "Log.h" 
+#include "AnimationComponent.h"
 namespace Animation
 {
 
@@ -66,7 +67,7 @@ void SampleAnimation(
             }
         }
     }
-
+    // second pass to mark nodes/transforms as dirty
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
@@ -84,5 +85,28 @@ void SampleAnimation(
         Scene::MarkTransformDirty(scene, slot, node.SkinJointIndex);
     }
 }
+
+
+
+void UpdateAnimations(SceneContext& scene, float deltaTime)
+{
+    auto view = scene.Entities.view<ModelInstanceComponent, AnimationComponent>();
+    for (auto entityID : view)
+    {
+        auto& model = view.get<ModelInstanceComponent>(entityID);
+        auto& state = view.get<AnimationComponent>(entityID);
+        if (!model.Asset || !state.Playing) continue;
+        const Asset& asset = *model.Asset;
+        if (asset.Animations.empty() || state.ClipIndex >= asset.Animations.size()) continue;
+        const AnimationClip& clip = asset.Animations[state.ClipIndex];
+        state.Time += deltaTime * state.Speed;
+        if (state.Loop)
+            state.Time = fmod(state.Time, clip.Duration);
+        else
+            state.Time = Maths::Min(state.Time, clip.Duration);
+        SampleAnimation(clip, state.Time, model, scene);
+    }
+}
+
 
 } // namespace Animation

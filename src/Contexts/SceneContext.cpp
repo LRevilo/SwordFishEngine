@@ -44,7 +44,12 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     {   
 
 
-        auto& model = entityView.get<ModelInstanceComponent>(entityID);
+        auto& model = entityView.get<ModelInstanceComponent>(entityID);  
+
+        auto& entityTransformID = entityView.get<TransformComponent>(entityID).TransformID;
+        Maths::Mat4 entityMat = scene.EntityTransforms[entityTransformID].ToMatrix();
+
+
         if (!model.Asset) continue;
         const Asset& asset = *model.Asset;
 
@@ -62,7 +67,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             //LOG("Node {} Name='{}' SkinIndex={} PrimitiveCount={}", i, node.Name, node.SkinIndex, node.PrimitiveSpan.Count);
             //LOG("SkinSpan: Start={} Count={}", asset.SkinSpan.Start, asset.SkinSpan.Count);
             if (node.PrimitiveSpan.Count == 0) continue;
-            const Maths::Mat4& instanceTransform = scene.InstanceTransforms[model.TransformSpan.Start + i];
+            const Maths::Mat4& instanceTransform = entityMat*scene.InstanceTransforms[model.TransformSpan.Start + i];
 
             for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
             {

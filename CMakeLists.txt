@@ -247,6 +247,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/ShaderUtils.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Camera.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/AABBComponent.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/AnimationComponent.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ComponentInspector.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ComponentRegistry.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/EntityFlagsComponent.h"
