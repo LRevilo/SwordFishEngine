@@ -44,7 +44,7 @@ struct UIContext {
     UIData*   ActiveUIData                       = nullptr;
     bool      ScissorEnabled                     = false;
     VkRect2D  ScissorRect                        = {};
-    Maths::Mat4 Transform                          = Maths::Mat4(1.0f);  
+    Maths::Mat4 Transform                        = Maths::Mat4(1.0f);  
 
 };  
 

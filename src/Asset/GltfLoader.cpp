@@ -193,6 +193,7 @@ void LoadGeometry(
             if (cpuMesh.Vertices.Size() == 0) {
                 LOG_ERROR("[GltfLoader] Empty primitive '{}' skipped", cpuMesh.name);
             }
+            // if no indices, generate them
             if (cpuMesh.Indices.empty())
             {
                 cpuMesh.Indices.resize(cpuMesh.Vertices.Size());
@@ -754,8 +755,9 @@ void LoadAnimations(
         LOG("skinsCount={} cpuSkinJointOffsets size={}", skinsCount, cpuSkinJointOffsets.size());  
 
 
-        if (asset->animations.size() > 0)
+        if (asset->animations.size() > 0) {
             LoadAnimations(*asset, pending->Resources.Animations, gltfToLocal);
+        }
 
 
         // ---- Phase 2: GPU Upload ----

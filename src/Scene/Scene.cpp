@@ -1,11 +1,17 @@
 #include "Scene.h"
-#include "SceneContext.h" 
+#include "SceneContext.h"
+#include "UploadContext.h" 
+#include "Input.h"
 
+#include "Entity.h"
 #include "ComponentRegistry.h"
 #include "Log.h"
 
 #include "Timer.h"    
-#include "RenderFlags.h"
+#include "RenderFlags.h" 
+#include "Animation.h"
+
+#include "Camera.h"
 
 namespace Scene {
 
@@ -42,14 +48,20 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         AABBComponent* aabb = scene.Entities.try_get<AABBComponent>(entityID);
         if (aabb) aabb->Reset();
 
-        bool anyVisible = false;
+        bool anyVisible = false;   
+        
+        if (asset.HierarchySpan.Count == 0) continue; 
+        Maths::Mat4 rootMat = entityMat * scene.InstanceTransforms[model.TransformSpan.Start + 0];
+
         for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
         {
             const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
             //LOG("Node {} Name='{}' SkinIndex={} PrimitiveCount={}", i, node.Name, node.SkinIndex, node.PrimitiveSpan.Count);
             //LOG("SkinSpan: Start={} Count={}", asset.SkinSpan.Start, asset.SkinSpan.Count);
             if (node.PrimitiveSpan.Count == 0) continue;
-            const Maths::Mat4& instanceTransform = entityMat*scene.InstanceTransforms[model.TransformSpan.Start + i];
+            const Maths::Mat4 instanceTransform = (i == 0) 
+                    ? entityMat * scene.InstanceTransforms[model.TransformSpan.Start + i]
+                    : rootMat * scene.InstanceTransforms[model.TransformSpan.Start + i];
 
             for (uint32_t p = 0; p < node.PrimitiveSpan.Count; p++)
             {
@@ -66,7 +78,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                         Maths::Dot(Maths::Vec3(instanceTransform[0]), Maths::Vec3(instanceTransform[0])),
                         Maths::Max(
                             Maths::Dot(Maths::Vec3(instanceTransform[1]), Maths::Vec3(instanceTransform[1])),
-                            Maths::Dot(Maths::Vec3(instanceTransform[2]), Maths::Vec3(instanceTransform[2]))));
+                            Maths::Dot(Maths::Vec3(instanceTransform[2]), Maths::Vec3(instanceTransform[2]))));    
+                            
 
                     Maths::Vec3 worldCenter = Maths::Vec3(instanceTransform * Maths::Vec4(Maths::Vec3(sphere), 1.0f));
                     float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
@@ -78,8 +91,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
                     inMainFrustum = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
                 }
-                if (inMainFrustum || inShadowFrustum) anyVisible = true;
-                if (!inMainFrustum && !inShadowFrustum) continue;
+                if (inMainFrustum || inShadowFrustum) {anyVisible = true;}
+                else { continue;}
                 
                 uint32_t localIndex       = prim.MaterialID - asset.MaterialSpan.Start;
                 uint32_t instanceIndex    = model.MaterialSpan.Start + localIndex;
@@ -351,4 +364,160 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             }
         }
     }
+
+
+
+
+    void Begin(SceneContext& sceneCtx, SceneData& sceneData, float deltaTime, double totalTime)
+    {
+        sceneData.Batches.Clear();
+        sceneData.DeltaTime = deltaTime;
+        sceneData.TotalTime = totalTime;
+    }
+
+    void Update(SceneContext& sceneCtx, SceneData& sceneData, Renderer::UploadContext& uploadCtx, float deltaTime)
+    {
+        ProcessAssetCommands(sceneCtx);
+        UpdatePendingComponents(sceneCtx);
+
+        // --- Test entities ---
+        static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+        static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "assets/examples/Avocado/glTF-Binary/Avocado.glb");
+        static AssetHandle modelHandle3 = sceneCtx.Assets.Load("model3",         "assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
+        static AssetHandle modelHandle4 = sceneCtx.Assets.Load("model4",         "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");
+        static AssetHandle foxAsset     {};
+        static Entity      FoxEntity    {};
+        static Entity      SponzaEntity {};
+
+        static bool initialized = false;
+        if (!initialized) {
+            initialized = true;
+
+            std::shared_ptr<PendingAsset> fox_pending;
+            TRSNode fox_node;
+            fox_node.Scale    = { 0.05f, 0.05f, 0.05f };
+            fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
+            foxAsset = sceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
+            uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
+
+            FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
+            FoxEntity.Add<NameComponent>("FoxSkinEntity");
+            FoxEntity.Add<TransformComponent>();
+            FoxEntity.Add<ModelInstanceComponent>(foxAsset);
+            FoxEntity.Add<AABBComponent>();
+            auto fox_anim = FoxEntity.Add<AnimationComponent>();
+            fox_anim->ClipIndex = 0;
+            fox_anim->Playing   = true;
+        }
+
+        static bool has_run = false;
+        if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
+            int N = 0;
+            for (int z = 0; z < N; z++)
+            for (int y = 0; y < N; y++)
+            for (int x = 0; x < N; x++) {
+                Entity e = { sceneCtx.Entities.create(), &sceneCtx };
+                int id = z*N*N + y*N + x;
+                e.Add<NameComponent>("En" + std::to_string(id));
+                e.Add<TransformComponent>();
+                e.Add<AABBComponent>();
+                e.Add<ModelInstanceComponent>(modelHandle2);
+                float s_r = std::max(0.2f, (float)std::cos(7777.32685*id + 27.f)) * 12.f;
+                float r_r = std::sin(3777.65488*id);
+                float x_r = std::sin(3.68887777*id);
+                float y_r = std::cos(4.1333333333*id + 4*N);
+                float z_r = std::sin(5.13487133*id + x + y + z*z + 3*N);
+                e.SetPosition({ 10.f*x_r, 10.f*y_r, -25.f - 25.f*z_r*z_r });
+                e.SetRotation(Maths::QuatFromEuler(Maths::Vec3(r_r, r_r*y_r, z_r + x_r)));
+                e.SetScale({ s_r, s_r, s_r });
+            }
+            has_run = true;
+        }
+
+        double currentTime = Timer::GetGlobalTicksNS() / 1000000000.0;
+        FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });
+        Animation::UpdateAnimations(sceneCtx, deltaTime);
+
+        auto view        = sceneCtx.Entities.view<TransformComponent>();
+        auto entities    = std::vector<entt::entity>(view.begin(), view.end());
+        uint32_t count       = static_cast<uint32_t>(entities.size());
+        uint32_t threadCount = std::thread::hardware_concurrency();
+        uint32_t chunkSize   = (count + threadCount - 1) / threadCount;
+
+        std::vector<std::thread> threads;
+        threads.reserve(threadCount);
+        for (uint32_t t = 0; t < threadCount; t++) {
+            uint32_t start = t * chunkSize;
+            uint32_t end   = Maths::Min(start + chunkSize, count);
+            if (start >= end) break;
+            threads.emplace_back([&, start, end]() {
+                for (uint32_t i = start; i < end; i++) {
+                    auto e = entities[i];
+                    if (e == SponzaEntity.ID || e == FoxEntity.ID) continue;
+                    uint32_t id = (uint32_t)e;
+                    float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
+                    float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
+                    float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
+                    float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
+                    float angle = currentTime * speed;
+                    Entity entity = { e, &sceneCtx };
+                    Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
+                    entity.SetPosition(2.f * pos);
+                    entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
+                }
+            });
+        }
+        for (auto& t : threads) t.join();
+    }
+
+    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, Camera& camera, const Input::LocalState& input, bool bFreeCam, int width, int height)
+    {
+        if (bFreeCam) {
+            auto [dx, dy] = Input::GetMouseDelta(input);
+            camera.Yaw   -= dx * camera.Sensitivity;
+            camera.Pitch -= dy * camera.Sensitivity;
+            camera.Pitch  = Maths::Clamp(camera.Pitch, -(float)Maths::HalfPi + 0.01f, (float)Maths::HalfPi - 0.01f);
+        }
+
+        Maths::Vec3 forward;
+        forward.x = cos(camera.Pitch) * cos(camera.Yaw);
+        forward.y = cos(camera.Pitch) * sin(camera.Yaw);
+        forward.z = sin(camera.Pitch);
+
+        if (bFreeCam) {
+            float multiplier = Input::IsKeyDown(input, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
+            Maths::Vec3 right = Maths::Normalise(Maths::Cross(forward, Maths::Vec3(0.0f, 0.0f, 1.0f)));
+            float speed = camera.Speed * sceneData.DeltaTime * multiplier;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_W)) camera.Position += forward * speed;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_S)) camera.Position -= forward * speed;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_D)) camera.Position += right   * speed;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_A)) camera.Position -= right   * speed;
+        }
+
+        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(camera.Position.x, camera.Position.y) * sceneCtx.Grid.InvCellSize));
+        sceneCtx.Grid.SetOrigin(cameraCell);
+
+        sceneData.ViewMatrix       = Maths::LookAt(camera.Position, camera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
+        sceneData.ProjectionMatrix = Maths::Perspective(Maths::Radians(60.0f), (float)width / (float)height, 0.1f, 100.0f);
+        sceneData.CameraPos        = camera.Position;
+    }
+
+    void End(SceneContext& sceneCtx, SceneData& sceneData)
+    {
+        BuildSceneObjects   (sceneCtx, sceneData);
+        FlushDirtyTransforms(sceneCtx, sceneData);
+        FlushDirtyMaterials (sceneCtx, sceneData);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 }

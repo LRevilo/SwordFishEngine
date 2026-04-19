@@ -326,27 +326,20 @@ void Application::AppLoop() {
     SceneData* ActiveSceneData = SceneExchange.GetProducer();
     UIData*    ActiveUIData    = UIExchange.GetProducer();
 
-    uint64_t CurrentPacketID = 3; // start at 3 since the 'other' slots contain 1,2
-
-    Camera sceneCamera; 
-
+    uint64_t CurrentPacketID = 3;
+    Camera   sceneCamera;
 
     while (bIsRunning) {
         AppTimer.Tick();
-        uint64_t tFrameStart = Timer::GetGlobalTicksNS();
 
-
-
-        Input::UpdateLocalState(LocalInput, SharedInput); 
-
+        Input::UpdateLocalState(LocalInput, SharedInput);
 
         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F1)) {
-            bFreeCam = !bFreeCam; 
-
+            bFreeCam = !bFreeCam;
             if (bFreeCam) {
-                UICtx.SystemInterface->SuppressCursor = true; 
+                UICtx.SystemInterface->SuppressCursor = true;
                 UI::ReleaseAllInput(UICtx);
-                ReleaseMouseButtons(Window); // windows fix for hiding cursor while holding mouse button
+                ReleaseMouseButtons(Window);
                 SDL_SetWindowRelativeMouseMode(Window, true);
                 SDL_HideCursor();
             } else {
@@ -354,367 +347,40 @@ void Application::AppLoop() {
                 SDL_SetWindowRelativeMouseMode(Window, false);
                 SDL_ShowCursor();
             }
-        }  
-
-        if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F2)) {
-            SceneCtx.DebugDrawAABBs = !SceneCtx.DebugDrawAABBs;
-        } 
-        
-        if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F3)) {
-            SceneCtx.DebugDrawGrid = !SceneCtx.DebugDrawGrid;
         }
+
+        if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F2)) SceneCtx.DebugDrawAABBs = !SceneCtx.DebugDrawAABBs;
+        if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F3)) SceneCtx.DebugDrawGrid  = !SceneCtx.DebugDrawGrid;
 
         UICtx.bProcessInputs = !bFreeCam;
 
-        auto tAssetComponentStart = Timer::GetGlobalTicksNS();
-
-        Scene::ProcessAssetCommands(SceneCtx);
-        Scene::UpdatePendingComponents(SceneCtx);
-
-        auto tAssetComponentsEnd = Timer::GetGlobalTicksNS();
-
-
-        ActiveSceneData->Batches.Clear();
-        ActiveUIData->UIElements.clear();
-
         CurrentPacketID++;
-        ActiveSceneData->SyncID         = CurrentPacketID;
-        ActiveUIData->SyncID            = CurrentPacketID;
+        ActiveSceneData->SyncID = CurrentPacketID;
+        ActiveUIData->SyncID    = CurrentPacketID;
 
         int w = WindowWidth;
         int h = WindowHeight;
-        UI::Begin(UICtx, UIRenderCtx, ActiveUIData, w, h);   
+        UI::Begin(UICtx, UIRenderCtx, ActiveUIData, w, h);         
 
-
-  
-
-        uint64_t tUpdateSceneStart = Timer::GetGlobalTicksNS();  
-
-
-    
-        static AssetHandle SponzaModel {};
-        static AssetHandle modelHandle  = SceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
-        static AssetHandle modelHandle2 = SceneCtx.Assets.Load("model2", "assets/examples/Avocado/glTF-Binary/Avocado.glb");
-        static AssetHandle modelHandle3 = SceneCtx.Assets.Load("model3", "assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
-        //modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/Lantern/glTF-Binary/Lantern.glb");
-        static AssetHandle modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf"); 
-        //modelHandle4 = SceneCtx.Assets.Load("model4", "assets/examples/Lantern/glTF-Binary/Lantern.glb");              
-        static AssetHandle simpleSkin  = SceneCtx.Assets.Load("simpleSkin", "assets/examples/RiggedFigure/glTF/RiggedFigure.gltf"); 
-        static AssetHandle foxAsset  {};
-
-              
-
-        static Entity testEntity   {};
-        static Entity testEntity2  {};
-        static Entity testEntity3  {};
-        static Entity testEntity4  {};
-        static Entity SponzaEntity {};
-        static Entity SimpleSkinEntity {};
-
-        static Entity FoxEntity {};
-        static bool initialized = false;
-        if (!initialized)
-        {
-            initialized = true;
-
-            std::shared_ptr<PendingAsset> pending;
-            SponzaModel = SceneCtx.Assets.Load("SponzaModel", "assets/examples/Sponza/glTF/Sponza.gltf", &pending);
-            UploadCtx.AssetTasks.push(AssetCommands::Load{ 
-                pending,
-                std::nullopt, 
-                Maths::Mat3(Maths::Rotate(Maths::Mat4(1.0f), Maths::Radians(90.0f), Maths::Vec3(1,0,0))) 
-            }); 
-            
-
-            TRSNode fox_node;
-            fox_node.Scale = { 0.05f, 0.05f, 0.05f };
-            fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
-            std::shared_ptr<PendingAsset> fox_pending;
-            foxAsset  = SceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf",&fox_pending); 
-            UploadCtx.AssetTasks.push(AssetCommands::Load{ 
-                fox_pending, 
-                fox_node, 
-                std::nullopt
-            }); 
-
-            // SponzaEntity = { SceneCtx.Entities.create(), &SceneCtx };
-            // SponzaEntity.Add<NameComponent>("SponzaEntity");
-            // SponzaEntity.Add<TransformComponent>();
-            // SponzaEntity.Add<ModelInstanceComponent>(SponzaModel);  
-
-            FoxEntity  = { SceneCtx.Entities.create(), &SceneCtx };
-            FoxEntity.Add<NameComponent>("FoxSkinEntity");
-            FoxEntity.Add<TransformComponent>();
-            FoxEntity.Add<ModelInstanceComponent>(foxAsset);
-            FoxEntity.Add<AABBComponent>();  
-            auto fox_anim = FoxEntity.Add<AnimationComponent>();
-            fox_anim->ClipIndex = 0;
-            fox_anim->Playing = true;
-            // testEntity  = { SceneCtx.Entities.create(), &SceneCtx };
-            // testEntity2 = { SceneCtx.Entities.create(), &SceneCtx };
-            // testEntity3 = { SceneCtx.Entities.create(), &SceneCtx };
-            // testEntity4 = { SceneCtx.Entities.create(), &SceneCtx };
-            // 
-            // 
-            // 
-            // testEntity.Add<NameComponent>("Helmet");
-            // testEntity.Add<TransformComponent>();
-            // testEntity.Add<ModelInstanceComponent>(modelHandle);
-            // 
-            // testEntity2.Add<NameComponent>("Avocado");
-            // testEntity2.Add<TransformComponent>();
-            // testEntity2.Add<ModelInstanceComponent>(modelHandle2);
-            // 
-            // testEntity3.Add<NameComponent>("MosquitoInAmber");
-            // testEntity3.Add<TransformComponent>();
-            // testEntity3.Add<ModelInstanceComponent>(modelHandle3); 
-            // 
-            // testEntity4.Add<NameComponent>("Lantern");
-            // testEntity4.Add<TransformComponent>();
-            // testEntity4.Add<ModelInstanceComponent>(modelHandle4);  
-
-
-            //EntityViewer::RefreshEntityList    (EVModel);
-            //EntityViewer::RefreshComponentList (EVModel);
-            //EntityViewer::RefreshInspector     (EVModel);
-        }
         
-        float x = std::sin(2.f * AppTimer.CurrentTimeSeconds);
-        float y = std::cos(2.5f * AppTimer.CurrentTimeSeconds);
-        //testEntity.SetRotation(Maths::QuatFromEuler(Maths::Vec3(3.f*x, 0, 0)));
-        //testEntity.SetPosition({ 3.f*x,  3.0f, -5.0f });
-        //
-        //testEntity2.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 3.f*y, 0)));
-        //testEntity2.SetPosition({ 1.f, 0.0f, 1.0f });
-        //testEntity2.SetScale({ 6.f, 6.0f, 6.0f });
-        //
-        //testEntity3.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0, 0, 3.f*x)));
-        //testEntity3.SetPosition({ 0.0f, 1.f*y, 0.0f });
-        //
-        //testEntity4.SetRotation(Maths::QuatFromEuler(Maths::Vec3(0.f, 3.f*y, 0)));
-        //testEntity4.SetPosition({ -32.0f, 0.f, -64.0f });
-
-         
-
-        static bool has_run = false;
-        if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
-            int N = 3;
-            for (int z = 0; z < N; z++) {
-                for (int y = 0; y < N; y++){
-                    for (int x = 0; x < N; x++){
-                        Entity BulkEntity  = { SceneCtx.Entities.create(), &SceneCtx };
-                        int id = z*N*N+y*N+x;
-                        BulkEntity.Add<NameComponent>("En" + std::to_string(id));
-
-                        BulkEntity.Add<TransformComponent>();
-                        BulkEntity.Add<AABBComponent>();   
-                        auto rand = 1;//(id%4);         
-                        auto rand_model = (rand==0)?modelHandle:(rand==1)?modelHandle2:(rand==2)?modelHandle3:modelHandle4;
-
-                        float s_r = std::max(0.2f, (float)std::cos(7777.32685*id +27.f ));
-                       
-
-                        switch (rand) {
-                            case 0: { 
-                                rand_model = modelHandle; 
-                                 s_r *= 1.f;
-                                break;
-                                }
-                            case 1: {
-                                rand_model = modelHandle2; 
-                                 s_r *= 12.f;
-                                break;
-                                }
-                            case 2: { 
-                                rand_model = modelHandle3;  
-                                s_r *= 1.f;
-                                break;
-                                }
-                            default: {
-                                rand_model = modelHandle4; 
-                                s_r *= 1.f;
-
-                            }
-                        }
-
-                        BulkEntity.Add<ModelInstanceComponent>(rand_model);     
+        Scene::Begin (SceneCtx, *ActiveSceneData,AppTimer.DeltaTime, AppTimer.CurrentTimeSeconds);
 
 
-                        float r_r = std::sin(3777.65488*id);
-                        float x_r = std::sin(3.68887777*id);
-                        float y_r = std::cos(4.1333333333*id+ 4*N );
-                        float z_r = std::sin(5.13487133*id + x + y + z*z + 3*N );
-                        BulkEntity.SetPosition({10.f*x_r,  10.f*y_r, -25.f -25.f*z_r*z_r });
-                        BulkEntity.SetRotation(Maths::QuatFromEuler(Maths::Vec3(r_r, r_r*y_r, z_r+ x_r)));
-                        BulkEntity.SetScale({ s_r, s_r, s_r });
-                    }
-                }
-            }
-            has_run = true; 
-            
-            EntityViewer::RefreshEntityList    (UICtx.EVModel);
-            EntityViewer::RefreshComponentList (UICtx.EVModel);
-            EntityViewer::RefreshInspector     (UICtx.EVModel);
-            EntityViewer::UpdateVirtualScroll  (UICtx.EVModel);
-        }
-
-
-        auto currentTime = Timer::GetGlobalTicksNS()/1000000000.0;  
-        // Update scene --------------------------------------------------
         
-        {   
-            FoxEntity.MovePosition({sinf(currentTime)/10.f,0.f,0.f});
+        Scene::Update(SceneCtx, *ActiveSceneData, UploadCtx, AppTimer.DeltaTime);
 
-            Animation::UpdateAnimations(SceneCtx, AppTimer.DeltaTime);
-            auto view = SceneCtx.Entities.view<TransformComponent>();
-            auto entities    = std::vector<entt::entity>(view.begin(), view.end());
-            uint32_t count       = static_cast<uint32_t>(entities.size());
-            uint32_t threadCount = std::thread::hardware_concurrency();
-            uint32_t chunkSize   = (count + threadCount - 1) / threadCount;
-
-            // naive thread implementaion (no thread pool) 
-            // 125k avocados 15ms -> ~2.5 ms
-            std::vector<std::thread> threads;
-            threads.reserve(threadCount);
-
-            for (uint32_t t = 0; t < threadCount; t++)
-            {
-                uint32_t start = t * chunkSize;
-                uint32_t end   = Maths::Min(start + chunkSize, count);
-                if (start >= end) break;
-
-                threads.emplace_back([&, start, end]()
-                {
-                    for (uint32_t i = start; i < end; i++)
-                    {
-                        auto     e   = entities[i];
-                        if (e == SponzaEntity.ID || e == SimpleSkinEntity.ID || e == FoxEntity.ID) continue;
-                        uint32_t id  = (uint32_t)e;
-
-                        float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
-                        float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
-                        float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
-                        float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
-
-                        float     angle    = currentTime * speed;
-                        Maths::Vec3 axis     = Maths::Normalise(Maths::Vec3(x, y, z));
-                        Maths::Quat rotation = Maths::QuatFromAxisAngle(axis, angle);
-
-                        Entity entity = { e, &SceneCtx };    
-
-                        Maths::Vec3 pos = {x+30*y*cosf(0.3f*z*currentTime), y+30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime)+ sinf(0.15f*y*currentTime))};
-                        entity.SetPosition(2.f*pos);
-                        entity.SetRotation(rotation);
-                    }
-                });
-            }
-
-            for (auto& t : threads) t.join();
-        }
-        // end update scene ---------------------------------------------------------
-
-        UICtx.PVModel.UpdateSceneMs.Store((Timer::GetGlobalTicksNS() - tUpdateSceneStart) / 1e6f);
-    
-        //auto t = Timer::GetGlobalTicksNS();    
-
-
-
-        //LOG("UpdateVirtualScroll {}ms", (Timer::GetGlobalTicksNS() - t)/1000000.0);
-        if (bFreeCam)
-        {   
-            Input::UpdateLocalMouseState(LocalInput, SharedInput);
-            auto [dx, dy] = Input::GetMouseDelta(LocalInput);
-            //LOG("dx{}, dy{}", dx, dy); 
-
-    
-            sceneCamera.Yaw   -= dx * sceneCamera.Sensitivity;
-            sceneCamera.Pitch -= dy * sceneCamera.Sensitivity;
-            sceneCamera.Pitch  = Maths::Clamp(sceneCamera.Pitch, -Maths::HalfPi + 0.01f, Maths::HalfPi - 0.01f);
-        }
-        
-        // always compute forward from current yaw/pitch
-        Maths::Vec3 forward;
-        forward.x = cos(sceneCamera.Pitch) * cos(sceneCamera.Yaw);
-        forward.y = cos(sceneCamera.Pitch) * sin(sceneCamera.Yaw);
-        forward.z = sin(sceneCamera.Pitch);
-        
-        if (bFreeCam)
-        {    
-            float multiplier = Input::IsKeyDown(LocalInput, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
-
-            Maths::Vec3 right = Maths::Normalise(Maths::Cross(forward, Maths::Vec3(0.0f, 0.0f, 1.0f)));
-            float     speed = sceneCamera.Speed * (float)AppTimer.DeltaTime*multiplier;
-        
-            if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_W)) sceneCamera.Position += forward * speed;
-            if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_S)) sceneCamera.Position -= forward * speed;
-            if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_D)) sceneCamera.Position += right   * speed;
-            if (Input::IsKeyDown(LocalInput, SDL_SCANCODE_A)) sceneCamera.Position -= right   * speed;
-        } 
-
-        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(sceneCamera.Position.x, sceneCamera.Position.y) * SceneCtx.Grid.InvCellSize));
-        SceneCtx.Grid.SetOrigin(cameraCell);
-
-
-
-        ActiveSceneData->ViewMatrix = Maths::LookAt(
-            sceneCamera.Position,
-            sceneCamera.Position + forward,
-            Maths::Vec3(0.0f, 0.0f, 1.0f));
-
-        ActiveSceneData->ProjectionMatrix = Maths::Perspective(
-            Maths::Radians(60.0f),
-            (float)WindowWidth / (float)WindowHeight,
-            0.1f, 100.0f);
-
-        ActiveSceneData->CameraPos = sceneCamera.Position; 
-    
-
-        static double lastPerfUpdate = 0.0;
-        double now = SDL_GetTicks() / 1000.0;
-        if (now - lastPerfUpdate >= 0.2) {
-            //PerformanceViewer::Update(UICtx.PVModel);
-            lastPerfUpdate = now;  
-
-        }
-        //PerformanceViewer::Update(UICtx.PVModel); 
         EntityViewer::RefreshInspector(UICtx.EVModel);
 
+        Input::UpdateLocalMouseState(LocalInput, SharedInput);
 
-
-        // Update mouse pos again before UI update 
-        Input::UpdateLocalMouseState(LocalInput, SharedInput);  
-        //EntityViewer::UpdateVirtualScroll(UICtx.EVModel);  
-        UI::Update(UICtx, ActiveUIData, LocalInput); 
-
-
-
+        UI::Update(UICtx, ActiveUIData, LocalInput);
+        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, sceneCamera, LocalInput, bFreeCam, WindowWidth, WindowHeight); 
 
 
         UI::End(UICtx, UIRenderCtx, ActiveUIData);
-
-
-        auto tUpdateSceneEnd = Timer::GetGlobalTicksNS(); 
-
-
-
-        // end scene  -------------------------------
-        auto tBuildSceneStart = Timer::GetGlobalTicksNS();
-        Scene::BuildSceneObjects(SceneCtx, *ActiveSceneData);
-        UICtx.PVModel.BuildSceneObjectsMs.Store((Timer::GetGlobalTicksNS() - tBuildSceneStart) / 1e6f); 
-        auto tBuildSceneEnd = Timer::GetGlobalTicksNS(); 
-
-
-        uint64_t tFlushTransformsStart = Timer::GetGlobalTicksNS();
-        Scene::FlushDirtyTransforms(SceneCtx, *ActiveSceneData);  
-        UICtx.PVModel.FlushTransformsMs.Store((Timer::GetGlobalTicksNS() - tFlushTransformsStart) / 1e6f);  
-        uint64_t tFlushTransformsEnd = Timer::GetGlobalTicksNS();
-
-        uint64_t tFlushMaterialsStart = Timer::GetGlobalTicksNS();
-        Scene::FlushDirtyMaterials(SceneCtx, *ActiveSceneData);  
-        uint64_t tFlushMaterialsEnd = Timer::GetGlobalTicksNS();
+        Scene::End(SceneCtx, *ActiveSceneData);
 
         ActiveSceneData->LastFrameContextBit = 0;
-        // -------------------------------
 
         SceneExchange.Publish();
         ActiveSceneData = SceneExchange.GetProducer();
@@ -722,17 +388,6 @@ void Application::AppLoop() {
         UIExchange.Publish();
         ActiveUIData = UIExchange.GetProducer();
 
-        UICtx.PVModel.AppFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
-        //PerformanceViewer::Update(PVModel);
-
-       // LOG("Frame: {:.2f}ms | AssetComponents: {:.2f}ms | UpdateScene: {:.2f}ms | BuildScene: {:.2f}ms | FlushTransforms: {:.2f}ms | FlushMaterials: {:.2f}ms",
-       //     (Timer::GetGlobalTicksNS() - tFrameStart)              / 1e6,
-       //     (tAssetComponentsEnd - tAssetComponentStart)            / 1e6,
-       //     (tUpdateSceneEnd - tUpdateSceneStart)                   / 1e6,
-       //     (tBuildSceneEnd - tBuildSceneStart)                     / 1e6,
-       //     (tFlushTransformsEnd - tFlushTransformsStart)           / 1e6,
-       //     (tFlushMaterialsEnd - tFlushMaterialsStart)             / 1e6
-       // );
         AppTimer.SleepUntil(AppInterval);
     }
 }
