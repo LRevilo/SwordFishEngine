@@ -4,6 +4,9 @@
 struct SceneContext;
 struct SceneData;
 
+struct PhysicsContext;
+struct PhysicsSnapshot;
+
 namespace Renderer {struct UploadContext;}
 namespace Input {struct LocalState;}
 
@@ -15,20 +18,20 @@ namespace Scene {
 
     void ProcessAssetCommands(SceneContext& sceneCtx);
     void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex = INVALID_ID); 
-    void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData); 
+    void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData, PhysicsContext& physicsCtx); 
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id); 
     void FlushDirtyMaterials(SceneContext& scene, SceneData& sceneData);     
 
     void UpdatePendingComponents(SceneContext& sceneCtx);
+    void ApplyPhysics(SceneContext& sceneCtx, PhysicsContext& physicsCtx);
 
 
 
-
-    void Begin       (SceneContext& sceneCtx, SceneData& sceneData, float deltaTime, double totalTime);
-    void Update      (SceneContext& sceneCtx, SceneData& sceneData, Renderer::UploadContext& uploadCtx, float deltaTime);
-    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, Camera& camera, const Input::LocalState& input, bool bFreeCam, int width, int height);
-    void End         (SceneContext& sceneCtx, SceneData& sceneData);
+    void Begin       (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, float deltaTime, double totalTime);
+    void Update      (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx,  Renderer::UploadContext& uploadCtx, float deltaTime);
+    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height);
+    void End         (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx);
 
 
 

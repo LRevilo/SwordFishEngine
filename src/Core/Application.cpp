@@ -17,11 +17,9 @@
 
 #include "Entity.h"
 #include "ComponentRegistry.h"
-#include "Animation.h"
 
-#include "Camera.h" 
-
-#include "Scene.h"
+#include "Scene.h" 
+#include "Physics.h"
 
 // ---------------------------------------------------------------------------
 // Resize event watcher — called from SDL event pump on the event thread
@@ -70,6 +68,7 @@ void Application::Run() {
     Initialise();
 
     std::thread AppThread     (&Application::AppLoop,     this);
+    std::thread PhysicsThread (&Application::PhysicsLoop, this);
     std::thread RenderThread  (&Application::RenderLoop,  this);
     std::thread UIRenderThread(&Application::UIRenderLoop,this);
     std::thread PresentThread (&Application::PresentLoop, this);
@@ -79,11 +78,12 @@ void Application::Run() {
 
 
     Log::SetThreadName("Shutdown");
-    if (AppThread.joinable())       AppThread.join();
+    if (AppThread.joinable())       AppThread.join(); 
+    if (PhysicsThread.joinable())   PhysicsThread.join();
     if (RenderThread.joinable())    RenderThread.join();
     if (UIRenderThread.joinable())  UIRenderThread.join();
     if (PresentThread.joinable())   PresentThread.join();
-    if (UploadThread.joinable())   UploadThread.join();
+    if (UploadThread.joinable())    UploadThread.join();
     Shutdown();
 
 }
@@ -127,6 +127,10 @@ void Application::Initialise() {
     // --- UI ---
     UI::InitContext(UICtx, UIRenderCtx, DeviceCtx, w, h);
 
+    Physics::InitContext(PhysicsCtx);
+
+
+
     PerformanceViewer::InitModel(UICtx, UICtx.PVModel);  
     EntityViewer::InitModel(UICtx, UICtx.EVModel, &SceneCtx);
  
@@ -164,8 +168,8 @@ void Application::Initialise() {
             VK_CHECK(vkAllocateDescriptorSets(DeviceCtx.Device, &allocInfo, &UIFrameExchange.Slots[i].WarpDescriptorSet));
 
             VkExtent3D ImageSize = {
-                PresentCtx.CurrentSwapchain.Extent.width,
-                PresentCtx.CurrentSwapchain.Extent.height,
+                (uint32_t)w,
+                (uint32_t)h,
                 1
             };
 
@@ -235,6 +239,9 @@ void Application::Initialise() {
     LOG("Application Initialised");
 } 
 
+// ---------------------------------------------------------------------------
+// Shutdown
+// ---------------------------------------------------------------------------
 void Application::Shutdown() {
     Log::SetSynchronous();
 
@@ -274,7 +281,7 @@ void Application::Shutdown() {
     }
 
 
-
+    Physics::DestroyContext(PhysicsCtx);
     Scene::DestroyContext(SceneCtx);
 
     Renderer::UI::DestroyContext(UIRenderCtx, DeviceCtx);
@@ -327,7 +334,7 @@ void Application::AppLoop() {
     UIData*    ActiveUIData    = UIExchange.GetProducer();
 
     uint64_t CurrentPacketID = 3;
-    Camera   sceneCamera;
+    
 
     while (bIsRunning) {
         AppTimer.Tick();
@@ -335,8 +342,8 @@ void Application::AppLoop() {
         Input::UpdateLocalState(LocalInput, SharedInput);
 
         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F1)) {
-            bFreeCam = !bFreeCam;
-            if (bFreeCam) {
+            SceneCtx.bFreeCam = !SceneCtx.bFreeCam;
+            if (SceneCtx.bFreeCam) {
                 UICtx.SystemInterface->SuppressCursor = true;
                 UI::ReleaseAllInput(UICtx);
                 ReleaseMouseButtons(Window);
@@ -352,7 +359,7 @@ void Application::AppLoop() {
         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F2)) SceneCtx.DebugDrawAABBs = !SceneCtx.DebugDrawAABBs;
         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F3)) SceneCtx.DebugDrawGrid  = !SceneCtx.DebugDrawGrid;
 
-        UICtx.bProcessInputs = !bFreeCam;
+        UICtx.bProcessInputs = !SceneCtx.bFreeCam;
 
         CurrentPacketID++;
         ActiveSceneData->SyncID = CurrentPacketID;
@@ -363,22 +370,23 @@ void Application::AppLoop() {
         UI::Begin(UICtx, UIRenderCtx, ActiveUIData, w, h);         
 
         
-        Scene::Begin (SceneCtx, *ActiveSceneData,AppTimer.DeltaTime, AppTimer.CurrentTimeSeconds);
+        Scene::Begin (SceneCtx, *ActiveSceneData, PhysicsCtx, AppTimer.DeltaTime, AppTimer.CurrentTimeSeconds);
 
 
         
-        Scene::Update(SceneCtx, *ActiveSceneData, UploadCtx, AppTimer.DeltaTime);
+        Scene::Update(SceneCtx, *ActiveSceneData, PhysicsCtx, UploadCtx, AppTimer.DeltaTime);
 
         EntityViewer::RefreshInspector(UICtx.EVModel);
 
+        // Update mouse state again after scene update to get 
+        // the most recent inputs (incase scene update takes a long time)
         Input::UpdateLocalMouseState(LocalInput, SharedInput);
-
         UI::Update(UICtx, ActiveUIData, LocalInput);
-        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, sceneCamera, LocalInput, bFreeCam, WindowWidth, WindowHeight); 
+        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, LocalInput, WindowWidth, WindowHeight); 
 
 
         UI::End(UICtx, UIRenderCtx, ActiveUIData);
-        Scene::End(SceneCtx, *ActiveSceneData);
+        Scene::End(SceneCtx, *ActiveSceneData, PhysicsCtx);
 
         ActiveSceneData->LastFrameContextBit = 0;
 
@@ -392,6 +400,29 @@ void Application::AppLoop() {
     }
 }
 
+
+// ---------------------------------------------------------------------------
+// PhysicsLoop
+// ---------------------------------------------------------------------------
+
+void Application::PhysicsLoop() {
+    Log::SetThreadName("Physics",false);
+    Timer PhysicsTimer;
+    PhysicsTimer.Start();
+
+
+    while (bIsRunning) {
+        PhysicsTimer.Tick();
+
+
+        Physics::Begin (PhysicsCtx);
+        Physics::Update(PhysicsCtx, PhysicsInterval);
+        Physics::End   (PhysicsCtx);
+
+
+        PhysicsTimer.SleepUntil(PhysicsInterval);
+    }
+}
 
 // ---------------------------------------------------------------------------
 // UIRenderLoop
@@ -792,9 +823,7 @@ void Application::PresentLoop() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Shutdown
-// ---------------------------------------------------------------------------
+
 void Application::UploadLoop()
 {
     Log::SetThreadName("Upload", false); 

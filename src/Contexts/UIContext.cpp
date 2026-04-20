@@ -50,8 +50,8 @@ void InitContext(UIContext& ctx, Renderer::UIRenderContext& renderCtx, Renderer:
     // load a test window
     UIWindowData windowData;
     windowData.title = "Test Window";
-    windowData.x     = 100;
-    windowData.y     = 100;
+    windowData.x     = 0;
+    windowData.y     = 380;
     windowData.w     = 600;
     windowData.h     = 400;
     windowData.z     = 1;

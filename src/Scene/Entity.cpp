@@ -6,6 +6,34 @@
 
 
 
+const TRSNode* Entity::GetTransform() const
+{
+    auto* tc = Scene->Entities.try_get<TransformComponent>(ID);
+    if (!tc) return nullptr;
+    return &Scene->EntityTransforms[tc->TransformID];
+}
+
+const Maths::Vec3* Entity::GetPosition() const
+{
+    auto* t = GetTransform();
+    if (!t) return nullptr;
+    return &t->Translation;
+}
+
+const Maths::Quat* Entity::GetRotation() const
+{
+    auto* t = GetTransform();
+    if (!t) return nullptr;
+    return &t->Rotation;
+}
+
+const Maths::Vec3* Entity::GetScale() const
+{
+    auto* t = GetTransform();
+    if (!t) return nullptr;
+    return &t->Scale;
+}
+
 void Entity::SetTransform(const Maths::Mat4& transform)
 {
     if (!Has<TransformComponent>()) return;

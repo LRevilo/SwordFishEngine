@@ -1,6 +1,9 @@
 #include "Scene.h"
 #include "SceneContext.h"
 #include "UploadContext.h" 
+#include "PhysicsContext.h"
+#include "Physics.h"
+
 #include "Input.h"
 
 #include "Entity.h"
@@ -163,7 +166,38 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 }
 
 
+    void SetPhysicsRigidTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc)
+    {
+        const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];
+        physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
+            physics.BodySpan.Start, trs.Translation, trs.Rotation
+        });
+    }
 
+    void SetPhysicsSkinnedTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc, ModelInstanceComponent& model)
+    {
+        const TRSNode& entityTRS = sceneCtx.EntityTransforms[tc.TransformID];
+        Maths::Mat4 entityMat = entityTRS.ToMatrix();
+
+        if (!model.Asset) return;
+        const Asset& asset = *model.Asset;
+
+        uint32_t bodyIndex = 0;
+        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+        {
+            const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+            if (!node.IsBone) continue;
+
+            Maths::Mat4 worldMat = entityMat * sceneCtx.InstanceTransforms[model.TransformSpan.Start + i];
+            Maths::Vec3 position = Maths::Vec3(worldMat[3]);
+            Maths::Quat rotation = Maths::QuatFromEuler(Maths::Vec3(0.0f)); // TODO: extract rotation from worldMat
+
+            physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
+                physics.BodySpan.Start + bodyIndex, position, rotation
+            });
+            bodyIndex++;
+        }
+    }
 
 
 
@@ -186,7 +220,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         }
     }
 
-    void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData)
+    void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
     {   
 
         for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
@@ -199,6 +233,15 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             {
                 const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
                 Scene::MarkTransformDirty(sceneCtx, model.TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
+            } 
+
+            if (auto* physics = sceneCtx.Entities.try_get<PhysicsComponent>(entityID))
+            {
+                physics->ValidAfterSceneSyncID = sceneCtx.SceneSyncID;
+                if (physics->Type == PhysicsComponentType::Rigid)
+                    SetPhysicsRigidTransform(sceneCtx, physicsCtx, *physics, tc);
+                else if (physics->Type == PhysicsComponentType::Skinned)
+                    SetPhysicsSkinnedTransform(sceneCtx, physicsCtx, *physics, tc, model);
             }
         }
         sceneCtx.DirtyEntityTransforms.clear();
@@ -365,21 +408,51 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         }
     }
 
-
-
-
-    void Begin(SceneContext& sceneCtx, SceneData& sceneData, float deltaTime, double totalTime)
+    void ApplyPhysics(SceneContext& sceneCtx, PhysicsContext& physicsCtx)
     {
-        sceneData.Batches.Clear();
-        sceneData.DeltaTime = deltaTime;
-        sceneData.TotalTime = totalTime;
+        if (!physicsCtx.Exchange.Consume()) return;
+        
+        auto& snapshot = *physicsCtx.Exchange.GetConsumer();
+        
+        auto view = sceneCtx.Entities.view<PhysicsComponent, TransformComponent>();
+        for (auto entityID : view)
+        {
+            auto& physics = view.get<PhysicsComponent>(entityID);
+            if (snapshot.SceneSyncID < physics.ValidAfterSceneSyncID) continue;
+
+            Entity entity = { entityID, &sceneCtx };
+    
+            for (uint32_t i = 0; i < physics.BodySpan.Count; i++)
+            {   
+                if (physics.Bodies[i].MotionType == PhysicsMotionType::Static) continue;
+                auto& snap = snapshot.Bodies[physics.BodySpan.Start + i];
+                //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
+                entity.SetPosition(snap.Position);
+                entity.SetRotation(snap.Rotation);
+            }
+        }
     }
 
-    void Update(SceneContext& sceneCtx, SceneData& sceneData, Renderer::UploadContext& uploadCtx, float deltaTime)
+
+
+
+    void Begin(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, float deltaTime, double totalTime)
     {
+        sceneData.Batches.Clear();
+        sceneCtx.SceneSyncID = sceneData.SyncID;
+        sceneData.DeltaTime = deltaTime;
+        sceneData.TotalTime = totalTime; 
         ProcessAssetCommands(sceneCtx);
         UpdatePendingComponents(sceneCtx);
 
+        // Put recycled 'spans' back into the available list 
+        physicsCtx.Bodies.PopRecycles();
+    }
+
+    void Update(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, Renderer::UploadContext& uploadCtx, float deltaTime)
+    {
+
+        ApplyPhysics(sceneCtx, physicsCtx);
         // --- Test entities ---
         static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
         static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "assets/examples/Avocado/glTF-Binary/Avocado.glb");
@@ -388,7 +461,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         static AssetHandle foxAsset     {};
         static Entity      FoxEntity    {};
         static Entity      SponzaEntity {};
-
+        static Entity      FloorEntity  {};
         static bool initialized = false;
         if (!initialized) {
             initialized = true;
@@ -403,13 +476,41 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
             FoxEntity.Add<NameComponent>("FoxSkinEntity");
             FoxEntity.Add<TransformComponent>();
+            FoxEntity.SetPosition({10,0,0});
             FoxEntity.Add<ModelInstanceComponent>(foxAsset);
             FoxEntity.Add<AABBComponent>();
             auto fox_anim = FoxEntity.Add<AnimationComponent>();
             fox_anim->ClipIndex = 0;
-            fox_anim->Playing   = true;
-        }
+            fox_anim->Playing   = true;  
 
+            // Dynamic sphere on the fox entity
+            PhysicsComponentData sphereData{};
+            sphereData.MotionType  = PhysicsMotionType::Dynamic;
+            sphereData.ShapeType   = PhysicsShapeType::Sphere;
+            sphereData.Sphere      = { 0.5f };
+            sphereData.Mass        = 1.0f;
+            sphereData.Restitution = 0.6f;
+            FoxEntity.Add<PhysicsComponent>(physicsCtx, sphereData);
+             
+
+            // Static floor plane
+            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+            FloorEntity.Add<TransformComponent>();
+            FloorEntity.SetPosition({0,0,-10});
+
+
+            PhysicsComponentData planeData{};
+            planeData.MotionType = PhysicsMotionType::Static;
+            planeData.ShapeType  = PhysicsShapeType::Plane;
+            FloorEntity.Add<PhysicsComponent>(physicsCtx, planeData);
+
+
+
+
+        } 
+
+        //FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });  
+        
         static bool has_run = false;
         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
             int N = 0;
@@ -435,8 +536,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         }
 
         double currentTime = Timer::GetGlobalTicksNS() / 1000000000.0;
-        FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });
-        Animation::UpdateAnimations(sceneCtx, deltaTime);
+        
+        //Animation::UpdateAnimations(sceneCtx, deltaTime);
 
         auto view        = sceneCtx.Entities.view<TransformComponent>();
         auto entities    = std::vector<entt::entity>(view.begin(), view.end());
@@ -461,52 +562,61 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                     float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
                     float angle = currentTime * speed;
                     Entity entity = { e, &sceneCtx };
-                    Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
-                    entity.SetPosition(2.f * pos);
-                    entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
+                    // Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
+                    // entity.SetPosition(2.f * pos);
+                    // entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
                 }
             });
         }
         for (auto& t : threads) t.join();
     }
 
-    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, Camera& camera, const Input::LocalState& input, bool bFreeCam, int width, int height)
+    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height)
     {
-        if (bFreeCam) {
+        if (sceneCtx.bFreeCam) {
             auto [dx, dy] = Input::GetMouseDelta(input);
-            camera.Yaw   -= dx * camera.Sensitivity;
-            camera.Pitch -= dy * camera.Sensitivity;
-            camera.Pitch  = Maths::Clamp(camera.Pitch, -(float)Maths::HalfPi + 0.01f, (float)Maths::HalfPi - 0.01f);
+            sceneCtx.SceneCamera.Yaw   -= dx * sceneCtx.SceneCamera.Sensitivity;
+            sceneCtx.SceneCamera.Pitch -= dy * sceneCtx.SceneCamera.Sensitivity;
+            sceneCtx.SceneCamera.Pitch  = Maths::Clamp(sceneCtx.SceneCamera.Pitch, -(float)Maths::HalfPi + 0.01f, (float)Maths::HalfPi - 0.01f);
         }
 
         Maths::Vec3 forward;
-        forward.x = cos(camera.Pitch) * cos(camera.Yaw);
-        forward.y = cos(camera.Pitch) * sin(camera.Yaw);
-        forward.z = sin(camera.Pitch);
+        forward.x = cos(sceneCtx.SceneCamera.Pitch) * cos(sceneCtx.SceneCamera.Yaw);
+        forward.y = cos(sceneCtx.SceneCamera.Pitch) * sin(sceneCtx.SceneCamera.Yaw);
+        forward.z = sin(sceneCtx.SceneCamera.Pitch);
 
-        if (bFreeCam) {
+        if (sceneCtx.bFreeCam) {
             float multiplier = Input::IsKeyDown(input, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
             Maths::Vec3 right = Maths::Normalise(Maths::Cross(forward, Maths::Vec3(0.0f, 0.0f, 1.0f)));
-            float speed = camera.Speed * sceneData.DeltaTime * multiplier;
-            if (Input::IsKeyDown(input, SDL_SCANCODE_W)) camera.Position += forward * speed;
-            if (Input::IsKeyDown(input, SDL_SCANCODE_S)) camera.Position -= forward * speed;
-            if (Input::IsKeyDown(input, SDL_SCANCODE_D)) camera.Position += right   * speed;
-            if (Input::IsKeyDown(input, SDL_SCANCODE_A)) camera.Position -= right   * speed;
+            float speed = sceneCtx.SceneCamera.Speed * sceneData.DeltaTime * multiplier;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_W)) sceneCtx.SceneCamera.Position += forward * speed;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_S)) sceneCtx.SceneCamera.Position -= forward * speed;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_D)) sceneCtx.SceneCamera.Position += right   * speed;
+            if (Input::IsKeyDown(input, SDL_SCANCODE_A)) sceneCtx.SceneCamera.Position -= right   * speed;
         }
 
-        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(camera.Position.x, camera.Position.y) * sceneCtx.Grid.InvCellSize));
+        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(sceneCtx.SceneCamera.Position.x, sceneCtx.SceneCamera.Position.y) * sceneCtx.Grid.InvCellSize));
         sceneCtx.Grid.SetOrigin(cameraCell);
 
-        sceneData.ViewMatrix       = Maths::LookAt(camera.Position, camera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
+        sceneData.ViewMatrix       = Maths::LookAt(sceneCtx.SceneCamera.Position, sceneCtx.SceneCamera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
         sceneData.ProjectionMatrix = Maths::Perspective(Maths::Radians(60.0f), (float)width / (float)height, 0.1f, 100.0f);
-        sceneData.CameraPos        = camera.Position;
+        sceneData.CameraPos        = sceneCtx.SceneCamera.Position;
     }
 
-    void End(SceneContext& sceneCtx, SceneData& sceneData)
+    void End(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
     {
         BuildSceneObjects   (sceneCtx, sceneData);
-        FlushDirtyTransforms(sceneCtx, sceneData);
-        FlushDirtyMaterials (sceneCtx, sceneData);
+        FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx);
+        FlushDirtyMaterials (sceneCtx, sceneData); 
+
+        auto sceneSyncID = sceneData.SyncID;
+        // Push all the accumulated physics commands to the physics thread 
+        physicsCtx.Bodies.CommitCommands(sceneSyncID);
+
+        // push runtime command packet for this frame 
+        physicsCtx.PendingRuntimeCommands.SceneSyncID = sceneSyncID;
+        physicsCtx.RuntimeCommands.push(std::move(physicsCtx.PendingRuntimeCommands));
+        physicsCtx.PendingRuntimeCommands = {};
     }
 
 

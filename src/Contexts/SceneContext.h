@@ -26,6 +26,8 @@
 
 #include "AABBPushConstant.h"
 
+#include "Camera.h"
+
 
 using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
 
@@ -180,8 +182,10 @@ struct SceneContext {
     std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;
     std::unordered_map<uint32_t, uint32_t>      DirtyInstanceMaterialLookup; 
 
-    std::vector<PendingComponent> PendingComponents; 
-
+    std::vector<PendingComponent> PendingComponents;  
+    uint64_t SceneSyncID = 0;
+    bool bFreeCam = false; 
+    Camera   SceneCamera;
     SpatialGrid<16> Grid;      
     
     bool DebugDrawGrid  = false;

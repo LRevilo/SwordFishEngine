@@ -294,8 +294,8 @@ void InitModel(UIContext& ctx, EntityViewerModel& model, SceneContext* scene) {
 
     UIWindowData windowData;
     windowData.title = "Entity Viewer";
-    windowData.x     = 100;
-    windowData.y     = 100;
+    windowData.x     = 0;
+    windowData.y     = 573;
     windowData.w     = 400;
     windowData.h     = 600;
     windowData.z     = 1;     

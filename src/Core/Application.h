@@ -7,6 +7,7 @@
 #include "UIRenderContext.h"
 #include "PresentContext.h" 
 #include "UploadContext.h"
+#include "PhysicsContext.h"
 #include "UI.h"
 #include "Input.h"
 #include "SceneContext.h"  
@@ -42,23 +43,26 @@ public:
     std::atomic<int>  MonitorHeight   { 1080 };
 
     SDL_Window* Window = nullptr;   
-    
-    bool bFreeCam = false;
+
 
     // --- Renderer contexts (owned by Application, shared read-only after init) ---
-    Renderer::DeviceContext  DeviceCtx;
-    Renderer::RenderContext  RenderCtx;
+    Renderer::DeviceContext   DeviceCtx;
+    Renderer::RenderContext   RenderCtx;
     Renderer::UIRenderContext UIRenderCtx;
-    Renderer::PresentContext PresentCtx;
-    Renderer::UploadContext UploadCtx;
+    Renderer::PresentContext  PresentCtx;
+    Renderer::UploadContext   UploadCtx;
 
-    SceneContext SceneCtx; 
-    UIContext    UICtx;      
+    SceneContext              SceneCtx; 
+    UIContext                 UICtx; 
+    PhysicsContext            PhysicsCtx;     
 
 private:
     void Initialise();
+
     void EventLoop();
-    void AppLoop(); 
+    void AppLoop();
+
+    void PhysicsLoop();
 
     void UIRenderLoop();
     void RenderLoop(); 
@@ -89,32 +93,16 @@ private:
     const double UploadFPS    = 480.0;
     const double UploadInterval = 1.0 / UploadFPS;
 
-    // // --- Scene exchange (App thread -> Render thread) ---
-    // static constexpr size_t SCENE_SLOT_COUNT          = 3;
-    // SceneData SceneSlots[SCENE_SLOT_COUNT];
-    // ThreadedIndexExchange<uint8_t> SceneIndexExchange{1}; // app=0, exchange=1, render=2
-    // 
-    // // --- Rendered frame exchange  (Render thread -> Present Thread)
-    // static constexpr size_t SCENE_FRAME_SLOT_COUNT = 3;
-    // Renderer::RenderedFrameData SceneFrameSlots[SCENE_FRAME_SLOT_COUNT];    
-    // ThreadedIndexExchange<uint8_t> SceneFrameIndexExchange{1}; // render=0, exchange=1, present=2
-    // 
-    // 
-    // // --- UI exchange (App thread -> UIRender thread) ---
-    // static constexpr size_t UI_SLOT_COUNT = 3;
-    // UIData UISlots[UI_SLOT_COUNT];
-    // ThreadedIndexExchange<uint8_t> UIIndexExchange{1}; // app=0, exchange=1, uirender=2
-    // 
-    // // --- Rendered frame exchange (UIRender thread -> Present thread)
-    // static constexpr size_t UI_FRAME_SLOT_COUNT = 3;
-    // Renderer::RenderedFrameData UIFrameSlots[UI_FRAME_SLOT_COUNT];   
-    // ThreadedIndexExchange<uint8_t> UIFrameIndexExchange{1}; // uirender=0, exchange=1, present=2
+    const double PhysicsFPS    = 60.0;
+    const double PhysicsInterval = 1.0 / PhysicsFPS;
 
     ThreadedSlotExchange<SceneData>                   SceneExchange;
-    ThreadedSlotExchange<Renderer::RenderedFrameData> SceneFrameExchange;
+    ThreadedSlotExchange<Renderer::RenderedFrameData> SceneFrameExchange;   
+
     ThreadedSlotExchange<UIData>                      UIExchange;
     ThreadedSlotExchange<Renderer::RenderedFrameData> UIFrameExchange;
 
+ 
     // --- Input ---
     Input::State      SharedInput;
     Input::LocalState LocalInput;

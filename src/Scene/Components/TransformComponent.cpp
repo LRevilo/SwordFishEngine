@@ -10,3 +10,4 @@ TransformComponent* TransformComponent::OnAdd(Entity& entity)
     entity.Scene->EntityTransforms[id] = TRSNode();
     return &entity.Scene->Entities.emplace<TransformComponent>(entity.ID, id);
 }
+

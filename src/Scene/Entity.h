@@ -5,6 +5,7 @@
 struct Entity;
 struct TRSNode;
 
+
 template<typename T, typename... Args>
 concept HasOnAdd = requires(Entity& e, Args&&... args) {
     { T::OnAdd(e, std::forward<Args>(args)...) } -> std::same_as<T*>;
@@ -75,4 +76,8 @@ struct Entity
 
     void MovePosition(const Maths::Vec3& position);
 
+    const TRSNode*     GetTransform() const;
+    const Maths::Vec3* GetPosition()  const;
+    const Maths::Quat* GetRotation()  const;
+    const Maths::Vec3* GetScale()     const;
 };
