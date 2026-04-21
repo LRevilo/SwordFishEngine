@@ -44,8 +44,9 @@ struct DeviceContext {
     VkQueue RenderQueue  = VK_NULL_HANDLE; // graphics family, index 0
     VkQueue UIQueue      = VK_NULL_HANDLE; // graphics family, index 1
     VkQueue PresentQueue = VK_NULL_HANDLE; // graphics family, index 2
-    VkQueue ComputeQueue = VK_NULL_HANDLE; // dedicated compute family or graphics index 3
     VkQueue UploadQueue  = VK_NULL_HANDLE; // dedicated transfer family
+    VkQueue ComputeQueue = VK_NULL_HANDLE; // dedicated compute family or graphics index 3
+    VkQueue PhysicsQueue = VK_NULL_HANDLE; // dedicated physics family or compute index 1 or graphics index 4
 };
 }
 

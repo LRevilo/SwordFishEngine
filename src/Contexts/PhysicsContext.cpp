@@ -1,9 +1,12 @@
-#include "PhysicsContext.h"
+#include "PhysicsContext.h" 
+#include "DeviceContext.h"
 
 namespace Physics
 {
-    void InitContext(PhysicsContext& ctx)
-    {
+    void InitContext(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
+    {   
+        ctx.Queue = deviceCtx.PhysicsQueue;
+
         for (int i = 0; i < 3; i++)
          ctx.Exchange.Slots[i].Bodies.resize(ctx.Bodies.GetCapacity()); 
 
@@ -12,7 +15,7 @@ namespace Physics
 
     }
 
-    void DestroyContext(PhysicsContext& ctx)
+    void DestroyContext(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
     {
     }
 }

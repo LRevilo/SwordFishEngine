@@ -127,7 +127,7 @@ void Application::Initialise() {
     // --- UI ---
     UI::InitContext(UICtx, UIRenderCtx, DeviceCtx, w, h);
 
-    Physics::InitContext(PhysicsCtx);
+    Physics::InitContext(PhysicsCtx,DeviceCtx);
 
 
 
@@ -281,7 +281,7 @@ void Application::Shutdown() {
     }
 
 
-    Physics::DestroyContext(PhysicsCtx);
+    Physics::DestroyContext(PhysicsCtx, DeviceCtx);
     Scene::DestroyContext(SceneCtx);
 
     Renderer::UI::DestroyContext(UIRenderCtx, DeviceCtx);

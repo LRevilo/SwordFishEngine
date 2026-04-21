@@ -95,10 +95,13 @@ Renderer::QueueFamilyIndices FindQueueFamilies_(VkPhysicalDevice device, VkSurfa
                 indices.TransferFamily = i;
         }
 
-        // Dedicated compute — compute only, no graphics bit
+        // First dedicated compute family goes to ComputeFamily
+        // Second dedicated compute family goes to PhysicsFamily
         if (hasCompute && !hasGraphics) {
             if (!indices.ComputeFamily.has_value())
                 indices.ComputeFamily = i;
+            else if (!indices.PhysicsFamily.has_value() && i != indices.ComputeFamily.value())
+                indices.PhysicsFamily = i;
         }
     }
 
@@ -108,7 +111,11 @@ Renderer::QueueFamilyIndices FindQueueFamilies_(VkPhysicalDevice device, VkSurfa
 
     // Fallback — if no dedicated compute family found, use graphics family
     if (!indices.ComputeFamily.has_value() && indices.GraphicsFamily.has_value())
-        indices.ComputeFamily = indices.GraphicsFamily;
+        indices.ComputeFamily = indices.GraphicsFamily; 
+
+    // Fallback — share compute family if no dedicated physics family (if no compute family, falls back to graphics family)
+    if (!indices.PhysicsFamily.has_value() && indices.ComputeFamily.has_value())
+        indices.PhysicsFamily = indices.ComputeFamily;
 
     return indices;
 }
@@ -274,40 +281,53 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
     uint32_t gfxFam      = qf.GraphicsFamily.value();
     uint32_t transferFam = qf.TransferFamily.value();
     uint32_t computeFam  = qf.ComputeFamily.value();
+    uint32_t physicsFam  = qf.PhysicsFamily.value();
+    
+    bool dedicatedCompute = qf.HasDedicatedCompute();
+    bool dedicatedPhysics = qf.HasDedicatedPhysics();
 
-    // How many graphics queues do we need from the graphics family?
-    // render(0), UI(1), present(2), compute fallback(3 if no dedicated compute)
-    uint32_t gfxQueueCount = qf.HasDedicatedCompute() ? 3 : 4;
+    // clamp to what hardware supports
+    uint32_t familyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(ctx.PhysicalDevice, &familyCount, nullptr);
+    std::vector<VkQueueFamilyProperties> families(familyCount);
+    vkGetPhysicalDeviceQueueFamilyProperties(ctx.PhysicalDevice, &familyCount, families.data());
 
-    // Clamp to what the hardware actually supports
-    uint32_t count = 0;
-    vkGetPhysicalDeviceQueueFamilyProperties(ctx.PhysicalDevice, &count, nullptr);
-    std::vector<VkQueueFamilyProperties> families(count);
-    vkGetPhysicalDeviceQueueFamilyProperties(ctx.PhysicalDevice, &count, families.data());
-    gfxQueueCount = std::min(gfxQueueCount, families[gfxFam].queueCount);
+    float gfxPriorities[]      = { 1.f, 1.f, 1.f, 1.f, 1.f };
+    float transferPriorities[] = { 1.f };
+    float computePriorities[]  = { 1.f, 1.f };
+    float physicsPriorities[]  = { 1.f };
 
-    float gfxPriorities[]      = { 1.f, 1.0f, 1.f, 1.0f }; // Render, UI, Present, compute
-    float transferPriorities[]  = { 1.0f };
-    float computePriorities[]   = { 1.0f };
-
-    // Use a set to avoid requesting the same family twice
-    std::set<uint32_t> uniqueFamilies = { gfxFam, transferFam, computeFam };
     std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;
 
-    for (uint32_t family : uniqueFamilies) {
+    auto AddQueue = [&](uint32_t family, uint32_t count, const float* priorities) {
+        count = std::min(count, families[family].queueCount);
         VkDeviceQueueCreateInfo info{ VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO };
         info.queueFamilyIndex = family;
-        if (family == gfxFam) {
-            info.queueCount      = gfxQueueCount;
-            info.pQueuePriorities = gfxPriorities;
-        } else if (family == transferFam) {
-            info.queueCount      = 1;
-            info.pQueuePriorities = transferPriorities;
-        } else {
-            info.queueCount      = 1;
-            info.pQueuePriorities = computePriorities;
-        }
+        info.queueCount       = count;
+        info.pQueuePriorities = priorities;
         queueCreateInfos.push_back(info);
+    };
+
+    if (!dedicatedCompute)
+    {
+        // render(0) UI(1) present(2) compute(3) physics(4)
+        AddQueue(gfxFam,      5, gfxPriorities);
+        AddQueue(transferFam, 1, transferPriorities);
+    }
+    else if (!dedicatedPhysics)
+    {
+        // compute(0) physics(1) share compute family
+        AddQueue(gfxFam,      3, gfxPriorities);
+        AddQueue(transferFam, 1, transferPriorities);
+        AddQueue(computeFam,  2, computePriorities);
+    }
+    else
+    {
+        // all separate
+        AddQueue(gfxFam,      3, gfxPriorities);
+        AddQueue(transferFam, 1, transferPriorities);
+        AddQueue(computeFam,  1, computePriorities);
+        AddQueue(physicsFam,  1, physicsPriorities);
     }
 
     VkPhysicalDeviceFeatures deviceFeatures{};
@@ -384,25 +404,49 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
         });
     }
 
-    // Fetch all queue handles
-    vkGetDeviceQueue(ctx.Device, gfxFam, 0, &ctx.RenderQueue);
-    vkGetDeviceQueue(ctx.Device, gfxFam, std::min(1u, gfxQueueCount - 1), &ctx.UIQueue);
-    vkGetDeviceQueue(ctx.Device, gfxFam, std::min(2u, gfxQueueCount - 1), &ctx.PresentQueue);
+    // Fetch queue handles
+    vkGetDeviceQueue(ctx.Device, gfxFam,      0, &ctx.RenderQueue);
+    vkGetDeviceQueue(ctx.Device, gfxFam,      1, &ctx.UIQueue);
+    vkGetDeviceQueue(ctx.Device, gfxFam,      2, &ctx.PresentQueue);
     vkGetDeviceQueue(ctx.Device, transferFam, 0, &ctx.UploadQueue);
-
-    if (qf.HasDedicatedCompute())
+    
+    if (!dedicatedCompute)
+    {
+        vkGetDeviceQueue(ctx.Device, gfxFam, 3, &ctx.ComputeQueue);
+        vkGetDeviceQueue(ctx.Device, gfxFam, 4, &ctx.PhysicsQueue);
+    }
+    else if (!dedicatedPhysics)
+    {
         vkGetDeviceQueue(ctx.Device, computeFam, 0, &ctx.ComputeQueue);
+        vkGetDeviceQueue(ctx.Device, computeFam, 1, &ctx.PhysicsQueue);
+    }
     else
-        vkGetDeviceQueue(ctx.Device, gfxFam, std::min(3u, gfxQueueCount - 1), &ctx.ComputeQueue);
-
+    {
+        vkGetDeviceQueue(ctx.Device, computeFam, 0, &ctx.ComputeQueue);
+        vkGetDeviceQueue(ctx.Device, physicsFam, 0, &ctx.PhysicsQueue);
+    }
+    
     LOG("Queue Configuration:");
-    LOG("  RenderQueue:  Family " + std::to_string(gfxFam)      + ", Index 0");
-    LOG("  UIQueue:      Family " + std::to_string(gfxFam)      + ", Index 1");
-    LOG("  PresentQueue: Family " + std::to_string(gfxFam)      + ", Index 2");
-    LOG("  UploadQueue:  Family " + std::to_string(transferFam) + ", Index 0" +
-        std::string(qf.HasDedicatedTransfer() ? " (dedicated)" : " (shared)"));
-    LOG("  ComputeQueue: Family " + std::to_string(computeFam)  + ", Index 0" +
-        std::string(qf.HasDedicatedCompute()  ? " (dedicated)" : " (shared)"));
+    LOG("  RenderQueue:  Family {}, Index 0", gfxFam);
+    LOG("  UIQueue:      Family {}, Index 1", gfxFam);
+    LOG("  PresentQueue: Family {}, Index 2", gfxFam);
+    LOG("  UploadQueue:  Family {}, Index 0 {}", transferFam, qf.HasDedicatedTransfer() ? "(dedicated)" : "(shared with graphics)");
+    
+    if (!dedicatedCompute)
+    {
+        LOG("  ComputeQueue: Family {}, Index 3 (shared with graphics)", gfxFam);
+        LOG("  PhysicsQueue: Family {}, Index 4 (shared with graphics)", gfxFam);
+    }
+    else if (!dedicatedPhysics)
+    {
+        LOG("  ComputeQueue: Family {}, Index 0 (dedicated)", computeFam);
+        LOG("  PhysicsQueue: Family {}, Index 1 (shared compute family, separate queue)", computeFam);
+    }
+    else
+    {
+        LOG("  ComputeQueue: Family {}, Index 0 (dedicated)", computeFam);
+        LOG("  PhysicsQueue: Family {}, Index 0 (dedicated)", physicsFam);
+    }
 }
 
 void CreateAllocator_(Renderer::DeviceContext& ctx) {
@@ -427,7 +471,7 @@ void CreateAllocator_(Renderer::DeviceContext& ctx) {
     vmaFunctions.vkCmdCopyBuffer                     = vkCmdCopyBuffer;
 
     VmaAllocatorCreateInfo allocatorInfo{};
-    allocatorInfo.vulkanApiVersion = VK_API_VERSION_1_3;
+    allocatorInfo.vulkanApiVersion = VK_API_VERSION_1_4;
     allocatorInfo.physicalDevice   = ctx.PhysicalDevice;
     allocatorInfo.device           = ctx.Device;
     allocatorInfo.instance         = ctx.Instance;

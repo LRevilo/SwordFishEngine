@@ -5,8 +5,9 @@
 #include "ThreadedExchange.h"
 #include <vector>  
 #include "SpatialGrid3D.h"
+#include <volk.h>
 
-
+namespace Renderer {struct DeviceContext;}
 
 // ---------------------------------------------------------------------------
 // Snapshot — written by physics thread, read by app thread
@@ -41,7 +42,10 @@ struct PhysicsGridEntry {
 
 
 
-struct PhysicsContext {
+struct PhysicsContext { 
+
+    VkQueue Queue     = VK_NULL_HANDLE;
+
     PhysicsBodyManager                     Bodies; 
 
     std::vector<PhysicsGridEntry>  GridEntries;
@@ -61,6 +65,6 @@ struct PhysicsContext {
 
 namespace Physics
 {
-    void InitContext   (PhysicsContext& ctx);
-    void DestroyContext(PhysicsContext& ctx);
+    void InitContext   (PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx);
+    void DestroyContext(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx);
 }
