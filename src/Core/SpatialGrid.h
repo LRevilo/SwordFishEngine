@@ -4,10 +4,11 @@
 
 
 
-template<uint32_t N> struct CellQueryView; // forward declare
+
+template<typename T, uint32_t N> struct CellQueryView; // forward declare // forward declare
 
 
-template<uint32_t N>
+template<typename T,uint32_t N>
 struct SpatialGrid                      
 {
     static_assert((N & (N - 1)) == 0, "N must be a power of 2");
@@ -31,14 +32,14 @@ struct SpatialGrid
     Maths::IVec2 WorldOrigin;
     Maths::IVec2 Offset;
 
-    std::array<std::vector<entt::entity>, N * N> Cells;
+    std::array<std::vector<T>, N * N> Cells;
 
     Maths::IVec2 WorldToCell(Maths::Vec3 worldPos) const
     {
         return Maths::IVec2(Maths::Floor(Maths::Vec2(worldPos.x, worldPos.y) * InvCellSize));
     }
 
-    std::vector<entt::entity>* GetCell(Maths::IVec2 worldCell)
+    std::vector<T>* GetCell(Maths::IVec2 worldCell)
     {
         Maths::IVec2 relative = worldCell - WorldOrigin + Maths::IVec2(N / 2);
 
@@ -52,7 +53,7 @@ struct SpatialGrid
         return &Cells[y * N + x];
     }
 
-    void Insert(entt::entity e, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
+    void Insert(T obj, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
     {
         Maths::IVec2 cellMin = WorldToCell(aabbMin);
         Maths::IVec2 cellMax = WorldToCell(aabbMax);
@@ -60,10 +61,10 @@ struct SpatialGrid
         for (int y = cellMin.y; y <= cellMax.y; y++)
         for (int x = cellMin.x; x <= cellMax.x; x++)
             if (auto* cell = GetCell({x, y}))
-                cell->push_back(e);
+                cell->push_back(obj);
     }
 
-    void Remove(entt::entity e, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
+    void Remove(T obj, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
     {
         Maths::IVec2 cellMin = WorldToCell(aabbMin);
         Maths::IVec2 cellMax = WorldToCell(aabbMax);
@@ -75,7 +76,7 @@ struct SpatialGrid
             if (!cell) continue;
             for (uint32_t i = 0; i < cell->size(); i++)
             {
-                if ((*cell)[i] == e)
+                if ((*cell)[i] == obj)
                 {
                     (*cell)[i] = cell->back();
                     cell->pop_back();
@@ -87,7 +88,7 @@ struct SpatialGrid
 
     // inserts results into a vector (can be slot)
     void GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax,
-                  std::vector<entt::entity>& results)
+                  std::vector<T>& results)
     {
         Maths::IVec2 cellMin = WorldToCell(aabbMin);
         Maths::IVec2 cellMax = WorldToCell(aabbMax);
@@ -100,7 +101,7 @@ struct SpatialGrid
     
     // returns iterator for all cells
     // for (auto e : grid.GetCells(aabbmin, aabbmax) ) { doSomething(e);}
-    CellQueryView<N> GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
+    CellQueryView<T,N> GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
     {
         Maths::IVec2 cellMin = WorldToCell(aabbMin);
         Maths::IVec2 cellMax = WorldToCell(aabbMax);
@@ -163,28 +164,28 @@ void SetOrigin(Maths::IVec2 newOrigin)
 }
 };  
 
-template<uint32_t N>
+template<typename T, uint32_t N>
 struct CellQueryView
 {
-    SpatialGrid<N>* Grid;
+    SpatialGrid<T,N>* Grid;
     Maths::IVec2      CellMin;
     Maths::IVec2      CellMax;
 
     struct Iterator
     {
-        SpatialGrid<N>* Grid;
+        SpatialGrid<T,N>* Grid;
         Maths::IVec2      CellMin;
         Maths::IVec2      CellMax;
         Maths::IVec2      Cell;
-        uint32_t        EntityIndex;
+        uint32_t          TypeIndex;
 
         void AdvanceToValid()
         {
             while (Cell.y <= CellMax.y)
             {
                 auto* cell = Grid->GetCell(Cell);
-                if (cell && EntityIndex < cell->size()) return;
-                EntityIndex = 0;
+                if (cell && TypeIndex < cell->size()) return;
+                TypeIndex = 0;
                 Cell.x++;
                 if (Cell.x > CellMax.x)
                 {
@@ -194,21 +195,21 @@ struct CellQueryView
             }
         }
 
-        entt::entity operator*() const
+        T operator*() const
         {
-            return (*Grid->GetCell(Cell))[EntityIndex];
+            return (*Grid->GetCell(Cell))[TypeIndex];
         }
 
         Iterator& operator++()
         {
-            EntityIndex++;
+            TypeIndex++;
             AdvanceToValid();
             return *this;
         }
 
         bool operator!=(const Iterator& other) const
         {
-            return Cell != other.Cell || EntityIndex != other.EntityIndex;
+            return Cell != other.Cell || TypeIndex != other.TypeIndex;
         }
     };
 

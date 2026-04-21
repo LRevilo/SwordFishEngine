@@ -186,7 +186,7 @@ struct SceneContext {
     uint64_t SceneSyncID = 0;
     bool bFreeCam = false; 
     Camera   SceneCamera;
-    SpatialGrid<16> Grid;      
+    SpatialGrid<entt::entity, 16> Grid;      
     
     bool DebugDrawGrid  = false;
     bool DebugDrawAABBs = false;

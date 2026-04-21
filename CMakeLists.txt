@@ -190,6 +190,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/RingBuffer.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpanView.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid3D.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadedExchange.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Timer.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/stb_impl.cpp"

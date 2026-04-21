@@ -1,6 +1,7 @@
 // Entity.cpp
 #include "Entity.h"
 
+#include "Scene.h"
 #include "ModelInstanceComponent.h"
 #include "TransformComponent.h" 
 
@@ -83,4 +84,24 @@ void Entity::MovePosition(const Maths::Vec3& movement)
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID].Translation += movement;
     Scene->Entities.patch<TransformComponent>(ID);
+}
+
+
+void Entity::SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& rotation)
+{
+    if (!Has<TransformComponent>()) return;
+    auto& tc = Get<TransformComponent>();
+    Scene->EntityTransforms[tc.TransformID].Translation = position;
+    Scene->EntityTransforms[tc.TransformID].Rotation    = rotation;
+
+    if (auto* model = TryGet<ModelInstanceComponent>())
+    {
+        if (!model->Asset) return;
+        const Asset& asset = *model->Asset;
+        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+        {
+            const HierarchyNode& node = Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+            Scene::MarkTransformDirty(*Scene, model->TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
+        }
+    }
 }

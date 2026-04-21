@@ -13,8 +13,8 @@ PhysicsComponent* AttachRigid(Entity& entity, PhysicsContext& physicsCtx, Physic
     component.Type                  = PhysicsComponentType::Rigid;
     component.Bodies                = { data };
     component.BodySpan              = physicsCtx.Bodies.AcquireSpan(1);
-    component.ValidAfterSceneSyncID = entity.Scene->SceneSyncID;
-    component.PhysicsCtx            = &physicsCtx;   
+    component.ValidAtSceneSyncID = entity.Scene->SceneSyncID;
+    //component.PhysicsCtx            = &physicsCtx;   
     
     PhysicsBody body{};
     body.BodyID      = component.BodySpan.Start;
@@ -33,13 +33,15 @@ PhysicsComponent* AttachRigid(Entity& entity, PhysicsContext& physicsCtx, Physic
     return &component;
 }
 
+
+
 PhysicsComponent* AttachSkinned(Entity& entity, PhysicsContext& physicsCtx, AssetHandle handle)
 {
     const Asset& asset  = *handle;
     auto& component     = entity.Scene->Entities.emplace<PhysicsComponent>(entity.ID);
     component.Type      = PhysicsComponentType::Skinned;
-    component.ValidAfterSceneSyncID = entity.Scene->SceneSyncID;
-    component.PhysicsCtx            = &physicsCtx; 
+    component.ValidAtSceneSyncID = entity.Scene->SceneSyncID;
+    //component.PhysicsCtx            = &physicsCtx; 
 
     auto* tc = entity.TryGet<TransformComponent>();
     if (!tc) tc = entity.Add<TransformComponent>();

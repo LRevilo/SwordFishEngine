@@ -79,5 +79,17 @@ struct Entity
     const TRSNode*     GetTransform() const;
     const Maths::Vec3* GetPosition()  const;
     const Maths::Quat* GetRotation()  const;
-    const Maths::Vec3* GetScale()     const;
+    const Maths::Vec3* GetScale()     const; 
+
+
+
+    // Normally, Setting/modifying the transforms/positions through other methods will instantly update, and 
+    // then send a command to the physics thread notifying of this update it there is a physics component.
+    // Then, this 'entity' won't be updated by the physics thread until the right scene sync id is received
+    // from the physics thread.   
+    //
+    // This method below skips this, allowing constant physics driven movement.
+    // SetPhysicsResult() is used to update physics without going through the 
+    // 'Scene->Entities.patch<TransformComponent>(ID);' to avoid delaying physics updates.
+    void SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& rotation);
 };

@@ -13,8 +13,7 @@ struct PhysicsComponent {
     PhysicsComponentType              Type     { PhysicsComponentType::Rigid };
     PoolSpan<PhysicsBody>             BodySpan {};
     std::vector<PhysicsComponentData> Bodies;
-    uint64_t                          ValidAfterSceneSyncID  { 0 };
-    PhysicsContext*                   PhysicsCtx             { nullptr };
+    uint64_t                          ValidAtSceneSyncID     { 0 };
 
 
     // Single body attach

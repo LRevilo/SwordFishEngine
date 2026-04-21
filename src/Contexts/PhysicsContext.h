@@ -3,7 +3,8 @@
 #include "PhysicsTypes.h"
 #include "PhysicsBodyManager.h" 
 #include "ThreadedExchange.h"
-#include <vector>
+#include <vector>  
+#include "SpatialGrid3D.h"
 
 
 
@@ -28,30 +29,27 @@ struct PhysicsSnapshot {
     double                           StepInterval;
 };
 
-namespace PhysicsCommands
-{
-    struct ApplyImpulse  { uint32_t BodyID; Maths::Vec3 Impulse; };
-    struct SetVelocity   { uint32_t BodyID; Maths::Vec3 Velocity; };
-    struct SetTransform  { uint32_t BodyID; Maths::Vec3 Position; Maths::Quat Rotation; };
-}
 
-using PhysicsRuntimeCommand  = std::variant <
-    PhysicsCommands::ApplyImpulse,
-    PhysicsCommands::SetVelocity,
-    PhysicsCommands::SetTransform
->;
 
-struct PhysicsCommandPacket {
-    uint64_t                           SceneSyncID;
-    std::vector<PhysicsRuntimeCommand> Commands;
+
+struct PhysicsGridEntry {
+    Maths::IVec3 CellMin {};
+    bool         IsValid { false };
+    Maths::IVec3 CellMax {};
+    bool         InGrid  { false };
 };
 
+
+
 struct PhysicsContext {
-    PhysicsBodyManager                     Bodies;
+    PhysicsBodyManager                     Bodies; 
+
+    std::vector<PhysicsGridEntry>  GridEntries;
+    SpatialGrid3D<uint32_t, 16, 16, 8> Grid;
+
+
     ThreadedSlotExchange<PhysicsSnapshot>  Exchange; 
 
-    PhysicsCommandPacket                   PendingRuntimeCommands;
-    RingBuffer<PhysicsCommandPacket, 4096> RuntimeCommands;
 
     // Last scene sync id rececived from commands
     uint64_t                               SceneSyncID   = 0;

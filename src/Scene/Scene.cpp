@@ -82,16 +82,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                         Maths::Max(
                             Maths::Dot(Maths::Vec3(instanceTransform[1]), Maths::Vec3(instanceTransform[1])),
                             Maths::Dot(Maths::Vec3(instanceTransform[2]), Maths::Vec3(instanceTransform[2]))));    
-                            
-
                     Maths::Vec3 worldCenter = Maths::Vec3(instanceTransform * Maths::Vec4(Maths::Vec3(sphere), 1.0f));
                     float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
 
-                    if (aabb) { 
-                        aabb->Expand(worldCenter, sqrt(radiusSq)); 
-                    }
-
-
+                    if (aabb) {  aabb->Expand(worldCenter, sqrt(radiusSq)); }
                     inMainFrustum = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
                 }
                 if (inMainFrustum || inShadowFrustum) {anyVisible = true;}
@@ -132,8 +126,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         }
     }
 
-
-
     if (scene.DebugDrawGrid)
     {
         Maths::IVec2 gridMin = scene.Grid.WorldOrigin - Maths::IVec2(scene.Grid.Size / 2);
@@ -170,10 +162,11 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     {
         const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];
         physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
-            physics.BodySpan.Start, trs.Translation, trs.Rotation
+            {physics.BodySpan.Start, 1}, trs.Translation, trs.Rotation
         });
     }
 
+    // 
     void SetPhysicsSkinnedTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc, ModelInstanceComponent& model)
     {
         const TRSNode& entityTRS = sceneCtx.EntityTransforms[tc.TransformID];
@@ -193,7 +186,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             Maths::Quat rotation = Maths::QuatFromEuler(Maths::Vec3(0.0f)); // TODO: extract rotation from worldMat
 
             physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
-                physics.BodySpan.Start + bodyIndex, position, rotation
+                {physics.BodySpan.Start + bodyIndex, 1}, position, rotation
             });
             bodyIndex++;
         }
@@ -222,7 +215,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
     void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
     {   
-
+        // 
         for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
         {
             auto& model = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
@@ -237,7 +230,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
             if (auto* physics = sceneCtx.Entities.try_get<PhysicsComponent>(entityID))
             {
-                physics->ValidAfterSceneSyncID = sceneCtx.SceneSyncID;
+                physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
                 if (physics->Type == PhysicsComponentType::Rigid)
                     SetPhysicsRigidTransform(sceneCtx, physicsCtx, *physics, tc);
                 else if (physics->Type == PhysicsComponentType::Skinned)
@@ -418,7 +411,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         for (auto entityID : view)
         {
             auto& physics = view.get<PhysicsComponent>(entityID);
-            if (snapshot.SceneSyncID < physics.ValidAfterSceneSyncID) continue;
+            if (snapshot.SceneSyncID < physics.ValidAtSceneSyncID) continue;
 
             Entity entity = { entityID, &sceneCtx };
     
@@ -427,8 +420,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 if (physics.Bodies[i].MotionType == PhysicsMotionType::Static) continue;
                 auto& snap = snapshot.Bodies[physics.BodySpan.Start + i];
                 //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
-                entity.SetPosition(snap.Position);
-                entity.SetRotation(snap.Rotation);
+                entity.SetPhysicsResult(snap.Position, snap.Rotation);
             }
         }
     }
@@ -537,7 +529,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         double currentTime = Timer::GetGlobalTicksNS() / 1000000000.0;
         
-        //Animation::UpdateAnimations(sceneCtx, deltaTime);
+        Animation::UpdateAnimations(sceneCtx, deltaTime);
 
         auto view        = sceneCtx.Entities.view<TransformComponent>();
         auto entities    = std::vector<entt::entity>(view.begin(), view.end());
@@ -613,10 +605,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         // Push all the accumulated physics commands to the physics thread 
         physicsCtx.Bodies.CommitCommands(sceneSyncID);
 
-        // push runtime command packet for this frame 
-        physicsCtx.PendingRuntimeCommands.SceneSyncID = sceneSyncID;
-        physicsCtx.RuntimeCommands.push(std::move(physicsCtx.PendingRuntimeCommands));
-        physicsCtx.PendingRuntimeCommands = {};
     }
 
 

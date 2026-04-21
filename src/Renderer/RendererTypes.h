@@ -78,6 +78,7 @@ struct QueueFamilyIndices {
     std::optional<uint32_t> GraphicsFamily;
     std::optional<uint32_t> TransferFamily;
     std::optional<uint32_t> ComputeFamily;
+    std::optional<uint32_t> PhysicsFamily;
 
     bool HasDedicatedTransfer() const {
         return TransferFamily.has_value() &&
@@ -86,6 +87,11 @@ struct QueueFamilyIndices {
     bool HasDedicatedCompute() const {
         return ComputeFamily.has_value() &&
                ComputeFamily.value() != GraphicsFamily.value();
+    }
+    bool HasDedicatedPhysics() const {
+        return PhysicsFamily.has_value() && ComputeFamily.has_value() &&
+               PhysicsFamily.value() != ComputeFamily.value() &&
+               PhysicsFamily.value() != GraphicsFamily.value();
     }
     bool IsComplete() const {
         return GraphicsFamily.has_value() && TransferFamily.has_value();

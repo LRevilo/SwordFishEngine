@@ -42,6 +42,8 @@ struct TVec2
     T&       operator[](int i)              { return (&x)[i]; }
     const T& operator[](int i) const        { return (&x)[i]; }
 
+    TVec2 operator-() const { return { -x, -y }; }  
+
     TVec2  operator+ (const TVec2& o) const { return Add(*this, o); }
     TVec2  operator- (const TVec2& o) const { return Sub(*this, o); }
     TVec2  operator* (const TVec2& o) const { return Mul(*this, o); }
@@ -105,6 +107,8 @@ struct TVec3
 
     T&       operator[](int i)              { return (&x)[i]; }
     const T& operator[](int i) const        { return (&x)[i]; }
+
+    TVec3 operator-() const { return { -x, -y, -z }; }  
 
     TVec3  operator+ (const TVec3& o) const { return Add(*this, o); }
     TVec3  operator- (const TVec3& o) const { return Sub(*this, o); }
@@ -187,6 +191,8 @@ struct TVec4
 
     T&       operator[](int i)       { return (&x)[i]; }
     const T& operator[](int i) const { return (&x)[i]; }
+
+    TVec4 operator-() const { return { -x, -y, -z, -w }; }  
 
     TVec4  operator+ (const TVec4& o) const { return Add(*this, o); }
     TVec4  operator- (const TVec4& o) const { return Sub(*this, o); }
