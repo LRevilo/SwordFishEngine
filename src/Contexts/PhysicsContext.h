@@ -39,8 +39,11 @@ struct PhysicsGridEntry {
 
 struct PhysicsGpuBuffers {
     // Uploaded from CPU each frame
-    Renderer::AllocatedBuffer GridEntryBuffer;   // PhysicsGridEntry[MAX_PHYSICS_BODIES]
-    Renderer::AllocatedBuffer BodyBuffer;        // GpuPhysicsBody[MAX_PHYSICS_BODIES]
+    Renderer::AllocatedBuffer GridEntryBuffer;   // PhysicsGridEntry[MAX_PHYSICS_BODIES]  
+
+    Renderer::AllocatedBuffer BodyBufferA;
+    Renderer::AllocatedBuffer BodyBufferB;
+    Renderer::AllocatedBuffer ShapeBuffer;        // GpuPhysicsBody[MAX_PHYSICS_BODIES]     
 
     // GPU only — grid structure built each frame
     Renderer::AllocatedBuffer CellCountBuffer;   // uint[GRID_TOTAL_CELLS]
@@ -49,6 +52,25 @@ struct PhysicsGpuBuffers {
 
     // Written by GPU, read by CPU
     Renderer::AllocatedBuffer SnapshotBuffer;    // PhysicsBodySnapshot[MAX_PHYSICS_BODIES]
+};
+
+struct PhysicsComputeResources {
+    VkDescriptorSetLayout DescriptorSetLayout { VK_NULL_HANDLE };
+    VkPipelineLayout      PipelineLayout      { VK_NULL_HANDLE };
+    VkDescriptorPool      DescriptorPool      { VK_NULL_HANDLE };
+    VkDescriptorSet       DescriptorSet       { VK_NULL_HANDLE };
+
+    VkPipeline BoundsPipeline       { VK_NULL_HANDLE };
+    VkPipeline GridCountPipeline    { VK_NULL_HANDLE };
+    VkPipeline GridPrefixSumPipeline{ VK_NULL_HANDLE };
+    VkPipeline GridScatterPipeline  { VK_NULL_HANDLE };
+    VkPipeline IntegratePipeline    { VK_NULL_HANDLE };
+    VkPipeline BroadPhasePipeline   { VK_NULL_HANDLE };
+    VkPipeline NarrowPhasePipeline  { VK_NULL_HANDLE };
+
+    VkCommandPool   CommandPool   { VK_NULL_HANDLE };
+    VkCommandBuffer CommandBuffer { VK_NULL_HANDLE };
+    VkFence         Fence         { VK_NULL_HANDLE };
 };
 
 struct PhysicsContext { 
@@ -63,7 +85,10 @@ struct PhysicsContext {
     std::vector<PhysicsGridEntry>  GridEntries;
     SpatialGrid3D<uint32_t, GRID_X, GRID_Y, GRID_Z> Grid;
 
-    PhysicsGpuBuffers                      GpuBuffers;
+
+    PhysicsGpuBuffers          GpuBuffers;
+    PhysicsComputeResources    ComputeResources; 
+
 
     ThreadedSlotExchange<PhysicsSnapshot>  Exchange; 
 

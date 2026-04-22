@@ -35,7 +35,13 @@
     "cmake.configureOnEdit": false,
     "cmake.buildBeforeRun": false,
     "cmake.saveBeforeBuild": false,
-    "cmake.autoSelectActiveFolder": false,    
+    "cmake.autoSelectActiveFolder": false,   
+    
+    
+    "shader-validator.includes": [
+        "${workspaceFolder}/shaders"
+    ],
+
 
     "emmet.includeLanguages": {
         "rml": "html"

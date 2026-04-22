@@ -63,19 +63,8 @@ struct PhysicsBody {
 
 };
 
-
-
-
-
-enum class PhysicsComponentType : uint8_t { Rigid, Skinned };
-struct PhysicsComponentData {
-    PhysicsMotionType MotionType  { PhysicsMotionType::Dynamic };
-    PhysicsShapeType  ShapeType   { PhysicsShapeType::Sphere };
-    float             Mass        { 1.0f };
-    float             Restitution { 0.5f };
-    union {
-        PlaneShape  Plane;
-        SphereShape Sphere;
-    };
-    PhysicsComponentData() : Sphere{} {}
+struct PhysicsProxy {
+    bool IsReady = false;
 };
+
+

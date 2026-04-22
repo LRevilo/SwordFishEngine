@@ -158,39 +158,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 }
 
 
-    void SetPhysicsRigidTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc)
-    {
-        const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];
-        physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
-            {physics.BodySpan.Start, 1}, trs.Translation, trs.Rotation
-        });
-    }
 
-    // 
-    void SetPhysicsSkinnedTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc, ModelInstanceComponent& model)
-    {
-        const TRSNode& entityTRS = sceneCtx.EntityTransforms[tc.TransformID];
-        Maths::Mat4 entityMat = entityTRS.ToMatrix();
 
-        if (!model.Asset) return;
-        const Asset& asset = *model.Asset;
 
-        uint32_t bodyIndex = 0;
-        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
-        {
-            const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-            if (!node.IsBone) continue;
-
-            Maths::Mat4 worldMat = entityMat * sceneCtx.InstanceTransforms[model.TransformSpan.Start + i];
-            Maths::Vec3 position = Maths::Vec3(worldMat[3]);
-            Maths::Quat rotation = Maths::QuatFromEuler(Maths::Vec3(0.0f)); // TODO: extract rotation from worldMat
-
-            physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
-                {physics.BodySpan.Start + bodyIndex, 1}, position, rotation
-            });
-            bodyIndex++;
-        }
-    }
 
 
 
@@ -228,13 +198,21 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 Scene::MarkTransformDirty(sceneCtx, model.TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
             } 
 
-            if (auto* physics = sceneCtx.Entities.try_get<PhysicsComponent>(entityID))
+            // if entity with physics body has had its transform modified,
+            // then set the new transform straight away, notify the physics thread
+            // and then only begin updating this body from the physics thread after
+            // the correct sync id
+            if (auto* physics = sceneCtx.Entities.try_get<PhysicsRigidBodyComponent>(entityID))
             {
                 physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
-                if (physics->Type == PhysicsComponentType::Rigid)
-                    SetPhysicsRigidTransform(sceneCtx, physicsCtx, *physics, tc);
-                else if (physics->Type == PhysicsComponentType::Skinned)
-                    SetPhysicsSkinnedTransform(sceneCtx, physicsCtx, *physics, tc, model);
+                const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];
+                physicsCtx.Bodies.AddCommand(
+                    PhysicsBodyCommands::SetTransform{
+                    {physics->BodyID, 1}, 
+                    trs.Translation, 
+                    trs.Rotation
+                });
+
             }
         }
         sceneCtx.DirtyEntityTransforms.clear();
@@ -407,21 +385,19 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         
         auto& snapshot = *physicsCtx.Exchange.GetConsumer();
         
-        auto view = sceneCtx.Entities.view<PhysicsComponent, TransformComponent>();
+        auto view = sceneCtx.Entities.view<PhysicsRigidBodyComponent, TransformComponent>();
         for (auto entityID : view)
         {
-            auto& physics = view.get<PhysicsComponent>(entityID);
+            auto& physics = view.get<PhysicsRigidBodyComponent>(entityID);
             if (snapshot.SceneSyncID < physics.ValidAtSceneSyncID) continue;
+            if (physics.MotionType == PhysicsMotionType::Static) continue;
 
             Entity entity = { entityID, &sceneCtx };
-    
-            for (uint32_t i = 0; i < physics.BodySpan.Count; i++)
-            {   
-                if (physics.Bodies[i].MotionType == PhysicsMotionType::Static) continue;
-                auto& snap = snapshot.Bodies[physics.BodySpan.Start + i];
-                //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
-                entity.SetPhysicsResult(snap.Position, snap.Rotation);
-            }
+
+            auto& snap = snapshot.Bodies[physics.BodyID];
+            //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
+            entity.SetPhysicsResult(snap.Position, snap.Rotation);
+
         }
     }
 
@@ -476,13 +452,16 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             fox_anim->Playing   = true;  
 
             // Dynamic sphere on the fox entity
-            PhysicsComponentData sphereData{};
-            sphereData.MotionType  = PhysicsMotionType::Dynamic;
-            sphereData.ShapeType   = PhysicsShapeType::Sphere;
-            sphereData.Sphere      = { 0.5f };
-            sphereData.Mass        = 1.0f;
-            sphereData.Restitution = 0.6f;
-            FoxEntity.Add<PhysicsComponent>(physicsCtx, sphereData);
+            PhysicsShape shape{};
+            shape.Type = PhysicsShapeType::Sphere;
+            shape.Sphere.Radius = 1.f;
+
+            FoxEntity.Add<PhysicsRigidBodyComponent>(physicsCtx, 
+                shape, 
+                PhysicsMotionType::Dynamic,
+                1.0f,
+                0.6f
+            );
              
 
             // Static floor plane
@@ -491,10 +470,12 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             FloorEntity.SetPosition({0,0,-10});
 
 
-            PhysicsComponentData planeData{};
-            planeData.MotionType = PhysicsMotionType::Static;
-            planeData.ShapeType  = PhysicsShapeType::Plane;
-            FloorEntity.Add<PhysicsComponent>(physicsCtx, planeData);
+            PhysicsShape plane_shape{};
+            plane_shape.Type = PhysicsShapeType::Plane;
+            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+                plane_shape,
+                PhysicsMotionType::Static
+            );
 
 
 

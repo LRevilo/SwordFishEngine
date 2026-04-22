@@ -1,0 +1,133 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable    
+#include "physics/physics_push_constant.glsl"
+#include "physics/physics_body.glsl"
+#include "physics/physics_shape.glsl"
+#include "physics/physics_grid_entry.glsl"
+
+layout(local_size_x = 64) in;
+
+// ---------------------------------------------------------------------------
+// Bindings
+// ---------------------------------------------------------------------------
+
+layout(set = 0, binding = 0) writeonly buffer GridEntryBuffer {
+    PhysicsGridEntry entries[];
+};
+
+// ~read buffer (changes pos to grid space)
+layout(set = 0, binding = 4) buffer BodyBuffer {
+    PhysicsBody bodies[];
+};
+
+layout(set = 0, binding = 6) readonly buffer ShapeBuffer {
+    PhysicsShape shapes[];
+};
+
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+
+ivec3 WorldToCell(vec3 pos) {
+    return ivec3(floor(pos / cellSize));
+}
+
+vec3 RotateByQuat(vec4 q, vec3 v) {
+    vec3 t = 2.0 * cross(q.xyz, v);
+    return v + q.w * t + cross(q.xyz, t);
+}
+
+vec3 ComputeAABBHalfExtents(PhysicsShape shape, vec4 rotation) {
+    uint shapeType = GetShapeType(shape);
+
+    if (shapeType == SHAPE_SPHERE) {
+        // Sphere is uniform in all directions, rotation irrelevant
+        return vec3(shape.data0);
+    }
+    else if (shapeType == SHAPE_PLANE) {
+        // Infinite plane occupies everything
+        return vec3(1e10);
+    }
+    else if (shapeType == SHAPE_BOX) {
+        // Project OBB axes onto world axes to get AABB
+        vec3 ax = abs(RotateByQuat(rotation, vec3(shape.data0, 0, 0)));
+        vec3 ay = abs(RotateByQuat(rotation, vec3(0, shape.data1, 0)));
+        vec3 az = abs(RotateByQuat(rotation, vec3(0, 0, shape.data2)));
+        return ax + ay + az;
+    }
+    else if (shapeType == SHAPE_QUAD) {
+        // Flat quad with small thickness
+        vec3 ax = abs(RotateByQuat(rotation, vec3(shape.data0, 0, 0)));
+        vec3 ay = abs(RotateByQuat(rotation, vec3(0, shape.data1, 0)));
+        return ax + ay + vec3(0.01);
+    }
+    else if (shapeType == SHAPE_CYLINDER) {
+        // Cylinder along local Y, radius in XZ
+        float radius     = shape.data0;
+        float halfHeight = shape.data1;
+        vec3 up     = abs(RotateByQuat(rotation, vec3(0, halfHeight, 0)));
+        vec3 right  = abs(RotateByQuat(rotation, vec3(radius, 0, 0)));
+        vec3 fwd    = abs(RotateByQuat(rotation, vec3(0, 0, radius)));
+        return up + right + fwd;
+    }
+    else if (shapeType == SHAPE_CAPSULE) {
+        // Capsule is cylinder + sphere caps on each end
+        float radius     = shape.data0;
+        float halfHeight = shape.data1;
+        vec3 up    = abs(RotateByQuat(rotation, vec3(0, halfHeight + radius, 0)));
+        vec3 right = abs(RotateByQuat(rotation, vec3(radius, 0, 0)));
+        vec3 fwd   = abs(RotateByQuat(rotation, vec3(0, 0, radius)));
+        return up + right + fwd;
+    }
+    else if (shapeType == SHAPE_UNEVEN_CAPSULE) {
+        // Like capsule but different radii on each end
+        float radiusTop    = shape.data0;
+        float radiusBottom = shape.data1;
+        float halfHeight   = shape.data2;
+        float maxRadius    = max(radiusTop, radiusBottom);
+        vec3 up    = abs(RotateByQuat(rotation, vec3(0, halfHeight + maxRadius, 0)));
+        vec3 right = abs(RotateByQuat(rotation, vec3(maxRadius, 0, 0)));
+        vec3 fwd   = abs(RotateByQuat(rotation, vec3(0, 0, maxRadius)));
+        return up + right + fwd;
+    }
+    else if (shapeType == SHAPE_CONVEX_HULL) {
+        // TODO: iterate hull vertices to compute tight AABB
+        return vec3(1.0);
+    }
+
+    return vec3(0.0);
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+void main() {
+    uint bodyID = gl_GlobalInvocationID.x;
+    if (bodyID >= totalBodies) return;
+
+    PhysicsBody  body  = bodies[bodyID];
+    PhysicsShape shape = shapes[bodyID];
+
+    // Compute world space AABB from shape + rotation
+    vec3 halfExtents = ComputeAABBHalfExtents(shape, body.rotation);   
+
+    // convert the bodies pos to grid pos to avoid floating point errors later in the physics pipeline
+    // convert back to word space at the very end of the pipeline
+    vec3 gridPos     = body.position - gridOrigin;
+    body.position    = gridPos;
+
+    
+    vec3 aabbMin     = gridPos - halfExtents;
+    vec3 aabbMax     = gridPos + halfExtents;
+
+    PhysicsGridEntry entry;
+    entry.cellMin = WorldToCell(aabbMin);
+    entry.cellMax = WorldToCell(aabbMax);
+    entry.isValid = 1;
+    entry.inGrid  = 0;
+
+    entries[bodyID] = entry;
+}

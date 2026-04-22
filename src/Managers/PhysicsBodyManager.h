@@ -6,26 +6,31 @@
 
 struct PhysicsContext;
 
+
+
+
 namespace PhysicsBodyCommands
 {
-    struct Spawn         { PoolSpan<PhysicsBody> Span; std::vector<PhysicsBody> Data; };
-    struct Destroy       { PoolSpan<PhysicsBody> Span; };
-    struct SetOrigin     { Maths::Vec3 Origin; };
-    struct ApplyImpulse  { PoolSpan<PhysicsBody> Span; Maths::Vec3 Impulse; };
-    struct SetVelocity   { PoolSpan<PhysicsBody> Span; Maths::Vec3 Velocity; };
-    struct SetTransform  { PoolSpan<PhysicsBody> Span; Maths::Vec3 Position; Maths::Quat Rotation; };
+    struct Spawn         { PoolSpan<PhysicsProxy> Span; std::vector<PhysicsBody> Bodies; std::vector<PhysicsShape> Shapes; };
+    struct Destroy       { PoolSpan<PhysicsProxy> Span; };
+
+    struct ApplyImpulse  { PoolSpan<PhysicsProxy> Span; Maths::Vec3 Impulse; };
+    struct SetVelocity   { PoolSpan<PhysicsProxy> Span; Maths::Vec3 Velocity; };
+    struct SetTransform  { PoolSpan<PhysicsProxy> Span; Maths::Vec3 Position; Maths::Quat Rotation; };
 }
 
 using PhysicsBodyCommand = std::variant <
     PhysicsBodyCommands::Spawn,
     PhysicsBodyCommands::Destroy,
-    PhysicsBodyCommands::SetOrigin,
+
     PhysicsBodyCommands::ApplyImpulse,
     PhysicsBodyCommands::SetVelocity,
     PhysicsBodyCommands::SetTransform
 >;
 
-using PhysicsBodyManager = PooledResourceManager<PhysicsBodyCommand, PhysicsBody, MAX_PHYSICS_BODIES, 1024>;
+
+
+using PhysicsBodyManager = PooledResourceManager<PhysicsBodyCommand, PhysicsProxy, MAX_PHYSICS_BODIES, 1024>;
 using PhysicsBodyPacket  = PhysicsBodyManager::CommandPacket;
 
 

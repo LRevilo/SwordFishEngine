@@ -1,0 +1,30 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#include "physics/physics_body.glsl"
+#include "physics/physics_push_constant.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 4) readonly buffer BodyBufferRead {
+    PhysicsBody bodiesRead[];
+};
+
+layout(set = 0, binding = 5) buffer BodyBufferWrite {
+    PhysicsBody bodiesWrite[];
+};
+
+void main() {
+    uint bodyID = gl_GlobalInvocationID.x;
+    if (bodyID >= totalBodies) return;
+
+    PhysicsBody body  = bodiesRead[bodyID];
+
+    // Add base state from read buffer into write buffer delta accumulation
+    bodiesWrite[bodyID].position     += body.position + gridOrigin;
+    bodiesWrite[bodyID].velocity     += body.velocity;
+    bodiesWrite[bodyID].angVelocity  += body.angVelocity;
+    bodiesWrite[bodyID].rotation      = body.rotation;
+    bodiesWrite[bodyID].mass          = body.mass;
+    bodiesWrite[bodyID].restitution   = body.restitution;
+    bodiesWrite[bodyID].motionType    = body.motionType;
+}

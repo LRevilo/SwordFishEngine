@@ -1,0 +1,56 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+
+#include "physics/physics_push_constant.glsl"
+#include "physics/physics_grid_entry.glsl"
+
+layout(local_size_x = 64) in;
+
+// ---------------------------------------------------------------------------
+// Bindings
+// ---------------------------------------------------------------------------
+
+layout(set = 0, binding = 0) readonly buffer GridEntryBuffer {
+    PhysicsGridEntry entries[];
+};
+
+layout(set = 0, binding = 1) buffer CellCountBuffer {
+    uint cellCounts[];
+};
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+uint CellKey(ivec3 cell) {
+    return cell.x + cell.y * gridDimensions.x + cell.z * gridDimensions.x * gridDimensions.y;
+}
+
+bool InGrid(ivec3 cell) {
+    return all(greaterThanEqual(cell, ivec3(0))) &&
+           all(lessThan(cell, gridDimensions));
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+void main() {
+    uint bodyID = gl_GlobalInvocationID.x;
+    if (bodyID >= totalBodies) return;
+
+    PhysicsGridEntry entry = entries[bodyID];
+
+    // Skip invalid bodies
+    if (entry.isValid == 0) return;
+
+    // Iterate every cell this body overlaps and increment its count
+    for (int z = entry.cellMin.z; z <= entry.cellMax.z; z++)
+    for (int y = entry.cellMin.y; y <= entry.cellMax.y; y++)
+    for (int x = entry.cellMin.x; x <= entry.cellMax.x; x++)
+    {
+        ivec3 cell = ivec3(x, y, z);
+        if (!InGrid(cell)) continue;
+        atomicAdd(cellCounts[CellKey(cell)], 1);
+    }
+}

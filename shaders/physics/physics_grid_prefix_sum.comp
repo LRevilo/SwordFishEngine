@@ -1,0 +1,39 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#include "physics/physics_push_constant.glsl"
+
+layout(local_size_x = 64) in;
+
+// ---------------------------------------------------------------------------
+// Bindings
+// ---------------------------------------------------------------------------
+
+// CellCountBuffer — how many bodies are in each cell, built by the count pass
+layout(set = 0, binding = 3) readonly buffer CellCountBuffer {
+    uint cellCounts[];
+};
+
+// CellStartBuffer — output, where each cell's slice begins in CellBodiesBuffer
+layout(set = 0, binding = 4) writeonly buffer CellStartBuffer {
+    uint cellStarts[];
+};
+
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+void main() {
+    // Only one thread does this — 2048 cells is trivially small
+    if (gl_GlobalInvocationID.x != 0) return;
+
+    uint totalCells = gridDimensions.x * gridDimensions.y * gridDimensions.z;
+
+    // Running total — each cell's start is the sum of all previous cells' counts
+    uint running = 0;
+    for (uint i = 0; i < totalCells; i++)
+    {
+        cellStarts[i] = running;
+        running      += cellCounts[i];
+    }
+}

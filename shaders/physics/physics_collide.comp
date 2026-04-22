@@ -1,0 +1,184 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#extension GL_EXT_shader_atomic_float : require 
+#include "physics/physics_push_constant.glsl"
+#include "physics/physics_body.glsl"
+#include "physics/physics_shape.glsl"
+#include "physics/physics_grid_entry.glsl"
+layout(local_size_x = 64) in;
+// ---------------------------------------------------------------------------
+// Bindings
+// ---------------------------------------------------------------------------
+layout(set = 0, binding = 0) readonly buffer GridEntryBuffer {
+    PhysicsGridEntry entries[];
+};
+layout(set = 0, binding = 1) readonly buffer CellCountBuffer {
+    uint cellCounts[];
+};
+layout(set = 0, binding = 2) readonly buffer CellStartBuffer {
+    uint cellStarts[];
+};
+layout(set = 0, binding = 3) readonly buffer CellBodiesBuffer {
+    uint cellBodies[];
+};
+layout(set = 0, binding = 4) readonly buffer BodyBufferRead {
+    PhysicsBody bodiesRead[];
+};
+layout(set = 0, binding = 5) buffer BodyBufferWrite {
+    PhysicsBody bodiesWrite[];
+};
+layout(set = 0, binding = 6) readonly buffer ShapeBuffer {
+    PhysicsShape shapes[];
+};
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+uint CellKey(ivec3 cell) {
+    return cell.x + cell.y * gridDimensions.x + cell.z * gridDimensions.x * gridDimensions.y;
+}
+
+bool InGrid(ivec3 cell) {
+    return all(greaterThanEqual(cell, ivec3(0))) &&
+           all(lessThan(cell, gridDimensions));
+}
+
+ivec3 GridToCell(vec3 pos) {
+    return ivec3(floor(pos / cellSize));
+}
+
+// ---------------------------------------------------------------------------
+// Collision resolution
+// ---------------------------------------------------------------------------
+
+void ResolveSphereVsSphere(uint idA, uint idB)
+{
+    PhysicsBody bodyA  = bodiesRead[idA];
+    PhysicsBody bodyB  = bodiesRead[idB];
+    float       radA   = shapes[idA].data0;
+    float       radB   = shapes[idB].data0;
+
+    vec3  delta       = bodyA.position - bodyB.position;
+    float dist        = length(delta);
+    float minDist     = radA + radB;
+
+    if (dist >= minDist || dist < 0.0001) return;
+
+    vec3  normal      = delta / dist;
+    float penetration = minDist - dist;
+
+    // Position correction
+    vec3 posCorrect = normal * penetration * 0.5;
+
+    // Velocity resolution
+    vec3  relVel         = bodyA.velocity - bodyB.velocity;
+    float velAlongNormal = dot(relVel, normal);
+    if (velAlongNormal > 0.0) return;
+
+    float restitution = min(bodyA.restitution, bodyB.restitution);
+    float j = -(1.0 + restitution) * velAlongNormal;
+    j /= (1.0 / bodyA.mass) + (1.0 / bodyB.mass);
+
+    vec3 impulse = (j / bodyA.mass) * normal;
+
+    // Atomically accumulate deltas into write buffer
+    atomicAdd(bodiesWrite[idA].position.x,  posCorrect.x);
+    atomicAdd(bodiesWrite[idA].position.y,  posCorrect.y);
+    atomicAdd(bodiesWrite[idA].position.z,  posCorrect.z);
+    atomicAdd(bodiesWrite[idA].velocity.x,  impulse.x);
+    atomicAdd(bodiesWrite[idA].velocity.y,  impulse.y);
+    atomicAdd(bodiesWrite[idA].velocity.z,  impulse.z);
+
+    atomicAdd(bodiesWrite[idB].position.x, -posCorrect.x);
+    atomicAdd(bodiesWrite[idB].position.y, -posCorrect.y);
+    atomicAdd(bodiesWrite[idB].position.z, -posCorrect.z);
+    atomicAdd(bodiesWrite[idB].velocity.x, -impulse.x);
+    atomicAdd(bodiesWrite[idB].velocity.y, -impulse.y);
+    atomicAdd(bodiesWrite[idB].velocity.z, -impulse.z);
+}
+
+void ResolveSphereVsPlane(uint sphereID, uint planeID)
+{
+    PhysicsBody sphere = bodiesRead[sphereID];
+    PhysicsBody plane  = bodiesRead[planeID];
+    float       radius = shapes[sphereID].data0;
+
+    // Derive plane normal from rotation
+    vec4 q      = plane.rotation;
+    vec3 normal = normalize(vec3(
+        2.0 * (q.x * q.z + q.w * q.y),
+        2.0 * (q.y * q.z - q.w * q.x),
+        1.0 - 2.0 * (q.x * q.x + q.y * q.y)
+    ));
+
+    float dist = dot(sphere.position - plane.position, normal);
+    if (dist >= radius) return;
+
+    float penetration    = radius - dist;
+    float velAlongNormal = dot(sphere.velocity, normal);
+    if (velAlongNormal > 0.0) return;
+
+    float restitution = min(sphere.restitution, plane.restitution);
+    vec3  impulse     = -(1.0 + restitution) * velAlongNormal * normal;
+    vec3  posCorrect  = normal * penetration;
+
+    atomicAdd(bodiesWrite[sphereID].position.x, posCorrect.x);
+    atomicAdd(bodiesWrite[sphereID].position.y, posCorrect.y);
+    atomicAdd(bodiesWrite[sphereID].position.z, posCorrect.z);
+    atomicAdd(bodiesWrite[sphereID].velocity.x, impulse.x);
+    atomicAdd(bodiesWrite[sphereID].velocity.y, impulse.y);
+    atomicAdd(bodiesWrite[sphereID].velocity.z, impulse.z);
+}
+
+// ---------------------------------------------------------------------------
+// Main
+// ---------------------------------------------------------------------------
+
+void main() {
+    uint bodyID = gl_GlobalInvocationID.x;
+    if (bodyID >= totalBodies) return;
+
+    PhysicsGridEntry entry = entries[bodyID];
+    if (entry.isValid == 0) return;
+
+    PhysicsBody body      = bodiesRead[bodyID];
+    if (GetMotionType(body) != MOTION_DYNAMIC) return;
+
+    uint shapeType = GetShapeType(shapes[bodyID]);
+
+    // Iterate all cells this body occupies
+    for (int z = entry.cellMin.z; z <= entry.cellMax.z; z++)
+    for (int y = entry.cellMin.y; y <= entry.cellMax.y; y++)
+    for (int x = entry.cellMin.x; x <= entry.cellMax.x; x++)
+    {
+        ivec3 cell = ivec3(x, y, z);
+        if (!InGrid(cell)) continue;
+
+        uint cellKey = CellKey(cell);
+        uint start   = cellStarts[cellKey];
+        uint count   = cellCounts[cellKey];
+
+        for (uint i = start; i < start + count; i++)
+        {
+            uint otherID = cellBodies[i];
+            if (otherID <= bodyID) continue;
+
+            // Only handle each pair once
+            uint otherShapeType = GetShapeType(shapes[otherID]);
+
+            if (shapeType == SHAPE_SPHERE && otherShapeType == SHAPE_SPHERE)
+            {
+                ResolveSphereVsSphere(bodyID, otherID);
+            }
+            else if (shapeType == SHAPE_SPHERE && otherShapeType == SHAPE_PLANE)
+            {
+                ResolveSphereVsPlane(bodyID, otherID);
+            }
+            else if (shapeType == SHAPE_PLANE && otherShapeType == SHAPE_SPHERE)
+            {
+                ResolveSphereVsPlane(otherID, bodyID);
+            }
+        }
+    }
+}
