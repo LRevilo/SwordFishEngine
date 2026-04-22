@@ -4,30 +4,66 @@
 #include <cstdint>
 
 
-enum class PhysicsMotionType : uint8_t { Static, Kinematic, Dynamic };
-enum class PhysicsShapeType  : uint8_t { Plane, Sphere };
+enum class PhysicsMotionType : uint8_t { 
+    Static, 
+    Kinematic, 
+    Dynamic 
+};    
 
-struct PlaneShape  { Maths::Vec3 Normal; float Distance; };
-struct SphereShape { float Radius; };
+enum class PhysicsShapeType : uint8_t { 
+    Plane, 
+    Sphere, 
+    Box, 
+    Quad, 
+    Cylinder, 
+    Capsule, 
+    UnevenCapsule, 
+    ConvexHull 
+};
+
+// max 3 byts
+struct PlaneShape        {};
+struct SphereShape       { float Radius; };
+struct BoxShape          { float HalfX, HalfY, HalfZ; };
+struct QuadShape         { float HalfX, HalfY; };
+struct CylinderShape     { float Radius, HalfHeight; };
+struct CapsuleShape      { float Radius, HalfHeight; };
+struct UnevenCapsuleShape{ float RadiusTop, RadiusBottom, HalfHeight; };
+struct ConvexHullShape   { uint32_t Count; uint64_t Address; }; 
+
+// max 4x4 bytes
+struct PhysicsShape {
+    PhysicsShapeType Type;
+    uint8_t          _pad0;
+    uint8_t          _pad1;
+    uint8_t          _pad2;
+    union {
+        PlaneShape         Plane;
+        SphereShape        Sphere;
+        BoxShape           Box;
+        QuadShape          Quad;
+        CylinderShape      Cylinder;
+        CapsuleShape       Capsule;
+        UnevenCapsuleShape UnevenCapsule;
+        ConvexHullShape    ConvexHull;
+    };
+};
 
 struct PhysicsBody {
-    uint32_t          BodyID          { INVALID_ID };
+    Maths::Vec3       Position        {};  
     PhysicsMotionType MotionType      { PhysicsMotionType::Static };
-    PhysicsShapeType  ShapeType       { PhysicsShapeType::Sphere };
-    Maths::Vec3       Position        {};
-    Maths::Quat       Rotation        {};
+    uint8_t          _pad0;
+    uint8_t          _pad1;
+    uint8_t          _pad2;
     Maths::Vec3       Velocity        {};
-    Maths::Vec3       AngularVelocity {};
     float             Mass            { 1.0f };
+    Maths::Quat       Rotation        {}; 
+    Maths::Vec3       AngularVelocity {};
     float             Restitution     { 0.5f };
 
-    union {
-        PlaneShape  Plane;
-        SphereShape Sphere;
-    };
-
-    PhysicsBody() : Sphere{} {}
 };
+
+
 
 
 

@@ -2,6 +2,8 @@
 #include <variant>
 #include "PooledResourceManager.h"
 #include "PhysicsTypes.h"
+#include "PhysicsConstants.h"  
+
 struct PhysicsContext;
 
 namespace PhysicsBodyCommands
@@ -22,8 +24,6 @@ using PhysicsBodyCommand = std::variant <
     PhysicsBodyCommands::SetVelocity,
     PhysicsBodyCommands::SetTransform
 >;
-
-static constexpr uint32_t MAX_PHYSICS_BODIES = 500'000;
 
 using PhysicsBodyManager = PooledResourceManager<PhysicsBodyCommand, PhysicsBody, MAX_PHYSICS_BODIES, 1024>;
 using PhysicsBodyPacket  = PhysicsBodyManager::CommandPacket;

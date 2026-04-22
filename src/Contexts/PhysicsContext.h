@@ -1,35 +1,28 @@
 #pragma once
 #include "Maths.h"
 #include "PhysicsTypes.h"
+#include "PhysicsConstants.h"  
 #include "PhysicsBodyManager.h" 
 #include "ThreadedExchange.h"
 #include <vector>  
 #include "SpatialGrid3D.h"
 #include <volk.h>
+#include "RendererTypes.h"
 
-namespace Renderer {struct DeviceContext;}
+namespace Renderer {
+    struct DeviceContext;
+}
 
 // ---------------------------------------------------------------------------
 // Snapshot — written by physics thread, read by app thread
 // ---------------------------------------------------------------------------
 
-struct PhysicsBodySnapshot {
-    Maths::Vec3 Position;
-    float       _pad0;          // for future use
-    Maths::Quat Rotation;
-    Maths::Vec3 Velocity;
-    float       _pad1;          // for future use
-    Maths::Vec3 AngularVelocity;
-    float       _pad2;          // for future use
-};
-
 struct PhysicsSnapshot {
-    std::vector<PhysicsBodySnapshot> Bodies;
+    std::vector<PhysicsBody> Bodies;
     uint64_t                         SceneSyncID;
     uint64_t                         PhysicsStepID;
     double                           StepInterval;
 };
-
 
 
 
@@ -40,17 +33,37 @@ struct PhysicsGridEntry {
     bool         InGrid  { false };
 };
 
+// ---------------------------------------------------------------------------
+// GPU buffers
+// ---------------------------------------------------------------------------
 
+struct PhysicsGpuBuffers {
+    // Uploaded from CPU each frame
+    Renderer::AllocatedBuffer GridEntryBuffer;   // PhysicsGridEntry[MAX_PHYSICS_BODIES]
+    Renderer::AllocatedBuffer BodyBuffer;        // GpuPhysicsBody[MAX_PHYSICS_BODIES]
+
+    // GPU only — grid structure built each frame
+    Renderer::AllocatedBuffer CellCountBuffer;   // uint[GRID_TOTAL_CELLS]
+    Renderer::AllocatedBuffer CellStartBuffer;   // uint[GRID_TOTAL_CELLS]
+    Renderer::AllocatedBuffer CellBodiesBuffer;  // uint[MAX_CELL_BODY_ENTRIES]
+
+    // Written by GPU, read by CPU
+    Renderer::AllocatedBuffer SnapshotBuffer;    // PhysicsBodySnapshot[MAX_PHYSICS_BODIES]
+};
 
 struct PhysicsContext { 
 
     VkQueue Queue     = VK_NULL_HANDLE;
 
-    PhysicsBodyManager                     Bodies; 
+    // Share the same layout/indices between bodies and shapes
+    PhysicsBodyManager        Bodies;
+    std::vector<PhysicsShape> Shapes; 
+
 
     std::vector<PhysicsGridEntry>  GridEntries;
-    SpatialGrid3D<uint32_t, 16, 16, 8> Grid;
+    SpatialGrid3D<uint32_t, GRID_X, GRID_Y, GRID_Z> Grid;
 
+    PhysicsGpuBuffers                      GpuBuffers;
 
     ThreadedSlotExchange<PhysicsSnapshot>  Exchange; 
 
