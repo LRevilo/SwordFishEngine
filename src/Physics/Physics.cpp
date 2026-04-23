@@ -1,4 +1,5 @@
 #include "Physics.h"
+#include "PhysicsTypes.h"
 #include "PhysicsComponent.h"
 #include "TransformComponent.h"
 #include "HierarchyManager.h"
@@ -7,276 +8,224 @@
 #include "Log.h"
 
 namespace Physics
+{  
+
+
+void BufferBarrier(VkCommandBuffer cmd, VkBuffer buffer, 
+    VkPipelineStageFlags srcStage, VkPipelineStageFlags dstStage,
+    VkAccessFlags src, VkAccessFlags dst)
 {
-void CollideSphereVsPlane(PhysicsContext& ctx, uint32_t sphereID, uint32_t planeID)
-{
-    PhysicsBody& sphere = ctx.Bodies.Get(sphereID);
-    PhysicsBody& plane  = ctx.Bodies.Get(planeID);
+    VkBufferMemoryBarrier barrier{ VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER };
+    barrier.srcAccessMask       = src;
+    barrier.dstAccessMask       = dst;
+    barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    barrier.buffer              = buffer;
+    barrier.offset              = 0;
+    barrier.size                = VK_WHOLE_SIZE;
 
-    Maths::Vec3 planeNormal = Maths::Rotate(plane.Rotation, Maths::Vec3(0.0f, 0.0f, 1.0f));
-    float dist = Maths::Dot(planeNormal, sphere.Position - plane.Position);
-
-    if (dist >= sphere.Sphere.Radius) return;
-
-    float penetration = sphere.Sphere.Radius - dist;
-
-    auto& snap = ctx.Exchange.GetProducer()->Bodies[sphereID];
-
-    // position correction
-    snap.Position += planeNormal * penetration;
-
-    // velocity correction
-    float vDotN = Maths::Dot(sphere.Velocity, planeNormal);
-    if (vDotN < 0.0f)
-        snap.Velocity -= planeNormal * (1.0f + sphere.Restitution) * vDotN;
-
-    // angular impulse
-    Maths::Vec3 contactPoint = sphere.Position - planeNormal * dist;
-    Maths::Vec3 rA = contactPoint - sphere.Position;
-    float inertia = 0.4f * sphere.Mass * sphere.Sphere.Radius * sphere.Sphere.Radius;
-    Maths::Vec3 impulseVec = planeNormal * -(1.0f + sphere.Restitution) * vDotN * sphere.Mass;
-    snap.AngularVelocity += Maths::Cross(rA, impulseVec) / inertia;
+    vkCmdPipelineBarrier(cmd, srcStage, dstStage, 0, 0, nullptr, 1, &barrier, 0, nullptr);
 }
 
-void CollideSphereVsSphere(PhysicsContext& ctx, uint32_t aID, uint32_t bID)
+void DispatchGridBuild(PhysicsContext& ctx, VkCommandBuffer cmd)
 {
-    PhysicsBody& bodyA = ctx.Bodies.Get(aID);
-    PhysicsBody& bodyB = ctx.Bodies.Get(bID);
+    auto& buf     = ctx.GpuBuffers;
+    auto& compute = ctx.ComputeResources;
 
-    Maths::Vec3 delta = bodyA.Position - bodyB.Position;
-    float dist = Maths::Length(delta);
-    float minDist = bodyA.Sphere.Radius + bodyB.Sphere.Radius;
+    // Clear cell count buffer before building grid
+    vkCmdFillBuffer(cmd, buf.CellCountBuffer.Buffer, 0, VK_WHOLE_SIZE, 0);
+    BufferBarrier(cmd, buf.CellCountBuffer.Buffer,
+        VK_PIPELINE_STAGE_TRANSFER_BIT,       VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_TRANSFER_WRITE_BIT,          VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT);
 
-    if (dist >= minDist) return;
-    if (dist < 0.0001f) return;
+    // Bounds pass — compute AABBs, convert to grid space, write grid entries
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.BoundsPipeline);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.PipelineLayout, 0, 1, &compute.DescriptorSet, 0, nullptr);
+    vkCmdDispatch(cmd, (MAX_PHYSICS_BODIES  + 63) / 64, 1, 1);
+    BufferBarrier(cmd, buf.GridEntryBuffer.Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
 
-    Maths::Vec3 normal = delta / dist;
-    float penetration = minDist - dist;
+    BufferBarrier(compute.CommandBuffer, buf.BodyBufferRead->Buffer,
+    VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+    VK_ACCESS_SHADER_READ_BIT, VK_ACCESS_SHADER_READ_BIT);
 
-    float totalMass    = bodyA.Mass + bodyB.Mass;
-    float ratioA       = bodyB.Mass / totalMass;
-    float ratioB       = bodyA.Mass / totalMass;
-    float restitution  = Maths::Min(bodyA.Restitution, bodyB.Restitution);
+    
+    // Count pass — count bodies per cell
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.GridCountPipeline);
+    vkCmdDispatch(cmd, (MAX_PHYSICS_BODIES  + 63) / 64, 1, 1);
+    BufferBarrier(cmd, buf.CellCountBuffer.Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
 
-    Maths::Vec3 relVel       = bodyA.Velocity - bodyB.Velocity;
-    float       velAlongNormal = Maths::Dot(relVel, normal);
+    // Prefix sum pass — convert counts to start indices
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.GridPrefixSumPipeline);
+    vkCmdDispatch(cmd, 1, 1, 1);
+    BufferBarrier(cmd, buf.CellStartBuffer.Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
 
-    float impulse = 0.0f;
-    if (velAlongNormal < 0.0f)
-        impulse = -(1.0f + restitution) * velAlongNormal / (1.0f/bodyA.Mass + 1.0f/bodyB.Mass);
+    // Scatter pass — write body IDs into flat cell bodies buffer
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.GridScatterPipeline);
+    vkCmdDispatch(cmd, (MAX_PHYSICS_BODIES  + 63) / 64, 1, 1);
+    BufferBarrier(cmd, buf.CellBodiesBuffer.Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
 
-    Maths::Vec3 impulseVec = normal * impulse;
-
-    float inertiaA = 0.4f * bodyA.Mass * bodyA.Sphere.Radius * bodyA.Sphere.Radius;
-    float inertiaB = 0.4f * bodyB.Mass * bodyB.Sphere.Radius * bodyB.Sphere.Radius;
-
-    Maths::Vec3 rA = normal  * bodyA.Sphere.Radius;
-    Maths::Vec3 rB = -normal * bodyB.Sphere.Radius;
-
-    auto& snapA = ctx.Exchange.GetProducer()->Bodies[aID];
-    auto& snapB = ctx.Exchange.GetProducer()->Bodies[bID];
-
-    snapA.Position        += normal * penetration * ratioA;
-    snapB.Position        -= normal * penetration * ratioB;
-
-    snapA.Velocity        += impulseVec / bodyA.Mass;
-    snapB.Velocity        -= impulseVec / bodyB.Mass;
-
-    snapA.AngularVelocity += Maths::Cross(rA, impulseVec) / inertiaA;
-    snapB.AngularVelocity -= Maths::Cross(rB, impulseVec) / inertiaB;
+    // Prefix sum again — restore cell start indices corrupted by scatter
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.GridPrefixSumPipeline);
+    vkCmdDispatch(cmd, 1, 1, 1);
+    BufferBarrier(cmd, buf.CellStartBuffer.Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
 }
 
-void InsertBodyInGrid(PhysicsContext& ctx, uint32_t bodyID)
-{    
-    PhysicsBody& body = ctx.Bodies.Get(bodyID);
-    float radius = body.ShapeType == PhysicsShapeType::Sphere ? body.Sphere.Radius : 0.5f;
-    Maths::Vec3 min = body.Position - Maths::Vec3(radius);
-    Maths::Vec3 max = body.Position + Maths::Vec3(radius);
-
-    auto& entry   = ctx.GridEntries[body.BodyID];
-    entry.CellMin = ctx.Grid.WorldToCell(min);
-    entry.CellMax = ctx.Grid.WorldToCell(max);
-
-    if (ctx.Grid.IsInGridCellBounds(entry.CellMin, entry.CellMax))
-    {
-        entry.InGrid = true;
-        ctx.Grid.AddToCells(body.BodyID, entry.CellMin, entry.CellMax);
-    }
-} 
-
-void RemoveBodyFromGrid(PhysicsContext& ctx, uint32_t bodyID)
+void DispatchSimulate(PhysicsContext& ctx, VkCommandBuffer cmd)
 {
-    auto& entry = ctx.GridEntries[bodyID];
-    if (entry.InGrid)
-        ctx.Grid.RemoveFromCells(bodyID, entry.CellMin, entry.CellMax);
-    entry.InGrid  = false;
-    entry.IsValid = false;
+    auto& buf     = ctx.GpuBuffers;
+    auto& compute = ctx.ComputeResources;
+
+    // Integrate — apply gravity, integrate velocity and position into read buffer
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.IntegratePipeline);
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.PipelineLayout, 0, 1, &compute.DescriptorSet, 0, nullptr);
+    vkCmdDispatch(cmd, (MAX_PHYSICS_BODIES  + 63) / 64, 1, 1);
+    BufferBarrier(cmd, buf.BodyBufferRead->Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
+
+    // Collide — resolve collisions, accumulate deltas into write buffer
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.CollidePipeline);
+    vkCmdDispatch(cmd, (MAX_PHYSICS_BODIES  + 63) / 64, 1, 1);
+    BufferBarrier(cmd, buf.BodyBufferWrite->Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_SHADER_READ_BIT);
+
+    // Finalise — combine base state with deltas, restore world space positions
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE, compute.FinalisePipeline);
+    vkCmdDispatch(cmd, (MAX_PHYSICS_BODIES  + 63) / 64, 1, 1);
+    BufferBarrier(cmd, buf.BodyBufferWrite->Buffer,
+        VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_HOST_BIT,
+        VK_ACCESS_SHADER_WRITE_BIT,            VK_ACCESS_HOST_READ_BIT);
 }
 
-
-
-void UpdateBodyInGrid(PhysicsContext& ctx, uint32_t bodyID)
+void ReadbackSnapshot(PhysicsContext& ctx,  Renderer::DeviceContext& deviceCtx)
 {   
-    PhysicsBody& body = ctx.Bodies.Get(bodyID);
-    float radius = body.ShapeType == PhysicsShapeType::Sphere ? body.Sphere.Radius : 0.5f;
-    Maths::Vec3 min = body.Position - Maths::Vec3(radius);
-    Maths::Vec3 max = body.Position + Maths::Vec3(radius);
+    vmaInvalidateAllocation(deviceCtx.Allocator, ctx.GpuBuffers.BodyBufferWrite->Allocation, 0, VK_WHOLE_SIZE);
 
-    Maths::IVec3 newCellMin = ctx.Grid.WorldToCell(min);
-    Maths::IVec3 newCellMax = ctx.Grid.WorldToCell(max);
-
-    auto& entry = ctx.GridEntries[body.BodyID];
-    if (newCellMin == entry.CellMin && newCellMax == entry.CellMax) return;
-
-    ctx.Grid.RemoveFromCells(body.BodyID, entry.CellMin, entry.CellMax);
-    entry.CellMin = newCellMin;
-    entry.CellMax = newCellMax;
-    ctx.Grid.AddToCells(body.BodyID, entry.CellMin, entry.CellMax);
-}
-
-
-void OnGridShift(PhysicsContext& ctx, Maths::IVec3 newOrigin)
-{
-    ctx.Grid.SetOrigin(newOrigin);
-    
-    Maths::IVec3 gridMin = ctx.Grid.GetGridCellMin();
-    Maths::IVec3 gridMax = ctx.Grid.GetGridCellMax();
-
-    for (uint32_t i = 0; i < MAX_PHYSICS_BODIES; i++)
-    {
-        auto& entry = ctx.GridEntries[i];
-        if (!entry.InGrid) continue;
-
-        if (entry.CellMin.x < gridMin.x || entry.CellMax.x > gridMax.x ||
-            entry.CellMin.y < gridMin.y || entry.CellMax.y > gridMax.y ||
-            entry.CellMin.z < gridMin.z || entry.CellMax.z > gridMax.z)
-        {
-            entry.InGrid = false;
-        }
-    }
-} 
-
-
-void WriteSnapshot(PhysicsContext& ctx)
-{
     auto& snapshot = *ctx.Exchange.GetProducer();
-    
-    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
-    {
-        PhysicsBody& body = ctx.Bodies.Get(i);
-        if (body.BodyID == INVALID_ID) continue;
-        if (body.MotionType == PhysicsMotionType::Static) continue;
-
-        auto& snap = snapshot.Bodies[i];
-
-        // After updating physics, snapshot contains 'deltas'
-        // Add the deltas to the main  PhysicsBodies in the manager,
-        // the copy that final result back to the snapshot to send
-        // to the scene
-        body.Position        += snap.Position;
-        body.Velocity        += snap.Velocity;
-        body.AngularVelocity += snap.AngularVelocity;
-
-        snap.Position        = body.Position;
-        snap.Rotation        = body.Rotation;
-        snap.Velocity        = body.Velocity;
-        snap.AngularVelocity = body.AngularVelocity;
+    PhysicsBody* bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferWrite->pMappedData);
+    LOG("Snapshot body 0 pos={},{},{}", bodies[0].Position.x, bodies[0].Position.y, bodies[0].Position.z);
+    for (uint32_t i = 0; i < MAX_PHYSICS_BODIES; i++)
+    {   
+        auto& snap           = snapshot.Bodies[i]; 
+        if (bodies[i].MotionType == PhysicsMotionType::None) continue;
+        LOG("body {} motion: {}",i, (uint32_t)bodies[i].MotionType);
+        snap.Position        = bodies[i].Position;
+        snap.Rotation        = bodies[i].Rotation;
+        snap.Velocity        = bodies[i].Velocity;
+        snap.AngularVelocity = bodies[i].AngularVelocity;
     }
 
     snapshot.PhysicsStepID = ctx.PhysicsStepID;
     snapshot.SceneSyncID   = ctx.SceneSyncID;
 }
 
-void Physics::Step(PhysicsContext& ctx, double dt)
+
+void SwapBodyBuffers(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
 {
-    const Maths::Vec3 Gravity = { 0.0f, 0.0f, -9.81f };
-    float fdt = (float)dt;
+    std::swap(ctx.GpuBuffers.BodyBufferRead, ctx.GpuBuffers.BodyBufferWrite);
 
-    // Pass 1 — integrate and update grid
-    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
-    {
-        PhysicsBody& body = ctx.Bodies.Get(i);
-        if (body.BodyID == INVALID_ID) continue;
-        if (body.MotionType != PhysicsMotionType::Dynamic) continue;
-        body.Velocity += Gravity * fdt;
-        body.Position += body.Velocity * fdt;
-        UpdateBodyInGrid(ctx, i);
-    }
+    VkDescriptorBufferInfo bufferInfos[2] = {
+        { ctx.GpuBuffers.BodyBufferRead->Buffer,  0, VK_WHOLE_SIZE },
+        { ctx.GpuBuffers.BodyBufferWrite->Buffer, 0, VK_WHOLE_SIZE },
+    };
 
-    // Pass 2 — broad phase, collect typed pairs
-    std::vector<std::pair<uint32_t, uint32_t>> SpherePlanePairs;
-    std::vector<std::pair<uint32_t, uint32_t>> SphereSpherePairs;
+    VkWriteDescriptorSet writes[2]{};
+    writes[0].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+    writes[0].dstSet          = ctx.ComputeResources.DescriptorSet;
+    writes[0].dstBinding      = 4;
+    writes[0].descriptorCount = 1;
+    writes[0].descriptorType  = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+    writes[0].pBufferInfo     = &bufferInfos[0];
 
-    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
-    {
-        PhysicsBody& body = ctx.Bodies.Get(i);
-        if (body.BodyID == INVALID_ID) continue;
-        //if (body.MotionType != PhysicsMotionType::Dynamic) continue;
-        auto& entry = ctx.GridEntries[i];
-        if (!entry.InGrid) continue;
+    writes[1].sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+    writes[1].dstSet          = ctx.ComputeResources.DescriptorSet;
+    writes[1].dstBinding      = 5;
+    writes[1].descriptorCount = 1;
+    writes[1].descriptorType  = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+    writes[1].pBufferInfo     = &bufferInfos[1];
 
-        for (uint32_t otherID : ctx.Grid.QueryViewCells(entry.CellMin, entry.CellMax))
-        {
-            if (otherID <= i) continue;
-            PhysicsBody& other = ctx.Bodies.Get(otherID);
-            if (other.BodyID == INVALID_ID) continue;
-
-            PhysicsShapeType typeA = body.ShapeType;
-            PhysicsShapeType typeB = other.ShapeType;
-
-            if (typeA == PhysicsShapeType::Sphere && typeB == PhysicsShapeType::Sphere)
-                SphereSpherePairs.push_back({i, otherID});
-            else if (typeA == PhysicsShapeType::Sphere && typeB == PhysicsShapeType::Plane)
-                SpherePlanePairs.push_back({i, otherID});
-            else if (typeA == PhysicsShapeType::Plane && typeB == PhysicsShapeType::Sphere)
-                SpherePlanePairs.push_back({otherID, i});
-        }
-    }
-
-    // Pass 3 — narrow phase, branchless per list
-    for (auto& [a, b] : SpherePlanePairs)
-        CollideSphereVsPlane(ctx, a,b);
-
-    for (auto& [a, b] : SphereSpherePairs)
-        CollideSphereVsSphere(ctx, a, b);
+    vkUpdateDescriptorSets(deviceCtx.Device, 2, writes, 0, nullptr);
 }
 
 
 
 
-void Begin(PhysicsContext& ctx)
+void Begin(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
 {   
     ctx.PhysicsStepID++;
+    //LOG("Physics::Begin - step {}", ctx.PhysicsStepID);
     uint64_t sceneSyncID = PhysicsBodyCommands::ProcessCommands(ctx);
     ctx.SceneSyncID = std::max(ctx.SceneSyncID, sceneSyncID);  
 
 
-        // zero out snapshot deltas for this step
-    auto& snapshot = *ctx.Exchange.GetProducer();
-    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
-    {
-        auto& snap           = snapshot.Bodies[i];
-        snap.Position        = {};
-        snap.Velocity        = {};
-        snap.AngularVelocity = {};
-    }
 }
 
-void Update(PhysicsContext& ctx, double dt)
+void Update(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx, double dt)
 {
-    //LOG("Physics::Update - Step");
-    Step(ctx, dt);
-    //LOG("Physics::Update - done");
+    auto& compute = ctx.ComputeResources;
+    auto& buf     = ctx.GpuBuffers;
+    // Push constants — same for all passes
+
+    PhysicsPushConstants pc {};
+
+    pc.gridOrigin    = ctx.GridOrigin;
+    pc.cellSize      = ctx.CellSize;
+    pc.gridDimensions = ctx.GridDimensions;
+    pc.totalBodies   = MAX_PHYSICS_BODIES;
+    pc.deltaTime     = (float)dt;
+    pc.gravity       = ctx.Gravity;    
+
+    vmaInvalidateAllocation(deviceCtx.Allocator, ctx.GpuBuffers.BodyBufferRead->Allocation, 0, VK_WHOLE_SIZE);
+        PhysicsBody* debugBodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
+            LOG("Before dispatch body 0 motionType={} pos={},{},{}", 
+        (uint32_t)debugBodies[0].MotionType,
+        debugBodies[0].Position.x,
+        debugBodies[0].Position.y,
+        debugBodies[0].Position.z);
+
+
+    // Record command buffer
+    VkCommandBufferBeginInfo beginInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    vkBeginCommandBuffer(compute.CommandBuffer, &beginInfo);
+
+    vkCmdPushConstants(compute.CommandBuffer, compute.PipelineLayout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(PhysicsPushConstants), &pc);
+
+    DispatchGridBuild(ctx, compute.CommandBuffer);        
+
+
+
+    DispatchSimulate (ctx, compute.CommandBuffer);
+
+    vkEndCommandBuffer(compute.CommandBuffer);
+
+    // Submit
+    VkSubmitInfo submitInfo{ VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers    = &compute.CommandBuffer;
+    vkQueueSubmit(ctx.Queue, 1, &submitInfo, compute.Fence);
+
+    // Wait for GPU to finish
+    vkWaitForFences(deviceCtx.Device, 1, &compute.Fence, VK_TRUE, UINT64_MAX);
+    vkResetFences  (deviceCtx.Device, 1, &compute.Fence);
 }
 
-void End(PhysicsContext& ctx)
+void End(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
 {
-    //LOG("Physics::End - WriteSnapshot");
-    WriteSnapshot(ctx);
-    //LOG("Physics::End - Publish");
+    ReadbackSnapshot(ctx,deviceCtx);
     ctx.Exchange.Publish();
-
-    //LOG("Physics::End - done");
+    SwapBodyBuffers(ctx, deviceCtx);
 }
 
 } // namespace Physics

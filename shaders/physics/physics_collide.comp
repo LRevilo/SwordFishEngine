@@ -1,10 +1,10 @@
 #version 460
 #extension GL_GOOGLE_include_directive : enable
 #extension GL_EXT_shader_atomic_float : require 
-#include "physics/physics_push_constant.glsl"
-#include "physics/physics_body.glsl"
-#include "physics/physics_shape.glsl"
-#include "physics/physics_grid_entry.glsl"
+#include "physics/types/physics_push_constant.glsl"
+#include "physics/types/physics_body.glsl"
+#include "physics/types/physics_shape.glsl"
+#include "physics/types/physics_grid_entry.glsl"
 layout(local_size_x = 64) in;
 // ---------------------------------------------------------------------------
 // Bindings
@@ -140,10 +140,13 @@ void main() {
     if (bodyID >= totalBodies) return;
 
     PhysicsGridEntry entry = entries[bodyID];
-    if (entry.isValid == 0) return;
+    // Skip invalid bodies 
+    if (entry.isValid != 1) return;
+    // Skip bodies out of the grid
+    if (entry.inGrid != 1) return;
 
     PhysicsBody body      = bodiesRead[bodyID];
-    if (GetMotionType(body) != MOTION_DYNAMIC) return;
+    if (GetMotionType(body) == MOTION_NONE) return;
 
     uint shapeType = GetShapeType(shapes[bodyID]);
 

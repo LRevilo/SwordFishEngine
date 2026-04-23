@@ -371,10 +371,17 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
     features14.sType          = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
     features14.pushDescriptor = VK_TRUE;
 
+
+    VkPhysicalDeviceShaderAtomicFloatFeaturesEXT atomicFloatFeatures{};
+    atomicFloatFeatures.sType                    = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT;
+    atomicFloatFeatures.shaderBufferFloat32AtomicAdd = VK_TRUE;
+
+
     std::vector<const char*> extensions = { 
         VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-        VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME
-
+        VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME, 
+        VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME
+  
     };
 
     VkDeviceCreateInfo createInfo{};
@@ -392,7 +399,8 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
         bdaFeatures,
         indexingFeatures,
         features13,
-        features14);   
+        features14,
+        atomicFloatFeatures);   
 
                                                                                 //
     if (VK_OK(vkCreateDevice(ctx.PhysicalDevice, &createInfo, nullptr, &ctx.Device))) {

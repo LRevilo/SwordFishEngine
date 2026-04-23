@@ -1,8 +1,8 @@
 #version 460
 #extension GL_GOOGLE_include_directive : enable
 
-#include "physics/physics_push_constant.glsl"
-#include "physics/physics_grid_entry.glsl"
+#include "physics/types/physics_push_constant.glsl"
+#include "physics/types/physics_grid_entry.glsl"
 
 layout(local_size_x = 64) in;
 
@@ -41,8 +41,10 @@ void main() {
 
     PhysicsGridEntry entry = entries[bodyID];
 
-    // Skip invalid bodies
-    if (entry.isValid == 0) return;
+    // Skip invalid bodies 
+    if (entry.isValid != 1) return;
+    // Skip bodies out of the grid
+    if (entry.inGrid != 1) return;
 
     // Iterate every cell this body overlaps and increment its count
     for (int z = entry.cellMin.z; z <= entry.cellMax.z; z++)

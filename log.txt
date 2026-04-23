@@ -1,260 +1,1196 @@
-[23:20:15.048080800] [Init   ] [info] Enabled Instance Extensions:
-[23:20:15.048085300] [Init   ] [info]   - VK_KHR_surface
-[23:20:15.048085800] [Init   ] [info]   - VK_KHR_win32_surface
-[23:20:15.048086000] [Init   ] [info]   - VK_EXT_surface_maintenance1
-[23:20:15.048086300] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
-[23:20:15.048086500] [Init   ] [info]   - VK_EXT_debug_utils
-[23:20:15.049334400] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
-[23:20:15.049355700] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
-[23:20:15.049356200] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
-[23:20:15.049356400] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
-[23:20:15.049356700] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
-[23:20:15.049356900] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
-[23:20:15.049374300] [Init   ] [info]   - Queue Support:            PASS
-[23:20:15.049374800] [Init   ] [info]   - Dynamic Rendering:        PASS
-[23:20:15.049375200] [Init   ] [info]   - Maintenance1:             PASS
-[23:20:15.049375300] [Init   ] [info]   - Buffer Device Address:    PASS
-[23:20:15.049378000] [Init   ] [info]   - Shader Int64:             PASS
-[23:20:15.049378200] [Init   ] [info]   - Partially Bound:          PASS
-[23:20:15.049378800] [Init   ] [info]   - Update After Bind:        PASS
-[23:20:15.049379000] [Init   ] [info]   - Runtime Descriptor Array: PASS
-[23:20:15.049379200] [Init   ] [info]   - Dedicated Transfer:       YES
-[23:20:15.049379400] [Init   ] [info]   - Dedicated Compute:        YES
-[23:20:15.049381700] [Init   ] [info]   - Update Unused While Pending: PASS
-[23:20:15.049381900] [Init   ] [info]   - NonUniform Indexing: PASS
-[23:20:15.049382300] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
-[23:20:15.198415500] [Init   ] [info] Queue Configuration:
-[23:20:15.198427300] [Init   ] [info]   RenderQueue:  Family 0, Index 0
-[23:20:15.198427700] [Init   ] [info]   UIQueue:      Family 0, Index 1
-[23:20:15.198427900] [Init   ] [info]   PresentQueue: Family 0, Index 2
-[23:20:15.198428300] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
-[23:20:15.198428600] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
-[23:20:15.198428700] [Init   ] [info]   PhysicsQueue: Family 2, Index 1 (shared compute family, separate queue)
-[23:20:15.374408500] [Init   ] [info] Swapchain recreated: 960x720 | 3 images | mode: FIFO
-[23:20:15.374415100] [Init   ] [info] Surface capabilities: min=2 max=8 current=800x600 target=960x720
-[23:20:15.374421600] [Init   ] [info]   Image[0]: 0x60000000006
-[23:20:15.374422000] [Init   ] [info]   Image[1]: 0x70000000007
-[23:20:15.374422100] [Init   ] [info]   Image[2]: 0x80000000008
-[23:20:15.374472400] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
-[23:20:15.374472800] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
-[23:20:15.374486800] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
-[23:20:15.374487100] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
-[23:20:15.374507700] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
-[23:20:15.374507800] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
-[23:20:15.374516300] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
-[23:20:15.374516600] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
-[23:20:15.374516700] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
-[23:20:15.374524600] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
-[23:20:15.374524700] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
-[23:20:15.374524800] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
-[23:20:15.374531500] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
-[23:20:15.374531900] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
-[23:20:15.374532100] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
-[23:20:15.472766000] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
-[23:20:15.473079100] [Init   ] [info] AllocateBindlessBuffers_ start
-[23:20:15.548621700] [Init   ] [info] AllocateBindlessBuffers_ end
-[23:20:15.548625200] [Init   ] [info] BuildBindlessAddressTable_ start
-[23:20:15.548643200] [Init   ] [info] Frame 0: Transforms:        0x340200000
-[23:20:15.548645200] [Init   ] [info] Frame 0: Materials:         0x344000000
-[23:20:15.548646700] [Init   ] [info] Frame 0: RenderableObjects: 0x348000000
-[23:20:15.548648500] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1ee10900
-[23:20:15.548650100] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1f1e1200
-[23:20:15.548651700] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x348f50000
-[23:20:15.548653300] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x349320900
-[23:20:15.548654800] [Init   ] [info] Frame 0: TransparentIDs:    0x3496f1200
-[23:20:15.548656000] [Init   ] [info] Frame 1: Transforms:        0x349cc0000
-[23:20:15.548657300] [Init   ] [info] Frame 1: Materials:         0x34d9c9000
-[23:20:15.548658600] [Init   ] [info] Frame 1: RenderableObjects: 0x351a00000
-[23:20:15.548659900] [Init   ] [info] Frame 1: MainInstanceIDs:   0x1f800000
-[23:20:15.548664300] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x1fc00000
-[23:20:15.548665600] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x352a00000
-[23:20:15.548666800] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x352e00000
-[23:20:15.548668100] [Init   ] [info] Frame 1: TransparentIDs:    0x353200000
-[23:20:15.548669400] [Init   ] [info] Frame 2: Transforms:        0x3535e0000
-[23:20:15.548670700] [Init   ] [info] Frame 2: Materials:         0x3572e9000
-[23:20:15.548671900] [Init   ] [info] Frame 2: RenderableObjects: 0x35b2e9000
-[23:20:15.548673100] [Init   ] [info] Frame 2: MainInstanceIDs:   0x35d400000
-[23:20:15.548674400] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x35c22b400
-[23:20:15.548675600] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x35c5fbd00
-[23:20:15.548676800] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x35c9cc600
-[23:20:15.548678000] [Init   ] [info] Frame 2: TransparentIDs:    0x35cd9cf00
-[23:20:15.548679800] [Init   ] [info] VertexBuffer address:  0x320200000
-[23:20:15.548681100] [Init   ] [info] IndexBuffer address:   0xea40000
-[23:20:15.548684000] [Init   ] [info] SkinBuffer address:   0x1ea40000
-[23:20:15.548684100] [Init   ] [info] BuildBindlessAddressTable_ end
-[23:20:15.563120400] [Init   ] [info] SelectionPass INIT
-[23:20:15.563192800] [Init   ] [info] BUILD JFA PIPELINE
-[23:20:15.664471900] [Init   ] [info] BUILD COMPOSITE PIPELINE
-[23:20:15.760759600] [Init   ] [info] SelectionPass INIT Complete
-[23:20:15.862867400] [Init   ] [info] Bindless texture capacity: 4096
-[23:20:15.991501200] [Init   ] [info] Application Initialised
-[23:20:15.997694900] [Upload ] [info] Loading: assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
-[23:20:15.997698700] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
-[23:20:15.997701700] [Upload ] [info] LoadGeometry start
-[23:20:15.997934600] [UIRender] [info] Allocated UI Texture 0
-[23:20:15.997992700] [UIRender] [info] Allocated UI Texture 1
-[23:20:15.998085200] [UIRender] [info] Allocated UI Texture 2
-[23:20:15.998212200] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
-[23:20:15.998301500] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[23:20:15.998302400] [Upload ] [info] LoadTextures start
-[23:20:16.049838200] [Upload ] [info] [Timing] DecodeTextures: 51.51ms
-[23:20:16.049842400] [Upload ] [info] LoadTextures end — 5 images decoded
-[23:20:16.049843300] [Upload ] [info] LoadMaterials start
-[23:20:16.049844200] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
-[23:20:16.049845800] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
-[23:20:16.049846000] [Upload ] [info] MaterialType: PBR
-[23:20:16.049846900] [Upload ] [info] LoadMaterials end
-[23:20:16.049847500] [Upload ] [info] LoadHierarchy start
-[23:20:16.049847800] [Upload ] [info] Total gltf nodes: 1
-[23:20:16.049848800] [Upload ] [info] Root nodes found: 1
-[23:20:16.049850500] [Upload ] [info] Total nodes processed: 1
-[23:20:16.049853700] [Upload ] [info] LoadHierarchy end
-[23:20:16.049854800] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[23:20:16.049966500] [Upload ] [info] Uploaded Mesh
-[23:20:16.056176600] [Upload ] [info] Uploaded Textures
-[23:20:16.056179500] [Upload ] [info] Uploaded Skins
-[23:20:16.056181300] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
-[23:20:16.062789100] [Upload ] [info] Loading: assets/examples/Avocado/glTF-Binary/Avocado.glb
-[23:20:16.062792200] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
-[23:20:16.062792900] [Upload ] [info] LoadGeometry start
-[23:20:16.062825900] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
-[23:20:16.062830300] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[23:20:16.062830700] [Upload ] [info] LoadTextures start
-[23:20:16.090401900] [Upload ] [info] [Timing] DecodeTextures: 27.57ms
-[23:20:16.090405600] [Upload ] [info] LoadTextures end — 3 images decoded
-[23:20:16.090406600] [Upload ] [info] LoadMaterials start
-[23:20:16.090407500] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
-[23:20:16.090408700] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
-[23:20:16.090409000] [Upload ] [info] MaterialType: PBR
-[23:20:16.090410000] [Upload ] [info] LoadMaterials end
-[23:20:16.090410500] [Upload ] [info] LoadHierarchy start
-[23:20:16.090410700] [Upload ] [info] Total gltf nodes: 1
-[23:20:16.090411800] [Upload ] [info] Root nodes found: 1
-[23:20:16.090414100] [Upload ] [info] Total nodes processed: 1
-[23:20:16.090414600] [Upload ] [info] LoadHierarchy end
-[23:20:16.090415900] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[23:20:16.090466700] [Upload ] [info] Uploaded Mesh
-[23:20:16.094667200] [Upload ] [info] Uploaded Textures
-[23:20:16.094670000] [Upload ] [info] Uploaded Skins
-[23:20:16.094673000] [Upload ] [info] Asset 'model2' pendingCount set to 7
-[23:20:16.114948500] [Upload ] [info] Loading: assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb
-[23:20:16.114951900] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0, jointCount: 0
-[23:20:16.114952600] [Upload ] [info] LoadGeometry start
-[23:20:16.114994200] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
-[23:20:16.115085200] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
-[23:20:16.115669700] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
-[23:20:16.115736900] [Upload ] [info] LoadGeometry end - 3 primitives loaded
-[23:20:16.115737400] [Upload ] [info] LoadTextures start
-[23:20:16.168104100] [Upload ] [info] [Timing] DecodeTextures: 52.36ms
-[23:20:16.168108500] [Upload ] [info] LoadTextures end — 5 images decoded
-[23:20:16.168109400] [Upload ] [info] LoadMaterials start
-[23:20:16.168110100] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
-[23:20:16.168112900] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
-[23:20:16.168113200] [Upload ] [info] MaterialType: PBR
-[23:20:16.168114100] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
-[23:20:16.168114300] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
-[23:20:16.168114400] [Upload ] [info] MaterialType: Unlit
-[23:20:16.168114900] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
-[23:20:16.168115100] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
-[23:20:16.168115200] [Upload ] [info] MaterialType: Texture
-[23:20:16.168115400] [Upload ] [info] LoadMaterials end
-[23:20:16.168115900] [Upload ] [info] LoadHierarchy start
-[23:20:16.168116000] [Upload ] [info] Total gltf nodes: 10
-[23:20:16.168118200] [Upload ] [info] Root nodes found: 1
-[23:20:16.168124800] [Upload ] [info] Total nodes processed: 10
-[23:20:16.168125400] [Upload ] [info] LoadHierarchy end
-[23:20:16.168126900] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[23:20:16.168227300] [Upload ] [info] Uploaded Mesh
-[23:20:16.189977900] [Upload ] [info] Uploaded Textures
-[23:20:16.189980900] [Upload ] [info] Uploaded Skins
-[23:20:16.189983000] [Upload ] [info] Asset 'model3' pendingCount set to 7
-[23:20:16.210203200] [Upload ] [info] Loading: assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf
-[23:20:16.210206700] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0, jointCount: 0
-[23:20:16.210207200] [Upload ] [info] LoadGeometry start
-[23:20:16.212447700] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
-[23:20:16.212781700] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[23:20:16.212783100] [Upload ] [info] LoadTextures start
-[23:20:16.258500500] [Upload ] [info] [Timing] DecodeTextures: 45.68ms
-[23:20:16.258504400] [Upload ] [info] LoadTextures end — 4 images decoded
-[23:20:16.258505100] [Upload ] [info] LoadMaterials start
-[23:20:16.258505900] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
-[23:20:16.258507300] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
-[23:20:16.258507500] [Upload ] [info] MaterialType: PBR
-[23:20:16.258508200] [Upload ] [info] LoadMaterials end
-[23:20:16.258508500] [Upload ] [info] LoadHierarchy start
-[23:20:16.258508800] [Upload ] [info] Total gltf nodes: 2
-[23:20:16.258509800] [Upload ] [info] Root nodes found: 2
-[23:20:16.258511500] [Upload ] [info] Total nodes processed: 2
-[23:20:16.258512100] [Upload ] [info] LoadHierarchy end
-[23:20:16.258513300] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[23:20:16.258783500] [Upload ] [info] Uploaded Mesh
-[23:20:16.264808600] [Upload ] [info] Uploaded Textures
-[23:20:16.264811600] [Upload ] [info] Uploaded Skins
-[23:20:16.264813700] [Upload ] [info] Asset 'model4' pendingCount set to 7
-[23:20:16.265920700] [Upload ] [info] Loading: assets/examples/Fox/glTF/Fox.gltf
-[23:20:16.265923300] [Upload ] [info] meshCount: 1, textureCount: 1, materialCount: 1, nodeCount: 26, skinsCount: 1, jointCount: 24
-[23:20:16.265923900] [Upload ] [info] LoadGeometry start
-[23:20:16.265973700] [Upload ] [info] [GltfLoader] Loaded 'fox1_0' - 1728 vertices, 0 indices, type: Full
-[23:20:16.265998800] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[23:20:16.265999100] [Upload ] [info] LoadTextures start
-[23:20:16.272079400] [Upload ] [info] [Timing] DecodeTextures: 6.08ms
-[23:20:16.272082000] [Upload ] [info] LoadTextures end — 1 images decoded
-[23:20:16.272082800] [Upload ] [info] LoadMaterials start
-[23:20:16.272083800] [Upload ] [info] Material 'fox_material': hasTexture=true hasNormal=false hasRoughness=false
-[23:20:16.272085100] [Upload ] [info] Material 'fox_material': alphaMode=0 alphaCutoff=0.5
-[23:20:16.272086800] [Upload ] [info] MaterialType: Texture
-[23:20:16.272087600] [Upload ] [info] LoadMaterials end
-[23:20:16.272087900] [Upload ] [info] LoadHierarchy start
-[23:20:16.272088200] [Upload ] [info] Total gltf nodes: 26
-[23:20:16.272093600] [Upload ] [info] Root nodes found: 2
-[23:20:16.272104800] [Upload ] [info] Total nodes processed: 26
-[23:20:16.272121000] [Upload ] [info] LoadHierarchy end
-[23:20:16.272122700] [Upload ] [info] LoadSkins start
-[23:20:16.272123100] [Upload ] [info] LoadSkins end
-[23:20:16.272123500] [Upload ] [info] skinsCount=1 cpuSkinJointOffsets size=1
-[23:20:16.272123900] [Upload ] [info] LoadAnimations start
-[23:20:16.272173000] [Upload ] [info] LoadAnimations end — 3 clips loaded
-[23:20:16.272211900] [Upload ] [info] Uploaded Mesh
-[23:20:16.272537000] [Upload ] [info] Uploaded Textures
-[23:20:16.272557500] [Upload ] [info] Uploaded Skins
-[23:20:16.272559200] [Upload ] [info] Asset 'Fox' pendingCount set to 9
-[23:20:16.273209300] [Render ] [info] [Render] Geometry ready at span [0, 1]
-[23:20:16.273210800] [Render ] [info] [Render] Geometry ready at span [1, 1]
-[23:20:16.273211100] [Render ] [info] [Render] Geometry ready at span [2, 3]
-[23:20:16.273211300] [Render ] [info] [Render] Geometry ready at span [5, 1]
-[23:20:16.273211500] [Render ] [info] [Render] Geometry ready at span [6, 1]
-[23:20:16.273225900] [Render ] [info] RegisterTexture at index 0
-[23:20:16.273228100] [Render ] [info] RegisterTexture at index 1
-[23:20:16.273230000] [Render ] [info] RegisterTexture at index 2
-[23:20:16.273232200] [Render ] [info] RegisterTexture at index 3
-[23:20:16.273234200] [Render ] [info] RegisterTexture at index 4
-[23:20:16.273234400] [Render ] [info] [Render] Textures ready at span [0, 5]
-[23:20:16.273236000] [Render ] [info] RegisterTexture at index 5
-[23:20:16.273237400] [Render ] [info] RegisterTexture at index 6
-[23:20:16.273239100] [Render ] [info] RegisterTexture at index 7
-[23:20:16.273239300] [Render ] [info] [Render] Textures ready at span [5, 3]
-[23:20:16.273241200] [Render ] [info] RegisterTexture at index 8
-[23:20:16.273242700] [Render ] [info] RegisterTexture at index 9
-[23:20:16.273244400] [Render ] [info] RegisterTexture at index 10
-[23:20:16.273246000] [Render ] [info] RegisterTexture at index 11
-[23:20:16.273247400] [Render ] [info] RegisterTexture at index 12
-[23:20:16.273247600] [Render ] [info] [Render] Textures ready at span [8, 5]
-[23:20:16.273249500] [Render ] [info] RegisterTexture at index 13
-[23:20:16.273250900] [Render ] [info] RegisterTexture at index 14
-[23:20:16.273252500] [Render ] [info] RegisterTexture at index 15
-[23:20:16.273253800] [Render ] [info] RegisterTexture at index 16
-[23:20:16.273253900] [Render ] [info] [Render] Textures ready at span [13, 4]
-[23:20:16.273255200] [Render ] [info] RegisterTexture at index 17
-[23:20:16.273255300] [Render ] [info] [Render] Textures ready at span [17, 1]
-[23:20:16.273982000] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
-[23:20:16.273984800] [App    ] [info] Asset finalised: 'model2' Type: 15
-[23:20:16.273987000] [App    ] [info] Asset finalised: 'model3' Type: 15
-[23:20:16.273987700] [App    ] [info] Asset finalised: 'model4' Type: 15
-[23:20:16.273988400] [App    ] [info] Asset finalised: 'Fox' Type: 63
-[23:20:16.273999900] [App    ] [info] Root InstanceTransform scale: 0.05
-[23:20:16.277393200] [Render ] [info] [MainRenderPass] Building pipeline 0x02010100 vertex=2 material=1 doubleSided=false
-[23:20:16.554639600] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[23:20:16.554643500] [Present] [info] Surface capabilities: min=2 max=8 current=800x600 target=800x600
-[23:20:16.554644600] [Present] [info]   Image[0]: 0x1d700000001d7
-[23:20:16.554644900] [Present] [info]   Image[1]: 0x1d800000001d8
-[23:20:16.554645000] [Present] [info]   Image[2]: 0x1d900000001d9
+[23:03:27.191994300] [Init   ] [info] Enabled Instance Extensions:
+[23:03:27.192001000] [Init   ] [info]   - VK_KHR_surface
+[23:03:27.192001400] [Init   ] [info]   - VK_KHR_win32_surface
+[23:03:27.192001600] [Init   ] [info]   - VK_EXT_surface_maintenance1
+[23:03:27.192003500] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+[23:03:27.192003700] [Init   ] [info]   - VK_EXT_debug_utils
+[23:03:27.193556000] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+[23:03:27.193576600] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+[23:03:27.193577100] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+[23:03:27.193577300] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+[23:03:27.193577800] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+[23:03:27.193578100] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+[23:03:27.193591600] [Init   ] [info]   - Queue Support:            PASS
+[23:03:27.193593700] [Init   ] [info]   - Dynamic Rendering:        PASS
+[23:03:27.193594000] [Init   ] [info]   - Maintenance1:             PASS
+[23:03:27.193594200] [Init   ] [info]   - Buffer Device Address:    PASS
+[23:03:27.193594400] [Init   ] [info]   - Shader Int64:             PASS
+[23:03:27.193594600] [Init   ] [info]   - Partially Bound:          PASS
+[23:03:27.193594900] [Init   ] [info]   - Update After Bind:        PASS
+[23:03:27.193595000] [Init   ] [info]   - Runtime Descriptor Array: PASS
+[23:03:27.193595300] [Init   ] [info]   - Dedicated Transfer:       YES
+[23:03:27.193595400] [Init   ] [info]   - Dedicated Compute:        YES
+[23:03:27.193595600] [Init   ] [info]   - Update Unused While Pending: PASS
+[23:03:27.193597900] [Init   ] [info]   - NonUniform Indexing: PASS
+[23:03:27.193598200] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+[23:03:27.338244700] [Init   ] [info] Queue Configuration:
+[23:03:27.338255100] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+[23:03:27.338255400] [Init   ] [info]   UIQueue:      Family 0, Index 1
+[23:03:27.338255700] [Init   ] [info]   PresentQueue: Family 0, Index 2
+[23:03:27.338256100] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+[23:03:27.338256500] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+[23:03:27.338256600] [Init   ] [info]   PhysicsQueue: Family 2, Index 1 (shared compute family, separate queue)
+[23:03:27.472022000] [Init   ] [info] Swapchain recreated: 960x720 | 3 images | mode: FIFO
+[23:03:27.472027900] [Init   ] [info] Surface capabilities: min=2 max=8 current=800x600 target=960x720
+[23:03:27.472031800] [Init   ] [info]   Image[0]: 0x60000000006
+[23:03:27.472032100] [Init   ] [info]   Image[1]: 0x70000000007
+[23:03:27.472032300] [Init   ] [info]   Image[2]: 0x80000000008
+[23:03:27.472075100] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
+[23:03:27.472075400] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
+[23:03:27.472087500] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
+[23:03:27.472087800] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
+[23:03:27.472107000] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
+[23:03:27.472107200] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
+[23:03:27.472114300] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
+[23:03:27.472114500] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
+[23:03:27.472114700] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
+[23:03:27.472121800] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
+[23:03:27.472122000] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
+[23:03:27.472122100] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
+[23:03:27.472127900] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
+[23:03:27.472128100] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
+[23:03:27.472128300] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
+[23:03:27.571885200] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
+[23:03:27.572330800] [Init   ] [info] AllocateBindlessBuffers_ start
+[23:03:27.710058400] [Init   ] [info] AllocateBindlessBuffers_ end
+[23:03:27.710061000] [Init   ] [info] BuildBindlessAddressTable_ start
+[23:03:27.710077900] [Init   ] [info] Frame 0: Transforms:        0x340200000
+[23:03:27.710079500] [Init   ] [info] Frame 0: Materials:         0x344000000
+[23:03:27.710081000] [Init   ] [info] Frame 0: RenderableObjects: 0x348000000
+[23:03:27.710082600] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1ee10900
+[23:03:27.710084100] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1f1e1200
+[23:03:27.710085400] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x348f50000
+[23:03:27.710087000] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x349320900
+[23:03:27.710088400] [Init   ] [info] Frame 0: TransparentIDs:    0x3496f1200
+[23:03:27.710089600] [Init   ] [info] Frame 1: Transforms:        0x349cc0000
+[23:03:27.710090800] [Init   ] [info] Frame 1: Materials:         0x34d9c9000
+[23:03:27.710092000] [Init   ] [info] Frame 1: RenderableObjects: 0x351a00000
+[23:03:27.710094700] [Init   ] [info] Frame 1: MainInstanceIDs:   0x1f800000
+[23:03:27.710096000] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x1fc00000
+[23:03:27.710097200] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x352a00000
+[23:03:27.710098500] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x352e00000
+[23:03:27.710099800] [Init   ] [info] Frame 1: TransparentIDs:    0x353200000
+[23:03:27.710100900] [Init   ] [info] Frame 2: Transforms:        0x3535e0000
+[23:03:27.710102100] [Init   ] [info] Frame 2: Materials:         0x3572e9000
+[23:03:27.710103300] [Init   ] [info] Frame 2: RenderableObjects: 0x35b2e9000
+[23:03:27.710104400] [Init   ] [info] Frame 2: MainInstanceIDs:   0x35d400000
+[23:03:27.710105600] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x35c22b400
+[23:03:27.710106900] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x35c5fbd00
+[23:03:27.710108100] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x35c9cc600
+[23:03:27.710109300] [Init   ] [info] Frame 2: TransparentIDs:    0x35cd9cf00
+[23:03:27.710110900] [Init   ] [info] VertexBuffer address:  0x320200000
+[23:03:27.710112200] [Init   ] [info] IndexBuffer address:   0xea40000
+[23:03:27.710113800] [Init   ] [info] SkinBuffer address:   0x1ea40000
+[23:03:27.710113900] [Init   ] [info] BuildBindlessAddressTable_ end
+[23:03:27.723228100] [Init   ] [info] SelectionPass INIT
+[23:03:27.723312500] [Init   ] [info] BUILD JFA PIPELINE
+[23:03:27.822663300] [Init   ] [info] BUILD COMPOSITE PIPELINE
+[23:03:27.919919300] [Init   ] [info] SelectionPass INIT Complete
+[23:03:28.019647100] [Init   ] [info] Bindless texture capacity: 4096
+[23:03:28.517820700] [Init   ] [info] Application Initialised
+[23:03:28.520986500] [Physics] [info] Before dispatch body 0 motionType=0 pos=0,0,0
+[23:03:28.536936400] [Physics] [info] Snapshot body 0 pos=0,0,0
+[23:03:28.537703800] [Physics] [info] Spawned body 0 motionType=3 shapeType=2 pos=10,0,0
+[23:03:28.537706100] [Physics] [info] Spawned body 1 motionType=1 shapeType=1 pos=0,0,-10
+[23:03:28.537707600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,0
+[23:03:28.551862500] [Physics] [info] Snapshot body 0 pos=10,0,-0.002747522
+[23:03:28.551864300] [Physics] [info] body 0 motion: 3
+[23:03:28.551864800] [Physics] [info] body 1 motion: 1
+[23:03:28.554371500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.002747522
+[23:03:28.567142300] [Physics] [info] Snapshot body 0 pos=10,0,-0.008208875
+[23:03:28.567144300] [Physics] [info] body 0 motion: 3
+[23:03:28.567144800] [Physics] [info] body 1 motion: 1
+[23:03:28.571038000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.008208875
+[23:03:28.585986100] [Physics] [info] Snapshot body 0 pos=10,0,-0.016395368
+[23:03:28.585988200] [Physics] [info] body 0 motion: 3
+[23:03:28.585988600] [Physics] [info] body 1 motion: 1
+[23:03:28.588106000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.016395368
+[23:03:28.600834600] [Physics] [info] Snapshot body 0 pos=10,0,-0.02763598
+[23:03:28.600836400] [Physics] [info] body 0 motion: 3
+[23:03:28.600836800] [Physics] [info] body 1 motion: 1
+[23:03:28.605203800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.02763598
+[23:03:28.619955500] [Physics] [info] Snapshot body 0 pos=10,0,-0.041765545
+[23:03:28.619957100] [Physics] [info] body 0 motion: 3
+[23:03:28.619957600] [Physics] [info] body 1 motion: 1
+[23:03:28.622116000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.041765545
+[23:03:28.638867000] [Physics] [info] Snapshot body 0 pos=10,0,-0.058547024
+[23:03:28.638869700] [Physics] [info] body 0 motion: 3
+[23:03:28.638870200] [Physics] [info] body 1 motion: 1
+[23:03:28.639601700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.058547024
+[23:03:28.652408400] [Physics] [info] Snapshot body 0 pos=10,0,-0.0788969
+[23:03:28.652410100] [Physics] [info] body 0 motion: 3
+[23:03:28.652410500] [Physics] [info] body 1 motion: 1
+[23:03:28.656377700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.0788969
+[23:03:28.672232900] [Physics] [info] Snapshot body 0 pos=10,0,-0.101180546
+[23:03:28.672235500] [Physics] [info] body 0 motion: 3
+[23:03:28.672236000] [Physics] [info] body 1 motion: 1
+[23:03:28.673220100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.101180546
+[23:03:28.687868800] [Physics] [info] Snapshot body 0 pos=10,0,-0.12633526
+[23:03:28.687870500] [Physics] [info] body 0 motion: 3
+[23:03:28.687871000] [Physics] [info] body 1 motion: 1
+[23:03:28.690218600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.12633526
+[23:03:28.710330500] [Physics] [info] Snapshot body 0 pos=10,0,-0.154557
+[23:03:28.710332600] [Physics] [info] body 0 motion: 3
+[23:03:28.710333100] [Physics] [info] body 1 motion: 1
+[23:03:28.710939000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.154557
+[23:03:28.730920600] [Physics] [info] Snapshot body 0 pos=10,0,-0.19317658
+[23:03:28.730922200] [Physics] [info] body 0 motion: 3
+[23:03:28.730922700] [Physics] [info] body 1 motion: 1
+[23:03:28.731592000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.19317658
+[23:03:28.747099800] [Physics] [info] Snapshot body 0 pos=10,0,-0.23584919
+[23:03:28.747101500] [Physics] [info] body 0 motion: 3
+[23:03:28.747101900] [Physics] [info] body 1 motion: 1
+[23:03:28.748633400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.23584919
+[23:03:28.764818600] [Physics] [info] Snapshot body 0 pos=10,0,-0.27390912
+[23:03:28.764821400] [Physics] [info] body 0 motion: 3
+[23:03:28.764823000] [Physics] [info] body 1 motion: 1
+[23:03:28.765689400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.27390912
+[23:03:28.780764700] [Physics] [info] Snapshot body 0 pos=10,0,-0.3148544
+[23:03:28.780766600] [Physics] [info] body 0 motion: 3
+[23:03:28.780767300] [Physics] [info] body 1 motion: 1
+[23:03:28.782666500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.3148544
+[23:03:28.790926400] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+[23:03:28.790928900] [App    ] [info] Asset finalised: 'model2' Type: 15
+[23:03:28.795089200] [App    ] [info] Asset finalised: 'model3' Type: 15
+[23:03:28.795094900] [App    ] [info] Asset finalised: 'model4' Type: 15
+[23:03:28.795100300] [App    ] [info] Asset finalised: 'Fox' Type: 63
+[23:03:28.795118300] [App    ] [info] Root InstanceTransform scale: 0.05
+[23:03:28.799846100] [Physics] [info] Snapshot body 0 pos=10,0,-0.3584395
+[23:03:28.799847700] [Physics] [info] body 0 motion: 3
+[23:03:28.799848100] [Physics] [info] body 1 motion: 1
+[23:03:28.800526600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.3584395
+[23:03:28.817515100] [Physics] [info] Snapshot body 0 pos=10,0,-0.40742457
+[23:03:28.817517900] [Physics] [info] body 0 motion: 3
+[23:03:28.817518500] [Physics] [info] body 1 motion: 1
+[23:03:28.818239200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.40742457
+[23:03:28.835389900] [Physics] [info] Snapshot body 0 pos=10,0,-0.45907876
+[23:03:28.835391600] [Physics] [info] body 0 motion: 3
+[23:03:28.835391800] [Physics] [info] body 1 motion: 1
+[23:03:28.836158300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.45907876
+[23:03:28.852709800] [Physics] [info] Snapshot body 0 pos=10,0,-0.51448244
+[23:03:28.852711500] [Physics] [info] body 0 motion: 3
+[23:03:28.852711900] [Physics] [info] body 1 motion: 1
+[23:03:28.853405700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.51448244
+[23:03:28.878458300] [Physics] [info] Snapshot body 0 pos=10,0,-0.5707323
+[23:03:28.878460000] [Physics] [info] body 0 motion: 3
+[23:03:28.878460300] [Physics] [info] body 1 motion: 1
+[23:03:28.879089900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.5707323
+[23:03:28.892585600] [Physics] [info] Snapshot body 0 pos=10,0,-0.66096634
+[23:03:28.892587600] [Physics] [info] body 0 motion: 3
+[23:03:28.892587900] [Physics] [info] body 1 motion: 1
+[23:03:28.895759700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.66096634
+[23:03:28.909137400] [Physics] [info] Snapshot body 0 pos=10,0,-0.7222507
+[23:03:28.909139100] [Physics] [info] body 0 motion: 3
+[23:03:28.909139400] [Physics] [info] body 1 motion: 1
+[23:03:28.912513000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.7222507
+[23:03:28.926625100] [Physics] [info] Snapshot body 0 pos=10,0,-0.78659457
+[23:03:28.926626800] [Physics] [info] body 0 motion: 3
+[23:03:28.926627300] [Physics] [info] body 1 motion: 1
+[23:03:28.929182700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.78659457
+[23:03:28.942712500] [Physics] [info] Snapshot body 0 pos=10,0,-0.8533582
+[23:03:28.942714100] [Physics] [info] body 0 motion: 3
+[23:03:28.942714400] [Physics] [info] body 1 motion: 1
+[23:03:28.945850000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.8533582
+[23:03:28.960357400] [Physics] [info] Snapshot body 0 pos=10,0,-0.9228278
+[23:03:28.960359000] [Physics] [info] body 0 motion: 3
+[23:03:28.960359300] [Physics] [info] body 1 motion: 1
+[23:03:28.962640100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.9228278
+[23:03:28.977379800] [Physics] [info] Snapshot body 0 pos=10,0,-0.9955755
+[23:03:28.977381600] [Physics] [info] body 0 motion: 3
+[23:03:28.977381900] [Physics] [info] body 1 motion: 1
+[23:03:28.979972800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-0.9955755
+[23:03:28.996806500] [Physics] [info] Snapshot body 0 pos=10,0,-1.0736213
+[23:03:28.996808200] [Physics] [info] body 0 motion: 3
+[23:03:28.996808500] [Physics] [info] body 1 motion: 1
+[23:03:28.997970700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.0736213
+[23:03:29.013574800] [Physics] [info] Snapshot body 0 pos=10,0,-1.157841
+[23:03:29.013576700] [Physics] [info] body 0 motion: 3
+[23:03:29.013577100] [Physics] [info] body 1 motion: 1
+[23:03:29.014954300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.157841
+[23:03:29.029382400] [Physics] [info] Snapshot body 0 pos=10,0,-1.2401406
+[23:03:29.029384000] [Physics] [info] body 0 motion: 3
+[23:03:29.029384200] [Physics] [info] body 1 motion: 1
+[23:03:29.031620400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.2401406
+[23:03:29.046394700] [Physics] [info] Snapshot body 0 pos=10,0,-1.3236339
+[23:03:29.046396400] [Physics] [info] body 0 motion: 3
+[23:03:29.046396700] [Physics] [info] body 1 motion: 1
+[23:03:29.048381600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.3236339
+[23:03:29.062996800] [Physics] [info] Snapshot body 0 pos=10,0,-1.4103551
+[23:03:29.062998500] [Physics] [info] body 0 motion: 3
+[23:03:29.062999000] [Physics] [info] body 1 motion: 1
+[23:03:29.065266600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.4103551
+[23:03:29.080141800] [Physics] [info] Snapshot body 0 pos=10,0,-1.5005132
+[23:03:29.080143500] [Physics] [info] body 0 motion: 3
+[23:03:29.080143700] [Physics] [info] body 1 motion: 1
+[23:03:29.082146700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.5005132
+[23:03:29.096970900] [Physics] [info] Snapshot body 0 pos=10,0,-1.5934352
+[23:03:29.096972700] [Physics] [info] body 0 motion: 3
+[23:03:29.096973000] [Physics] [info] body 1 motion: 1
+[23:03:29.099029700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.5934352
+[23:03:29.113377500] [Physics] [info] Snapshot body 0 pos=10,0,-1.689179
+[23:03:29.113379100] [Physics] [info] body 0 motion: 3
+[23:03:29.113379500] [Physics] [info] body 1 motion: 1
+[23:03:29.116077400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.689179
+[23:03:29.129927300] [Physics] [info] Snapshot body 0 pos=10,0,-1.7887055
+[23:03:29.129928900] [Physics] [info] body 0 motion: 3
+[23:03:29.129929100] [Physics] [info] body 1 motion: 1
+[23:03:29.132744400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.7887055
+[23:03:29.145725700] [Physics] [info] Snapshot body 0 pos=10,0,-1.8887329
+[23:03:29.145727300] [Physics] [info] body 0 motion: 3
+[23:03:29.145727600] [Physics] [info] body 1 motion: 1
+[23:03:29.149411500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.8887329
+[23:03:29.163629900] [Physics] [info] Snapshot body 0 pos=10,0,-1.9914855
+[23:03:29.163631400] [Physics] [info] body 0 motion: 3
+[23:03:29.163631700] [Physics] [info] body 1 motion: 1
+[23:03:29.166079600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-1.9914855
+[23:03:29.179980200] [Physics] [info] Snapshot body 0 pos=10,0,-2.0969708
+[23:03:29.179981800] [Physics] [info] body 0 motion: 3
+[23:03:29.179982100] [Physics] [info] body 1 motion: 1
+[23:03:29.182861300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.0969708
+[23:03:29.197018200] [Physics] [info] Snapshot body 0 pos=10,0,-2.2059274
+[23:03:29.197020000] [Physics] [info] body 0 motion: 3
+[23:03:29.197020400] [Physics] [info] body 1 motion: 1
+[23:03:29.199526800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.2059274
+[23:03:29.213092700] [Physics] [info] Snapshot body 0 pos=10,0,-2.316874
+[23:03:29.213094300] [Physics] [info] body 0 motion: 3
+[23:03:29.213094500] [Physics] [info] body 1 motion: 1
+[23:03:29.216452500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.316874
+[23:03:29.230287600] [Physics] [info] Snapshot body 0 pos=10,0,-2.4323146
+[23:03:29.230289200] [Physics] [info] body 0 motion: 3
+[23:03:29.230289500] [Physics] [info] body 1 motion: 1
+[23:03:29.233113900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.4323146
+[23:03:29.247271400] [Physics] [info] Snapshot body 0 pos=10,0,-2.548752
+[23:03:29.247273100] [Physics] [info] body 0 motion: 3
+[23:03:29.247273300] [Physics] [info] body 1 motion: 1
+[23:03:29.249780700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.548752
+[23:03:29.264277300] [Physics] [info] Snapshot body 0 pos=10,0,-2.6679146
+[23:03:29.264279000] [Physics] [info] body 0 motion: 3
+[23:03:29.264279300] [Physics] [info] body 1 motion: 1
+[23:03:29.266447700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.6679146
+[23:03:29.280866400] [Physics] [info] Snapshot body 0 pos=10,0,-2.789803
+[23:03:29.280868000] [Physics] [info] body 0 motion: 3
+[23:03:29.280868400] [Physics] [info] body 1 motion: 1
+[23:03:29.283232300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.789803
+[23:03:29.297607800] [Physics] [info] Snapshot body 0 pos=10,0,-2.9153144
+[23:03:29.297609400] [Physics] [info] body 0 motion: 3
+[23:03:29.297609600] [Physics] [info] body 1 motion: 1
+[23:03:29.299899200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-2.9153144
+[23:03:29.314281100] [Physics] [info] Snapshot body 0 pos=10,0,-3.0426722
+[23:03:29.314282700] [Physics] [info] body 0 motion: 3
+[23:03:29.314283000] [Physics] [info] body 1 motion: 1
+[23:03:29.316974900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.0426722
+[23:03:29.331282700] [Physics] [info] Snapshot body 0 pos=10,0,-3.176006
+[23:03:29.331284300] [Physics] [info] body 0 motion: 3
+[23:03:29.331284500] [Physics] [info] body 1 motion: 1
+[23:03:29.333641100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.176006
+[23:03:29.347437000] [Physics] [info] Snapshot body 0 pos=10,0,-3.3088815
+[23:03:29.347438600] [Physics] [info] body 0 motion: 3
+[23:03:29.347438800] [Physics] [info] body 1 motion: 1
+[23:03:29.350336500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.3088815
+[23:03:29.364560900] [Physics] [info] Snapshot body 0 pos=10,0,-3.4447079
+[23:03:29.364562500] [Physics] [info] body 0 motion: 3
+[23:03:29.364562900] [Physics] [info] body 1 motion: 1
+[23:03:29.367002400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.4447079
+[23:03:29.380806000] [Physics] [info] Snapshot body 0 pos=10,0,-3.5830364
+[23:03:29.380807700] [Physics] [info] body 0 motion: 3
+[23:03:29.380807900] [Physics] [info] body 1 motion: 1
+[23:03:29.384034300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.5830364
+[23:03:29.397779900] [Physics] [info] Snapshot body 0 pos=10,0,-3.7272408
+[23:03:29.397781700] [Physics] [info] body 0 motion: 3
+[23:03:29.397783000] [Physics] [info] body 1 motion: 1
+[23:03:29.400701300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.7272408
+[23:03:29.414887800] [Physics] [info] Snapshot body 0 pos=10,0,-3.87108
+[23:03:29.414889900] [Physics] [info] body 0 motion: 3
+[23:03:29.414890300] [Physics] [info] body 1 motion: 1
+[23:03:29.417391400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-3.87108
+[23:03:29.431574700] [Physics] [info] Snapshot body 0 pos=10,0,-4.0178514
+[23:03:29.431576300] [Physics] [info] body 0 motion: 3
+[23:03:29.431576500] [Physics] [info] body 1 motion: 1
+[23:03:29.434240600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.0178514
+[23:03:29.448418300] [Physics] [info] Snapshot body 0 pos=10,0,-4.1688066
+[23:03:29.448419800] [Physics] [info] body 0 motion: 3
+[23:03:29.448420100] [Physics] [info] body 1 motion: 1
+[23:03:29.451097700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.1688066
+[23:03:29.465399000] [Physics] [info] Snapshot body 0 pos=10,0,-4.3226194
+[23:03:29.465400900] [Physics] [info] body 0 motion: 3
+[23:03:29.465401300] [Physics] [info] body 1 motion: 1
+[23:03:29.467764500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.3226194
+[23:03:29.481955500] [Physics] [info] Snapshot body 0 pos=10,0,-4.4774227
+[23:03:29.481957000] [Physics] [info] body 0 motion: 3
+[23:03:29.481957300] [Physics] [info] body 1 motion: 1
+[23:03:29.484431500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.4774227
+[23:03:29.498792000] [Physics] [info] Snapshot body 0 pos=10,0,-4.634951
+[23:03:29.498793700] [Physics] [info] body 0 motion: 3
+[23:03:29.498794000] [Physics] [info] body 1 motion: 1
+[23:03:29.501146000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.634951
+[23:03:29.515113200] [Physics] [info] Snapshot body 0 pos=10,0,-4.795671
+[23:03:29.515114800] [Physics] [info] body 0 motion: 3
+[23:03:29.515115200] [Physics] [info] body 1 motion: 1
+[23:03:29.518019400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.795671
+[23:03:29.531933200] [Physics] [info] Snapshot body 0 pos=10,0,-4.9606633
+[23:03:29.531934700] [Physics] [info] body 0 motion: 3
+[23:03:29.531935000] [Physics] [info] body 1 motion: 1
+[23:03:29.534804900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-4.9606633
+[23:03:29.548738100] [Physics] [info] Snapshot body 0 pos=10,0,-5.127645
+[23:03:29.548739700] [Physics] [info] body 0 motion: 3
+[23:03:29.548739900] [Physics] [info] body 1 motion: 1
+[23:03:29.551649300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-5.127645
+[23:03:29.565660700] [Physics] [info] Snapshot body 0 pos=10,0,-5.2979674
+[23:03:29.565662200] [Physics] [info] body 0 motion: 3
+[23:03:29.565662500] [Physics] [info] body 1 motion: 1
+[23:03:29.568463300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-5.2979674
+[23:03:29.582371700] [Physics] [info] Snapshot body 0 pos=10,0,-5.470749
+[23:03:29.582373600] [Physics] [info] body 0 motion: 3
+[23:03:29.582373900] [Physics] [info] body 1 motion: 1
+[23:03:29.585285400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-5.470749
+[23:03:29.599758500] [Physics] [info] Snapshot body 0 pos=10,0,-5.6463876
+[23:03:29.599760100] [Physics] [info] body 0 motion: 3
+[23:03:29.599760400] [Physics] [info] body 1 motion: 1
+[23:03:29.601952500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-5.6463876
+[23:03:29.616537100] [Physics] [info] Snapshot body 0 pos=10,0,-5.823132
+[23:03:29.616538700] [Physics] [info] body 0 motion: 3
+[23:03:29.616538900] [Physics] [info] body 1 motion: 1
+[23:03:29.619008500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-5.823132
+[23:03:29.633533100] [Physics] [info] Snapshot body 0 pos=10,0,-6.0068555
+[23:03:29.633534700] [Physics] [info] body 0 motion: 3
+[23:03:29.633534900] [Physics] [info] body 1 motion: 1
+[23:03:29.635675500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-6.0068555
+[23:03:29.650127000] [Physics] [info] Snapshot body 0 pos=10,0,-6.1891136
+[23:03:29.650128500] [Physics] [info] body 0 motion: 3
+[23:03:29.650128800] [Physics] [info] body 1 motion: 1
+[23:03:29.652379600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-6.1891136
+[23:03:29.667012900] [Physics] [info] Snapshot body 0 pos=10,0,-6.374515
+[23:03:29.667014700] [Physics] [info] body 0 motion: 3
+[23:03:29.667014900] [Physics] [info] body 1 motion: 1
+[23:03:29.669234700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-6.374515
+[23:03:29.683714600] [Physics] [info] Snapshot body 0 pos=10,0,-6.564375
+[23:03:29.683716200] [Physics] [info] body 0 motion: 3
+[23:03:29.683716400] [Physics] [info] body 1 motion: 1
+[23:03:29.686096500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-6.564375
+[23:03:29.700408600] [Physics] [info] Snapshot body 0 pos=10,0,-6.757099
+[23:03:29.700410300] [Physics] [info] body 0 motion: 3
+[23:03:29.700410500] [Physics] [info] body 1 motion: 1
+[23:03:29.703084200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-6.757099
+[23:03:29.716816900] [Physics] [info] Snapshot body 0 pos=10,0,-6.9540906
+[23:03:29.716818600] [Physics] [info] body 0 motion: 3
+[23:03:29.716818800] [Physics] [info] body 1 motion: 1
+[23:03:29.719941600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-6.9540906
+[23:03:29.733672400] [Physics] [info] Snapshot body 0 pos=10,0,-7.1523733
+[23:03:29.733674000] [Physics] [info] body 0 motion: 3
+[23:03:29.733674300] [Physics] [info] body 1 motion: 1
+[23:03:29.736794800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-7.1523733
+[23:03:29.750345400] [Physics] [info] Snapshot body 0 pos=10,0,-7.3534
+[23:03:29.750347100] [Physics] [info] body 0 motion: 3
+[23:03:29.750347300] [Physics] [info] body 1 motion: 1
+[23:03:29.753461900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-7.3534
+[23:03:29.767077900] [Physics] [info] Snapshot body 0 pos=10,0,-7.554916
+[23:03:29.767079500] [Physics] [info] body 0 motion: 3
+[23:03:29.767079700] [Physics] [info] body 1 motion: 1
+[23:03:29.770225900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-7.554916
+[23:03:29.783809600] [Physics] [info] Snapshot body 0 pos=10,0,-7.760269
+[23:03:29.783811200] [Physics] [info] body 0 motion: 3
+[23:03:29.783811500] [Physics] [info] body 1 motion: 1
+[23:03:29.787108200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-7.760269
+[23:03:29.801460700] [Physics] [info] Snapshot body 0 pos=10,0,-7.9700522
+[23:03:29.801462300] [Physics] [info] body 0 motion: 3
+[23:03:29.801462600] [Physics] [info] body 1 motion: 1
+[23:03:29.803775000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-7.9700522
+[23:03:29.817924000] [Physics] [info] Snapshot body 0 pos=10,0,-8.179794
+[23:03:29.817925900] [Physics] [info] body 0 motion: 3
+[23:03:29.817926300] [Physics] [info] body 1 motion: 1
+[23:03:29.820681800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-8.179794
+[23:03:29.834586500] [Physics] [info] Snapshot body 0 pos=10,0,-8.395358
+[23:03:29.834588100] [Physics] [info] body 0 motion: 3
+[23:03:29.834588400] [Physics] [info] body 1 motion: 1
+[23:03:29.837501500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-8.395358
+[23:03:29.851721800] [Physics] [info] Snapshot body 0 pos=10,0,-8.612591
+[23:03:29.851723700] [Physics] [info] body 0 motion: 3
+[23:03:29.851724100] [Physics] [info] body 1 motion: 1
+[23:03:29.854332400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-8.612591
+[23:03:29.867946300] [Physics] [info] Snapshot body 0 pos=10,0,-8.832743
+[23:03:29.867948700] [Physics] [info] body 0 motion: 3
+[23:03:29.867949000] [Physics] [info] body 1 motion: 1
+[23:03:29.871206100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-8.832743
+[23:03:29.885376100] [Physics] [info] Snapshot body 0 pos=10,0,-9.056248
+[23:03:29.885377700] [Physics] [info] body 0 motion: 3
+[23:03:29.885378000] [Physics] [info] body 1 motion: 1
+[23:03:29.887988200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-9.056248
+[23:03:29.901549000] [Physics] [info] Snapshot body 0 pos=10,0,-9.281305
+[23:03:29.901550600] [Physics] [info] body 0 motion: 3
+[23:03:29.901550900] [Physics] [info] body 1 motion: 1
+[23:03:29.904826200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-9.281305
+[23:03:29.918757300] [Physics] [info] Snapshot body 0 pos=10,0,-9.509891
+[23:03:29.918759100] [Physics] [info] body 0 motion: 3
+[23:03:29.918759300] [Physics] [info] body 1 motion: 1
+[23:03:29.921493100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-9.509891
+[23:03:29.934667600] [Physics] [info] Snapshot body 0 pos=10,0,-9.738879
+[23:03:29.934669300] [Physics] [info] body 0 motion: 3
+[23:03:29.934669500] [Physics] [info] body 1 motion: 1
+[23:03:29.938160100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-9.738879
+[23:03:29.952042800] [Physics] [info] Snapshot body 0 pos=10,0,-9.970594
+[23:03:29.952044400] [Physics] [info] body 0 motion: 3
+[23:03:29.952044600] [Physics] [info] body 1 motion: 1
+[23:03:29.954826900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-9.970594
+[23:03:29.968655900] [Physics] [info] Snapshot body 0 pos=10,0,-10.205033
+[23:03:29.968657500] [Physics] [info] body 0 motion: 3
+[23:03:29.968657800] [Physics] [info] body 1 motion: 1
+[23:03:29.971733000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-10.205033
+[23:03:29.986465900] [Physics] [info] Snapshot body 0 pos=10,0,-10.445642
+[23:03:29.986467500] [Physics] [info] body 0 motion: 3
+[23:03:29.986467900] [Physics] [info] body 1 motion: 1
+[23:03:29.988577100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-10.445642
+[23:03:30.003192500] [Physics] [info] Snapshot body 0 pos=10,0,-10.6881485
+[23:03:30.003194100] [Physics] [info] body 0 motion: 3
+[23:03:30.003194400] [Physics] [info] body 1 motion: 1
+[23:03:30.005496700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-10.6881485
+[23:03:30.019876500] [Physics] [info] Snapshot body 0 pos=10,0,-10.934551
+[23:03:30.019878300] [Physics] [info] body 0 motion: 3
+[23:03:30.019878600] [Physics] [info] body 1 motion: 1
+[23:03:30.022163700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-10.934551
+[23:03:30.036482400] [Physics] [info] Snapshot body 0 pos=10,0,-11.180001
+[23:03:30.036484100] [Physics] [info] body 0 motion: 3
+[23:03:30.036484400] [Physics] [info] body 1 motion: 1
+[23:03:30.038830600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-11.180001
+[23:03:30.053117300] [Physics] [info] Snapshot body 0 pos=10,0,-11.428177
+[23:03:30.053118900] [Physics] [info] body 0 motion: 3
+[23:03:30.053119200] [Physics] [info] body 1 motion: 1
+[23:03:30.055497400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-11.428177
+[23:03:30.069725500] [Physics] [info] Snapshot body 0 pos=10,0,-11.679076
+[23:03:30.069727100] [Physics] [info] body 0 motion: 3
+[23:03:30.069727500] [Physics] [info] body 1 motion: 1
+[23:03:30.072164400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-11.679076
+[23:03:30.086068800] [Physics] [info] Snapshot body 0 pos=10,0,-11.9327
+[23:03:30.086070500] [Physics] [info] body 0 motion: 3
+[23:03:30.086070900] [Physics] [info] body 1 motion: 1
+[23:03:30.088971800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-11.9327
+[23:03:30.102952400] [Physics] [info] Snapshot body 0 pos=10,0,-12.191215
+[23:03:30.102954000] [Physics] [info] body 0 motion: 3
+[23:03:30.102954300] [Physics] [info] body 1 motion: 1
+[23:03:30.105638700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-12.191215
+[23:03:30.119520800] [Physics] [info] Snapshot body 0 pos=10,0,-12.450314
+[23:03:30.119522300] [Physics] [info] body 0 motion: 3
+[23:03:30.119522500] [Physics] [info] body 1 motion: 1
+[23:03:30.122304500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-12.450314
+[23:03:30.136028500] [Physics] [info] Snapshot body 0 pos=10,0,-12.712135
+[23:03:30.136030100] [Physics] [info] body 0 motion: 3
+[23:03:30.136030400] [Physics] [info] body 1 motion: 1
+[23:03:30.139247200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-12.712135
+[23:03:30.152888700] [Physics] [info] Snapshot body 0 pos=10,0,-12.981108
+[23:03:30.152890300] [Physics] [info] body 0 motion: 3
+[23:03:30.152890600] [Physics] [info] body 1 motion: 1
+[23:03:30.156089300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-12.981108
+[23:03:30.170149000] [Physics] [info] Snapshot body 0 pos=10,0,-13.251251
+[23:03:30.170150700] [Physics] [info] body 0 motion: 3
+[23:03:30.170150900] [Physics] [info] body 1 motion: 1
+[23:03:30.173002900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-13.251251
+[23:03:30.187014800] [Physics] [info] Snapshot body 0 pos=10,0,-13.5253725
+[23:03:30.187016400] [Physics] [info] body 0 motion: 3
+[23:03:30.187016700] [Physics] [info] body 1 motion: 1
+[23:03:30.189669900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-13.5253725
+[23:03:30.203799600] [Physics] [info] Snapshot body 0 pos=10,0,-13.798212
+[23:03:30.203801200] [Physics] [info] body 0 motion: 3
+[23:03:30.203801400] [Physics] [info] body 1 motion: 1
+[23:03:30.206405200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-13.798212
+[23:03:30.220264600] [Physics] [info] Snapshot body 0 pos=10,0,-14.074916
+[23:03:30.220266100] [Physics] [info] body 0 motion: 3
+[23:03:30.220266400] [Physics] [info] body 1 motion: 1
+[23:03:30.223072200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-14.074916
+[23:03:30.236893800] [Physics] [info] Snapshot body 0 pos=10,0,-14.353215
+[23:03:30.236895400] [Physics] [info] body 0 motion: 3
+[23:03:30.236895700] [Physics] [info] body 1 motion: 1
+[23:03:30.239739400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-14.353215
+[23:03:30.253588200] [Physics] [info] Snapshot body 0 pos=10,0,-14.634242
+[23:03:30.253589800] [Physics] [info] body 0 motion: 3
+[23:03:30.253590100] [Physics] [info] body 1 motion: 1
+[23:03:30.256524500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-14.634242
+[23:03:30.270286000] [Physics] [info] Snapshot body 0 pos=10,0,-14.920024
+[23:03:30.270288300] [Physics] [info] body 0 motion: 3
+[23:03:30.270288600] [Physics] [info] body 1 motion: 1
+[23:03:30.273191600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-14.920024
+[23:03:30.286376900] [Physics] [info] Snapshot body 0 pos=10,0,-15.20652
+[23:03:30.286378600] [Physics] [info] body 0 motion: 3
+[23:03:30.286378900] [Physics] [info] body 1 motion: 1
+[23:03:30.289858500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-15.20652
+[23:03:30.303189300] [Physics] [info] Snapshot body 0 pos=10,0,-15.49574
+[23:03:30.303190900] [Physics] [info] body 0 motion: 3
+[23:03:30.303191400] [Physics] [info] body 1 motion: 1
+[23:03:30.306525600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-15.49574
+[23:03:30.319817100] [Physics] [info] Snapshot body 0 pos=10,0,-15.787686
+[23:03:30.319818700] [Physics] [info] body 0 motion: 3
+[23:03:30.319819000] [Physics] [info] body 1 motion: 1
+[23:03:30.323192600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-15.787686
+[23:03:30.336423500] [Physics] [info] Snapshot body 0 pos=10,0,-16.082355
+[23:03:30.336425500] [Physics] [info] body 0 motion: 3
+[23:03:30.336426100] [Physics] [info] body 1 motion: 1
+[23:03:30.339859600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-16.082355
+[23:03:30.354189800] [Physics] [info] Snapshot body 0 pos=10,0,-16.379751
+[23:03:30.354191300] [Physics] [info] body 0 motion: 3
+[23:03:30.354191500] [Physics] [info] body 1 motion: 1
+[23:03:30.356526700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-16.379751
+[23:03:30.370652600] [Physics] [info] Snapshot body 0 pos=10,0,-16.67987
+[23:03:30.370654700] [Physics] [info] body 0 motion: 3
+[23:03:30.370655000] [Physics] [info] body 1 motion: 1
+[23:03:30.373367500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-16.67987
+[23:03:30.387063100] [Physics] [info] Snapshot body 0 pos=10,0,-16.985905
+[23:03:30.387064700] [Physics] [info] body 0 motion: 3
+[23:03:30.387065000] [Physics] [info] body 1 motion: 1
+[23:03:30.390240200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-16.985905
+[23:03:30.404355100] [Physics] [info] Snapshot body 0 pos=10,0,-17.295307
+[23:03:30.404356700] [Physics] [info] body 0 motion: 3
+[23:03:30.404357000] [Physics] [info] body 1 motion: 1
+[23:03:30.407083100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-17.295307
+[23:03:30.421504300] [Physics] [info] Snapshot body 0 pos=10,0,-17.606829
+[23:03:30.421505900] [Physics] [info] body 0 motion: 3
+[23:03:30.421506200] [Physics] [info] body 1 motion: 1
+[23:03:30.423743600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-17.606829
+[23:03:30.437600200] [Physics] [info] Snapshot body 0 pos=10,0,-17.917938
+[23:03:30.437601800] [Physics] [info] body 0 motion: 3
+[23:03:30.437602000] [Physics] [info] body 1 motion: 1
+[23:03:30.440781400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-17.917938
+[23:03:30.454631300] [Physics] [info] Snapshot body 0 pos=10,0,-18.238796
+[23:03:30.454632900] [Physics] [info] body 0 motion: 3
+[23:03:30.454633200] [Physics] [info] body 1 motion: 1
+[23:03:30.457447400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-18.238796
+[23:03:30.470962800] [Physics] [info] Snapshot body 0 pos=10,0,-18.555416
+[23:03:30.470964800] [Physics] [info] body 0 motion: 3
+[23:03:30.470965100] [Physics] [info] body 1 motion: 1
+[23:03:30.474252900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-18.555416
+[23:03:30.488048500] [Physics] [info] Snapshot body 0 pos=10,0,-18.877438
+[23:03:30.488050900] [Physics] [info] body 0 motion: 3
+[23:03:30.488051300] [Physics] [info] body 1 motion: 1
+[23:03:30.490920000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-18.877438
+[23:03:30.505004600] [Physics] [info] Snapshot body 0 pos=10,0,-19.199532
+[23:03:30.505006700] [Physics] [info] body 0 motion: 3
+[23:03:30.505007000] [Physics] [info] body 1 motion: 1
+[23:03:30.507586900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-19.199532
+[23:03:30.521465000] [Physics] [info] Snapshot body 0 pos=10,0,-19.524351
+[23:03:30.521466700] [Physics] [info] body 0 motion: 3
+[23:03:30.521467000] [Physics] [info] body 1 motion: 1
+[23:03:30.524254000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-19.524351
+[23:03:30.538004900] [Physics] [info] Snapshot body 0 pos=10,0,-19.851896
+[23:03:30.538006500] [Physics] [info] body 0 motion: 3
+[23:03:30.538006800] [Physics] [info] body 1 motion: 1
+[23:03:30.540921000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-19.851896
+[23:03:30.554528700] [Physics] [info] Snapshot body 0 pos=10,0,-20.182165
+[23:03:30.554530400] [Physics] [info] body 0 motion: 3
+[23:03:30.554530700] [Physics] [info] body 1 motion: 1
+[23:03:30.557776000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-20.182165
+[23:03:30.571341700] [Physics] [info] Snapshot body 0 pos=10,0,-20.518812
+[23:03:30.571343400] [Physics] [info] body 0 motion: 3
+[23:03:30.571343700] [Physics] [info] body 1 motion: 1
+[23:03:30.574636000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-20.518812
+[23:03:30.588264400] [Physics] [info] Snapshot body 0 pos=10,0,-20.858618
+[23:03:30.588266000] [Physics] [info] body 0 motion: 3
+[23:03:30.588266300] [Physics] [info] body 1 motion: 1
+[23:03:30.591414600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-20.858618
+[23:03:30.604748900] [Physics] [info] Snapshot body 0 pos=10,0,-21.19941
+[23:03:30.604750500] [Physics] [info] body 0 motion: 3
+[23:03:30.604750700] [Physics] [info] body 1 motion: 1
+[23:03:30.608464800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-21.19941
+[23:03:30.622298000] [Physics] [info] Snapshot body 0 pos=10,0,-21.548569
+[23:03:30.622299600] [Physics] [info] body 0 motion: 3
+[23:03:30.622299900] [Physics] [info] body 1 motion: 1
+[23:03:30.625517000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-21.548569
+[23:03:30.638862200] [Physics] [info] Snapshot body 0 pos=10,0,-21.90062
+[23:03:30.638864200] [Physics] [info] body 0 motion: 3
+[23:03:30.638864400] [Physics] [info] body 1 motion: 1
+[23:03:30.642183900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-21.90062
+[23:03:30.655443300] [Physics] [info] Snapshot body 0 pos=10,0,-22.247442
+[23:03:30.655444900] [Physics] [info] body 0 motion: 3
+[23:03:30.655445200] [Physics] [info] body 1 motion: 1
+[23:03:30.658850800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-22.247442
+[23:03:30.672565500] [Physics] [info] Snapshot body 0 pos=10,0,-22.596992
+[23:03:30.672567400] [Physics] [info] body 0 motion: 3
+[23:03:30.672567800] [Physics] [info] body 1 motion: 1
+[23:03:30.675517900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-22.596992
+[23:03:30.689389100] [Physics] [info] Snapshot body 0 pos=10,0,-22.949268
+[23:03:30.689390800] [Physics] [info] body 0 motion: 3
+[23:03:30.689391100] [Physics] [info] body 1 motion: 1
+[23:03:30.692298500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-22.949268
+[23:03:30.706153900] [Physics] [info] Snapshot body 0 pos=10,0,-23.306707
+[23:03:30.706155500] [Physics] [info] body 0 motion: 3
+[23:03:30.706155800] [Physics] [info] body 1 motion: 1
+[23:03:30.708965400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-23.306707
+[23:03:30.722687500] [Physics] [info] Snapshot body 0 pos=10,0,-23.664452
+[23:03:30.722689100] [Physics] [info] body 0 motion: 3
+[23:03:30.722689300] [Physics] [info] body 1 motion: 1
+[23:03:30.725964400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-23.664452
+[23:03:30.739532300] [Physics] [info] Snapshot body 0 pos=10,0,-24.03216
+[23:03:30.739533900] [Physics] [info] body 0 motion: 3
+[23:03:30.739534200] [Physics] [info] body 1 motion: 1
+[23:03:30.742830100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-24.03216
+[23:03:30.756433200] [Physics] [info] Snapshot body 0 pos=10,0,-24.399742
+[23:03:30.756434800] [Physics] [info] body 0 motion: 3
+[23:03:30.756435100] [Physics] [info] body 1 motion: 1
+[23:03:30.759690500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-24.399742
+[23:03:30.773302400] [Physics] [info] Snapshot body 0 pos=10,0,-24.77006
+[23:03:30.773304000] [Physics] [info] body 0 motion: 3
+[23:03:30.773304300] [Physics] [info] body 1 motion: 1
+[23:03:30.776532900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-24.77006
+[23:03:30.789724700] [Physics] [info] Snapshot body 0 pos=10,0,-25.142733
+[23:03:30.789726400] [Physics] [info] body 0 motion: 3
+[23:03:30.789726600] [Physics] [info] body 1 motion: 1
+[23:03:30.793199900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-25.142733
+[23:03:30.807013100] [Physics] [info] Snapshot body 0 pos=10,0,-25.51425
+[23:03:30.807014700] [Physics] [info] body 0 motion: 3
+[23:03:30.807015000] [Physics] [info] body 1 motion: 1
+[23:03:30.809866900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-25.51425
+[23:03:30.823854000] [Physics] [info] Snapshot body 0 pos=10,0,-25.888493
+[23:03:30.823855600] [Physics] [info] body 0 motion: 3
+[23:03:30.823856000] [Physics] [info] body 1 motion: 1
+[23:03:30.826594600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-25.888493
+[23:03:30.840705700] [Physics] [info] Snapshot body 0 pos=10,0,-26.26684
+[23:03:30.840707300] [Physics] [info] body 0 motion: 3
+[23:03:30.840707600] [Physics] [info] body 1 motion: 1
+[23:03:30.843451700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-26.26684
+[23:03:30.857792000] [Physics] [info] Snapshot body 0 pos=10,0,-26.650906
+[23:03:30.857793500] [Physics] [info] body 0 motion: 3
+[23:03:30.857793800] [Physics] [info] body 1 motion: 1
+[23:03:30.860118600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-26.650906
+[23:03:30.874420800] [Physics] [info] Snapshot body 0 pos=10,0,-27.033361
+[23:03:30.874422400] [Physics] [info] body 0 motion: 3
+[23:03:30.874422700] [Physics] [info] body 1 motion: 1
+[23:03:30.876785400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-27.033361
+[23:03:30.890961300] [Physics] [info] Snapshot body 0 pos=10,0,-27.418545
+[23:03:30.890962900] [Physics] [info] body 0 motion: 3
+[23:03:30.890963200] [Physics] [info] body 1 motion: 1
+[23:03:30.893452500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-27.418545
+[23:03:30.907369300] [Physics] [info] Snapshot body 0 pos=10,0,-27.806454
+[23:03:30.907370900] [Physics] [info] body 0 motion: 3
+[23:03:30.907371200] [Physics] [info] body 1 motion: 1
+[23:03:30.910119400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-27.806454
+[23:03:30.924163900] [Physics] [info] Snapshot body 0 pos=10,0,-28.197086
+[23:03:30.924165600] [Physics] [info] body 0 motion: 3
+[23:03:30.924165900] [Physics] [info] body 1 motion: 1
+[23:03:30.926978600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-28.197086
+[23:03:30.941031300] [Physics] [info] Snapshot body 0 pos=10,0,-28.59501
+[23:03:30.941033000] [Physics] [info] body 0 motion: 3
+[23:03:30.941033300] [Physics] [info] body 1 motion: 1
+[23:03:30.943878200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-28.59501
+[23:03:30.957953200] [Physics] [info] Snapshot body 0 pos=10,0,-28.996698
+[23:03:30.957954900] [Physics] [info] body 0 motion: 3
+[23:03:30.957955200] [Physics] [info] body 1 motion: 1
+[23:03:30.960545300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-28.996698
+[23:03:30.974469200] [Physics] [info] Snapshot body 0 pos=10,0,-29.395576
+[23:03:30.974470800] [Physics] [info] body 0 motion: 3
+[23:03:30.974471100] [Physics] [info] body 1 motion: 1
+[23:03:30.977392300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-29.395576
+[23:03:30.991482600] [Physics] [info] Snapshot body 0 pos=10,0,-29.801542
+[23:03:30.991484300] [Physics] [info] body 0 motion: 3
+[23:03:30.991484500] [Physics] [info] body 1 motion: 1
+[23:03:30.994059000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-29.801542
+[23:03:31.007968800] [Physics] [info] Snapshot body 0 pos=10,0,-30.205898
+[23:03:31.007970500] [Physics] [info] body 0 motion: 3
+[23:03:31.007970800] [Physics] [info] body 1 motion: 1
+[23:03:31.010729500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-30.205898
+[23:03:31.024627500] [Physics] [info] Snapshot body 0 pos=10,0,-30.613068
+[23:03:31.024629100] [Physics] [info] body 0 motion: 3
+[23:03:31.024629300] [Physics] [info] body 1 motion: 1
+[23:03:31.027396500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-30.613068
+[23:03:31.041310700] [Physics] [info] Snapshot body 0 pos=10,0,-31.022879
+[23:03:31.041312200] [Physics] [info] body 0 motion: 3
+[23:03:31.041312400] [Physics] [info] body 1 motion: 1
+[23:03:31.044448700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-31.022879
+[23:03:31.058466500] [Physics] [info] Snapshot body 0 pos=10,0,-31.44501
+[23:03:31.058468200] [Physics] [info] body 0 motion: 3
+[23:03:31.058468400] [Physics] [info] body 1 motion: 1
+[23:03:31.061300000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-31.44501
+[23:03:31.075424200] [Physics] [info] Snapshot body 0 pos=10,0,-31.86494
+[23:03:31.075425800] [Physics] [info] body 0 motion: 3
+[23:03:31.075426000] [Physics] [info] body 1 motion: 1
+[23:03:31.078164700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-31.86494
+[23:03:31.092056800] [Physics] [info] Snapshot body 0 pos=10,0,-32.288017
+[23:03:31.092058400] [Physics] [info] body 0 motion: 3
+[23:03:31.092058700] [Physics] [info] body 1 motion: 1
+[23:03:31.094831400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-32.288017
+[23:03:31.109129300] [Physics] [info] Snapshot body 0 pos=10,0,-32.70885
+[23:03:31.109130900] [Physics] [info] body 0 motion: 3
+[23:03:31.109131200] [Physics] [info] body 1 motion: 1
+[23:03:31.111780200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-32.70885
+[23:03:31.126153500] [Physics] [info] Snapshot body 0 pos=10,0,-33.1396
+[23:03:31.126155200] [Physics] [info] body 0 motion: 3
+[23:03:31.126155500] [Physics] [info] body 1 motion: 1
+[23:03:31.129065000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-33.1396
+[23:03:31.143427800] [Physics] [info] Snapshot body 0 pos=10,0,-33.581863
+[23:03:31.143429500] [Physics] [info] body 0 motion: 3
+[23:03:31.143429800] [Physics] [info] body 1 motion: 1
+[23:03:31.145753500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-33.581863
+[23:03:31.160226300] [Physics] [info] Snapshot body 0 pos=10,0,-34.011574
+[23:03:31.160228500] [Physics] [info] body 0 motion: 3
+[23:03:31.160228700] [Physics] [info] body 1 motion: 1
+[23:03:31.162420500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-34.011574
+[23:03:31.176686200] [Physics] [info] Snapshot body 0 pos=10,0,-34.44346
+[23:03:31.176687900] [Physics] [info] body 0 motion: 3
+[23:03:31.176688200] [Physics] [info] body 1 motion: 1
+[23:03:31.179101700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-34.44346
+[23:03:31.193397300] [Physics] [info] Snapshot body 0 pos=10,0,-34.878445
+[23:03:31.193398900] [Physics] [info] body 0 motion: 3
+[23:03:31.193399200] [Physics] [info] body 1 motion: 1
+[23:03:31.195768700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-34.878445
+[23:03:31.210286000] [Physics] [info] Snapshot body 0 pos=10,0,-35.315784
+[23:03:31.210288000] [Physics] [info] body 0 motion: 3
+[23:03:31.210288300] [Physics] [info] body 1 motion: 1
+[23:03:31.212599900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-35.315784
+[23:03:31.226889600] [Physics] [info] Snapshot body 0 pos=10,0,-35.760197
+[23:03:31.226891300] [Physics] [info] body 0 motion: 3
+[23:03:31.226891500] [Physics] [info] body 1 motion: 1
+[23:03:31.229266200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-35.760197
+[23:03:31.243325100] [Physics] [info] Snapshot body 0 pos=10,0,-36.20301
+[23:03:31.243326700] [Physics] [info] body 0 motion: 3
+[23:03:31.243327000] [Physics] [info] body 1 motion: 1
+[23:03:31.245952700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-36.20301
+[23:03:31.260005300] [Physics] [info] Snapshot body 0 pos=10,0,-36.648956
+[23:03:31.260006900] [Physics] [info] body 0 motion: 3
+[23:03:31.260007200] [Physics] [info] body 1 motion: 1
+[23:03:31.262615300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-36.648956
+[23:03:31.276342700] [Physics] [info] Snapshot body 0 pos=10,0,-37.097225
+[23:03:31.276344300] [Physics] [info] body 0 motion: 3
+[23:03:31.276344600] [Physics] [info] body 1 motion: 1
+[23:03:31.279482200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-37.097225
+[23:03:31.293581200] [Physics] [info] Snapshot body 0 pos=10,0,-37.553658
+[23:03:31.293582800] [Physics] [info] body 0 motion: 3
+[23:03:31.293583100] [Physics] [info] body 1 motion: 1
+[23:03:31.296335800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-37.553658
+[23:03:31.310110600] [Physics] [info] Snapshot body 0 pos=10,0,-38.01252
+[23:03:31.310112400] [Physics] [info] body 0 motion: 3
+[23:03:31.310112700] [Physics] [info] body 1 motion: 1
+[23:03:31.313002700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-38.01252
+[23:03:31.326526500] [Physics] [info] Snapshot body 0 pos=10,0,-38.46903
+[23:03:31.326528100] [Physics] [info] body 0 motion: 3
+[23:03:31.326528400] [Physics] [info] body 1 motion: 1
+[23:03:31.329669700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-38.46903
+[23:03:31.343802900] [Physics] [info] Snapshot body 0 pos=10,0,-38.92826
+[23:03:31.343804400] [Physics] [info] body 0 motion: 3
+[23:03:31.343804700] [Physics] [info] body 1 motion: 1
+[23:03:31.346503200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-38.92826
+[23:03:31.360815600] [Physics] [info] Snapshot body 0 pos=10,0,-39.39486
+[23:03:31.360817300] [Physics] [info] body 0 motion: 3
+[23:03:31.360817600] [Physics] [info] body 1 motion: 1
+[23:03:31.363170300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-39.39486
+[23:03:31.377378400] [Physics] [info] Snapshot body 0 pos=10,0,-39.85957
+[23:03:31.377379900] [Physics] [info] body 0 motion: 3
+[23:03:31.377380100] [Physics] [info] body 1 motion: 1
+[23:03:31.380014000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-39.85957
+[23:03:31.394061200] [Physics] [info] Snapshot body 0 pos=10,0,-40.331993
+[23:03:31.394063000] [Physics] [info] body 0 motion: 3
+[23:03:31.394063200] [Physics] [info] body 1 motion: 1
+[23:03:31.396865600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-40.331993
+[23:03:31.410785700] [Physics] [info] Snapshot body 0 pos=10,0,-40.807266
+[23:03:31.410787300] [Physics] [info] body 0 motion: 3
+[23:03:31.410787500] [Physics] [info] body 1 motion: 1
+[23:03:31.413770700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-40.807266
+[23:03:31.427768800] [Physics] [info] Snapshot body 0 pos=10,0,-41.287132
+[23:03:31.427770400] [Physics] [info] body 0 motion: 3
+[23:03:31.427770700] [Physics] [info] body 1 motion: 1
+[23:03:31.430634900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-41.287132
+[23:03:31.444527100] [Physics] [info] Snapshot body 0 pos=10,0,-41.768497
+[23:03:31.444529000] [Physics] [info] body 0 motion: 3
+[23:03:31.444529300] [Physics] [info] body 1 motion: 1
+[23:03:31.447300800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-41.768497
+[23:03:31.461362400] [Physics] [info] Snapshot body 0 pos=10,0,-42.24696
+[23:03:31.461364000] [Physics] [info] body 0 motion: 3
+[23:03:31.461364300] [Physics] [info] body 1 motion: 1
+[23:03:31.463967800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-42.24696
+[23:03:31.478072000] [Physics] [info] Snapshot body 0 pos=10,0,-42.72815
+[23:03:31.478073900] [Physics] [info] body 0 motion: 3
+[23:03:31.478074200] [Physics] [info] body 1 motion: 1
+[23:03:31.480634800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-42.72815
+[23:03:31.494814900] [Physics] [info] Snapshot body 0 pos=10,0,-43.212063
+[23:03:31.494816500] [Physics] [info] body 0 motion: 3
+[23:03:31.494816800] [Physics] [info] body 1 motion: 1
+[23:03:31.497301700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-43.212063
+[23:03:31.511329300] [Physics] [info] Snapshot body 0 pos=10,0,-43.6987
+[23:03:31.511330800] [Physics] [info] body 0 motion: 3
+[23:03:31.511331100] [Physics] [info] body 1 motion: 1
+[23:03:31.513968600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-43.6987
+[23:03:31.527957400] [Physics] [info] Snapshot body 0 pos=10,0,-44.18806
+[23:03:31.527959100] [Physics] [info] body 0 motion: 3
+[23:03:31.527959400] [Physics] [info] body 1 motion: 1
+[23:03:31.530635300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-44.18806
+[23:03:31.544565000] [Physics] [info] Snapshot body 0 pos=10,0,-44.68015
+[23:03:31.544566800] [Physics] [info] body 0 motion: 3
+[23:03:31.544567100] [Physics] [info] body 1 motion: 1
+[23:03:31.547711100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-44.68015
+[23:03:31.561963200] [Physics] [info] Snapshot body 0 pos=10,0,-45.18717
+[23:03:31.561964800] [Physics] [info] body 0 motion: 3
+[23:03:31.561965100] [Physics] [info] body 1 motion: 1
+[23:03:31.564378100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-45.18717
+[23:03:31.578584700] [Physics] [info] Snapshot body 0 pos=10,0,-45.684776
+[23:03:31.578586400] [Physics] [info] body 0 motion: 3
+[23:03:31.578586700] [Physics] [info] body 1 motion: 1
+[23:03:31.581045100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-45.684776
+[23:03:31.595802200] [Physics] [info] Snapshot body 0 pos=10,0,-46.18511
+[23:03:31.595805000] [Physics] [info] body 0 motion: 3
+[23:03:31.595805400] [Physics] [info] body 1 motion: 1
+[23:03:31.597860500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-46.18511
+[23:03:31.612104900] [Physics] [info] Snapshot body 0 pos=10,0,-46.692673
+[23:03:31.612106500] [Physics] [info] body 0 motion: 3
+[23:03:31.612106800] [Physics] [info] body 1 motion: 1
+[23:03:31.614527600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-46.692673
+[23:03:31.628802600] [Physics] [info] Snapshot body 0 pos=10,0,-47.19848
+[23:03:31.628804300] [Physics] [info] body 0 motion: 3
+[23:03:31.628804600] [Physics] [info] body 1 motion: 1
+[23:03:31.631194700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-47.19848
+[23:03:31.645315900] [Physics] [info] Snapshot body 0 pos=10,0,-47.707012
+[23:03:31.645317600] [Physics] [info] body 0 motion: 3
+[23:03:31.645317900] [Physics] [info] body 1 motion: 1
+[23:03:31.647861500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-47.707012
+[23:03:31.661991900] [Physics] [info] Snapshot body 0 pos=10,0,-48.21827
+[23:03:31.661993600] [Physics] [info] body 0 motion: 3
+[23:03:31.661993900] [Physics] [info] body 1 motion: 1
+[23:03:31.664729000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-48.21827
+[23:03:31.678746700] [Physics] [info] Snapshot body 0 pos=10,0,-48.73847
+[23:03:31.678748400] [Physics] [info] body 0 motion: 3
+[23:03:31.678748700] [Physics] [info] body 1 motion: 1
+[23:03:31.681646500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-48.73847
+[23:03:31.695493000] [Physics] [info] Snapshot body 0 pos=10,0,-49.263012
+[23:03:31.695494700] [Physics] [info] body 0 motion: 3
+[23:03:31.695494900] [Physics] [info] body 1 motion: 1
+[23:03:31.698313500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-49.263012
+[23:03:31.712638700] [Physics] [info] Snapshot body 0 pos=10,0,-49.78252
+[23:03:31.712640400] [Physics] [info] body 0 motion: 3
+[23:03:31.712640600] [Physics] [info] body 1 motion: 1
+[23:03:31.715041600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-49.78252
+[23:03:31.729276800] [Physics] [info] Snapshot body 0 pos=10,0,-50.30668
+[23:03:31.729278600] [Physics] [info] body 0 motion: 3
+[23:03:31.729278900] [Physics] [info] body 1 motion: 1
+[23:03:31.731968700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-50.30668
+[23:03:31.746763200] [Physics] [info] Snapshot body 0 pos=10,0,-50.839874
+[23:03:31.746766000] [Physics] [info] body 0 motion: 3
+[23:03:31.746766300] [Physics] [info] body 1 motion: 1
+[23:03:31.748817200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-50.839874
+[23:03:31.763292100] [Physics] [info] Snapshot body 0 pos=10,0,-51.37336
+[23:03:31.763293600] [Physics] [info] body 0 motion: 3
+[23:03:31.763293900] [Physics] [info] body 1 motion: 1
+[23:03:31.765665800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-51.37336
+[23:03:31.780138500] [Physics] [info] Snapshot body 0 pos=10,0,-51.90969
+[23:03:31.780140100] [Physics] [info] body 0 motion: 3
+[23:03:31.780140300] [Physics] [info] body 1 motion: 1
+[23:03:31.782332800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-51.90969
+[23:03:31.797070400] [Physics] [info] Snapshot body 0 pos=10,0,-52.442936
+[23:03:31.797072000] [Physics] [info] body 0 motion: 3
+[23:03:31.797072300] [Physics] [info] body 1 motion: 1
+[23:03:31.799085200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-52.442936
+[23:03:31.813411000] [Physics] [info] Snapshot body 0 pos=10,0,-52.98166
+[23:03:31.813412600] [Physics] [info] body 0 motion: 3
+[23:03:31.813412900] [Physics] [info] body 1 motion: 1
+[23:03:31.815752000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-52.98166
+[23:03:31.829652600] [Physics] [info] Snapshot body 0 pos=10,0,-53.520367
+[23:03:31.829654200] [Physics] [info] body 0 motion: 3
+[23:03:31.829654500] [Physics] [info] body 1 motion: 1
+[23:03:31.832418900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-53.520367
+[23:03:31.846382900] [Physics] [info] Snapshot body 0 pos=10,0,-54.0618
+[23:03:31.846384500] [Physics] [info] body 0 motion: 3
+[23:03:31.846384800] [Physics] [info] body 1 motion: 1
+[23:03:31.849532500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-54.0618
+[23:03:31.862999500] [Physics] [info] Snapshot body 0 pos=10,0,-54.620613
+[23:03:31.863001200] [Physics] [info] body 0 motion: 3
+[23:03:31.863001500] [Physics] [info] body 1 motion: 1
+[23:03:31.866356900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-54.620613
+[23:03:31.880244300] [Physics] [info] Snapshot body 0 pos=10,0,-55.17276
+[23:03:31.880245900] [Physics] [info] body 0 motion: 3
+[23:03:31.880246100] [Physics] [info] body 1 motion: 1
+[23:03:31.883023900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-55.17276
+[23:03:31.897007500] [Physics] [info] Snapshot body 0 pos=10,0,-55.722466
+[23:03:31.897009200] [Physics] [info] body 0 motion: 3
+[23:03:31.897009400] [Physics] [info] body 1 motion: 1
+[23:03:31.899804500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-55.722466
+[23:03:31.913938100] [Physics] [info] Snapshot body 0 pos=10,0,-56.278683
+[23:03:31.913939800] [Physics] [info] body 0 motion: 3
+[23:03:31.913940100] [Physics] [info] body 1 motion: 1
+[23:03:31.916691800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-56.278683
+[23:03:31.930984000] [Physics] [info] Snapshot body 0 pos=10,0,-56.841206
+[23:03:31.930986800] [Physics] [info] body 0 motion: 3
+[23:03:31.930987100] [Physics] [info] body 1 motion: 1
+[23:03:31.933357800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-56.841206
+[23:03:31.947239100] [Physics] [info] Snapshot body 0 pos=10,0,-57.39914
+[23:03:31.947240700] [Physics] [info] body 0 motion: 3
+[23:03:31.947241000] [Physics] [info] body 1 motion: 1
+[23:03:31.950412700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-57.39914
+[23:03:31.964553300] [Physics] [info] Snapshot body 0 pos=10,0,-57.972916
+[23:03:31.964554900] [Physics] [info] body 0 motion: 3
+[23:03:31.964555200] [Physics] [info] body 1 motion: 1
+[23:03:31.967254200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-57.972916
+[23:03:31.981352600] [Physics] [info] Snapshot body 0 pos=10,0,-58.54229
+[23:03:31.981354300] [Physics] [info] body 0 motion: 3
+[23:03:31.981354600] [Physics] [info] body 1 motion: 1
+[23:03:31.983921000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-58.54229
+[23:03:31.997715400] [Physics] [info] Snapshot body 0 pos=10,0,-59.10849
+[23:03:31.997717000] [Physics] [info] body 0 motion: 3
+[23:03:31.997717300] [Physics] [info] body 1 motion: 1
+[23:03:32.000615000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-59.10849
+[23:03:32.014340500] [Physics] [info] Snapshot body 0 pos=10,0,-59.678345
+[23:03:32.014342100] [Physics] [info] body 0 motion: 3
+[23:03:32.014342400] [Physics] [info] body 1 motion: 1
+[23:03:32.017463800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-59.678345
+[23:03:32.031292800] [Physics] [info] Snapshot body 0 pos=10,0,-60.256268
+[23:03:32.031294500] [Physics] [info] body 0 motion: 3
+[23:03:32.031295100] [Physics] [info] body 1 motion: 1
+[23:03:32.034468900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-60.256268
+[23:03:32.048190000] [Physics] [info] Snapshot body 0 pos=10,0,-60.84239
+[23:03:32.048191700] [Physics] [info] body 0 motion: 3
+[23:03:32.048192000] [Physics] [info] body 1 motion: 1
+[23:03:32.051341400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-60.84239
+[23:03:32.064908100] [Physics] [info] Snapshot body 0 pos=10,0,-61.42669
+[23:03:32.064909800] [Physics] [info] body 0 motion: 3
+[23:03:32.064910100] [Physics] [info] body 1 motion: 1
+[23:03:32.068189800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-61.42669
+[23:03:32.081595400] [Physics] [info] Snapshot body 0 pos=10,0,-62.013035
+[23:03:32.081597000] [Physics] [info] body 0 motion: 3
+[23:03:32.081597300] [Physics] [info] body 1 motion: 1
+[23:03:32.084856900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-62.013035
+[23:03:32.099198800] [Physics] [info] Snapshot body 0 pos=10,0,-62.59574
+[23:03:32.099200500] [Physics] [info] body 0 motion: 3
+[23:03:32.099200700] [Physics] [info] body 1 motion: 1
+[23:03:32.101802600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-62.59574
+[23:03:32.116072900] [Physics] [info] Snapshot body 0 pos=10,0,-63.191017
+[23:03:32.116074600] [Physics] [info] body 0 motion: 3
+[23:03:32.116074900] [Physics] [info] body 1 motion: 1
+[23:03:32.118469700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-63.191017
+[23:03:32.132807600] [Physics] [info] Snapshot body 0 pos=10,0,-63.779217
+[23:03:32.132809200] [Physics] [info] body 0 motion: 3
+[23:03:32.132809600] [Physics] [info] body 1 motion: 1
+[23:03:32.135136600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-63.779217
+[23:03:32.149431900] [Physics] [info] Snapshot body 0 pos=10,0,-64.37015
+[23:03:32.149433500] [Physics] [info] body 0 motion: 3
+[23:03:32.149433800] [Physics] [info] body 1 motion: 1
+[23:03:32.152117200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-64.37015
+[23:03:32.166474200] [Physics] [info] Snapshot body 0 pos=10,0,-64.97502
+[23:03:32.166475900] [Physics] [info] body 0 motion: 3
+[23:03:32.166476200] [Physics] [info] body 1 motion: 1
+[23:03:32.168784200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-64.97502
+[23:03:32.182825500] [Physics] [info] Snapshot body 0 pos=10,0,-65.57145
+[23:03:32.182827100] [Physics] [info] body 0 motion: 3
+[23:03:32.182827500] [Physics] [info] body 1 motion: 1
+[23:03:32.185451100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-65.57145
+[23:03:32.199397900] [Physics] [info] Snapshot body 0 pos=10,0,-66.1706
+[23:03:32.199399600] [Physics] [info] body 0 motion: 3
+[23:03:32.199399800] [Physics] [info] body 1 motion: 1
+[23:03:32.202166800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-66.1706
+[23:03:32.216057700] [Physics] [info] Snapshot body 0 pos=10,0,-66.77424
+[23:03:32.216059200] [Physics] [info] body 0 motion: 3
+[23:03:32.216059500] [Physics] [info] body 1 motion: 1
+[23:03:32.218996700] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-66.77424
+[23:03:32.233018600] [Physics] [info] Snapshot body 0 pos=10,0,-67.38479
+[23:03:32.233020200] [Physics] [info] body 0 motion: 3
+[23:03:32.233020500] [Physics] [info] body 1 motion: 1
+[23:03:32.235837600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-67.38479
+[23:03:32.250080600] [Physics] [info] Snapshot body 0 pos=10,0,-67.99852
+[23:03:32.250082700] [Physics] [info] body 0 motion: 3
+[23:03:32.250083000] [Physics] [info] body 1 motion: 1
+[23:03:32.252504500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-67.99852
+[23:03:32.266796400] [Physics] [info] Snapshot body 0 pos=10,0,-68.608635
+[23:03:32.266798000] [Physics] [info] body 0 motion: 3
+[23:03:32.266798300] [Physics] [info] body 1 motion: 1
+[23:03:32.269539600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-68.608635
+[23:03:32.283858400] [Physics] [info] Snapshot body 0 pos=10,0,-69.23504
+[23:03:32.283860000] [Physics] [info] body 0 motion: 3
+[23:03:32.283860300] [Physics] [info] body 1 motion: 1
+[23:03:32.286316600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-69.23504
+[23:03:32.300096800] [Physics] [info] Snapshot body 0 pos=10,0,-69.85478
+[23:03:32.300098500] [Physics] [info] body 0 motion: 3
+[23:03:32.300098800] [Physics] [info] body 1 motion: 1
+[23:03:32.302983500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-69.85478
+[23:03:32.316912800] [Physics] [info] Snapshot body 0 pos=10,0,-70.47315
+[23:03:32.316915000] [Physics] [info] body 0 motion: 3
+[23:03:32.316915900] [Physics] [info] body 1 motion: 1
+[23:03:32.319650300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-70.47315
+[23:03:32.333722600] [Physics] [info] Snapshot body 0 pos=10,0,-71.094246
+[23:03:32.333724200] [Physics] [info] body 0 motion: 3
+[23:03:32.333724600] [Physics] [info] body 1 motion: 1
+[23:03:32.336317500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-71.094246
+[23:03:32.350070300] [Physics] [info] Snapshot body 0 pos=10,0,-71.71806
+[23:03:32.350072000] [Physics] [info] body 0 motion: 3
+[23:03:32.350072300] [Physics] [info] body 1 motion: 1
+[23:03:32.352984200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-71.71806
+[23:03:32.366648300] [Physics] [info] Snapshot body 0 pos=10,0,-72.344604
+[23:03:32.366650000] [Physics] [info] body 0 motion: 3
+[23:03:32.366650200] [Physics] [info] body 1 motion: 1
+[23:03:32.369651200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-72.344604
+[23:03:32.383684400] [Physics] [info] Snapshot body 0 pos=10,0,-72.97388
+[23:03:32.383686000] [Physics] [info] body 0 motion: 3
+[23:03:32.383686300] [Physics] [info] body 1 motion: 1
+[23:03:32.386370600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-72.97388
+[23:03:32.400368000] [Physics] [info] Snapshot body 0 pos=10,0,-73.607864
+[23:03:32.400369700] [Physics] [info] body 0 motion: 3
+[23:03:32.400370000] [Physics] [info] body 1 motion: 1
+[23:03:32.403226400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-73.607864
+[23:03:32.417659900] [Physics] [info] Snapshot body 0 pos=10,0,-74.24982
+[23:03:32.417661600] [Physics] [info] body 0 motion: 3
+[23:03:32.417661900] [Physics] [info] body 1 motion: 1
+[23:03:32.419893100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-74.24982
+[23:03:32.433877400] [Physics] [info] Snapshot body 0 pos=10,0,-74.8873
+[23:03:32.433879700] [Physics] [info] body 0 motion: 3
+[23:03:32.433880000] [Physics] [info] body 1 motion: 1
+[23:03:32.436758400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-74.8873
+[23:03:32.450930000] [Physics] [info] Snapshot body 0 pos=10,0,-75.53516
+[23:03:32.450931600] [Physics] [info] body 0 motion: 3
+[23:03:32.450931900] [Physics] [info] body 1 motion: 1
+[23:03:32.453425500] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-75.53516
+[23:03:32.467254100] [Physics] [info] Snapshot body 0 pos=10,0,-76.17812
+[23:03:32.467255900] [Physics] [info] body 0 motion: 3
+[23:03:32.467256300] [Physics] [info] body 1 motion: 1
+[23:03:32.470189300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-76.17812
+[23:03:32.484228800] [Physics] [info] Snapshot body 0 pos=10,0,-76.82755
+[23:03:32.484230700] [Physics] [info] body 0 motion: 3
+[23:03:32.484231400] [Physics] [info] body 1 motion: 1
+[23:03:32.487197800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-76.82755
+[23:03:32.501298400] [Physics] [info] Snapshot body 0 pos=10,0,-77.48937
+[23:03:32.501300200] [Physics] [info] body 0 motion: 3
+[23:03:32.501300500] [Physics] [info] body 1 motion: 1
+[23:03:32.504108600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-77.48937
+[23:03:32.517863500] [Physics] [info] Snapshot body 0 pos=10,0,-78.150154
+[23:03:32.517865100] [Physics] [info] body 0 motion: 3
+[23:03:32.517865400] [Physics] [info] body 1 motion: 1
+[23:03:32.520977400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-78.150154
+[23:03:32.534406900] [Physics] [info] Snapshot body 0 pos=10,0,-78.81192
+[23:03:32.534408500] [Physics] [info] body 0 motion: 3
+[23:03:32.534408800] [Physics] [info] body 1 motion: 1
+[23:03:32.537640100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-78.81192
+[23:03:32.551919100] [Physics] [info] Snapshot body 0 pos=10,0,-79.46866
+[23:03:32.551920900] [Physics] [info] body 0 motion: 3
+[23:03:32.551921200] [Physics] [info] body 1 motion: 1
+[23:03:32.554491900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-79.46866
+[23:03:32.568064400] [Physics] [info] Snapshot body 0 pos=10,0,-80.13547
+[23:03:32.568066400] [Physics] [info] body 0 motion: 3
+[23:03:32.568066700] [Physics] [info] body 1 motion: 1
+[23:03:32.571158800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-80.13547
+[23:03:32.585054600] [Physics] [info] Snapshot body 0 pos=10,0,-80.79768
+[23:03:32.585056200] [Physics] [info] body 0 motion: 3
+[23:03:32.585056400] [Physics] [info] body 1 motion: 1
+[23:03:32.587825900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-80.79768
+[23:03:32.600893700] [Physics] [info] Snapshot body 0 pos=10,0,-81.46263
+[23:03:32.600895300] [Physics] [info] body 0 motion: 3
+[23:03:32.600895500] [Physics] [info] body 1 motion: 1
+[23:03:32.604492900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-81.46263
+[23:03:32.618268100] [Physics] [info] Snapshot body 0 pos=10,0,-82.1303
+[23:03:32.618269800] [Physics] [info] body 0 motion: 3
+[23:03:32.618270000] [Physics] [info] body 1 motion: 1
+[23:03:32.621261100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-82.1303
+[23:03:32.634961600] [Physics] [info] Snapshot body 0 pos=10,0,-82.80475
+[23:03:32.634963200] [Physics] [info] body 0 motion: 3
+[23:03:32.634963400] [Physics] [info] body 1 motion: 1
+[23:03:32.637926900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-82.80475
+[23:03:32.652298000] [Physics] [info] Snapshot body 0 pos=10,0,-83.47788
+[23:03:32.652299700] [Physics] [info] body 0 motion: 3
+[23:03:32.652300000] [Physics] [info] body 1 motion: 1
+[23:03:32.654593900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-83.47788
+[23:03:32.668358400] [Physics] [info] Snapshot body 0 pos=10,0,-84.15374
+[23:03:32.668360000] [Physics] [info] body 0 motion: 3
+[23:03:32.668360200] [Physics] [info] body 1 motion: 1
+[23:03:32.671260900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-84.15374
+[23:03:32.685652000] [Physics] [info] Snapshot body 0 pos=10,0,-84.83233
+[23:03:32.685653700] [Physics] [info] body 0 motion: 3
+[23:03:32.685654000] [Physics] [info] body 1 motion: 1
+[23:03:32.688064400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-84.83233
+[23:03:32.701686200] [Physics] [info] Snapshot body 0 pos=10,0,-85.51925
+[23:03:32.701687900] [Physics] [info] body 0 motion: 3
+[23:03:32.701688200] [Physics] [info] body 1 motion: 1
+[23:03:32.704913400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-85.51925
+[23:03:32.718834600] [Physics] [info] Snapshot body 0 pos=10,0,-86.21076
+[23:03:32.718836200] [Physics] [info] body 0 motion: 3
+[23:03:32.718836500] [Physics] [info] body 1 motion: 1
+[23:03:32.721579300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-86.21076
+[23:03:32.735150600] [Physics] [info] Snapshot body 0 pos=10,0,-86.897575
+[23:03:32.735152900] [Physics] [info] body 0 motion: 3
+[23:03:32.735153200] [Physics] [info] body 1 motion: 1
+[23:03:32.738246300] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-86.897575
+[23:03:32.752352100] [Physics] [info] Snapshot body 0 pos=10,0,-87.58711
+[23:03:32.752353700] [Physics] [info] body 0 motion: 3
+[23:03:32.752354000] [Physics] [info] body 1 motion: 1
+[23:03:32.754913400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-87.58711
+[23:03:32.768187200] [Physics] [info] Snapshot body 0 pos=10,0,-88.27937
+[23:03:32.768189200] [Physics] [info] body 0 motion: 3
+[23:03:32.768189600] [Physics] [info] body 1 motion: 1
+[23:03:32.771580200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-88.27937
+[23:03:32.785449200] [Physics] [info] Snapshot body 0 pos=10,0,-88.97436
+[23:03:32.785450800] [Physics] [info] body 0 motion: 3
+[23:03:32.785451100] [Physics] [info] body 1 motion: 1
+[23:03:32.788247200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-88.97436
+[23:03:32.801795900] [Physics] [info] Snapshot body 0 pos=10,0,-89.67207
+[23:03:32.801797600] [Physics] [info] body 0 motion: 3
+[23:03:32.801797900] [Physics] [info] body 1 motion: 1
+[23:03:32.804914200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-89.67207
+[23:03:32.819108700] [Physics] [info] Snapshot body 0 pos=10,0,-90.37251
+[23:03:32.819110500] [Physics] [info] body 0 motion: 3
+[23:03:32.819111100] [Physics] [info] body 1 motion: 1
+[23:03:32.821581100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-90.37251
+[23:03:32.835132700] [Physics] [info] Snapshot body 0 pos=10,0,-91.075676
+[23:03:32.835134400] [Physics] [info] body 0 motion: 3
+[23:03:32.835134600] [Physics] [info] body 1 motion: 1
+[23:03:32.838394900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-91.075676
+[23:03:32.852709700] [Physics] [info] Snapshot body 0 pos=10,0,-91.78765
+[23:03:32.852711400] [Physics] [info] body 0 motion: 3
+[23:03:32.852711600] [Physics] [info] body 1 motion: 1
+[23:03:32.855058200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-91.78765
+[23:03:32.868611800] [Physics] [info] Snapshot body 0 pos=10,0,-92.49629
+[23:03:32.868613500] [Physics] [info] body 0 motion: 3
+[23:03:32.868613800] [Physics] [info] body 1 motion: 1
+[23:03:32.871725200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-92.49629
+[23:03:32.885795000] [Physics] [info] Snapshot body 0 pos=10,0,-93.20766
+[23:03:32.885796600] [Physics] [info] body 0 motion: 3
+[23:03:32.885796900] [Physics] [info] body 1 motion: 1
+[23:03:32.888392100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-93.20766
+[23:03:32.901603100] [Physics] [info] Snapshot body 0 pos=10,0,-93.921745
+[23:03:32.901604800] [Physics] [info] body 0 motion: 3
+[23:03:32.901605100] [Physics] [info] body 1 motion: 1
+[23:03:32.905284600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-93.921745
+[23:03:32.919376800] [Physics] [info] Snapshot body 0 pos=10,0,-94.648285
+[23:03:32.919378300] [Physics] [info] body 0 motion: 3
+[23:03:32.919378500] [Physics] [info] body 1 motion: 1
+[23:03:32.922162100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-94.648285
+[23:03:32.936231400] [Physics] [info] Snapshot body 0 pos=10,0,-95.376976
+[23:03:32.936233100] [Physics] [info] body 0 motion: 3
+[23:03:32.936233400] [Physics] [info] body 1 motion: 1
+[23:03:32.939001100] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-95.376976
+[23:03:32.952594200] [Physics] [info] Snapshot body 0 pos=10,0,-96.10675
+[23:03:32.952595800] [Physics] [info] body 0 motion: 3
+[23:03:32.952596100] [Physics] [info] body 1 motion: 1
+[23:03:32.955667000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-96.10675
+[23:03:32.969391800] [Physics] [info] Snapshot body 0 pos=10,0,-96.83183
+[23:03:32.969393600] [Physics] [info] body 0 motion: 3
+[23:03:32.969394000] [Physics] [info] body 1 motion: 1
+[23:03:32.972609900] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-96.83183
+[23:03:32.986301900] [Physics] [info] Snapshot body 0 pos=10,0,-97.57175
+[23:03:32.986303600] [Physics] [info] body 0 motion: 3
+[23:03:32.986303900] [Physics] [info] body 1 motion: 1
+[23:03:32.989277000] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-97.57175
+[23:03:33.003658000] [Physics] [info] Snapshot body 0 pos=10,0,-98.30232
+[23:03:33.003659600] [Physics] [info] body 0 motion: 3
+[23:03:33.003659900] [Physics] [info] body 1 motion: 1
+[23:03:33.005943800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-98.30232
+[23:03:33.020160300] [Physics] [info] Snapshot body 0 pos=10,0,-99.03563
+[23:03:33.020161900] [Physics] [info] body 0 motion: 3
+[23:03:33.020162200] [Physics] [info] body 1 motion: 1
+[23:03:33.022934800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-99.03563
+[23:03:33.037124800] [Physics] [info] Snapshot body 0 pos=10,0,-99.78602
+[23:03:33.037126500] [Physics] [info] body 0 motion: 3
+[23:03:33.037126800] [Physics] [info] body 1 motion: 1
+[23:03:33.039837800] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-99.78602
+[23:03:33.054145300] [Physics] [info] Snapshot body 0 pos=10,0,-100.535095
+[23:03:33.054146900] [Physics] [info] body 0 motion: 3
+[23:03:33.054147200] [Physics] [info] body 1 motion: 1
+[23:03:33.056599200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-100.535095
+[23:03:33.070862000] [Physics] [info] Snapshot body 0 pos=10,0,-101.28112
+[23:03:33.070863600] [Physics] [info] body 0 motion: 3
+[23:03:33.070864400] [Physics] [info] body 1 motion: 1
+[23:03:33.073266200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-101.28112
+[23:03:33.087428300] [Physics] [info] Snapshot body 0 pos=10,0,-102.02544
+[23:03:33.087430000] [Physics] [info] body 0 motion: 3
+[23:03:33.087430300] [Physics] [info] body 1 motion: 1
+[23:03:33.089933200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-102.02544
+[23:03:33.103806100] [Physics] [info] Snapshot body 0 pos=10,0,-102.77248
+[23:03:33.103807700] [Physics] [info] body 0 motion: 3
+[23:03:33.103808000] [Physics] [info] body 1 motion: 1
+[23:03:33.106624600] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-102.77248
+[23:03:33.120543100] [Physics] [info] Snapshot body 0 pos=10,0,-103.52335
+[23:03:33.120544700] [Physics] [info] body 0 motion: 3
+[23:03:33.120545000] [Physics] [info] body 1 motion: 1
+[23:03:33.123465200] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-103.52335
+[23:03:33.137488100] [Physics] [info] Snapshot body 0 pos=10,0,-104.28371
+[23:03:33.137489800] [Physics] [info] body 0 motion: 3
+[23:03:33.137490100] [Physics] [info] body 1 motion: 1
+[23:03:33.140303400] [Physics] [info] Before dispatch body 0 motionType=3 pos=10,0,-104.28371
+[23:03:33.154338200] [Physics] [info] Snapshot body 0 pos=10,0,-105.04674
+[23:03:33.154339900] [Physics] [info] body 0 motion: 3
+[23:03:33.154340100] [Physics] [info] body 1 motion: 1

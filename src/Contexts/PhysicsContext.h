@@ -18,7 +18,7 @@ namespace Renderer {
 // ---------------------------------------------------------------------------
 
 struct PhysicsSnapshot {
-    std::vector<PhysicsBody> Bodies;
+    std::vector<PhysicsBody>         Bodies;
     uint64_t                         SceneSyncID;
     uint64_t                         PhysicsStepID;
     double                           StepInterval;
@@ -26,20 +26,26 @@ struct PhysicsSnapshot {
 
 
 
-struct PhysicsGridEntry {
-    Maths::IVec3 CellMin {};
-    bool         IsValid { false };
-    Maths::IVec3 CellMax {};
-    bool         InGrid  { false };
-};
-
 // ---------------------------------------------------------------------------
 // GPU buffers
 // ---------------------------------------------------------------------------
 
+struct PhysicsGridEntry {
+    Maths::IVec3 CellMin;
+    int32_t      IsValid;
+    Maths::IVec3 CellMax;
+    int32_t      InGrid;
+};
+
 struct PhysicsGpuBuffers {
     // Uploaded from CPU each frame
     Renderer::AllocatedBuffer GridEntryBuffer;   // PhysicsGridEntry[MAX_PHYSICS_BODIES]  
+
+
+
+    Renderer::AllocatedBuffer* BodyBufferRead  = nullptr;
+    Renderer::AllocatedBuffer* BodyBufferWrite = nullptr;
+
 
     Renderer::AllocatedBuffer BodyBufferA;
     Renderer::AllocatedBuffer BodyBufferB;
@@ -60,13 +66,13 @@ struct PhysicsComputeResources {
     VkDescriptorPool      DescriptorPool      { VK_NULL_HANDLE };
     VkDescriptorSet       DescriptorSet       { VK_NULL_HANDLE };
 
-    VkPipeline BoundsPipeline       { VK_NULL_HANDLE };
-    VkPipeline GridCountPipeline    { VK_NULL_HANDLE };
-    VkPipeline GridPrefixSumPipeline{ VK_NULL_HANDLE };
-    VkPipeline GridScatterPipeline  { VK_NULL_HANDLE };
-    VkPipeline IntegratePipeline    { VK_NULL_HANDLE };
-    VkPipeline BroadPhasePipeline   { VK_NULL_HANDLE };
-    VkPipeline NarrowPhasePipeline  { VK_NULL_HANDLE };
+    VkPipeline BoundsPipeline        { VK_NULL_HANDLE };
+    VkPipeline GridCountPipeline     { VK_NULL_HANDLE };
+    VkPipeline GridPrefixSumPipeline { VK_NULL_HANDLE };
+    VkPipeline GridScatterPipeline   { VK_NULL_HANDLE };
+    VkPipeline IntegratePipeline     { VK_NULL_HANDLE };
+    VkPipeline CollidePipeline       { VK_NULL_HANDLE };
+    VkPipeline FinalisePipeline      { VK_NULL_HANDLE };
 
     VkCommandPool   CommandPool   { VK_NULL_HANDLE };
     VkCommandBuffer CommandBuffer { VK_NULL_HANDLE };
@@ -82,12 +88,15 @@ struct PhysicsContext {
     std::vector<PhysicsShape> Shapes; 
 
 
-    std::vector<PhysicsGridEntry>  GridEntries;
-    SpatialGrid3D<uint32_t, GRID_X, GRID_Y, GRID_Z> Grid;
-
-
     PhysicsGpuBuffers          GpuBuffers;
     PhysicsComputeResources    ComputeResources; 
+
+    Maths::Vec3 GridOrigin {0,0,0};
+    float CellSize = 8.f;
+    Maths::IVec3 GridDimensions { 16, 16, 8 };
+    float Gravity =  9.81f;
+
+
 
 
     ThreadedSlotExchange<PhysicsSnapshot>  Exchange; 

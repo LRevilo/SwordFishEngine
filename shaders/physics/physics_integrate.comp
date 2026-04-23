@@ -1,31 +1,42 @@
 #version 460
 #extension GL_GOOGLE_include_directive : enable
-#include "physics/physics_push_constant.glsl"
-#include "physics/physics_body.glsl"
+#include "physics/types/physics_push_constant.glsl"
+#include "physics/types/physics_body.glsl"
 
 layout(local_size_x = 64) in;
 
-// ---------------------------------------------------------------------------
-// Bindings
-// ---------------------------------------------------------------------------
-
-layout(set = 0, binding = 1) buffer BodyBuffer {
-    PhysicsBody bodies[];
+layout(set = 0, binding = 4) buffer BodyBufferRead {
+    PhysicsBody bodiesRead[];
 };
 
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
+layout(set = 0, binding = 5) buffer BodyBufferWrite {
+    PhysicsBody bodiesWrite[];
+};
 
 void main() {
     uint bodyID = gl_GlobalInvocationID.x;
     if (bodyID >= totalBodies) return;
 
-    PhysicsBody body = bodies[bodyID];
+    // Before the Collision pass, clear the 'write' buffer that the collision pass
+    // will write the 'deltas' into using atomicAdd
+    bodiesWrite[bodyID].position    = vec3(0.0);
+    bodiesWrite[bodyID].velocity    = vec3(0.0);
+    bodiesWrite[bodyID].angVelocity = vec3(0.0);
 
+
+    // Do integration
+    PhysicsBody body = bodiesRead[bodyID];
+
+
+    //// DEBUG: write sentinel value for body 0
+    //if (bodyID < 10) {
+    //    bodiesRead[bodyID].position = vec3(99.0, 99.0, 99.0);
+    //}
+    
+        // Skip inactive bodies
+    if (GetMotionType(body) == MOTION_NONE) return;
     // Only integrate dynamic bodies — static and kinematic are not affected by forces
-    if (GetMotionType(body) != MOTION_DYNAMIC) return;
+    if (GetMotionType(body) != MOTION_DYNAMIC) {return;}
 
     // Apply gravity if body is affected by it
     if (HasGravity(body))
@@ -34,6 +45,7 @@ void main() {
     // Integrate position
     body.position += body.velocity * deltaTime;
 
-    // Write back
-    bodies[bodyID] = body;
+ 
+    // Write back to read buffer
+    bodiesRead[bodyID] = body;
 }

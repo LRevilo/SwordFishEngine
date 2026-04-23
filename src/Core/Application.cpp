@@ -304,7 +304,7 @@ void Application::Shutdown() {
 // ---------------------------------------------------------------------------
 
 void Application::EventLoop() {
-    Log::SetThreadName("Event",false);
+    Log::SetThreadName("Event",true);
     Timer EventTimer;
     EventTimer.Start();
     SDL_Event e;
@@ -415,9 +415,9 @@ void Application::PhysicsLoop() {
         PhysicsTimer.Tick();
 
 
-        Physics::Begin (PhysicsCtx);
-        Physics::Update(PhysicsCtx, PhysicsInterval);
-        Physics::End   (PhysicsCtx);
+        Physics::Begin (PhysicsCtx, DeviceCtx);
+        Physics::Update(PhysicsCtx, DeviceCtx, PhysicsTimer.DeltaTime);
+        Physics::End   (PhysicsCtx, DeviceCtx);
 
 
         PhysicsTimer.SleepUntil(PhysicsInterval);
@@ -429,7 +429,7 @@ void Application::PhysicsLoop() {
 // ---------------------------------------------------------------------------
 
 void Application::UIRenderLoop() { 
-    Log::SetThreadName("UIRender", false);
+    Log::SetThreadName("UIRender", true);
     Timer UIRenderTimer;
     UIRenderTimer.Start();
 
@@ -506,7 +506,7 @@ void Application::UIRenderLoop() {
 
 void Application::RenderLoop()
 {
-    Log::SetThreadName("Render", false);
+    Log::SetThreadName("Render", true);
     Timer RenderTimer;
     RenderTimer.Start(); 
 
@@ -606,7 +606,7 @@ void Application::RenderLoop()
 // ---------------------------------------------------------------------------
 
 void Application::PresentLoop() {
-    Log::SetThreadName("Present", false);
+    Log::SetThreadName("Present", true);
 
     uint64_t PresentFrameID = 0;
 
@@ -826,7 +826,7 @@ void Application::PresentLoop() {
 
 void Application::UploadLoop()
 {
-    Log::SetThreadName("Upload", false); 
+    Log::SetThreadName("Upload", true); 
     Timer UploadTimer;
     UploadTimer.Start();
 

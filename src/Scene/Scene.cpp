@@ -381,8 +381,11 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
     void ApplyPhysics(SceneContext& sceneCtx, PhysicsContext& physicsCtx)
     {
-        if (!physicsCtx.Exchange.Consume()) return;
-        
+        if (!physicsCtx.Exchange.Consume()) {
+            //LOG("ApplyPhysics - no snapshot");
+            return;
+        }
+        //LOG("ApplyPhysics - consuming snapshot");
         auto& snapshot = *physicsCtx.Exchange.GetConsumer();
         
         auto view = sceneCtx.Entities.view<PhysicsRigidBodyComponent, TransformComponent>();
@@ -474,7 +477,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             plane_shape.Type = PhysicsShapeType::Plane;
             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
                 plane_shape,
-                PhysicsMotionType::Static
+                PhysicsMotionType::Static,
+                1.0f,
+                0.5f
             );
 
 

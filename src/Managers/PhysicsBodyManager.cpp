@@ -9,7 +9,7 @@ uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
     PhysicsBodyPacket packet;
     auto& manager = ctx.Bodies;
 
-    PhysicsBody*  bodies = reinterpret_cast<PhysicsBody*> (ctx.GpuBuffers.BodyBuffer.pMappedData);
+    PhysicsBody*  bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
     PhysicsShape* shapes = reinterpret_cast<PhysicsShape*>(ctx.GpuBuffers.ShapeBuffer.pMappedData);
 
     while (manager.GetNextCommandPacket(packet))
@@ -23,7 +23,14 @@ uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
                     uint32_t bodyID = c->Span.Start + i;
                     bodies[bodyID]  = c->Bodies[i];
                     shapes[bodyID]  = c->Shapes[i];
-                }
+                        LOG("Spawned body {} motionType={} shapeType={} pos={},{},{}", 
+                        bodyID, 
+                        (uint32_t)bodies[bodyID].MotionType,
+                        (uint32_t)shapes[bodyID].Type,
+                        bodies[bodyID].Position.x,
+                        bodies[bodyID].Position.y,
+                        bodies[bodyID].Position.z);
+                } 
             }
             else if (auto* c = std::get_if<PhysicsBodyCommands::Destroy>(&cmd))
             {   

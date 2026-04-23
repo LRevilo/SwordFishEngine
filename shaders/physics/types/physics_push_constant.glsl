@@ -8,6 +8,8 @@ layout(push_constant) uniform PushConstants {
     uint  totalBodies;
     float deltaTime;
     float gravity;
+    float _pad0;         
+    float _pad1;
 };
 
 #endif

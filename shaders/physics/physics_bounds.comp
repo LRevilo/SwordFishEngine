@@ -1,9 +1,9 @@
 #version 460
 #extension GL_GOOGLE_include_directive : enable    
-#include "physics/physics_push_constant.glsl"
-#include "physics/physics_body.glsl"
-#include "physics/physics_shape.glsl"
-#include "physics/physics_grid_entry.glsl"
+#include "physics/types/physics_push_constant.glsl"
+#include "physics/types/physics_body.glsl"
+#include "physics/types/physics_shape.glsl"
+#include "physics/types/physics_grid_entry.glsl"
 
 layout(local_size_x = 64) in;
 
@@ -16,8 +16,8 @@ layout(set = 0, binding = 0) writeonly buffer GridEntryBuffer {
 };
 
 // ~read buffer (changes pos to grid space)
-layout(set = 0, binding = 4) buffer BodyBuffer {
-    PhysicsBody bodies[];
+layout(set = 0, binding = 4) buffer BodyBufferRead {
+    PhysicsBody bodiesRead[];
 };
 
 layout(set = 0, binding = 6) readonly buffer ShapeBuffer {
@@ -31,7 +31,7 @@ layout(set = 0, binding = 6) readonly buffer ShapeBuffer {
 
 
 ivec3 WorldToCell(vec3 pos) {
-    return ivec3(floor(pos / cellSize));
+    return ivec3(floor(pos / cellSize)) + gridDimensions / 2;
 }
 
 vec3 RotateByQuat(vec4 q, vec3 v) {
@@ -108,26 +108,42 @@ void main() {
     uint bodyID = gl_GlobalInvocationID.x;
     if (bodyID >= totalBodies) return;
 
-    PhysicsBody  body  = bodies[bodyID];
+
+    PhysicsBody  body  = bodiesRead[bodyID];
+    if (GetMotionType(body) == MOTION_NONE) return;
+
     PhysicsShape shape = shapes[bodyID];
+    if (GetShapeType(shape) == SHAPE_NONE) return;
+
+    PhysicsGridEntry entry; 
+    entry.isValid = 1;
 
     // Compute world space AABB from shape + rotation
     vec3 halfExtents = ComputeAABBHalfExtents(shape, body.rotation);   
 
     // convert the bodies pos to grid pos to avoid floating point errors later in the physics pipeline
     // convert back to word space at the very end of the pipeline
-    vec3 gridPos     = body.position - gridOrigin;
-    body.position    = gridPos;
+    vec3 bodyGridPos = body.position - gridOrigin;
+    bodiesRead[bodyID].position = bodyGridPos;
+    
+    vec3 aabbMin     = bodyGridPos - halfExtents;
+    vec3 aabbMax     = bodyGridPos + halfExtents;
 
     
-    vec3 aabbMin     = gridPos - halfExtents;
-    vec3 aabbMax     = gridPos + halfExtents;
+    ivec3 cellMin = WorldToCell(aabbMin);
+    ivec3 cellMax = WorldToCell(aabbMax); 
 
-    PhysicsGridEntry entry;
-    entry.cellMin = WorldToCell(aabbMin);
-    entry.cellMax = WorldToCell(aabbMax);
     entry.isValid = 1;
     entry.inGrid  = 0;
 
+    bool outsideGrid = any(greaterThan(cellMin, gridDimensions - 1)) || any(lessThan(cellMax, ivec3(0))); 
+
+    
+    if (!outsideGrid) {
+        entry.inGrid = 1;
+        // Clamp to grid bounds
+        entry.cellMin = max(cellMin, ivec3(0));
+        entry.cellMax = min(cellMax, gridDimensions - 1);  
+    } 
     entries[bodyID] = entry;
 }

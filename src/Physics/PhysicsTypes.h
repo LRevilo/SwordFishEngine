@@ -5,12 +5,14 @@
 
 
 enum class PhysicsMotionType : uint8_t { 
+    None,
     Static, 
     Kinematic, 
     Dynamic 
-};    
+};      
 
 enum class PhysicsShapeType : uint8_t { 
+    None,
     Plane, 
     Sphere, 
     Box, 
@@ -33,7 +35,7 @@ struct ConvexHullShape   { uint32_t Count; uint64_t Address; };
 
 // max 4x4 bytes
 struct PhysicsShape {
-    PhysicsShapeType Type;
+    PhysicsShapeType Type = PhysicsShapeType::None;
     uint8_t          _pad0;
     uint8_t          _pad1;
     uint8_t          _pad2;
@@ -51,7 +53,7 @@ struct PhysicsShape {
 
 struct PhysicsBody {
     Maths::Vec3       Position        {};  
-    PhysicsMotionType MotionType      { PhysicsMotionType::Static };
+    PhysicsMotionType MotionType      { PhysicsMotionType::None };
     uint8_t          _pad0;
     uint8_t          _pad1;
     uint8_t          _pad2;
@@ -63,8 +65,21 @@ struct PhysicsBody {
 
 };
 
+
+
 struct PhysicsProxy {
     bool IsReady = false;
+};
+
+struct PhysicsPushConstants {
+    Maths::Vec3  gridOrigin;
+    float        cellSize;
+    Maths::IVec3 gridDimensions;
+    uint32_t     totalBodies;
+    float        deltaTime;
+    float        gravity;  
+    float        _pad0;
+    float        _pad1;
 };
 
 

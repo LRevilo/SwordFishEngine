@@ -6,35 +6,93 @@
 
 void InitGpuBuffers_(PhysicsGpuBuffers& buf, Renderer::DeviceContext& deviceCtx)
 {
-    buf.GridEntryBuffer = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(PhysicsGridEntry) * MAX_PHYSICS_BODIES,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU);
+    auto AllocGpuOnly = [&](size_t size, VkBufferUsageFlags usage) -> Renderer::AllocatedBuffer
+    {
+        Renderer::AllocatedBuffer buffer;
+        buffer.Size = size;
 
-    buf.CellCountBuffer = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(uint32_t) * GRID_TOTAL_CELLS,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-        VMA_MEMORY_USAGE_GPU_ONLY);
+        VkBufferCreateInfo bufferInfo{ VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+        bufferInfo.size  = size;
+        bufferInfo.usage = usage;
 
-    buf.CellStartBuffer = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(uint32_t) * GRID_TOTAL_CELLS,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-        VMA_MEMORY_USAGE_GPU_ONLY);
+        VmaAllocationCreateInfo allocInfo{};
+        allocInfo.usage = VMA_MEMORY_USAGE_GPU_ONLY;
 
-    buf.CellBodiesBuffer = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(uint32_t) * MAX_CELL_BODY_ENTRIES,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, VMA_MEMORY_USAGE_GPU_ONLY);
+        VmaAllocationInfo result{};
+        vmaCreateBuffer(deviceCtx.Allocator, &bufferInfo, &allocInfo,
+            &buffer.Buffer, &buffer.Allocation, &result);
+        buffer.pMappedData = nullptr;
+        return buffer;
+    };
 
-    buf.BodyBufferA = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(PhysicsBody) * MAX_PHYSICS_BODIES,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU);
+    auto AllocShared = [&](size_t size, VkBufferUsageFlags usage) -> Renderer::AllocatedBuffer
+    {
+        Renderer::AllocatedBuffer buffer;
+        buffer.Size = size;
 
-    buf.BodyBufferB = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(PhysicsBody) * MAX_PHYSICS_BODIES,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, VMA_MEMORY_USAGE_GPU_ONLY);
+        VkBufferCreateInfo bufferInfo{ VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO };
+        bufferInfo.size  = size;
+        bufferInfo.usage = usage;
 
-    buf.ShapeBuffer = Renderer::AllocateBuffer(deviceCtx,
-        sizeof(PhysicsShape) * MAX_PHYSICS_BODIES,
-        VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, VMA_MEMORY_USAGE_CPU_TO_GPU);
+        VmaAllocationCreateInfo allocInfo{};
+        allocInfo.usage = VMA_MEMORY_USAGE_AUTO;
+        allocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | 
+                          VMA_ALLOCATION_CREATE_MAPPED_BIT;
+
+        VmaAllocationInfo result{};
+        vmaCreateBuffer(deviceCtx.Allocator, &bufferInfo, &allocInfo,
+            &buffer.Buffer, &buffer.Allocation, &result);
+        buffer.pMappedData = result.pMappedData;
+        return buffer;
+    };
+
+
+    auto AllocCpuToGpu = [&](size_t size, VkBufferUsageFlags usage) -> Renderer::AllocatedBuffer
+    {
+        return Renderer::AllocateBuffer(deviceCtx, size, usage, VMA_MEMORY_USAGE_CPU_TO_GPU);
+    };
+
+    auto AllocGpuToCpu = [&](size_t size, VkBufferUsageFlags usage) -> Renderer::AllocatedBuffer
+    {
+        return Renderer::AllocateBuffer(deviceCtx, size, usage, VMA_MEMORY_USAGE_GPU_TO_CPU);
+    };
+
+    buf.GridEntryBuffer  = AllocGpuOnly (sizeof(PhysicsGridEntry) * MAX_PHYSICS_BODIES, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    buf.CellCountBuffer  = AllocGpuOnly (sizeof(uint32_t) * GRID_TOTAL_CELLS,           VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    buf.CellStartBuffer  = AllocGpuOnly (sizeof(uint32_t) * GRID_TOTAL_CELLS,           VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    buf.CellBodiesBuffer = AllocGpuOnly (sizeof(uint32_t) * MAX_CELL_BODY_ENTRIES,      VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    buf.BodyBufferA      = AllocShared(sizeof(PhysicsBody) * MAX_PHYSICS_BODIES, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    buf.BodyBufferB      = AllocShared(sizeof(PhysicsBody) * MAX_PHYSICS_BODIES, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT);
+    buf.ShapeBuffer      = AllocCpuToGpu(sizeof(PhysicsShape) * MAX_PHYSICS_BODIES,     VK_BUFFER_USAGE_STORAGE_BUFFER_BIT);   
+
+
+
+
+}
+
+void InitBufferData_(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
+{
+    auto& compute = ctx.ComputeResources;
+    auto& buf     = ctx.GpuBuffers;
+
+    VkCommandBufferBeginInfo beginInfo{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    vkBeginCommandBuffer(compute.CommandBuffer, &beginInfo);
+
+    vkCmdFillBuffer(compute.CommandBuffer, buf.GridEntryBuffer.Buffer,  0, VK_WHOLE_SIZE, 0);
+    vkCmdFillBuffer(compute.CommandBuffer, buf.CellCountBuffer.Buffer,  0, VK_WHOLE_SIZE, 0);
+    vkCmdFillBuffer(compute.CommandBuffer, buf.CellStartBuffer.Buffer,  0, VK_WHOLE_SIZE, 0);
+    vkCmdFillBuffer(compute.CommandBuffer, buf.CellBodiesBuffer.Buffer, 0, VK_WHOLE_SIZE, 0);
+    vkCmdFillBuffer(compute.CommandBuffer, buf.BodyBufferB.Buffer,      0, VK_WHOLE_SIZE, 0);
+
+    vkEndCommandBuffer(compute.CommandBuffer);
+
+    VkSubmitInfo submitInfo{ VK_STRUCTURE_TYPE_SUBMIT_INFO };
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers    = &compute.CommandBuffer;
+    vkQueueSubmit(ctx.Queue, 1, &submitInfo, compute.Fence);
+    vkWaitForFences(deviceCtx.Device, 1, &compute.Fence, VK_TRUE, UINT64_MAX);
+    vkResetFences  (deviceCtx.Device, 1, &compute.Fence);
 }
 
 void DestroyGpuBuffers_(PhysicsGpuBuffers& buf, Renderer::DeviceContext& deviceCtx)
@@ -92,7 +150,7 @@ void InitComputeResources_(PhysicsContext& ctx, Renderer::DeviceContext& deviceC
     VkPushConstantRange pushConstant{};
     pushConstant.stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
     pushConstant.offset     = 0;
-    pushConstant.size       = 128;
+    pushConstant.size       = sizeof(PhysicsPushConstants);
 
     VkPipelineLayoutCreateInfo pipelineLayoutInfo{ VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO };
     pipelineLayoutInfo.setLayoutCount         = 1;
@@ -157,13 +215,13 @@ void InitComputeResources_(PhysicsContext& ctx, Renderer::DeviceContext& deviceC
     return pipeline;
 };
 
-compute.BoundsPipeline       = CreateComputePipeline("shaders/physics/physics_bounds.comp");
-compute.GridCountPipeline    = CreateComputePipeline("shaders/physics/physics_grid_count.comp");
-compute.GridPrefixSumPipeline= CreateComputePipeline("shaders/physics/physics_grid_prefix_sum.comp");
-compute.GridScatterPipeline  = CreateComputePipeline("shaders/physics/physics_grid_scatter.comp");
-compute.IntegratePipeline    = CreateComputePipeline("shaders/physics/physics_integrate.comp");
-compute.BroadPhasePipeline   = CreateComputePipeline("shaders/physics/physics_broad_phase.comp");
-compute.NarrowPhasePipeline  = CreateComputePipeline("shaders/physics/physics_narrow_phase.comp");
+compute.BoundsPipeline        = CreateComputePipeline("shaders/physics/physics_bounds.comp");
+compute.GridCountPipeline     = CreateComputePipeline("shaders/physics/physics_grid_count.comp");
+compute.GridPrefixSumPipeline = CreateComputePipeline("shaders/physics/physics_grid_prefix_sum.comp");
+compute.GridScatterPipeline   = CreateComputePipeline("shaders/physics/physics_grid_scatter.comp");
+compute.IntegratePipeline     = CreateComputePipeline("shaders/physics/physics_integrate.comp");
+compute.CollidePipeline       = CreateComputePipeline("shaders/physics/physics_collide.comp");
+compute.FinalisePipeline      = CreateComputePipeline("shaders/physics/physics_finalise.comp");
 
 
 }
@@ -171,12 +229,14 @@ compute.NarrowPhasePipeline  = CreateComputePipeline("shaders/physics/physics_na
 void DestroyComputeResources_(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
 {
     auto& compute = ctx.ComputeResources;
+    vkDestroyPipeline(deviceCtx.Device, compute.BoundsPipeline,        nullptr);
     vkDestroyPipeline(deviceCtx.Device, compute.GridCountPipeline,     nullptr);
     vkDestroyPipeline(deviceCtx.Device, compute.GridPrefixSumPipeline, nullptr);
     vkDestroyPipeline(deviceCtx.Device, compute.GridScatterPipeline,   nullptr);
     vkDestroyPipeline(deviceCtx.Device, compute.IntegratePipeline,     nullptr);
-    vkDestroyPipeline(deviceCtx.Device, compute.BroadPhasePipeline,    nullptr);
-    vkDestroyPipeline(deviceCtx.Device, compute.NarrowPhasePipeline,   nullptr);
+    vkDestroyPipeline(deviceCtx.Device, compute.CollidePipeline,       nullptr);
+    vkDestroyPipeline(deviceCtx.Device, compute.FinalisePipeline,      nullptr);   
+    
     vkDestroyPipelineLayout(deviceCtx.Device,      compute.PipelineLayout,      nullptr);
     vkDestroyDescriptorSetLayout(deviceCtx.Device, compute.DescriptorSetLayout, nullptr);
     vkDestroyDescriptorPool(deviceCtx.Device,      compute.DescriptorPool,      nullptr);
@@ -201,11 +261,14 @@ namespace Physics
             ctx.Exchange.Slots[i].Bodies.resize(MAX_PHYSICS_BODIES); 
         }
 
-        ctx.GridEntries.resize(MAX_PHYSICS_BODIES);
         ctx.Shapes.resize(MAX_PHYSICS_BODIES);
 
-    InitGpuBuffers_(ctx.GpuBuffers, deviceCtx);
-    InitComputeResources_(ctx, deviceCtx);
+        InitGpuBuffers_(ctx.GpuBuffers, deviceCtx);
+        InitComputeResources_(ctx, deviceCtx);
+        InitBufferData_      (ctx,deviceCtx);     
+        
+        ctx.GpuBuffers.BodyBufferRead  = &ctx.GpuBuffers.BodyBufferA;
+        ctx.GpuBuffers.BodyBufferWrite = &ctx.GpuBuffers.BodyBufferB;
 
     }
 

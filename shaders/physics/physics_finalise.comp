@@ -1,7 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : enable
-#include "physics/physics_body.glsl"
-#include "physics/physics_push_constant.glsl"
+#include "physics/types/physics_body.glsl"
+#include "physics/types/physics_push_constant.glsl"
 
 layout(local_size_x = 64) in;
 
@@ -17,9 +17,17 @@ void main() {
     uint bodyID = gl_GlobalInvocationID.x;
     if (bodyID >= totalBodies) return;
 
+
     PhysicsBody body  = bodiesRead[bodyID];
 
-    // Add base state from read buffer into write buffer delta accumulation
+    if (GetMotionType(body) == MOTION_NONE) return;
+    // Add base state from read buffer into write buffer delta accumulation  
+
+    // bodiesWrite contains the accumulated deltas,
+    // so add the original 'read buffer' data containing the absolute data
+    // back to the write buffer, and then add back the 'grid origin' to bring
+    // it back into world space.
+    // The cpu will then swap the read and write buffers at the start of next frame.
     bodiesWrite[bodyID].position     += body.position + gridOrigin;
     bodiesWrite[bodyID].velocity     += body.velocity;
     bodiesWrite[bodyID].angVelocity  += body.angVelocity;

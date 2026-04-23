@@ -1,0 +1,55 @@
+#version 460
+#extension GL_GOOGLE_include_directive : enable
+#include "physics/types/physics_push_constant.glsl"
+#include "physics/types/physics_grid_entry.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0) readonly buffer GridEntryBuffer {
+    PhysicsGridEntry entries[];
+};
+
+layout(set = 0, binding = 1) buffer CellCountBuffer {
+    uint cellCounts[];
+};
+
+layout(set = 0, binding = 2) buffer CellStartBuffer {
+    uint cellStarts[];
+};
+
+layout(set = 0, binding = 3) buffer CellBodiesBuffer {
+    uint cellBodies[];
+};
+
+uint CellKey(ivec3 cell) {
+    return cell.x + cell.y * gridDimensions.x + cell.z * gridDimensions.x * gridDimensions.y;
+}
+
+bool InGrid(ivec3 cell) {
+    return all(greaterThanEqual(cell, ivec3(0))) &&
+           all(lessThan(cell, gridDimensions));
+}
+
+void main() {
+    uint bodyID = gl_GlobalInvocationID.x;
+    if (bodyID >= totalBodies) return;
+
+    PhysicsGridEntry entry = entries[bodyID];
+    // Skip invalid bodies 
+    if (entry.isValid != 1) return;
+
+    // Skip bodies out of the grid
+    if (entry.inGrid != 1) return;
+
+    for (int z = entry.cellMin.z; z <= entry.cellMax.z; z++)
+    for (int y = entry.cellMin.y; y <= entry.cellMax.y; y++)
+    for (int x = entry.cellMin.x; x <= entry.cellMax.x; x++)
+    {
+        ivec3 cell = ivec3(x, y, z);
+        if (!InGrid(cell)) continue;
+
+        // Atomically claim a slot in this cell's slice and write body ID
+        uint slot        = atomicAdd(cellStarts[CellKey(cell)], 1);
+        cellBodies[slot] = bodyID;
+    }
+}
