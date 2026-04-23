@@ -114,12 +114,24 @@ void ReadbackSnapshot(PhysicsContext& ctx,  Renderer::DeviceContext& deviceCtx)
 
     auto& snapshot = *ctx.Exchange.GetProducer();
     PhysicsBody* bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferWrite->pMappedData);
-    LOG("Snapshot body 0 pos={},{},{}", bodies[0].Position.x, bodies[0].Position.y, bodies[0].Position.z);
+    LOG("DebugWriteBuffer: Position.x={} Position.y={} Position.z={}", 
+    bodies[499999].Position.x,
+    bodies[499999].Position.y,
+    bodies[499999].Position.z); 
+
+    PhysicsBody* read_bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
+    LOG("DebugReadBuffer: Position.x={} Position.y={} Position.z={}", 
+    read_bodies[499999].Position.x,
+    read_bodies[499999].Position.y,
+    read_bodies[499999].Position.z);
+
+
+    //LOG("Snapshot body 0 pos={},{},{}", bodies[0].Position.x, bodies[0].Position.y, bodies[0].Position.z);
     for (uint32_t i = 0; i < MAX_PHYSICS_BODIES; i++)
     {   
         auto& snap           = snapshot.Bodies[i]; 
         if (bodies[i].MotionType == PhysicsMotionType::None) continue;
-        LOG("body {} motion: {}",i, (uint32_t)bodies[i].MotionType);
+        //LOG("body {} motion: {}",i, (uint32_t)bodies[i].MotionType);
         snap.Position        = bodies[i].Position;
         snap.Rotation        = bodies[i].Rotation;
         snap.Velocity        = bodies[i].Velocity;

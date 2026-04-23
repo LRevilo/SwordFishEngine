@@ -48,7 +48,7 @@ vec3 ComputeAABBHalfExtents(PhysicsShape shape, vec4 rotation) {
     }
     else if (shapeType == SHAPE_PLANE) {
         // Infinite plane occupies everything
-        return vec3(1e10);
+        return vec3(float(max(gridDimensions.x, max(gridDimensions.y, gridDimensions.z))) * cellSize);
     }
     else if (shapeType == SHAPE_BOX) {
         // Project OBB axes onto world axes to get AABB
@@ -109,14 +109,15 @@ void main() {
     if (bodyID >= totalBodies) return;
 
 
+
     PhysicsBody  body  = bodiesRead[bodyID];
-    if (GetMotionType(body) == MOTION_NONE) return;
+    if (GetMotionType(body) == MOTION_NONE) return;     
+
+
 
     PhysicsShape shape = shapes[bodyID];
-    if (GetShapeType(shape) == SHAPE_NONE) return;
-
-    PhysicsGridEntry entry; 
-    entry.isValid = 1;
+    if (GetShapeType(shape) == SHAPE_NONE) return;    
+    
 
     // Compute world space AABB from shape + rotation
     vec3 halfExtents = ComputeAABBHalfExtents(shape, body.rotation);   
@@ -132,7 +133,8 @@ void main() {
     
     ivec3 cellMin = WorldToCell(aabbMin);
     ivec3 cellMax = WorldToCell(aabbMax); 
-
+    
+    PhysicsGridEntry entry; 
     entry.isValid = 1;
     entry.inGrid  = 0;
 
@@ -145,5 +147,6 @@ void main() {
         entry.cellMin = max(cellMin, ivec3(0));
         entry.cellMax = min(cellMax, gridDimensions - 1);  
     } 
-    entries[bodyID] = entry;
+    entries[bodyID] = entry;  
+
 }

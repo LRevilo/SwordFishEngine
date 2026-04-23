@@ -112,7 +112,9 @@ void ResolveSphereVsPlane(uint sphereID, uint planeID)
         1.0 - 2.0 * (q.x * q.x + q.y * q.y)
     ));
 
-    float dist = dot(sphere.position - plane.position, normal);
+    float dist = dot(sphere.position - plane.position, normal);    
+
+
     if (dist >= radius) return;
 
     float penetration    = radius - dist;
@@ -150,6 +152,7 @@ void main() {
 
     uint shapeType = GetShapeType(shapes[bodyID]);
 
+
     // Iterate all cells this body occupies
     for (int z = entry.cellMin.z; z <= entry.cellMax.z; z++)
     for (int y = entry.cellMin.y; y <= entry.cellMax.y; y++)
@@ -162,10 +165,14 @@ void main() {
         uint start   = cellStarts[cellKey];
         uint count   = cellCounts[cellKey];
 
+
         for (uint i = start; i < start + count; i++)
-        {
+        {   
+
+
             uint otherID = cellBodies[i];
-            if (otherID <= bodyID) continue;
+            if (otherID <= bodyID) continue;   
+
 
             // Only handle each pair once
             uint otherShapeType = GetShapeType(shapes[otherID]);

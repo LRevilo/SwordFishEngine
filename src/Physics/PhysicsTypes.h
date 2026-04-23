@@ -31,7 +31,18 @@ struct QuadShape         { float HalfX, HalfY; };
 struct CylinderShape     { float Radius, HalfHeight; };
 struct CapsuleShape      { float Radius, HalfHeight; };
 struct UnevenCapsuleShape{ float RadiusTop, RadiusBottom, HalfHeight; };
-struct ConvexHullShape   { uint32_t Count; uint64_t Address; }; 
+struct ConvexHullShape   { uint32_t Count; uint32_t AddressLo; uint32_t AddressHi;};  
+
+// Pack a pointer into the shape
+inline void SetAddress(ConvexHullShape& shape, uint64_t address) {
+    shape.AddressLo = (uint32_t)(address & 0xFFFFFFFF);
+    shape.AddressHi = (uint32_t)(address >> 32);
+}
+
+// Reconstruct the pointer
+inline uint64_t GetAddress(const ConvexHullShape& shape) {
+    return (uint64_t)shape.AddressHi << 32 | shape.AddressLo;
+}
 
 // max 4x4 bytes
 struct PhysicsShape {

@@ -1,7 +1,8 @@
 #include "PhysicsContext.h" 
 #include "DeviceContext.h"
 #include "RenderUtils.h"
-#include "ShaderUtils.h"
+#include "ShaderUtils.h"  
+#include "Log.h"
 
 
 void InitGpuBuffers_(PhysicsGpuBuffers& buf, Renderer::DeviceContext& deviceCtx)
@@ -268,8 +269,9 @@ namespace Physics
         InitBufferData_      (ctx,deviceCtx);     
         
         ctx.GpuBuffers.BodyBufferRead  = &ctx.GpuBuffers.BodyBufferA;
-        ctx.GpuBuffers.BodyBufferWrite = &ctx.GpuBuffers.BodyBufferB;
+        ctx.GpuBuffers.BodyBufferWrite = &ctx.GpuBuffers.BodyBufferB; 
 
+        LOG("sizeof(PhysicsShape)={} sizeof(PhysicsBody)={}", sizeof(PhysicsShape), sizeof(PhysicsBody));
     }
 
     void DestroyContext(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
