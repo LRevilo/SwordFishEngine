@@ -444,37 +444,52 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             foxAsset = sceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
             uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
 
-            FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
-            FoxEntity.Add<NameComponent>("FoxSkinEntity");
-            FoxEntity.Add<TransformComponent>();
-            FoxEntity.SetPosition({10,0,0});
-            FoxEntity.Add<ModelInstanceComponent>(foxAsset);
-            FoxEntity.Add<AABBComponent>();
-            auto fox_anim = FoxEntity.Add<AnimationComponent>();
-            fox_anim->ClipIndex = 0;
-            fox_anim->Playing   = true;  
+            for (int i = 0; i < 1000; i ++) {
+                FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
+                FoxEntity.Add<NameComponent>("FoxSkinEntity");
+                FoxEntity.Add<TransformComponent>();
+                FoxEntity.SetPosition({16.25f*sinf(64654*i),16.25f*sinf(864654*i+1684.111f),8.f*sinf(654*i+122.6546f)});
+                FoxEntity.Add<ModelInstanceComponent>(foxAsset);
+                FoxEntity.Add<AABBComponent>();
+                auto fox_anim = FoxEntity.Add<AnimationComponent>();
+                fox_anim->ClipIndex = 0;
+                fox_anim->Playing   = true;  
 
-            // Dynamic sphere on the fox entity
-            PhysicsShape shape{};
-            shape.Type = PhysicsShapeType::Sphere;
-            shape.Sphere.Radius = 1.f;
+                // Dynamic sphere on the fox entity
+                PhysicsShape shape{};
+                shape.Type = PhysicsShapeType::Sphere;
+                shape.Sphere.Radius = 2.f;
 
-            FoxEntity.Add<PhysicsRigidBodyComponent>(physicsCtx, 
-                shape, 
-                PhysicsMotionType::Dynamic,
-                1.0f,
-                0.6f
-            );
+                FoxEntity.Add<PhysicsRigidBodyComponent>(physicsCtx, 
+                    shape, 
+                    PhysicsMotionType::Dynamic,
+                    abs(1.f+2.25f*sinf(64654*i)),
+                    0.6f
+                );
+
+
+            }
              
 
-            // Static floor plane
+            // Static floor plane 
+            PhysicsShape plane_shape{};
+            plane_shape.Type = PhysicsShapeType::Plane;
+
             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
             FloorEntity.Add<TransformComponent>();
             FloorEntity.SetPosition({0,0,-10});
+            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.15f,0.f}));
+            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+                plane_shape,
+                PhysicsMotionType::Static,
+                1.0f,
+                0.5f
+            );  
 
-
-            PhysicsShape plane_shape{};
-            plane_shape.Type = PhysicsShapeType::Plane;
+            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+            FloorEntity.Add<TransformComponent>();
+            FloorEntity.SetPosition({0,0,-10});
+            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,-0.15f,0.f}));
             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
                 plane_shape,
                 PhysicsMotionType::Static,
@@ -482,7 +497,28 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 0.5f
             );
 
+            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+            FloorEntity.Add<TransformComponent>();
+            FloorEntity.SetPosition({0,0,-10});
+            FloorEntity.SetRotation(Maths::QuatFromEuler({-0.15f,0.f,0.f}));
+            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+                plane_shape,
+                PhysicsMotionType::Static,
+                1.0f,
+                0.5f
+            );
 
+            
+            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+            FloorEntity.Add<TransformComponent>();
+            FloorEntity.SetPosition({0,0,-10});
+            FloorEntity.SetRotation(Maths::QuatFromEuler({0.15f,0.f,0.f}));
+            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+                plane_shape,
+                PhysicsMotionType::Static,
+                1.0f,
+                0.5f
+            );
 
 
         } 
@@ -525,27 +561,27 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         std::vector<std::thread> threads;
         threads.reserve(threadCount);
-        for (uint32_t t = 0; t < threadCount; t++) {
-            uint32_t start = t * chunkSize;
-            uint32_t end   = Maths::Min(start + chunkSize, count);
-            if (start >= end) break;
-            threads.emplace_back([&, start, end]() {
-                for (uint32_t i = start; i < end; i++) {
-                    auto e = entities[i];
-                    if (e == SponzaEntity.ID || e == FoxEntity.ID) continue;
-                    uint32_t id = (uint32_t)e;
-                    float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
-                    float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
-                    float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
-                    float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
-                    float angle = currentTime * speed;
-                    Entity entity = { e, &sceneCtx };
-                    // Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
-                    // entity.SetPosition(2.f * pos);
-                    // entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
-                }
-            });
-        }
+        // for (uint32_t t = 0; t < threadCount; t++) {
+        //     uint32_t start = t * chunkSize;
+        //     uint32_t end   = Maths::Min(start + chunkSize, count);
+        //     if (start >= end) break;
+        //     threads.emplace_back([&, start, end]() {
+        //         for (uint32_t i = start; i < end; i++) {
+        //             auto e = entities[i];
+        //             if (e == SponzaEntity.ID || e == FoxEntity.ID) continue;
+        //             uint32_t id = (uint32_t)e;
+        //             float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
+        //             float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
+        //             float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
+        //             float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
+        //             float angle = currentTime * speed;
+        //             Entity entity = { e, &sceneCtx };
+        //             // Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
+        //             // entity.SetPosition(2.f * pos);
+        //             // entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
+        //         }
+        //     });
+        // }
         for (auto& t : threads) t.join();
     }
 
@@ -577,7 +613,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         sceneCtx.Grid.SetOrigin(cameraCell);
 
         sceneData.ViewMatrix       = Maths::LookAt(sceneCtx.SceneCamera.Position, sceneCtx.SceneCamera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
-        sceneData.ProjectionMatrix = Maths::Perspective(Maths::Radians(60.0f), (float)width / (float)height, 0.1f, 100.0f);
+        sceneData.ProjectionMatrix = Maths::Perspective(Maths::Radians(60.0f), (float)width / (float)height, 0.1f, 200.0f);
         sceneData.CameraPos        = sceneCtx.SceneCamera.Position;
     }
 

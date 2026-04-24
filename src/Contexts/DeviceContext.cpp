@@ -241,7 +241,23 @@ void PickPhysicalDevice_(Renderer::DeviceContext& ctx) {
         deviceFeatures2.pNext = &dynamicRenderingFeatures;
 
         vkGetPhysicalDeviceFeatures2(device, &deviceFeatures2);
-         
+
+
+        uint32_t extCount;
+        vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, nullptr);
+        std::vector<VkExtensionProperties> availableExts(extCount);
+        vkEnumerateDeviceExtensionProperties(device, nullptr, &extCount, availableExts.data());
+
+        bool hasAtomicFloat2 = false;
+        for (auto& ext : availableExts) {
+            if (strcmp(ext.extensionName, VK_EXT_SHADER_ATOMIC_FLOAT_2_EXTENSION_NAME) == 0) {
+                hasAtomicFloat2 = true;
+                break;
+            }
+        }
+
+
+        LOG("  - Atomic Float2:            " + std::string(hasAtomicFloat2 ? "PASS" : "FAIL")); 
         LOG("  - Queue Support:            " + std::string(indices.IsComplete()                                                    ? "PASS" : "FAIL"));
         LOG("  - Dynamic Rendering:        " + std::string(dynamicRenderingFeatures.dynamicRendering                               ? "PASS" : "FAIL"));
         LOG("  - Maintenance1:             " + std::string(maintenanceFeatures.swapchainMaintenance1                               ? "PASS" : "FAIL"));
@@ -374,14 +390,14 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
 
     VkPhysicalDeviceShaderAtomicFloatFeaturesEXT atomicFloatFeatures{};
     atomicFloatFeatures.sType                    = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_ATOMIC_FLOAT_FEATURES_EXT;
-    atomicFloatFeatures.shaderBufferFloat32AtomicAdd = VK_TRUE;
+    atomicFloatFeatures.shaderBufferFloat32AtomicAdd = VK_TRUE;     
+
 
 
     std::vector<const char*> extensions = { 
         VK_KHR_SWAPCHAIN_EXTENSION_NAME,
         VK_EXT_SWAPCHAIN_MAINTENANCE_1_EXTENSION_NAME, 
-        VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME
-  
+        VK_EXT_SHADER_ATOMIC_FLOAT_EXTENSION_NAME,
     };
 
     VkDeviceCreateInfo createInfo{};
@@ -400,7 +416,8 @@ void CreateLogicalDevice_(Renderer::DeviceContext& ctx) {
         indexingFeatures,
         features13,
         features14,
-        atomicFloatFeatures);   
+        atomicFloatFeatures
+        );   
 
                                                                                 //
     if (VK_OK(vkCreateDevice(ctx.PhysicalDevice, &createInfo, nullptr, &ctx.Device))) {

@@ -68,10 +68,8 @@ void ResolveSphereVsSphere(uint idA, uint idB)
     vec3  normal      = delta / dist;
     float penetration = minDist - dist;
 
-    // Position correction
     vec3 posCorrect = normal * penetration * 0.5;
 
-    // Velocity resolution
     vec3  relVel         = bodyA.velocity - bodyB.velocity;
     float velAlongNormal = dot(relVel, normal);
     if (velAlongNormal > 0.0) return;
@@ -80,22 +78,51 @@ void ResolveSphereVsSphere(uint idA, uint idB)
     float j = -(1.0 + restitution) * velAlongNormal;
     j /= (1.0 / bodyA.mass) + (1.0 / bodyB.mass);
 
-    vec3 impulse = (j / bodyA.mass) * normal;
+    vec3 impulse = j * normal;
 
-    // Atomically accumulate deltas into write buffer
     atomicAdd(bodiesWrite[idA].position.x,  posCorrect.x);
     atomicAdd(bodiesWrite[idA].position.y,  posCorrect.y);
     atomicAdd(bodiesWrite[idA].position.z,  posCorrect.z);
-    atomicAdd(bodiesWrite[idA].velocity.x,  impulse.x);
-    atomicAdd(bodiesWrite[idA].velocity.y,  impulse.y);
-    atomicAdd(bodiesWrite[idA].velocity.z,  impulse.z);
+    atomicAdd(bodiesWrite[idA].velocity.x,  impulse.x / bodyA.mass);
+    atomicAdd(bodiesWrite[idA].velocity.y,  impulse.y / bodyA.mass);
+    atomicAdd(bodiesWrite[idA].velocity.z,  impulse.z / bodyA.mass);
 
     atomicAdd(bodiesWrite[idB].position.x, -posCorrect.x);
     atomicAdd(bodiesWrite[idB].position.y, -posCorrect.y);
     atomicAdd(bodiesWrite[idB].position.z, -posCorrect.z);
-    atomicAdd(bodiesWrite[idB].velocity.x, -impulse.x);
-    atomicAdd(bodiesWrite[idB].velocity.y, -impulse.y);
-    atomicAdd(bodiesWrite[idB].velocity.z, -impulse.z);
+    atomicAdd(bodiesWrite[idB].velocity.x, -impulse.x / bodyB.mass);
+    atomicAdd(bodiesWrite[idB].velocity.y, -impulse.y / bodyB.mass);
+    atomicAdd(bodiesWrite[idB].velocity.z, -impulse.z / bodyB.mass);
+
+    vec3 rA = normal * radA;
+    vec3 rB = -normal * radB;
+    float inertiaA = 0.4 * bodyA.mass * radA * radA;
+    float inertiaB = 0.4 * bodyB.mass * radB * radB;
+    float friction = min(bodyA.restitution, bodyB.restitution) * 0.5;
+
+    vec3 tangentVel = relVel - velAlongNormal * normal;
+    float tangentSpeed = length(tangentVel);
+    if (tangentSpeed > 0.0001) {
+        vec3 tangent = tangentVel / tangentSpeed;
+        vec3 frictionImpulse = -tangent * friction * length(impulse);
+
+        atomicAdd(bodiesWrite[idA].velocity.x,  frictionImpulse.x / bodyA.mass);
+        atomicAdd(bodiesWrite[idA].velocity.y,  frictionImpulse.y / bodyA.mass);
+        atomicAdd(bodiesWrite[idA].velocity.z,  frictionImpulse.z / bodyA.mass);
+        atomicAdd(bodiesWrite[idB].velocity.x, -frictionImpulse.x / bodyB.mass);
+        atomicAdd(bodiesWrite[idB].velocity.y, -frictionImpulse.y / bodyB.mass);
+        atomicAdd(bodiesWrite[idB].velocity.z, -frictionImpulse.z / bodyB.mass);
+
+        vec3 angImpulseA = cross(rA,  frictionImpulse) / inertiaA;
+        vec3 angImpulseB = cross(rB, -frictionImpulse) / inertiaB;
+
+        atomicAdd(bodiesWrite[idA].angVelocity.x, angImpulseA.x);
+        atomicAdd(bodiesWrite[idA].angVelocity.y, angImpulseA.y);
+        atomicAdd(bodiesWrite[idA].angVelocity.z, angImpulseA.z);
+        atomicAdd(bodiesWrite[idB].angVelocity.x, angImpulseB.x);
+        atomicAdd(bodiesWrite[idB].angVelocity.y, angImpulseB.y);
+        atomicAdd(bodiesWrite[idB].angVelocity.z, angImpulseB.z);
+    }
 }
 
 void ResolveSphereVsPlane(uint sphereID, uint planeID)
@@ -104,7 +131,6 @@ void ResolveSphereVsPlane(uint sphereID, uint planeID)
     PhysicsBody plane  = bodiesRead[planeID];
     float       radius = shapes[sphereID].data0;
 
-    // Derive plane normal from rotation
     vec4 q      = plane.rotation;
     vec3 normal = normalize(vec3(
         2.0 * (q.x * q.z + q.w * q.y),
@@ -112,9 +138,7 @@ void ResolveSphereVsPlane(uint sphereID, uint planeID)
         1.0 - 2.0 * (q.x * q.x + q.y * q.y)
     ));
 
-    float dist = dot(sphere.position - plane.position, normal);    
-
-
+    float dist = dot(sphere.position - plane.position, normal);
     if (dist >= radius) return;
 
     float penetration    = radius - dist;
@@ -131,6 +155,26 @@ void ResolveSphereVsPlane(uint sphereID, uint planeID)
     atomicAdd(bodiesWrite[sphereID].velocity.x, impulse.x);
     atomicAdd(bodiesWrite[sphereID].velocity.y, impulse.y);
     atomicAdd(bodiesWrite[sphereID].velocity.z, impulse.z);
+
+    vec3 rA = -normal * radius;
+    float inertiaA = 0.4 * sphere.mass * radius * radius;
+    float friction = restitution * 0.5;
+
+    vec3 tangentVel = sphere.velocity - velAlongNormal * normal;
+    float tangentSpeed = length(tangentVel);
+    if (tangentSpeed > 0.0001) {
+        vec3 tangent = tangentVel / tangentSpeed;
+        vec3 frictionImpulse = -tangent * friction * length(impulse);
+
+        atomicAdd(bodiesWrite[sphereID].velocity.x, frictionImpulse.x / sphere.mass);
+        atomicAdd(bodiesWrite[sphereID].velocity.y, frictionImpulse.y / sphere.mass);
+        atomicAdd(bodiesWrite[sphereID].velocity.z, frictionImpulse.z / sphere.mass);
+
+        vec3 angFriction = cross(rA, frictionImpulse) / inertiaA;
+        atomicAdd(bodiesWrite[sphereID].angVelocity.x, angFriction.x);
+        atomicAdd(bodiesWrite[sphereID].angVelocity.y, angFriction.y);
+        atomicAdd(bodiesWrite[sphereID].angVelocity.z, angFriction.z);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -172,6 +216,12 @@ void main() {
 
             uint otherID = cellBodies[i];
             if (otherID <= bodyID) continue;   
+
+            // Check if this is the first shared cell between bodyID and otherID
+            // by verifying otherID's cellMin doesn't contain a lower shared cell
+            PhysicsGridEntry otherEntry = entries[otherID];
+            ivec3 firstSharedCell = max(entry.cellMin, otherEntry.cellMin);
+            if (ivec3(x, y, z) != firstSharedCell) continue;
 
 
             // Only handle each pair once

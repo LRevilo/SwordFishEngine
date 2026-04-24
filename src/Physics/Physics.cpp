@@ -114,17 +114,24 @@ void ReadbackSnapshot(PhysicsContext& ctx,  Renderer::DeviceContext& deviceCtx)
 
     auto& snapshot = *ctx.Exchange.GetProducer();
     PhysicsBody* bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferWrite->pMappedData);
-    LOG("DebugWriteBuffer: Position.x={} Position.y={} Position.z={}", 
-    bodies[499999].Position.x,
-    bodies[499999].Position.y,
-    bodies[499999].Position.z); 
-
+    // LOG("DebugWriteBuffer: Position.x={} Position.y={} Position.z={}", 
+    // bodies[499999].Position.x,
+    // bodies[499999].Position.y,
+    // bodies[499999].Position.z); 
+    // 
     PhysicsBody* read_bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
-    LOG("DebugReadBuffer: Position.x={} Position.y={} Position.z={}", 
-    read_bodies[499999].Position.x,
-    read_bodies[499999].Position.y,
-    read_bodies[499999].Position.z);
-
+    // LOG("DebugReadBuffer: Position.x={} Position.y={} Position.z={}", 
+    // read_bodies[499999].Position.x,
+    // read_bodies[499999].Position.y,
+    // read_bodies[499999].Position.z);
+    LOG(" angVel={},{},{} rotation={},{},{},{}", 
+    bodies[5].AngularVelocity.x,
+    bodies[5].AngularVelocity.y,
+    bodies[5].AngularVelocity.z,
+    bodies[5].Rotation.x,
+    bodies[5].Rotation.y,
+    bodies[5].Rotation.z,
+    bodies[5].Rotation.w);
 
     //LOG("Snapshot body 0 pos={},{},{}", bodies[0].Position.x, bodies[0].Position.y, bodies[0].Position.z);
     for (uint32_t i = 0; i < MAX_PHYSICS_BODIES; i++)
@@ -198,13 +205,13 @@ void Update(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx, double dt)
     pc.deltaTime     = (float)dt;
     pc.gravity       = ctx.Gravity;    
 
-    vmaInvalidateAllocation(deviceCtx.Allocator, ctx.GpuBuffers.BodyBufferRead->Allocation, 0, VK_WHOLE_SIZE);
-        PhysicsBody* debugBodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
-            LOG("Before dispatch body 0 motionType={} pos={},{},{}", 
-        (uint32_t)debugBodies[0].MotionType,
-        debugBodies[0].Position.x,
-        debugBodies[0].Position.y,
-        debugBodies[0].Position.z);
+   //vmaInvalidateAllocation(deviceCtx.Allocator, ctx.GpuBuffers.BodyBufferRead->Allocation, 0, VK_WHOLE_SIZE);
+   //PhysicsBody* debugBodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
+   //    LOG("Before dispatch body 0 motionType={} pos={},{},{}", 
+   //(uint32_t)debugBodies[0].MotionType,
+   //debugBodies[0].Position.x,
+   //debugBodies[0].Position.y,
+   //debugBodies[0].Position.z);
 
 
     // Record command buffer

@@ -45,7 +45,26 @@ void main() {
     // Integrate position
     body.position += body.velocity * deltaTime;
 
- 
+    // Integrate angular velocity into rotation quaternion 
+    // Angular damping
+    body.angVelocity *= (1.0 - 4.0 * deltaTime);
+    vec3 w = body.angVelocity;
+    float angle = length(w);
+    if (angle > 0.0001) {
+        vec3 axis = w / angle;
+        float halfAngle = angle * deltaTime * 0.5;
+        vec4 dq = vec4(axis * sin(halfAngle), cos(halfAngle));
+        body.rotation = normalize(vec4(
+            body.rotation.w * dq.x + body.rotation.x * dq.w + body.rotation.y * dq.z - body.rotation.z * dq.y,
+            body.rotation.w * dq.y - body.rotation.x * dq.z + body.rotation.y * dq.w + body.rotation.z * dq.x,
+            body.rotation.w * dq.z + body.rotation.x * dq.y - body.rotation.y * dq.x + body.rotation.z * dq.w,
+            body.rotation.w * dq.w - body.rotation.x * dq.x - body.rotation.y * dq.y - body.rotation.z * dq.z
+        ));
+    } 
+
+
+
+    
     // Write back to read buffer
     bodiesRead[bodyID] = body;
 }
