@@ -9,8 +9,8 @@ uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
     PhysicsBodyPacket packet;
     auto& manager = ctx.Bodies;
 
-    PhysicsBody*  bodies = reinterpret_cast<PhysicsBody*>(ctx.GpuBuffers.BodyBufferRead->pMappedData);
-    PhysicsShape* shapes = reinterpret_cast<PhysicsShape*>(ctx.GpuBuffers.ShapeBuffer.pMappedData);
+    PhysicsBody*  bodies = ctx.GetMappedData<PhysicsBody>(PhysicsBufferID::BodyCurrent);
+    PhysicsShape* shapes = ctx.GetMappedData<PhysicsShape>(PhysicsBufferID::Shape);
 
     while (manager.GetNextCommandPacket(packet))
     {   

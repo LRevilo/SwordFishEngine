@@ -23,7 +23,7 @@ enum class PhysicsShapeType : uint8_t {
     ConvexHull 
 };
 
-// max 3 byts
+// max 3 bytes
 struct PlaneShape        {};
 struct SphereShape       { float Radius; };
 struct BoxShape          { float HalfX, HalfY, HalfZ; };
@@ -47,9 +47,9 @@ inline uint64_t GetAddress(const ConvexHullShape& shape) {
 // max 4x4 bytes
 struct PhysicsShape {
     PhysicsShapeType Type = PhysicsShapeType::None;
-    uint8_t          _pad0;
-    uint8_t          _pad1;
-    uint8_t          _pad2;
+    uint8_t          _pad0;      // restitution  ?
+    uint8_t          _pad1;      // friction      ?
+    uint8_t          _pad2;      // static friction?
     union {
         PlaneShape         Plane;
         SphereShape        Sphere;
@@ -65,14 +65,14 @@ struct PhysicsShape {
 struct PhysicsBody {
     Maths::Vec3       Position        {};  
     PhysicsMotionType MotionType      { PhysicsMotionType::None };
-    uint8_t          _pad0;
-    uint8_t          _pad1;
+    uint8_t          _pad0;            // linear damping  ?
+    uint8_t          _pad1;            // angular damping ?
     uint8_t          _pad2;
     Maths::Vec3       Velocity        {};
     float             Mass            { 1.0f };
     Maths::Quat       Rotation        {}; 
     Maths::Vec3       AngularVelocity {};
-    float             Restitution     { 0.5f };
+    float             Restitution     { 0.5f };     // whats this now?
 
 };
 

@@ -8,6 +8,7 @@
 #include "SpatialGrid3D.h"
 #include <volk.h>
 #include "RendererTypes.h"
+#include "PhysicsProfileTimer.h"
 
 namespace Renderer {
     struct DeviceContext;
@@ -37,28 +38,31 @@ struct PhysicsGridEntry {
     int32_t      InGrid;
 };
 
-struct PhysicsGpuBuffers {
-    // Uploaded from CPU each frame
-    Renderer::AllocatedBuffer GridEntryBuffer;   // PhysicsGridEntry[MAX_PHYSICS_BODIES]  
-
-
-
-    Renderer::AllocatedBuffer* BodyBufferRead  = nullptr;
-    Renderer::AllocatedBuffer* BodyBufferWrite = nullptr;
-
-
-    Renderer::AllocatedBuffer BodyBufferA;
-    Renderer::AllocatedBuffer BodyBufferB;
-    Renderer::AllocatedBuffer ShapeBuffer;        // GpuPhysicsBody[MAX_PHYSICS_BODIES]     
-
-    // GPU only — grid structure built each frame
-    Renderer::AllocatedBuffer CellCountBuffer;   // uint[GRID_TOTAL_CELLS]
-    Renderer::AllocatedBuffer CellStartBuffer;   // uint[GRID_TOTAL_CELLS]
-    Renderer::AllocatedBuffer CellBodiesBuffer;  // uint[MAX_CELL_BODY_ENTRIES]
-
-    // Written by GPU, read by CPU
-    Renderer::AllocatedBuffer SnapshotBuffer;    // PhysicsBodySnapshot[MAX_PHYSICS_BODIES]
+struct TriggerCollisions {
+    uint32_t Count = 0;
+    uint32_t Bodies[7];
 };
+
+enum class PhysicsBufferID : uint32_t {
+    GridEntry,
+    CellCount,
+    CellStart,
+    CellBodies,
+    BodyCurrent,
+    BodyNext,
+    Shape,
+    Trigger,
+    Count
+};
+
+struct PhysicsBuffer {
+    VkDeviceSize              Size         = 0;
+    VkBufferUsageFlags        Usage        = 0;
+    VmaMemoryUsage            MemoryUsage  = VMA_MEMORY_USAGE_AUTO;;
+    VmaAllocationCreateFlags  AllocFlags   = 0;
+    Renderer::AllocatedBuffer Allocated    = {};
+};
+
 
 struct PhysicsComputeResources {
     VkDescriptorSetLayout DescriptorSetLayout { VK_NULL_HANDLE };
@@ -87,12 +91,11 @@ struct PhysicsContext {
     PhysicsBodyManager        Bodies;
     std::vector<PhysicsShape> Shapes; 
 
-
-    PhysicsGpuBuffers          GpuBuffers;
+    std::vector<PhysicsBuffer> PhysicsBuffers;
     PhysicsComputeResources    ComputeResources; 
 
     Maths::Vec3 GridOrigin {0,0,0};
-    float CellSize = 16.f;
+    float CellSize = 8.f;
     Maths::IVec3 GridDimensions { 16, 16, 8 };
     float Gravity =  9.81f;
 
@@ -106,6 +109,25 @@ struct PhysicsContext {
     uint64_t                               SceneSyncID   = 0;
     // Internal physics step id
     uint64_t                               PhysicsStepID = 0;
+
+
+
+
+
+
+    // Helper functions
+    VkBuffer GetBuffer(PhysicsBufferID id) {
+        return PhysicsBuffers[(uint32_t)id].Allocated.Buffer;
+    }
+
+    Renderer::AllocatedBuffer& GetAllocatedBuffer(PhysicsBufferID id) {
+        return PhysicsBuffers[(uint32_t)id].Allocated;
+    }
+
+    template<typename T>
+    T* GetMappedData(PhysicsBufferID id) {
+        return reinterpret_cast<T*>(PhysicsBuffers[(uint32_t)id].Allocated.pMappedData);
+    }
 };
 
 

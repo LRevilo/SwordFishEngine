@@ -448,7 +448,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
                 FoxEntity.Add<NameComponent>("FoxSkinEntity");
                 FoxEntity.Add<TransformComponent>();
-                FoxEntity.SetPosition({16.25f*sinf(64654*i),16.25f*sinf(864654*i+1684.111f),8.f*sinf(654*i+122.6546f)});
+                FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
                 FoxEntity.Add<ModelInstanceComponent>(foxAsset);
                 FoxEntity.Add<AABBComponent>();
                 auto fox_anim = FoxEntity.Add<AnimationComponent>();
@@ -463,8 +463,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 FoxEntity.Add<PhysicsRigidBodyComponent>(physicsCtx, 
                     shape, 
                     PhysicsMotionType::Dynamic,
-                    abs(1.f+2.25f*sinf(64654*i)),
-                    0.6f
+                    1.0f, //abs(1.f+2.25f*sinf(64654*i)),
+                    0.85f
                 );
 
 
@@ -475,50 +475,63 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             PhysicsShape plane_shape{};
             plane_shape.Type = PhysicsShapeType::Plane;
 
+            // // flat
+            // FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+            // FloorEntity.Add<TransformComponent>();
+            // FloorEntity.SetPosition({0,0,-10});
+            // FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.0f,0.f}));
+            // FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+            //     plane_shape,
+            //     PhysicsMotionType::Static,
+            //     1.0f,
+            //     1.0f
+            // );  
+
+
             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
             FloorEntity.Add<TransformComponent>();
             FloorEntity.SetPosition({0,0,-10});
-            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.15f,0.f}));
+            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.05f,0.f}));
             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
                 plane_shape,
                 PhysicsMotionType::Static,
                 1.0f,
-                0.5f
+                1.0f
             );  
-
-            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
-            FloorEntity.Add<TransformComponent>();
-            FloorEntity.SetPosition({0,0,-10});
-            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,-0.15f,0.f}));
-            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-                plane_shape,
-                PhysicsMotionType::Static,
-                1.0f,
-                0.5f
-            );
-
-            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
-            FloorEntity.Add<TransformComponent>();
-            FloorEntity.SetPosition({0,0,-10});
-            FloorEntity.SetRotation(Maths::QuatFromEuler({-0.15f,0.f,0.f}));
-            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-                plane_shape,
-                PhysicsMotionType::Static,
-                1.0f,
-                0.5f
-            );
-
             
             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
             FloorEntity.Add<TransformComponent>();
             FloorEntity.SetPosition({0,0,-10});
-            FloorEntity.SetRotation(Maths::QuatFromEuler({0.15f,0.f,0.f}));
+            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,-0.05f,0.f}));
             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
                 plane_shape,
                 PhysicsMotionType::Static,
                 1.0f,
-                0.5f
+                1.0f
             );
+             
+             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+             FloorEntity.Add<TransformComponent>();
+             FloorEntity.SetPosition({0,0,-10});
+             FloorEntity.SetRotation(Maths::QuatFromEuler({-0.05f,0.f,0.f}));
+             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+                 plane_shape,
+                 PhysicsMotionType::Static,
+                 1.0f,
+                 1.0f
+             );
+             
+             
+             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+             FloorEntity.Add<TransformComponent>();
+             FloorEntity.SetPosition({0,0,-10});
+             FloorEntity.SetRotation(Maths::QuatFromEuler({0.05f,0.f,0.f}));
+             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+                 plane_shape,
+                 PhysicsMotionType::Static,
+                 1.0f,
+                 1.0f
+             );
 
 
         } 
@@ -598,7 +611,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         forward.x = cos(sceneCtx.SceneCamera.Pitch) * cos(sceneCtx.SceneCamera.Yaw);
         forward.y = cos(sceneCtx.SceneCamera.Pitch) * sin(sceneCtx.SceneCamera.Yaw);
         forward.z = sin(sceneCtx.SceneCamera.Pitch);
-
+                                                                                                     
         if (sceneCtx.bFreeCam) {
             float multiplier = Input::IsKeyDown(input, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
             Maths::Vec3 right = Maths::Normalise(Maths::Cross(forward, Maths::Vec3(0.0f, 0.0f, 1.0f)));

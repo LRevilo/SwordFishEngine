@@ -2,9 +2,17 @@
 #extension GL_GOOGLE_include_directive : enable
 #extension GL_EXT_shader_atomic_float : require 
 #include "physics/types/physics_push_constant.glsl"
-#include "physics/types/physics_body.glsl"
 #include "physics/types/physics_shape.glsl"
-#include "physics/types/physics_grid_entry.glsl"
+#include "physics/types/physics_grid_entry.glsl"  
+
+#include "physics/types/physics_body.glsl"   
+#include "physics/types/physics_body_write.glsl"   
+
+
+
+
+
+
 layout(local_size_x = 64) in;
 // ---------------------------------------------------------------------------
 // Bindings
@@ -25,7 +33,7 @@ layout(set = 0, binding = 4) readonly buffer BodyBufferRead {
     PhysicsBody bodiesRead[];
 };
 layout(set = 0, binding = 5) buffer BodyBufferWrite {
-    PhysicsBody bodiesWrite[];
+    PhysicsBodyWrite bodiesWrite[];
 };
 layout(set = 0, binding = 6) readonly buffer ShapeBuffer {
     PhysicsShape shapes[];
@@ -48,9 +56,41 @@ ivec3 GridToCell(vec3 pos) {
     return ivec3(floor(pos / cellSize));
 }
 
+
+// atomicMax for positive floats — IEEE 754 positive floats preserve
+// ordering when interpreted as unsigned integers
+void atomicMaxFloat(uint bodyID, float value) {
+    atomicMax(bodiesWrite[bodyID].maxMagnitude, floatBitsToUint(value));
+}
+
+
+// ---------------------------------------------------------------------------
+// Impulse application
+// ---------------------------------------------------------------------------
+
+void ApplyImpulseA(uint bodyID, vec3 impulse)
+{
+    float mag = length(impulse);
+    atomicAdd(bodiesWrite[bodyID].velocity.x, impulse.x);
+    atomicAdd(bodiesWrite[bodyID].velocity.y, impulse.y);
+    atomicAdd(bodiesWrite[bodyID].velocity.z, impulse.z);
+    atomicAdd(bodiesWrite[bodyID].sumOfMagnitudes, mag);
+    atomicMaxFloat(bodyID, mag);
+}
+
+void ApplyImpulseB(uint bodyID, vec3 impulse)
+{
+    float mag = length(impulse);
+    atomicAdd(bodiesWrite[bodyID].velocity.x, -impulse.x);
+    atomicAdd(bodiesWrite[bodyID].velocity.y, -impulse.y);
+    atomicAdd(bodiesWrite[bodyID].velocity.z, -impulse.z);
+    atomicAdd(bodiesWrite[bodyID].sumOfMagnitudes, mag);
+    atomicMaxFloat(bodyID, mag);
+}
+
 // ---------------------------------------------------------------------------
 // Collision resolution
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------    
 
 void ResolveSphereVsSphere(uint idA, uint idB)
 {
@@ -83,22 +123,18 @@ void ResolveSphereVsSphere(uint idA, uint idB)
     atomicAdd(bodiesWrite[idA].position.x,  posCorrect.x);
     atomicAdd(bodiesWrite[idA].position.y,  posCorrect.y);
     atomicAdd(bodiesWrite[idA].position.z,  posCorrect.z);
-    atomicAdd(bodiesWrite[idA].velocity.x,  impulse.x / bodyA.mass);
-    atomicAdd(bodiesWrite[idA].velocity.y,  impulse.y / bodyA.mass);
-    atomicAdd(bodiesWrite[idA].velocity.z,  impulse.z / bodyA.mass);
-
     atomicAdd(bodiesWrite[idB].position.x, -posCorrect.x);
     atomicAdd(bodiesWrite[idB].position.y, -posCorrect.y);
     atomicAdd(bodiesWrite[idB].position.z, -posCorrect.z);
-    atomicAdd(bodiesWrite[idB].velocity.x, -impulse.x / bodyB.mass);
-    atomicAdd(bodiesWrite[idB].velocity.y, -impulse.y / bodyB.mass);
-    atomicAdd(bodiesWrite[idB].velocity.z, -impulse.z / bodyB.mass);
+
+    ApplyImpulseA(idA,  impulse / bodyA.mass);
+    ApplyImpulseB(idB,  impulse / bodyB.mass);
 
     vec3 rA = normal * radA;
     vec3 rB = -normal * radB;
     float inertiaA = 0.4 * bodyA.mass * radA * radA;
     float inertiaB = 0.4 * bodyB.mass * radB * radB;
-    float friction = min(bodyA.restitution, bodyB.restitution) * 0.5;
+    float friction = restitution * 0.5;
 
     vec3 tangentVel = relVel - velAlongNormal * normal;
     float tangentSpeed = length(tangentVel);
@@ -106,12 +142,8 @@ void ResolveSphereVsSphere(uint idA, uint idB)
         vec3 tangent = tangentVel / tangentSpeed;
         vec3 frictionImpulse = -tangent * friction * length(impulse);
 
-        atomicAdd(bodiesWrite[idA].velocity.x,  frictionImpulse.x / bodyA.mass);
-        atomicAdd(bodiesWrite[idA].velocity.y,  frictionImpulse.y / bodyA.mass);
-        atomicAdd(bodiesWrite[idA].velocity.z,  frictionImpulse.z / bodyA.mass);
-        atomicAdd(bodiesWrite[idB].velocity.x, -frictionImpulse.x / bodyB.mass);
-        atomicAdd(bodiesWrite[idB].velocity.y, -frictionImpulse.y / bodyB.mass);
-        atomicAdd(bodiesWrite[idB].velocity.z, -frictionImpulse.z / bodyB.mass);
+        ApplyImpulseA(idA,  frictionImpulse / bodyA.mass);
+        ApplyImpulseB(idB,  frictionImpulse / bodyB.mass);
 
         vec3 angImpulseA = cross(rA,  frictionImpulse) / inertiaA;
         vec3 angImpulseB = cross(rB, -frictionImpulse) / inertiaB;
@@ -149,16 +181,15 @@ void ResolveSphereVsPlane(uint sphereID, uint planeID)
     vec3  impulse     = -(1.0 + restitution) * velAlongNormal * normal;
     vec3  posCorrect  = normal * penetration;
 
-    atomicAdd(bodiesWrite[sphereID].position.x, posCorrect.x);
-    atomicAdd(bodiesWrite[sphereID].position.y, posCorrect.y);
-    atomicAdd(bodiesWrite[sphereID].position.z, posCorrect.z);
-    atomicAdd(bodiesWrite[sphereID].velocity.x, impulse.x);
-    atomicAdd(bodiesWrite[sphereID].velocity.y, impulse.y);
-    atomicAdd(bodiesWrite[sphereID].velocity.z, impulse.z);
+    // atomicAdd(bodiesWrite[sphereID].position.x, posCorrect.x);
+    // atomicAdd(bodiesWrite[sphereID].position.y, posCorrect.y);
+    // atomicAdd(bodiesWrite[sphereID].position.z, posCorrect.z);
+
+    ApplyImpulseA(sphereID, impulse);
 
     vec3 rA = -normal * radius;
     float inertiaA = 0.4 * sphere.mass * radius * radius;
-    float friction = restitution * 0.5;
+    float friction = (1.0 - restitution);
 
     vec3 tangentVel = sphere.velocity - velAlongNormal * normal;
     float tangentSpeed = length(tangentVel);
@@ -166,9 +197,7 @@ void ResolveSphereVsPlane(uint sphereID, uint planeID)
         vec3 tangent = tangentVel / tangentSpeed;
         vec3 frictionImpulse = -tangent * friction * length(impulse);
 
-        atomicAdd(bodiesWrite[sphereID].velocity.x, frictionImpulse.x / sphere.mass);
-        atomicAdd(bodiesWrite[sphereID].velocity.y, frictionImpulse.y / sphere.mass);
-        atomicAdd(bodiesWrite[sphereID].velocity.z, frictionImpulse.z / sphere.mass);
+        ApplyImpulseA(sphereID, frictionImpulse / sphere.mass);
 
         vec3 angFriction = cross(rA, frictionImpulse) / inertiaA;
         atomicAdd(bodiesWrite[sphereID].angVelocity.x, angFriction.x);

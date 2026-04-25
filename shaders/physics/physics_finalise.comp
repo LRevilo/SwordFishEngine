@@ -1,6 +1,7 @@
 #version 460
 #extension GL_GOOGLE_include_directive : enable
 #include "physics/types/physics_body.glsl"
+#include "physics/types/physics_body_write.glsl"
 #include "physics/types/physics_push_constant.glsl"
 
 layout(local_size_x = 64) in;
@@ -8,31 +9,51 @@ layout(local_size_x = 64) in;
 layout(set = 0, binding = 4) readonly buffer BodyBufferRead {
     PhysicsBody bodiesRead[];
 };
-
 layout(set = 0, binding = 5) buffer BodyBufferWrite {
-    PhysicsBody bodiesWrite[];
+    PhysicsBodyWrite bodiesWrite[];
 };
 
 void main() {
     uint bodyID = gl_GlobalInvocationID.x;
     if (bodyID >= totalBodies) return;
 
-
-    PhysicsBody body  = bodiesRead[bodyID];
-
+    PhysicsBody body = bodiesRead[bodyID];
     if (GetMotionType(body) == MOTION_NONE) return;
-    // Add base state from read buffer into write buffer delta accumulation  
 
-    // bodiesWrite contains the accumulated deltas,
-    // so add the original 'read buffer' data containing the absolute data
-    // back to the write buffer, and then add back the 'grid origin' to bring
-    // it back into world space.
-    // The cpu will then swap the read and write buffers at the start of next frame.
+    // Velocity impulse:
+    // A body colliding with multiple 'other' bodies from the same general direction,
+    // gets 'multiple' impusles, which  can lead to big velocities if a body collides
+    // with a 'convex corner' or both collision normals are in the same general direction.
+
+    // Solution:
+    // Sum up the velocity impulses, sum up the velocity impulse magnitudes, and keep track of the 'max' magnitude
+    // then, get the 'length' of the impulse sum.
+    // impulse sum length / impulse magnitude sum is close to 0 if all the impulses are 'not well aligned', and close to 1 if they are aligned.
+    // We want to reduce the 'impulse velocity' to be the 'max' of the magnitudes, if all the impulses are aligned,
+    // and if the impulses aren't aligned, we just use the impulse sum
+    // Blend between these two results based on the 'alignment'
+    // Don't let the final magnitude exceed the 'max' magnitude
+
+    // Resolve velocity using weighted impulse blend
+    vec3 impulseSum = bodiesWrite[bodyID].velocity;
+    float sumMags   = bodiesWrite[bodyID].sumOfMagnitudes;
+    float maxMag    = uintBitsToFloat(bodiesWrite[bodyID].maxMagnitude); 
+
+    float sumLen    = length(impulseSum);
+    vec3  sumDir    = sumLen > 0.0001 ? normalize(impulseSum) : vec3(0.0);
+
+    float alignment    = sumMags > 0.0001 ? sumLen / sumMags : 0.0; 
+
+    float finalMag     = min(mix(sumLen, maxMag, alignment), maxMag);
+
+    vec3  velocityDelta = sumDir*finalMag;
+
+    // Combine base state with deltas and restore world space
     bodiesWrite[bodyID].position     += body.position + gridOrigin;
-    bodiesWrite[bodyID].velocity     += body.velocity;
+    bodiesWrite[bodyID].velocity      = body.velocity + velocityDelta;
     bodiesWrite[bodyID].angVelocity  += body.angVelocity;
     bodiesWrite[bodyID].rotation      = body.rotation;
-    bodiesWrite[bodyID].mass          = body.mass;
-    bodiesWrite[bodyID].restitution   = body.restitution;
+    bodiesWrite[bodyID].sumOfMagnitudes = body.mass;        // restore mass
+    bodiesWrite[bodyID].maxMagnitude    = floatBitsToUint(body.restitution); // restore restitution as uint
     bodiesWrite[bodyID].motionType    = body.motionType;
 }

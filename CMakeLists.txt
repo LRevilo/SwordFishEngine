@@ -232,6 +232,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/Physics.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/Physics.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/PhysicsConstants.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/PhysicsProfileTimer.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/PhysicsTypes.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/BindlessResource.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/BindlessResource.h"
