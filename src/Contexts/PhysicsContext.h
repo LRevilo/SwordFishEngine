@@ -52,6 +52,11 @@ enum class PhysicsBufferID : uint32_t {
     BodyNext,
     Shape,
     Trigger,
+    ShaderBindingCount, // everything before this is shader-accessible  
+
+    
+    BodyStageUpload,
+    BodyStageReadback,
     Count
 };
 
@@ -87,7 +92,8 @@ struct PhysicsContext {
 
     VkQueue Queue     = VK_NULL_HANDLE;
 
-    // Share the same layout/indices between bodies and shapes
+    // Share the same layout/indices between bodies and shapes 
+    std::vector<uint8_t>      DirtyBodies;
     PhysicsBodyManager        Bodies;
     std::vector<PhysicsShape> Shapes; 
 
@@ -113,7 +119,7 @@ struct PhysicsContext {
 
 
 
-
+    PhysicsProfileTimer                    ProfileTimer; 
 
     // Helper functions
     VkBuffer GetBuffer(PhysicsBufferID id) {

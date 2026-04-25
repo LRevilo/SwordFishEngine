@@ -17,11 +17,7 @@ void main() {
     uint bodyID = gl_GlobalInvocationID.x;
     if (bodyID >= totalBodies) return;
 
-    // Before the Collision pass, clear the 'write' buffer that the collision pass
-    // will write the 'deltas' into using atomicAdd
-    bodiesWrite[bodyID].position    = vec3(0.0);
-    bodiesWrite[bodyID].velocity    = vec3(0.0);
-    bodiesWrite[bodyID].angVelocity = vec3(0.0);
+
 
 
     // Do integration
@@ -34,7 +30,15 @@ void main() {
     //}
     
         // Skip inactive bodies
-    if (GetMotionType(body) == MOTION_NONE) return;
+    if (GetMotionType(body) == MOTION_NONE) return; 
+
+    // Before the Collision pass, clear the 'write' buffer that the collision pass
+    // will write the 'deltas' into using atomicAdd
+    bodiesWrite[bodyID].position    = vec3(0.0);
+    bodiesWrite[bodyID].velocity    = vec3(0.0);
+    bodiesWrite[bodyID].angVelocity = vec3(0.0);
+
+
     // Only integrate dynamic bodies — static and kinematic are not affected by forces
     if (GetMotionType(body) != MOTION_DYNAMIC) {return;}
 

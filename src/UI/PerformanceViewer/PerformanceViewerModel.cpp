@@ -2,13 +2,20 @@
 #include "UIContext.h"
 
 namespace PerformanceViewer
-{
+{   
+
+    static PerformanceViewerModel* g_Model = nullptr;
+
+    PerformanceViewerModel* Get() {return g_Model;} 
+    
     void InitModel(UIContext& ctx, PerformanceViewerModel& model)
     {
     auto constructor = ctx.RmlContext->CreateDataModel("perf");
-#define X(name) constructor.Bind(#name, &model.name.Local);
-    PERF_METRICS(X)
-#undef X
+    #define X(name) constructor.Bind(#name, &model.name.Local);
+    #define G(label)
+    PERF_METRICS(X, G)
+    #undef X
+    #undef G
     model.Handle = constructor.GetModelHandle();
 
     // generate RML from macro list
@@ -22,19 +29,24 @@ namespace PerformanceViewer
     )";
 
 #define X(name) rml += "<p>" #name ": {{" #name "}}</p>\n";
-    PERF_METRICS(X)
+#define G(label) rml += "<p class='group-header'>" label "</p>\n";
+PERF_METRICS(X, G)
 #undef X
+#undef G
 
     rml += "</div></body></rml>";
 
     ctx.Documents.RegisterFromMemory(ctx.RmlContext, rml, "perf");
+     g_Model = &model;
 }
 
 void Update(PerformanceViewerModel& model)
     {
     #define X(name) model.name.Flush();
-        PERF_METRICS(X)
+    #define G(label)
+    PERF_METRICS(X,G)
     #undef X
+    #undef G
         model.Handle.DirtyAllVariables();
     }
 }

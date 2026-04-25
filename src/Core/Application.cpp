@@ -19,7 +19,9 @@
 #include "ComponentRegistry.h"
 
 #include "Scene.h" 
-#include "Physics.h"
+#include "Physics.h"  
+
+
 
 // ---------------------------------------------------------------------------
 // Resize event watcher — called from SDL event pump on the event thread
@@ -131,7 +133,9 @@ void Application::Initialise() {
 
 
 
-    PerformanceViewer::InitModel(UICtx, UICtx.PVModel);  
+    PerformanceViewer::InitModel(UICtx, UICtx.PVModel);
+
+    
     EntityViewer::InitModel(UICtx, UICtx.EVModel, &SceneCtx);
  
     SDL_RaiseWindow(Window);
@@ -304,7 +308,7 @@ void Application::Shutdown() {
 // ---------------------------------------------------------------------------
 
 void Application::EventLoop() {
-    Log::SetThreadName("Event",true);
+    Log::SetThreadName("Event",false);
     Timer EventTimer;
     EventTimer.Start();
     SDL_Event e;
@@ -338,6 +342,7 @@ void Application::AppLoop() {
 
     while (bIsRunning) {
         AppTimer.Tick();
+        auto t0 = Timer::GetGlobalTicksNS();
 
         Input::UpdateLocalState(LocalInput, SharedInput);
 
@@ -377,7 +382,7 @@ void Application::AppLoop() {
         Scene::Update(SceneCtx, *ActiveSceneData, PhysicsCtx, UploadCtx, AppTimer.DeltaTime);
 
         EntityViewer::RefreshInspector(UICtx.EVModel);
-
+        //PerformanceViewer::Update(UICtx.PVModel);
         // Update mouse state again after scene update to get 
         // the most recent inputs (incase scene update takes a long time)
         Input::UpdateLocalMouseState(LocalInput, SharedInput);
@@ -396,6 +401,10 @@ void Application::AppLoop() {
         UIExchange.Publish();
         ActiveUIData = UIExchange.GetProducer();
 
+        auto t1 = Timer::GetGlobalTicksNS();
+
+        //PerformanceViewer::Get()->AppFrameMs.Store((t1-t0)/1e6);
+
         AppTimer.SleepUntil(AppInterval);
     }
 }
@@ -411,7 +420,7 @@ void Application::PhysicsLoop() {
     PhysicsTimer.Start();
 
 
-    while (bIsRunning) {
+    while (bIsRunning && false) {
         PhysicsTimer.Tick();
 
 
@@ -429,7 +438,7 @@ void Application::PhysicsLoop() {
 // ---------------------------------------------------------------------------
 
 void Application::UIRenderLoop() { 
-    Log::SetThreadName("UIRender", true);
+    Log::SetThreadName("UIRender", false);
     Timer UIRenderTimer;
     UIRenderTimer.Start();
 
@@ -495,7 +504,7 @@ void Application::UIRenderLoop() {
         //     (tSubmitEnd  - tSubmitStart) / 1e6f,
         //     (tFrameEnd   - tFrameStart)  / 1e6f);
         // 
-        UICtx.PVModel.UIRenderFrameMs.Store((tFrameEnd - tFrameStart) / 1e6f);
+        //UICtx.PVModel.UIRenderFrameMs.Store((tFrameEnd - tFrameStart) / 1e6f);
         UIRenderTimer.SleepUntil(UIRenderInterval);
     }
 }
@@ -506,7 +515,7 @@ void Application::UIRenderLoop() {
 
 void Application::RenderLoop()
 {
-    Log::SetThreadName("Render", true);
+    Log::SetThreadName("Render", false);
     Timer RenderTimer;
     RenderTimer.Start(); 
 
@@ -528,7 +537,7 @@ void Application::RenderLoop()
 
         float mainPassMs = RenderCtx.Timer.Ms((uint32_t)GpuTimerSlot::MainPass);
         float prePassMs = RenderCtx.Timer.Ms((uint32_t)GpuTimerSlot::DepthPrePass);
-        UICtx.PVModel.RenderMainPassMs.Store(mainPassMs);          
+        //UICtx.PVModel.RenderMainPassMs.Store(mainPassMs);          
 
           
 
@@ -541,7 +550,7 @@ void Application::RenderLoop()
 
         uint64_t tFenceStart = Timer::GetGlobalTicksNS();
         vkWaitForFences(DeviceCtx.Device, 1, &ActiveFrameContext->Fence, VK_TRUE, UINT64_MAX);
-        UICtx.PVModel.RenderFenceWaitMs.Store((Timer::GetGlobalTicksNS() - tFenceStart) / 1e6f);
+        //UICtx.PVModel.RenderFenceWaitMs.Store((Timer::GetGlobalTicksNS() - tFenceStart) / 1e6f);
 
 
         // --- Get latest scene data if available ---
@@ -555,7 +564,7 @@ void Application::RenderLoop()
         Renderer::Render::ProcessGeometryCommands(RenderCtx, UploadCtx, DeviceCtx);
         Renderer::Render::ProcessTextureCommands(RenderCtx, DeviceCtx);
         Renderer::Render::ProcessSkinCommands(RenderCtx, UploadCtx, DeviceCtx);
-        UICtx.PVModel.RenderCommandsMs.Store((Timer::GetGlobalTicksNS() - tCommandsStart) / 1e6f);
+        //UICtx.PVModel.RenderCommandsMs.Store((Timer::GetGlobalTicksNS() - tCommandsStart) / 1e6f);
 
    
 
@@ -569,13 +578,13 @@ void Application::RenderLoop()
        
         uint64_t tBeginStart = Timer::GetGlobalTicksNS();
         Renderer::Render::Begin(RenderCtx, DeviceCtx, ActiveScene, ActiveFrameContext, SceneFrameProducer, FrameContextIndex); 
-        UICtx.PVModel.RenderBeginMs.Store((Timer::GetGlobalTicksNS() - tBeginStart) / 1e6f);
+        //UICtx.PVModel.RenderBeginMs.Store((Timer::GetGlobalTicksNS() - tBeginStart) / 1e6f);
 
         
         
         uint64_t tBatchesStart = Timer::GetGlobalTicksNS();
         Renderer::Render::RenderSceneBatches(RenderCtx, DeviceCtx, ActiveScene, ActiveFrameContext, SceneFrameProducer, FrameContextIndex);
-        UICtx.PVModel.RenderBatchesMs.Store((Timer::GetGlobalTicksNS() - tBatchesStart) / 1e6f);
+        //UICtx.PVModel.RenderBatchesMs.Store((Timer::GetGlobalTicksNS() - tBatchesStart) / 1e6f);
 
        
 
@@ -584,7 +593,7 @@ void Application::RenderLoop()
 
         uint64_t tSubmitStart = Timer::GetGlobalTicksNS();
         Renderer::Render::Submit(RenderCtx, ActiveFrameContext, SceneFrameProducer);
-        UICtx.PVModel.RenderSubmitMs.Store((Timer::GetGlobalTicksNS() - tSubmitStart) / 1e6f);
+        //UICtx.PVModel.RenderSubmitMs.Store((Timer::GetGlobalTicksNS() - tSubmitStart) / 1e6f);
         //LOG("Signaling FrameSyncID: {}", SceneFrameProducer->FrameSyncID);
 
 
@@ -594,7 +603,7 @@ void Application::RenderLoop()
         SceneFrameProducer = SceneFrameExchange.GetProducer();
 
 
-        UICtx.PVModel.RenderFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
+        //UICtx.PVModel.RenderFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
         RenderTimer.SleepUntil(RenderInterval);
     }
 }
@@ -606,7 +615,7 @@ void Application::RenderLoop()
 // ---------------------------------------------------------------------------
 
 void Application::PresentLoop() {
-    Log::SetThreadName("Present", true);
+    Log::SetThreadName("Present", false);
 
     uint64_t PresentFrameID = 0;
 
@@ -818,7 +827,7 @@ void Application::PresentLoop() {
         SubmitContextIndex = (SubmitContextIndex + 1) % Renderer::FRAME_CONTEXT_COUNT; 
 
 
-        UICtx.PVModel.PresentFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
+        //UICtx.PVModel.PresentFrameMs.Store((Timer::GetGlobalTicksNS() - tFrameStart) / 1e6f);
         PresentTimer.SleepUntil(PresentInterval);
     }
 }
@@ -826,7 +835,7 @@ void Application::PresentLoop() {
 
 void Application::UploadLoop()
 {
-    Log::SetThreadName("Upload", true); 
+    Log::SetThreadName("Upload", false); 
     Timer UploadTimer;
     UploadTimer.Start();
 

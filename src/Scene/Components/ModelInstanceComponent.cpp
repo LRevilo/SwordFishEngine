@@ -87,7 +87,7 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
 
         Scene::MarkTransformDirty(*entity.Scene, slot, entityTransformID, node.SkinJointIndex);
     }
-    LOG("Root InstanceTransform scale: {}", Maths::Length(Maths::Vec3(entity.Scene->InstanceTransforms[instance.TransformSpan.Start][0])));
+    //LOG("Root InstanceTransform scale: {}", Maths::Length(Maths::Vec3(entity.Scene->InstanceTransforms[instance.TransformSpan.Start][0])));
     return &instance;
 }
 

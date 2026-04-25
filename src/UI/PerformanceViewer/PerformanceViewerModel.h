@@ -14,35 +14,43 @@ struct ThreadedValue
 };
 
 
-#define PERF_METRICS(X) \
+#define PERF_METRICS(X, G) \
+    G("App") \
     X(AppFrameMs) \
+    X(ApplyPhysicsMs) \
+    X(UpdateSceneMs) \
+    X(BuildSceneObjectsMs) \
+    X(FlushTransformsMs) \
+    G("Render") \
     X(RenderFrameMs) \
     X(RenderFenceWaitMs) \
     X(RenderPrePassMs) \
     X(RenderShadowPassMs) \
     X(RenderMainPassMs) \
-    X(UIRenderFrameMs) \
-    X(PresentFrameMs) \
     X(RenderCommandsMs) \
     X(RenderBeginMs) \
     X(RenderBatchesMs) \
     X(RenderSubmitMs) \
-    X(UpdateSceneMs) \
-    X(BuildSceneObjectsMs) \
-    X(FlushTransformsMs) \
+    X(UIRenderFrameMs) \
+    X(PresentFrameMs) \
+    G("Scene") \
     X(SubmittedObjects) \
     X(CulledObjects)
 
 struct PerformanceViewerModel
 {
 #define X(name) ThreadedValue<float> name;
-    PERF_METRICS(X)
+#define G(label)
+    PERF_METRICS(X, G)
 #undef X
+#undef G
     Rml::DataModelHandle Handle;
 };
 
 namespace PerformanceViewer
 {
     void InitModel  (UIContext& ctx, PerformanceViewerModel& model);
-    void Update     (PerformanceViewerModel& model);
+    void Update     (PerformanceViewerModel& model);  
+
+    PerformanceViewerModel* Get();
 }

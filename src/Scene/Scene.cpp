@@ -15,6 +15,7 @@
 #include "Animation.h"
 
 #include "Camera.h"
+#include "PerformanceViewerModel.h"
 
 namespace Scene {
 
@@ -385,6 +386,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             //LOG("ApplyPhysics - no snapshot");
             return;
         }
+        auto t0 = Timer::GetGlobalTicksNS();
         //LOG("ApplyPhysics - consuming snapshot");
         auto& snapshot = *physicsCtx.Exchange.GetConsumer();
         
@@ -401,7 +403,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
             entity.SetPhysicsResult(snap.Position, snap.Rotation);
 
-        }
+        } 
+
+        auto t1 = Timer::GetGlobalTicksNS();  
+        //PerformanceViewer::Get()->ApplyPhysicsMs.Store((t1-t0)/1e6);
     }
 
 
@@ -444,16 +449,16 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             foxAsset = sceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
             uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
 
-            for (int i = 0; i < 1000; i ++) {
+            for (int i = 0; i < 10; i ++) {
                 FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
                 FoxEntity.Add<NameComponent>("FoxSkinEntity");
                 FoxEntity.Add<TransformComponent>();
                 FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
                 FoxEntity.Add<ModelInstanceComponent>(foxAsset);
                 FoxEntity.Add<AABBComponent>();
-                auto fox_anim = FoxEntity.Add<AnimationComponent>();
-                fox_anim->ClipIndex = 0;
-                fox_anim->Playing   = true;  
+                // auto fox_anim = FoxEntity.Add<AnimationComponent>();
+                // fox_anim->ClipIndex = 0;
+                // fox_anim->Playing   = true;  
 
                 // Dynamic sphere on the fox entity
                 PhysicsShape shape{};
