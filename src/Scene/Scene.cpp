@@ -36,7 +36,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     for (auto entityID : entityView)
     {   
 
-
         auto& model = entityView.get<ModelInstanceComponent>(entityID);  
 
         auto& entityTransformID = entityView.get<TransformComponent>(entityID).TransformID;
@@ -48,7 +47,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         EntityFlagsComponent* entityFlags = scene.Entities.try_get<EntityFlagsComponent>(entityID);
         bool highlighted = (entityFlags && entityFlags->IsSelected);
-
 
         AABBComponent* aabb = scene.Entities.try_get<AABBComponent>(entityID);
         if (aabb) aabb->Reset();
@@ -90,8 +88,14 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                     if (aabb) {  aabb->Expand(worldCenter, sqrt(radiusSq)); }
                     inMainFrustum = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
                 }
-                if (inMainFrustum || inShadowFrustum) {anyVisible = true;}
-                else { continue;}
+                if (inMainFrustum || inShadowFrustum) {
+                    anyVisible = true;
+                    if (entityFlags) entityFlags->IsVisible = true;
+                }
+                else { 
+                    if (entityFlags) entityFlags->IsVisible = false;
+                    continue;
+                }
                 
                 uint32_t localIndex       = prim.MaterialID - asset.MaterialSpan.Start;
                 uint32_t instanceIndex    = model.MaterialSpan.Start + localIndex;
@@ -480,7 +484,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 FoxEntity.Add<TransformComponent>();
                 FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
                 FoxEntity.Add<ModelInstanceComponent>(foxAsset);
-                FoxEntity.Add<AABBComponent>();
+                FoxEntity.Add<AABBComponent>();  
+                FoxEntity.Add<EntityFlagsComponent>();
                 auto fox_anim = FoxEntity.Add<AnimationComponent>();
                 fox_anim->ClipIndex = 0;
                 fox_anim->Playing   = true;  

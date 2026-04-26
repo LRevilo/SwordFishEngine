@@ -8,7 +8,8 @@
 #include "Timer.h"
 #include "PerformanceViewerModel.h"
 #include "AnimationComponent.h"
-#include "TransformComponent.h"
+#include "TransformComponent.h" 
+#include "EntityFlagsComponent.h"
 
 namespace Animation
 {
@@ -18,6 +19,7 @@ void SampleAnimation(
     const AnimationClip& clip,
     float time,
     ModelInstanceComponent& instance,
+    std::vector<uint32_t>& cursors,
     uint32_t entityTransformID)
 {
     const Asset& asset = *instance.Asset;
@@ -28,37 +30,52 @@ void SampleAnimation(
     if (sampledTRS.size() < asset.HierarchySpan.Count)
     {
         sampledTRS.resize(asset.HierarchySpan.Count);
-        animated.resize(asset.HierarchySpan.Count);
+        //animated.resize(asset.HierarchySpan.Count);
     }
 
     // Initialize with asset default TRS
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         sampledTRS[i] = scene.AssetTransforms.Get(asset.TRSSpan.Start + i);
-        animated[i]   = false;
+        //animated[i]   = false;
     }
 
     // Sample each channel
-    for (auto& channel : clip.Channels)
-    {
+    for (uint32_t channelIdx = 0; channelIdx < clip.Channels.size(); channelIdx++)
+    {   
+        const AnimationChannel& channel = clip.Channels[channelIdx];
         if (channel.Times.empty()) continue;
 
         float t = Maths::Clamp(time, channel.Times.front(), channel.Times.back());
 
-        uint32_t nextIdx = 0;
-        for (uint32_t i = 0; i < channel.Times.size(); i++)
-        {
-            if (channel.Times[i] > t) { nextIdx = i; break; }
-            nextIdx = i;
-        }
-        uint32_t prevIdx = nextIdx > 0 ? nextIdx - 1 : 0;
+        // uint32_t nextIdx = 0;
+        // for (uint32_t i = 0; i < channel.Times.size(); i++)
+        // {
+        //     if (channel.Times[i] > t) { nextIdx = i; break; }
+        //     nextIdx = i;
+        // }
+        // uint32_t prevIdx = nextIdx > 0 ? nextIdx - 1 : 0;
+        // 
+        // float alpha = 0.0f;
+        // if (nextIdx != prevIdx) {
+        //     alpha = (t - channel.Times[prevIdx]) / (channel.Times[nextIdx] - channel.Times[prevIdx]);
+        // }
+        
+        // advance cursor
+        uint32_t& cursor = cursors[channelIdx];
+        while (cursor + 1 < channel.Times.size() - 1 && channel.Times[cursor + 1] <= t)
+            cursor++;
+
+        uint32_t prevIdx = cursor;
+        uint32_t nextIdx = cursor + 1;
 
         float alpha = 0.0f;
         if (nextIdx != prevIdx)
             alpha = (t - channel.Times[prevIdx]) / (channel.Times[nextIdx] - channel.Times[prevIdx]);
 
         TRSNode& trs = sampledTRS[channel.NodeLocalIndex];
-        animated[channel.NodeLocalIndex] = true;
+
+        //animated[channel.NodeLocalIndex] = true;
 
         switch (channel.Property)
         {
@@ -90,8 +107,9 @@ void SampleAnimation(
 
         auto mat = sampledTRS[i].ToMatrix();
 
-        if (node.ParentIndex == INVALID_ID)
+        if (node.ParentIndex == INVALID_ID) {
             scene.InstanceTransforms[slot] = mat;
+        }
         else
         {
             uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
@@ -125,12 +143,30 @@ void UpdateAnimations(SceneContext& scene, float deltaTime)
 
 
         const AnimationClip& clip = asset.Animations[state.ClipIndex];
-        state.Time += deltaTime * state.Speed;
-        if (state.Loop)
+        // handle clip change
+        if (state.ClipIndex != state.PreviousClipIndex)
+        {
+            state.PreviousClipIndex = state.ClipIndex;
+            state.Time              = 0.f;
+            state.ChannelCursors.assign(clip.Channels.size(), 0);
+        }
+
+        state.Time += deltaTime * state.Speed;  
+
+
+        if (state.Loop) { 
+            if (state.Time >= clip.Duration) {state.ChannelCursors.assign(clip.Channels.size(), 0); }
             state.Time = fmod(state.Time, clip.Duration);
-        else
-            state.Time = Maths::Min(state.Time, clip.Duration);
-        SampleAnimation(scene, clip, state.Time, model, entityTransformID);
+        }
+        else {
+            state.Time = Maths::Min(state.Time, clip.Duration);  
+        }
+
+
+        auto* flags = scene.Entities.try_get<EntityFlagsComponent>(entityID);
+        if (flags && flags->IsVisible) {
+            SampleAnimation(scene, clip, state.Time, model,state.ChannelCursors, entityTransformID); 
+        }
     }  
     auto t1 = Timer::GetGlobalTicksNS(); 
     PerformanceViewer::Get()->SceneAnimationMs.Store((t1-t0)/1e6);
