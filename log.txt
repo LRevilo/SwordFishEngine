@@ -1,278 +1,268 @@
-[17:15:33.053591900] [Init   ] [info] Enabled Instance Extensions:
-[17:15:33.053596800] [Init   ] [info]   - VK_KHR_surface
-[17:15:33.053597300] [Init   ] [info]   - VK_KHR_win32_surface
-[17:15:33.053597500] [Init   ] [info]   - VK_EXT_surface_maintenance1
-[17:15:33.053597800] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
-[17:15:33.053597900] [Init   ] [info]   - VK_EXT_debug_utils
-[17:15:33.054831200] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
-[17:15:33.054852000] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
-[17:15:33.054852600] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
-[17:15:33.054852800] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
-[17:15:33.054853300] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
-[17:15:33.054853500] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
-[17:15:33.054882900] [Init   ] [info]   - Atomic Float2:            FAIL
-[17:15:33.054885300] [Init   ] [info]   - Queue Support:            PASS
-[17:15:33.054885700] [Init   ] [info]   - Dynamic Rendering:        PASS
-[17:15:33.054885900] [Init   ] [info]   - Maintenance1:             PASS
-[17:15:33.054886200] [Init   ] [info]   - Buffer Device Address:    PASS
-[17:15:33.054886400] [Init   ] [info]   - Shader Int64:             PASS
-[17:15:33.054886500] [Init   ] [info]   - Partially Bound:          PASS
-[17:15:33.054886700] [Init   ] [info]   - Update After Bind:        PASS
-[17:15:33.054886900] [Init   ] [info]   - Runtime Descriptor Array: PASS
-[17:15:33.054887100] [Init   ] [info]   - Dedicated Transfer:       YES
-[17:15:33.054887300] [Init   ] [info]   - Dedicated Compute:        YES
-[17:15:33.054889800] [Init   ] [info]   - Update Unused While Pending: PASS
-[17:15:33.054890100] [Init   ] [info]   - NonUniform Indexing: PASS
-[17:15:33.054890400] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
-[17:15:33.197122900] [Init   ] [info] Queue Configuration:
-[17:15:33.197133700] [Init   ] [info]   RenderQueue:  Family 0, Index 0
-[17:15:33.197134000] [Init   ] [info]   UIQueue:      Family 0, Index 1
-[17:15:33.197134200] [Init   ] [info]   PresentQueue: Family 0, Index 2
-[17:15:33.197134600] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
-[17:15:33.197134900] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
-[17:15:33.197135000] [Init   ] [info]   PhysicsQueue: Family 2, Index 1 (shared compute family, separate queue)
-[17:15:33.328320300] [Init   ] [info] Swapchain recreated: 960x720 | 3 images | mode: FIFO
-[17:15:33.328326400] [Init   ] [info] Surface capabilities: min=2 max=8 current=800x600 target=960x720
-[17:15:33.328332500] [Init   ] [info]   Image[0]: 0x60000000006
-[17:15:33.328332800] [Init   ] [info]   Image[1]: 0x70000000007
-[17:15:33.328333100] [Init   ] [info]   Image[2]: 0x80000000008
-[17:15:33.328377300] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
-[17:15:33.328377500] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
-[17:15:33.328390800] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
-[17:15:33.328391000] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
-[17:15:33.328411800] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
-[17:15:33.328412000] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
-[17:15:33.328419400] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
-[17:15:33.328419600] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
-[17:15:33.328419800] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
-[17:15:33.328427200] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
-[17:15:33.328427300] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
-[17:15:33.328427500] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
-[17:15:33.328433900] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
-[17:15:33.328434100] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
-[17:15:33.328434500] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
-[17:15:33.428677700] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
-[17:15:33.428911300] [Init   ] [info] AllocateBindlessBuffers_ start
-[17:15:33.496886500] [Init   ] [info] AllocateBindlessBuffers_ end
-[17:15:33.496889300] [Init   ] [info] BuildBindlessAddressTable_ start
-[17:15:33.496905800] [Init   ] [info] Frame 0: Transforms:        0x340200000
-[17:15:33.496907600] [Init   ] [info] Frame 0: Materials:         0x344000000
-[17:15:33.496909100] [Init   ] [info] Frame 0: RenderableObjects: 0x348000000
-[17:15:33.496911300] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1ee10900
-[17:15:33.496913000] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1f1e1200
-[17:15:33.496914400] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x348f50000
-[17:15:33.496916000] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x349320900
-[17:15:33.496918600] [Init   ] [info] Frame 0: TransparentIDs:    0x3496f1200
-[17:15:33.496919900] [Init   ] [info] Frame 1: Transforms:        0x349cc0000
-[17:15:33.496922200] [Init   ] [info] Frame 1: Materials:         0x34d9c9000
-[17:15:33.496923500] [Init   ] [info] Frame 1: RenderableObjects: 0x351a00000
-[17:15:33.496924900] [Init   ] [info] Frame 1: MainInstanceIDs:   0x1f800000
-[17:15:33.496927200] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x1fc00000
-[17:15:33.496928400] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x352a00000
-[17:15:33.496929700] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x352e00000
-[17:15:33.496930900] [Init   ] [info] Frame 1: TransparentIDs:    0x353200000
-[17:15:33.496932100] [Init   ] [info] Frame 2: Transforms:        0x3535e0000
-[17:15:33.496934500] [Init   ] [info] Frame 2: Materials:         0x3572e9000
-[17:15:33.496935700] [Init   ] [info] Frame 2: RenderableObjects: 0x35b2e9000
-[17:15:33.496936900] [Init   ] [info] Frame 2: MainInstanceIDs:   0x35d400000
-[17:15:33.496938100] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x35c22b400
-[17:15:33.496939300] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x35c5fbd00
-[17:15:33.496941700] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x35c9cc600
-[17:15:33.496942900] [Init   ] [info] Frame 2: TransparentIDs:    0x35cd9cf00
-[17:15:33.496944800] [Init   ] [info] VertexBuffer address:  0x320200000
-[17:15:33.496946200] [Init   ] [info] IndexBuffer address:   0xea40000
-[17:15:33.496947400] [Init   ] [info] SkinBuffer address:   0x1ea40000
-[17:15:33.496947600] [Init   ] [info] BuildBindlessAddressTable_ end
-[17:15:33.527661900] [Init   ] [info] SelectionPass INIT
-[17:15:33.527741300] [Init   ] [info] BUILD JFA PIPELINE
-[17:15:33.625356800] [Init   ] [info] BUILD COMPOSITE PIPELINE
-[17:15:33.724512000] [Init   ] [info] SelectionPass INIT Complete
-[17:15:33.828712100] [Init   ] [info] Bindless texture capacity: 4096
-[17:15:34.341532200] [Init   ] [info] sizeof(PhysicsShape)=16 sizeof(PhysicsBody)=64
-[17:15:34.349650600] [Init   ] [info] Application Initialised
-[17:15:34.353928500] [Upload ] [info] Loading: assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
-[17:15:34.353931700] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
-[17:15:34.353934100] [Upload ] [info] LoadGeometry start
-[17:15:34.354414500] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
-[17:15:34.354488200] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[17:15:34.354488600] [Upload ] [info] LoadTextures start
-[17:15:34.355375400] [UIRender] [info] Allocated UI Texture 0
-[17:15:34.355406500] [UIRender] [info] Allocated UI Texture 1
-[17:15:34.355456700] [UIRender] [info] Allocated UI Texture 2
-[17:15:34.355504500] [UIRender] [info] Allocated UI Texture 3
-[17:15:34.355523800] [UIRender] [info] Allocated UI Texture 4
-[17:15:34.398772300] [Upload ] [info] [Timing] DecodeTextures: 44.26ms
-[17:15:34.398775700] [Upload ] [info] LoadTextures end — 5 images decoded
-[17:15:34.398776500] [Upload ] [info] LoadMaterials start
-[17:15:34.398777700] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
-[17:15:34.398779400] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
-[17:15:34.398779600] [Upload ] [info] MaterialType: PBR
-[17:15:34.398780300] [Upload ] [info] LoadMaterials end
-[17:15:34.398780800] [Upload ] [info] LoadHierarchy start
-[17:15:34.398781000] [Upload ] [info] Total gltf nodes: 1
-[17:15:34.398782700] [Upload ] [info] Root nodes found: 1
-[17:15:34.398784700] [Upload ] [info] Total nodes processed: 1
-[17:15:34.398785200] [Upload ] [info] LoadHierarchy end
-[17:15:34.398788400] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[17:15:34.398881400] [Upload ] [info] Uploaded Mesh
-[17:15:34.404911100] [Upload ] [info] Uploaded Textures
-[17:15:34.404912400] [Upload ] [info] Uploaded Skins
-[17:15:34.404914000] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
-[17:15:34.412452500] [Upload ] [info] Loading: assets/examples/Avocado/glTF-Binary/Avocado.glb
-[17:15:34.412455200] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
-[17:15:34.412455700] [Upload ] [info] LoadGeometry start
-[17:15:34.412482500] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
-[17:15:34.412487000] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[17:15:34.412487300] [Upload ] [info] LoadTextures start
-[17:15:34.437368800] [Upload ] [info] [Timing] DecodeTextures: 24.88ms
-[17:15:34.437371400] [Upload ] [info] LoadTextures end — 3 images decoded
-[17:15:34.437372100] [Upload ] [info] LoadMaterials start
-[17:15:34.437372900] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
-[17:15:34.437374000] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
-[17:15:34.437375400] [Upload ] [info] MaterialType: PBR
-[17:15:34.437376500] [Upload ] [info] LoadMaterials end
-[17:15:34.437376900] [Upload ] [info] LoadHierarchy start
-[17:15:34.437377100] [Upload ] [info] Total gltf nodes: 1
-[17:15:34.437377900] [Upload ] [info] Root nodes found: 1
-[17:15:34.437379100] [Upload ] [info] Total nodes processed: 1
-[17:15:34.437379500] [Upload ] [info] LoadHierarchy end
-[17:15:34.437380800] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[17:15:34.437415600] [Upload ] [info] Uploaded Mesh
-[17:15:34.442123900] [Upload ] [info] Uploaded Textures
-[17:15:34.442125500] [Upload ] [info] Uploaded Skins
-[17:15:34.442127400] [Upload ] [info] Asset 'model2' pendingCount set to 7
-[17:15:34.458611100] [Upload ] [info] Loading: assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb
-[17:15:34.458613900] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0, jointCount: 0
-[17:15:34.458614500] [Upload ] [info] LoadGeometry start
-[17:15:34.458656400] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
-[17:15:34.458730300] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
-[17:15:34.459284800] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
-[17:15:34.459354200] [Upload ] [info] LoadGeometry end - 3 primitives loaded
-[17:15:34.459354500] [Upload ] [info] LoadTextures start
-[17:15:34.505776500] [Upload ] [info] [Timing] DecodeTextures: 46.42ms
-[17:15:34.505779400] [Upload ] [info] LoadTextures end — 5 images decoded
-[17:15:34.505780000] [Upload ] [info] LoadMaterials start
-[17:15:34.505780800] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
-[17:15:34.505782200] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
-[17:15:34.505782400] [Upload ] [info] MaterialType: PBR
-[17:15:34.505783400] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
-[17:15:34.505783700] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
-[17:15:34.505783800] [Upload ] [info] MaterialType: Unlit
-[17:15:34.505784300] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
-[17:15:34.505784500] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
-[17:15:34.505784600] [Upload ] [info] MaterialType: Texture
-[17:15:34.505785000] [Upload ] [info] LoadMaterials end
-[17:15:34.505785800] [Upload ] [info] LoadHierarchy start
-[17:15:34.505786000] [Upload ] [info] Total gltf nodes: 10
-[17:15:34.505788700] [Upload ] [info] Root nodes found: 1
-[17:15:34.505796800] [Upload ] [info] Total nodes processed: 10
-[17:15:34.505797400] [Upload ] [info] LoadHierarchy end
-[17:15:34.505798800] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[17:15:34.505895800] [Upload ] [info] Uploaded Mesh
-[17:15:34.520007500] [Upload ] [info] Uploaded Textures
-[17:15:34.520009800] [Upload ] [info] Uploaded Skins
-[17:15:34.520011500] [Upload ] [info] Asset 'model3' pendingCount set to 7
-[17:15:34.539258700] [Upload ] [info] Loading: assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf
-[17:15:34.539261400] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0, jointCount: 0
-[17:15:34.539261900] [Upload ] [info] LoadGeometry start
-[17:15:34.541460100] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
-[17:15:34.541788400] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[17:15:34.541789800] [Upload ] [info] LoadTextures start
-[17:15:34.585479800] [Upload ] [info] [Timing] DecodeTextures: 43.68ms
-[17:15:34.585484000] [Upload ] [info] LoadTextures end — 4 images decoded
-[17:15:34.585485100] [Upload ] [info] LoadMaterials start
-[17:15:34.585486000] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
-[17:15:34.585489000] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
-[17:15:34.585489200] [Upload ] [info] MaterialType: PBR
-[17:15:34.585490100] [Upload ] [info] LoadMaterials end
-[17:15:34.585490900] [Upload ] [info] LoadHierarchy start
-[17:15:34.585491400] [Upload ] [info] Total gltf nodes: 2
-[17:15:34.585492900] [Upload ] [info] Root nodes found: 2
-[17:15:34.585495700] [Upload ] [info] Total nodes processed: 2
-[17:15:34.585496400] [Upload ] [info] LoadHierarchy end
-[17:15:34.585498000] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
-[17:15:34.585764700] [Upload ] [info] Uploaded Mesh
-[17:15:34.590034800] [Upload ] [info] Uploaded Textures
-[17:15:34.590035900] [Upload ] [info] Uploaded Skins
-[17:15:34.590037800] [Upload ] [info] Asset 'model4' pendingCount set to 7
-[17:15:34.591207900] [Upload ] [info] Loading: assets/examples/Fox/glTF/Fox.gltf
-[17:15:34.591209400] [Upload ] [info] meshCount: 1, textureCount: 1, materialCount: 1, nodeCount: 26, skinsCount: 1, jointCount: 24
-[17:15:34.591209900] [Upload ] [info] LoadGeometry start
-[17:15:34.591259400] [Upload ] [info] [GltfLoader] Loaded 'fox1_0' - 1728 vertices, 0 indices, type: Full
-[17:15:34.591283400] [Upload ] [info] LoadGeometry end - 1 primitives loaded
-[17:15:34.591283700] [Upload ] [info] LoadTextures start
-[17:15:34.596898600] [Upload ] [info] [Timing] DecodeTextures: 5.61ms
-[17:15:34.596901000] [Upload ] [info] LoadTextures end — 1 images decoded
-[17:15:34.596901600] [Upload ] [info] LoadMaterials start
-[17:15:34.596902300] [Upload ] [info] Material 'fox_material': hasTexture=true hasNormal=false hasRoughness=false
-[17:15:34.596903600] [Upload ] [info] Material 'fox_material': alphaMode=0 alphaCutoff=0.5
-[17:15:34.596903800] [Upload ] [info] MaterialType: Texture
-[17:15:34.596904500] [Upload ] [info] LoadMaterials end
-[17:15:34.596904900] [Upload ] [info] LoadHierarchy start
-[17:15:34.596905100] [Upload ] [info] Total gltf nodes: 26
-[17:15:34.596910100] [Upload ] [info] Root nodes found: 2
-[17:15:34.596920800] [Upload ] [info] Total nodes processed: 26
-[17:15:34.596934100] [Upload ] [info] LoadHierarchy end
-[17:15:34.596936100] [Upload ] [info] LoadSkins start
-[17:15:34.596936500] [Upload ] [info] LoadSkins end
-[17:15:34.596936900] [Upload ] [info] skinsCount=1 cpuSkinJointOffsets size=1
-[17:15:34.596937100] [Upload ] [info] LoadAnimations start
-[17:15:34.596976500] [Upload ] [info] LoadAnimations end — 3 clips loaded
-[17:15:34.597005800] [Upload ] [info] Uploaded Mesh
-[17:15:34.597318700] [Upload ] [info] Uploaded Textures
-[17:15:34.597325100] [Upload ] [info] Uploaded Skins
-[17:15:34.597326100] [Upload ] [info] Asset 'Fox' pendingCount set to 9
-[17:15:34.599875800] [Render ] [info] [Render] Geometry ready at span [0, 1]
-[17:15:34.599876800] [Render ] [info] [Render] Geometry ready at span [1, 1]
-[17:15:34.599877300] [Render ] [info] [Render] Geometry ready at span [2, 3]
-[17:15:34.599877400] [Render ] [info] [Render] Geometry ready at span [5, 1]
-[17:15:34.599877600] [Render ] [info] [Render] Geometry ready at span [6, 1]
-[17:15:34.599892100] [Render ] [info] RegisterTexture at index 0
-[17:15:34.599894500] [Render ] [info] RegisterTexture at index 1
-[17:15:34.599896200] [Render ] [info] RegisterTexture at index 2
-[17:15:34.599898000] [Render ] [info] RegisterTexture at index 3
-[17:15:34.599900300] [Render ] [info] RegisterTexture at index 4
-[17:15:34.599900600] [Render ] [info] [Render] Textures ready at span [0, 5]
-[17:15:34.599902600] [Render ] [info] RegisterTexture at index 5
-[17:15:34.599903900] [Render ] [info] RegisterTexture at index 6
-[17:15:34.599905600] [Render ] [info] RegisterTexture at index 7
-[17:15:34.599905800] [Render ] [info] [Render] Textures ready at span [5, 3]
-[17:15:34.599907300] [Render ] [info] RegisterTexture at index 8
-[17:15:34.599908800] [Render ] [info] RegisterTexture at index 9
-[17:15:34.599910100] [Render ] [info] RegisterTexture at index 10
-[17:15:34.599911700] [Render ] [info] RegisterTexture at index 11
-[17:15:34.599913100] [Render ] [info] RegisterTexture at index 12
-[17:15:34.599913200] [Render ] [info] [Render] Textures ready at span [8, 5]
-[17:15:34.599914400] [Render ] [info] RegisterTexture at index 13
-[17:15:34.599915400] [Render ] [info] RegisterTexture at index 14
-[17:15:34.599916700] [Render ] [info] RegisterTexture at index 15
-[17:15:34.599917700] [Render ] [info] RegisterTexture at index 16
-[17:15:34.599917900] [Render ] [info] [Render] Textures ready at span [13, 4]
-[17:15:34.599919100] [Render ] [info] RegisterTexture at index 17
-[17:15:34.599919200] [Render ] [info] [Render] Textures ready at span [17, 1]
-[17:15:34.603949700] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
-[17:15:34.603952700] [App    ] [info] Asset finalised: 'model2' Type: 15
-[17:15:34.603953200] [App    ] [info] Asset finalised: 'model3' Type: 15
-[17:15:34.603955000] [App    ] [info] Asset finalised: 'model4' Type: 15
-[17:15:34.603955500] [App    ] [info] Asset finalised: 'Fox' Type: 63
-[17:15:34.901659000] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
-[17:15:34.901661600] [Present] [info] Surface capabilities: min=2 max=8 current=800x600 target=800x600
-[17:15:34.901662900] [Present] [info]   Image[0]: 0x2090000000209
-[17:15:34.901664100] [Present] [info]   Image[1]: 0x20a000000020a
-[17:15:34.901664400] [Present] [info]   Image[2]: 0x20b000000020b
-[17:15:37.594079900] [Render ] [info] [MainRenderPass] Building pipeline 0x02010100 vertex=2 material=1 doubleSided=false
-[17:15:40.079248300] [Present] [info] Swapchain recreated: 961x720 | 3 images | mode: FIFO
-[17:15:40.079252100] [Present] [info] Surface capabilities: min=2 max=8 current=801x600 target=961x720
-[17:15:40.079253700] [Present] [info]   Image[0]: 0x2410000000241
-[17:15:40.079254000] [Present] [info]   Image[1]: 0x2420000000242
-[17:15:40.079254200] [Present] [info]   Image[2]: 0x2430000000243
-[17:15:40.436876600] [Present] [info] Swapchain recreated: 1156x720 | 3 images | mode: FIFO
-[17:15:40.436880000] [Present] [info] Surface capabilities: min=2 max=8 current=964x600 target=1156x720
-[17:15:40.436881400] [Present] [info]   Image[0]: 0xef00000000ef0
-[17:15:40.436881900] [Present] [info]   Image[1]: 0xef10000000ef1
-[17:15:40.436882100] [Present] [info]   Image[2]: 0xef20000000ef2
-[17:15:44.308161000] [Present] [error] Validation: vkQueueSubmit(): pSubmits[0].pSignalSemaphores[0] (VkSemaphore 0x140000000014) is being signaled by VkQueue 0x1b1462a4c90, but it was previously signaled by VkQueue 0x1b1462a4c90 and has not since been waited on.
-The Vulkan spec states: Each binary semaphore element of the pSignalSemaphores member of any element of pSubmits must be unsignaled when the semaphore signal operation it defines is executed on the device (https://docs.vulkan.org/spec/latest/chapters/cmdbuffers.html#VUID-vkQueueSubmit-pSignalSemaphores-00067)
-[17:17:44.309410300] [UIRender] [error] Validation: vkWaitForFences(): pFences[0] The Validation Layers hit a timeout waiting for fence state to update.
-[17:17:44.309438400] [UIRender] [error] Validation: vkResetFences(): pFences[0] (VkFence 0xb900000000b9) is in use.
-The Vulkan spec states: Each element of pFences must not be currently associated with any queue command that has not yet completed execution on that queue (https://docs.vulkan.org/spec/latest/chapters/synchronization.html#VUID-vkResetFences-pFences-01123)
+[12:23:23.480350100] [Init   ] [info] Enabled Instance Extensions:
+[12:23:23.480354800] [Init   ] [info]   - VK_KHR_surface
+[12:23:23.480355200] [Init   ] [info]   - VK_KHR_win32_surface
+[12:23:23.480355500] [Init   ] [info]   - VK_EXT_surface_maintenance1
+[12:23:23.480355900] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+[12:23:23.480356000] [Init   ] [info]   - VK_EXT_debug_utils
+[12:23:23.481505500] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+[12:23:23.481526500] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+[12:23:23.481526900] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+[12:23:23.481527200] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+[12:23:23.481527400] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+[12:23:23.481527700] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+[12:23:23.481563200] [Init   ] [info]   - Atomic Float2:            FAIL
+[12:23:23.481563400] [Init   ] [info]   - Queue Support:            PASS
+[12:23:23.481563900] [Init   ] [info]   - Dynamic Rendering:        PASS
+[12:23:23.481564100] [Init   ] [info]   - Maintenance1:             PASS
+[12:23:23.481564400] [Init   ] [info]   - Buffer Device Address:    PASS
+[12:23:23.481564600] [Init   ] [info]   - Shader Int64:             PASS
+[12:23:23.481564800] [Init   ] [info]   - Partially Bound:          PASS
+[12:23:23.481564900] [Init   ] [info]   - Update After Bind:        PASS
+[12:23:23.481565100] [Init   ] [info]   - Runtime Descriptor Array: PASS
+[12:23:23.481567700] [Init   ] [info]   - Dedicated Transfer:       YES
+[12:23:23.481568000] [Init   ] [info]   - Dedicated Compute:        YES
+[12:23:23.481568200] [Init   ] [info]   - Update Unused While Pending: PASS
+[12:23:23.481568400] [Init   ] [info]   - NonUniform Indexing: PASS
+[12:23:23.481568700] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+[12:23:23.622181400] [Init   ] [info] Queue Configuration:
+[12:23:23.622194700] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+[12:23:23.622195000] [Init   ] [info]   UIQueue:      Family 0, Index 1
+[12:23:23.622195300] [Init   ] [info]   PresentQueue: Family 0, Index 2
+[12:23:23.622195800] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+[12:23:23.622196100] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+[12:23:23.622196200] [Init   ] [info]   PhysicsQueue: Family 2, Index 1 (shared compute family, separate queue)
+[12:23:23.633403300] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+[12:23:23.633405700] [Init   ] [info] Surface capabilities: min=2 max=8 current=800x600 target=800x600
+[12:23:23.633412500] [Init   ] [info]   Image[0]: 0x60000000006
+[12:23:23.633412800] [Init   ] [info]   Image[1]: 0x70000000007
+[12:23:23.633413000] [Init   ] [info]   Image[2]: 0x80000000008
+[12:23:23.633448800] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
+[12:23:23.633449100] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
+[12:23:23.633460300] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
+[12:23:23.633460500] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
+[12:23:23.633470200] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
+[12:23:23.633470300] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
+[12:23:23.633478300] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
+[12:23:23.633478700] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
+[12:23:23.633479000] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
+[12:23:23.633486000] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
+[12:23:23.633486200] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
+[12:23:23.633486300] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
+[12:23:23.633492900] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
+[12:23:23.633493000] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
+[12:23:23.633493200] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
+[12:23:23.734407000] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
+[12:23:23.734705200] [Init   ] [info] AllocateBindlessBuffers_ start
+[12:23:23.803819700] [Init   ] [info] AllocateBindlessBuffers_ end
+[12:23:23.803821800] [Init   ] [info] BuildBindlessAddressTable_ start
+[12:23:23.803839600] [Init   ] [info] Frame 0: Transforms:        0x1a400000
+[12:23:23.803841400] [Init   ] [info] Frame 0: Materials:         0x2a0200000
+[12:23:23.803843100] [Init   ] [info] Frame 0: RenderableObjects: 0x1e200000
+[12:23:23.803844700] [Init   ] [info] Frame 0: MainInstanceIDs:   0x19940900
+[12:23:23.803846300] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x19d11200
+[12:23:23.803847600] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x1f150000
+[12:23:23.803849100] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x1f520900
+[12:23:23.803850500] [Init   ] [info] Frame 0: TransparentIDs:    0x1f8f1200
+[12:23:23.803851800] [Init   ] [info] Frame 1: Transforms:        0x2a4200000
+[12:23:23.803853000] [Init   ] [info] Frame 1: Materials:         0x2a7f09000
+[12:23:23.803855300] [Init   ] [info] Frame 1: RenderableObjects: 0x2ac000000
+[12:23:23.803856600] [Init   ] [info] Frame 1: MainInstanceIDs:   0x2ad000000
+[12:23:23.803857800] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x2ad400000
+[12:23:23.803859000] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x2ad800000
+[12:23:23.803860200] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x2adc00000
+[12:23:23.803861400] [Init   ] [info] Frame 1: TransparentIDs:    0x2ae000000
+[12:23:23.803862600] [Init   ] [info] Frame 2: Transforms:        0x2ae3e0000
+[12:23:23.803863800] [Init   ] [info] Frame 2: Materials:         0x2b20e9000
+[12:23:23.803864900] [Init   ] [info] Frame 2: RenderableObjects: 0x2b60e9000
+[12:23:23.803866300] [Init   ] [info] Frame 2: MainInstanceIDs:   0x2b8200000
+[12:23:23.803867400] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x2b8600000
+[12:23:23.803868700] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x2b702b400
+[12:23:23.803869900] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x2b73fbd00
+[12:23:23.803871100] [Init   ] [info] Frame 2: TransparentIDs:    0x2b77cc600
+[12:23:23.803872600] [Init   ] [info] VertexBuffer address:  0x280010000
+[12:23:23.803873900] [Init   ] [info] IndexBuffer address:   0x9570000
+[12:23:23.803875100] [Init   ] [info] SkinBuffer address:   0x19570000
+[12:23:23.803875200] [Init   ] [info] BuildBindlessAddressTable_ end
+[12:23:23.813349700] [Init   ] [info] SelectionPass INIT
+[12:23:23.813419200] [Init   ] [info] BUILD JFA PIPELINE
+[12:23:23.912919200] [Init   ] [info] BUILD COMPOSITE PIPELINE
+[12:23:24.010062500] [Init   ] [info] SelectionPass INIT Complete
+[12:23:24.108886700] [Init   ] [info] Bindless texture capacity: 4096
+[12:23:24.613906500] [Init   ] [info] sizeof(PhysicsShape)=16 sizeof(PhysicsBody)=64
+[12:23:24.622067200] [Init   ] [info] Application Initialised
+[12:23:24.628709700] [Upload ] [info] Loading: assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
+[12:23:24.628714200] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
+[12:23:24.628717700] [Upload ] [info] LoadGeometry start
+[12:23:24.629120500] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
+[12:23:24.629225100] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[12:23:24.629226700] [Upload ] [info] LoadTextures start
+[12:23:24.631753200] [Present] [info] Swapchain recreated: 1219x567 | 3 images | mode: FIFO
+[12:23:24.631754900] [Present] [info] Surface capabilities: min=2 max=8 current=1016x473 target=1219x567
+[12:23:24.631756600] [Present] [info]   Image[0]: 0x10e000000010e
+[12:23:24.631757100] [Present] [info]   Image[1]: 0x10f000000010f
+[12:23:24.631757800] [Present] [info]   Image[2]: 0x1100000000110
+[12:23:24.673450600] [Upload ] [info] [Timing] DecodeTextures: 44.19ms
+[12:23:24.673454000] [Upload ] [info] LoadTextures end — 5 images decoded
+[12:23:24.673454700] [Upload ] [info] LoadMaterials start
+[12:23:24.673455600] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
+[12:23:24.673458200] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
+[12:23:24.673458400] [Upload ] [info] MaterialType: PBR
+[12:23:24.673459400] [Upload ] [info] LoadMaterials end
+[12:23:24.673460000] [Upload ] [info] LoadHierarchy start
+[12:23:24.673460500] [Upload ] [info] Total gltf nodes: 1
+[12:23:24.673461300] [Upload ] [info] Root nodes found: 1
+[12:23:24.673465500] [Upload ] [info] Total nodes processed: 1
+[12:23:24.673466100] [Upload ] [info] LoadHierarchy end
+[12:23:24.673467600] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+[12:23:24.673600500] [Upload ] [info] Uploaded Mesh
+[12:23:24.704438900] [UIRender] [info] Allocated UI Texture 0
+[12:23:24.704512300] [UIRender] [info] Allocated UI Texture 1
+[12:23:24.704537900] [UIRender] [info] Allocated UI Texture 2
+[12:23:24.704645300] [UIRender] [info] Allocated UI Texture 3
+[12:23:24.714702400] [Upload ] [info] Uploaded Textures
+[12:23:24.714704900] [Upload ] [info] Uploaded Skins
+[12:23:24.714714900] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
+[12:23:24.720586500] [Upload ] [info] Loading: assets/examples/Avocado/glTF-Binary/Avocado.glb
+[12:23:24.720589300] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
+[12:23:24.720589800] [Upload ] [info] LoadGeometry start
+[12:23:24.720615100] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
+[12:23:24.720619600] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[12:23:24.720619900] [Upload ] [info] LoadTextures start
+[12:23:24.742588500] [Upload ] [info] [Timing] DecodeTextures: 21.96ms
+[12:23:24.742591500] [Upload ] [info] LoadTextures end — 3 images decoded
+[12:23:24.742592200] [Upload ] [info] LoadMaterials start
+[12:23:24.742592900] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
+[12:23:24.742594100] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
+[12:23:24.742594300] [Upload ] [info] MaterialType: PBR
+[12:23:24.742595200] [Upload ] [info] LoadMaterials end
+[12:23:24.742595800] [Upload ] [info] LoadHierarchy start
+[12:23:24.742595900] [Upload ] [info] Total gltf nodes: 1
+[12:23:24.742596700] [Upload ] [info] Root nodes found: 1
+[12:23:24.742598900] [Upload ] [info] Total nodes processed: 1
+[12:23:24.742599600] [Upload ] [info] LoadHierarchy end
+[12:23:24.742600700] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+[12:23:24.742634600] [Upload ] [info] Uploaded Mesh
+[12:23:24.749150800] [Upload ] [info] Uploaded Textures
+[12:23:24.749153300] [Upload ] [info] Uploaded Skins
+[12:23:24.749154700] [Upload ] [info] Asset 'model2' pendingCount set to 7
+[12:23:24.765181300] [Upload ] [info] Loading: assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb
+[12:23:24.765184100] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0, jointCount: 0
+[12:23:24.765184600] [Upload ] [info] LoadGeometry start
+[12:23:24.765224300] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
+[12:23:24.765314500] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
+[12:23:24.765897400] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
+[12:23:24.765968400] [Upload ] [info] LoadGeometry end - 3 primitives loaded
+[12:23:24.765968800] [Upload ] [info] LoadTextures start
+[12:23:24.815625800] [Upload ] [info] [Timing] DecodeTextures: 49.65ms
+[12:23:24.815629500] [Upload ] [info] LoadTextures end — 5 images decoded
+[12:23:24.815630400] [Upload ] [info] LoadMaterials start
+[12:23:24.815631500] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
+[12:23:24.815634500] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
+[12:23:24.815634800] [Upload ] [info] MaterialType: PBR
+[12:23:24.815636600] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
+[12:23:24.815636900] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
+[12:23:24.815637000] [Upload ] [info] MaterialType: Unlit
+[12:23:24.815637500] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
+[12:23:24.815637700] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
+[12:23:24.815637900] [Upload ] [info] MaterialType: Texture
+[12:23:24.815638000] [Upload ] [info] LoadMaterials end
+[12:23:24.815638400] [Upload ] [info] LoadHierarchy start
+[12:23:24.815638500] [Upload ] [info] Total gltf nodes: 10
+[12:23:24.815640500] [Upload ] [info] Root nodes found: 1
+[12:23:24.815647600] [Upload ] [info] Total nodes processed: 10
+[12:23:24.815648300] [Upload ] [info] LoadHierarchy end
+[12:23:24.815649700] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+[12:23:24.815731800] [Upload ] [info] Uploaded Mesh
+[12:23:24.831496900] [Upload ] [info] Uploaded Textures
+[12:23:24.831499700] [Upload ] [info] Uploaded Skins
+[12:23:24.831502200] [Upload ] [info] Asset 'model3' pendingCount set to 7
+[12:23:24.850933700] [Upload ] [info] Loading: assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf
+[12:23:24.850936800] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0, jointCount: 0
+[12:23:24.850937500] [Upload ] [info] LoadGeometry start
+[12:23:24.853069400] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
+[12:23:24.853400800] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[12:23:24.853402300] [Upload ] [info] LoadTextures start
+[12:23:24.894898900] [Upload ] [info] [Timing] DecodeTextures: 41.49ms
+[12:23:24.894903500] [Upload ] [info] LoadTextures end — 4 images decoded
+[12:23:24.894904600] [Upload ] [info] LoadMaterials start
+[12:23:24.894905500] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
+[12:23:24.894908000] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
+[12:23:24.894908200] [Upload ] [info] MaterialType: PBR
+[12:23:24.894908900] [Upload ] [info] LoadMaterials end
+[12:23:24.894909500] [Upload ] [info] LoadHierarchy start
+[12:23:24.894909700] [Upload ] [info] Total gltf nodes: 2
+[12:23:24.894910400] [Upload ] [info] Root nodes found: 2
+[12:23:24.894912100] [Upload ] [info] Total nodes processed: 2
+[12:23:24.894912600] [Upload ] [info] LoadHierarchy end
+[12:23:24.894913900] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+[12:23:24.895099100] [Upload ] [info] Uploaded Mesh
+[12:23:24.901031700] [Upload ] [info] Uploaded Textures
+[12:23:24.901034000] [Upload ] [info] Uploaded Skins
+[12:23:24.901035900] [Upload ] [info] Asset 'model4' pendingCount set to 7
+[12:23:24.902067200] [Upload ] [info] Loading: assets/examples/Fox/glTF/Fox.gltf
+[12:23:24.902069000] [Upload ] [info] meshCount: 1, textureCount: 1, materialCount: 1, nodeCount: 26, skinsCount: 1, jointCount: 24
+[12:23:24.902069500] [Upload ] [info] LoadGeometry start
+[12:23:24.902121000] [Upload ] [info] [GltfLoader] Loaded 'fox1_0' - 1728 vertices, 0 indices, type: Full
+[12:23:24.902144800] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+[12:23:24.902145100] [Upload ] [info] LoadTextures start
+[12:23:24.908587600] [Upload ] [info] [Timing] DecodeTextures: 6.44ms
+[12:23:24.908590000] [Upload ] [info] LoadTextures end — 1 images decoded
+[12:23:24.908590600] [Upload ] [info] LoadMaterials start
+[12:23:24.908591200] [Upload ] [info] Material 'fox_material': hasTexture=true hasNormal=false hasRoughness=false
+[12:23:24.908592400] [Upload ] [info] Material 'fox_material': alphaMode=0 alphaCutoff=0.5
+[12:23:24.908592700] [Upload ] [info] MaterialType: Texture
+[12:23:24.908593600] [Upload ] [info] LoadMaterials end
+[12:23:24.908594000] [Upload ] [info] LoadHierarchy start
+[12:23:24.908594200] [Upload ] [info] Total gltf nodes: 26
+[12:23:24.908600200] [Upload ] [info] Root nodes found: 2
+[12:23:24.908610200] [Upload ] [info] Total nodes processed: 26
+[12:23:24.908626400] [Upload ] [info] LoadHierarchy end
+[12:23:24.908628400] [Upload ] [info] LoadSkins start
+[12:23:24.908629100] [Upload ] [info] LoadSkins end
+[12:23:24.908629600] [Upload ] [info] skinsCount=1 cpuSkinJointOffsets size=1
+[12:23:24.908630100] [Upload ] [info] LoadAnimations start
+[12:23:24.908668800] [Upload ] [info] LoadAnimations end — 3 clips loaded
+[12:23:24.908699500] [Upload ] [info] Uploaded Mesh
+[12:23:24.909953800] [Upload ] [info] Uploaded Textures
+[12:23:24.909974400] [Upload ] [info] Uploaded Skins
+[12:23:24.909976100] [Upload ] [info] Asset 'Fox' pendingCount set to 9
+[12:23:24.912692300] [Render ] [info] [Render] Geometry ready at span [0, 1]
+[12:23:24.912693600] [Render ] [info] [Render] Geometry ready at span [1, 1]
+[12:23:24.912693900] [Render ] [info] [Render] Geometry ready at span [2, 3]
+[12:23:24.912694200] [Render ] [info] [Render] Geometry ready at span [5, 1]
+[12:23:24.912694300] [Render ] [info] [Render] Geometry ready at span [6, 1]
+[12:23:24.912705500] [Render ] [info] RegisterTexture at index 0
+[12:23:24.912709300] [Render ] [info] RegisterTexture at index 1
+[12:23:24.912711200] [Render ] [info] RegisterTexture at index 2
+[12:23:24.912713600] [Render ] [info] RegisterTexture at index 3
+[12:23:24.912716200] [Render ] [info] RegisterTexture at index 4
+[12:23:24.912716500] [Render ] [info] [Render] Textures ready at span [0, 5]
+[12:23:24.912718300] [Render ] [info] RegisterTexture at index 5
+[12:23:24.912720300] [Render ] [info] RegisterTexture at index 6
+[12:23:24.912722100] [Render ] [info] RegisterTexture at index 7
+[12:23:24.912722400] [Render ] [info] [Render] Textures ready at span [5, 3]
+[12:23:24.912724400] [Render ] [info] RegisterTexture at index 8
+[12:23:24.912726000] [Render ] [info] RegisterTexture at index 9
+[12:23:24.912727500] [Render ] [info] RegisterTexture at index 10
+[12:23:24.912729100] [Render ] [info] RegisterTexture at index 11
+[12:23:24.912730800] [Render ] [info] RegisterTexture at index 12
+[12:23:24.912731000] [Render ] [info] [Render] Textures ready at span [8, 5]
+[12:23:24.912733100] [Render ] [info] RegisterTexture at index 13
+[12:23:24.912734800] [Render ] [info] RegisterTexture at index 14
+[12:23:24.912736100] [Render ] [info] RegisterTexture at index 15
+[12:23:24.912737600] [Render ] [info] RegisterTexture at index 16
+[12:23:24.912737700] [Render ] [info] [Render] Textures ready at span [13, 4]
+[12:23:24.912738900] [Render ] [info] RegisterTexture at index 17
+[12:23:24.912739000] [Render ] [info] [Render] Textures ready at span [17, 1]
+[12:23:24.916823800] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+[12:23:24.916827100] [App    ] [info] Asset finalised: 'model2' Type: 15
+[12:23:24.916828500] [App    ] [info] Asset finalised: 'model3' Type: 15
+[12:23:24.916830100] [App    ] [info] Asset finalised: 'model4' Type: 15
+[12:23:24.916831200] [App    ] [info] Asset finalised: 'Fox' Type: 63
+[12:23:25.064897800] [Render ] [info] [MainRenderPass] Building pipeline 0x02010100 vertex=2 material=1 doubleSided=false
+[12:23:25.440407100] [Present] [info] Swapchain recreated: 1016x473 | 3 images | mode: IMMEDIATE
+[12:23:25.440411600] [Present] [info] Surface capabilities: min=2 max=8 current=1016x473 target=1016x473
+[12:23:25.440413100] [Present] [info]   Image[0]: 0x358a000000358a
+[12:23:25.440413500] [Present] [info]   Image[1]: 0x358b000000358b
+[12:23:25.440415000] [Present] [info]   Image[2]: 0x358c000000358c
+[12:23:26.700965300] [UIRender] [info] Allocated UI Texture 4

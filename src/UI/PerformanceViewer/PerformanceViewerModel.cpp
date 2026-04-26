@@ -9,13 +9,14 @@ namespace PerformanceViewer
     PerformanceViewerModel* Get() {return g_Model;} 
     
     void InitModel(UIContext& ctx, PerformanceViewerModel& model)
-    {
+    { 
+        
     auto constructor = ctx.RmlContext->CreateDataModel("perf");
-    #define X(name) constructor.Bind(#name, &model.name.Local);
-    #define G(label)
-    PERF_METRICS(X, G)
-    #undef X
-    #undef G
+    for (ThreadedValue<float>* v : model.Values)
+    {
+        constructor.Bind(v->RMLName + "Avg",  &v->LocalAvg);
+        constructor.Bind(v->RMLName + "Peak", &v->LocalPeak);
+    }
     model.Handle = constructor.GetModelHandle();
 
     // generate RML from macro list
@@ -28,25 +29,44 @@ namespace PerformanceViewer
             <div id="perf-overlay">
     )";
 
-#define X(name) rml += "<p>" #name ": {{" #name "}}</p>\n";
-#define G(label) rml += "<p class='group-header'>" label "</p>\n";
-PERF_METRICS(X, G)
-#undef X
-#undef G
+    // preserve first-seen section order, group values under their section
+    std::vector<std::string>                                        sectionOrder;
+    std::unordered_map<std::string, std::vector<ThreadedValue<float>*>> sections;
 
-    rml += "</div></body></rml>";
+    for (ThreadedValue<float>* v : model.Values)
+    {
+        if (sections.find(v->Section) == sections.end())
+            sectionOrder.push_back(v->Section);
+        sections[v->Section].push_back(v);
+    }
 
-    ctx.Documents.RegisterFromMemory(ctx.RmlContext, rml, "perf");
-     g_Model = &model;
+    for (int i = 0; i < sectionOrder.size(); i++)
+    {
+        std::string idx     = std::to_string(i);
+        std::string section = sectionOrder[i];
+    
+        rml += "        <div class='section'>\n";
+        rml += "            <input type='checkbox' id='section" + idx + "'/>\n";
+        rml += "            <label for='section" + idx + "' class='group-header'><span class='arrow-collapsed'>+</span><span class='arrow-expanded'>-</span> " + section + "</label>\n";
+        rml += "            <div class='section-content'>\n";
+        for (ThreadedValue<float>* v : sections[section])
+            rml += "                <p>" + v->DisplayName + " : <span class='value'>{{" + v->RMLName + "Avg}} / {{" + v->RMLName + "Peak}}</span></p>\n";
+        rml += "            </div>\n";
+        rml += "        </div>\n";
+    }
+    
+    rml += "    </div>\n</body>\n</rml>\n";
+
+    
+    model.DocHandle = ctx.Documents.RegisterFromMemory(ctx.RmlContext, rml, "perf");
+    g_Model = &model;
 }
 
 void Update(PerformanceViewerModel& model)
     {
-    #define X(name) model.name.Flush();
-    #define G(label)
-    PERF_METRICS(X,G)
-    #undef X
-    #undef G
-        model.Handle.DirtyAllVariables();
+    for (ThreadedValue<float>* v : model.Values){
+        v->Flush();
+    }
+    model.Handle.DirtyAllVariables();
     }
 }

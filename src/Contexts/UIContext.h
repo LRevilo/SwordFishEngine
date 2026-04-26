@@ -34,7 +34,7 @@ struct UIContext {
 
 
 
-    DocumentManager   Documents;
+    DocumentManager      Documents;
     RmlSystemInterface*  SystemInterface  = nullptr;
     RmlFileInterface*    FileInterface    = nullptr; 
     RmlRenderInterface*  RenderInterface  = nullptr;

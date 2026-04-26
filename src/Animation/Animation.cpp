@@ -5,6 +5,8 @@
 #include "Scene.h"
 #include "Maths.h"
 #include "Log.h" 
+#include "Timer.h"
+#include "PerformanceViewerModel.h"
 #include "AnimationComponent.h"
 #include "TransformComponent.h"
 
@@ -93,7 +95,9 @@ void SampleAnimation(
 
 
 void UpdateAnimations(SceneContext& scene, float deltaTime)
-{
+{    
+    auto t0 = Timer::GetGlobalTicksNS();  
+    
     auto view = scene.Entities.view<ModelInstanceComponent, AnimationComponent>();
     for (auto entityID : view)
     {
@@ -116,7 +120,9 @@ void UpdateAnimations(SceneContext& scene, float deltaTime)
         else
             state.Time = Maths::Min(state.Time, clip.Duration);
         SampleAnimation(scene, clip, state.Time, model, entityTransformID);
-    }
+    }  
+    auto t1 = Timer::GetGlobalTicksNS(); 
+    PerformanceViewer::Get()->SceneAnimationMs.Store((t1-t0)/1e6);
 }
 
 

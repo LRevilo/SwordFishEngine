@@ -22,7 +22,8 @@ namespace Scene {
 
     
 void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
-{
+{  
+    auto t0 = Timer::GetGlobalTicksNS();
     auto& batches = sceneData.Batches;
     batches.Clear();
 
@@ -147,6 +148,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             sceneData.DebugAABBs.push_back(pc);
         }
     }
+
+
+    auto t1 = Timer::GetGlobalTicksNS();  
+    PerformanceViewer::Get()->SceneBuildMs.Store((t1-t0)/1e6);
     //std::sort(batches.Objects.begin(), batches.Objects.end(),
     //    [](const SceneObject& a, const SceneObject& b)
     //    {
@@ -186,7 +191,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
     void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
     {   
-        // 
+        auto t0 = Timer::GetGlobalTicksNS();
+
         for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
         {
             auto& model = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
@@ -198,7 +204,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
                 Scene::MarkTransformDirty(sceneCtx, model.TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
             } 
-
+        
             // if entity with physics body has had its transform modified,
             // then set the new transform straight away, notify the physics thread
             // and then only begin updating this body from the physics thread after
@@ -213,7 +219,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                     trs.Translation, 
                     trs.Rotation
                 });
-
+        
             }
         }
         sceneCtx.DirtyEntityTransforms.clear();
@@ -255,18 +261,26 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
   
 
         // Write fresh dirty list into slot
-        sceneData.DirtyTransforms.clear();
+        sceneData.DirtyTransforms.clear();  
 
+        // profile timing
+
+        auto te = Timer::GetGlobalTicksNS();
         for (auto& info : sceneCtx.DirtyInstanceTransforms)
         {
             Maths::Mat4 transform = sceneCtx.InstanceTransforms[info.InstanceID];
 
-            // if this transform belongs to an entity with a transform, multiply it to convert to world space.
+            // if this transform belongs to an entity with a transform, multiply it to convert to world space. 
+
             if (info.EntityTransformID != INVALID_ID)
             {
                 const TRSNode& entityTRS = sceneCtx.EntityTransforms[info.EntityTransformID];
                 transform = entityTRS.ToMatrix() * transform;
             }
+
+
+
+
              // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
             // then mutliply by that before sending to render thread
             if (info.SkinJointIndex != INVALID_ID)
@@ -274,9 +288,17 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(info.SkinJointIndex);
                 transform = transform * sj.InverseBindMatrix;
             }
+
+       
             sceneData.DirtyTransforms.push_back({ info.InstanceID, transform });
         }
         //LOG("DirtyTransforms: {}", scene.DirtyInstanceTransforms.size()); 
+
+        auto t1 = Timer::GetGlobalTicksNS();
+        PerformanceViewer::Get()->SceneFlushTransformMs.Store((t1-t0)/1e6);  
+        PerformanceViewer::Get()->SceneEntityTransformMs.Store((t1-te)/1e6);
+     
+
     }
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id)
@@ -406,14 +428,15 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         } 
 
         auto t1 = Timer::GetGlobalTicksNS();  
-        //PerformanceViewer::Get()->ApplyPhysicsMs.Store((t1-t0)/1e6);
+        PerformanceViewer::Get()->ApplyPhysicsMs.Store((t1-t0)/1e6);
     }
 
 
 
 
     void Begin(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, float deltaTime, double totalTime)
-    {
+    {   
+        auto t0 = Timer::GetGlobalTicksNS();
         sceneData.Batches.Clear();
         sceneCtx.SceneSyncID = sceneData.SyncID;
         sceneData.DeltaTime = deltaTime;
@@ -423,12 +446,17 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         // Put recycled 'spans' back into the available list 
         physicsCtx.Bodies.PopRecycles();
+
+        auto t1 = Timer::GetGlobalTicksNS();  
+        PerformanceViewer::Get()->SceneBeginMs.Store((t1-t0)/1e6);
     }
 
     void Update(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, Renderer::UploadContext& uploadCtx, float deltaTime)
     {
-
+        auto t0 = Timer::GetGlobalTicksNS();
         ApplyPhysics(sceneCtx, physicsCtx);
+
+  
         // --- Test entities ---
         static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
         static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "assets/examples/Avocado/glTF-Binary/Avocado.glb");
@@ -449,7 +477,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             foxAsset = sceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
             uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
 
-            for (int i = 0; i < 10; i ++) {
+            for (int i = 0; i < 10000; i ++) {
                 FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
                 FoxEntity.Add<NameComponent>("FoxSkinEntity");
                 FoxEntity.Add<TransformComponent>();
@@ -600,7 +628,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         //         }
         //     });
         // }
-        for (auto& t : threads) t.join();
+        for (auto& t : threads) t.join();   
+
+        auto t1 = Timer::GetGlobalTicksNS();  
+        PerformanceViewer::Get()->SceneUpdateMs.Store((t1-t0)/1e6);
     }
 
     void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height)
@@ -636,14 +667,18 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     }
 
     void End(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
-    {
-        BuildSceneObjects   (sceneCtx, sceneData);
-        FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx);
+    {   
+        auto t0 = Timer::GetGlobalTicksNS();
+        BuildSceneObjects   (sceneCtx, sceneData); 
+        FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx); 
         FlushDirtyMaterials (sceneCtx, sceneData); 
 
         auto sceneSyncID = sceneData.SyncID;
         // Push all the accumulated physics commands to the physics thread 
-        physicsCtx.Bodies.CommitCommands(sceneSyncID);
+        physicsCtx.Bodies.CommitCommands(sceneSyncID);  
+
+        auto t1 = Timer::GetGlobalTicksNS();
+        PerformanceViewer::Get()->SceneEndMs.Store((t1-t0)/1e6);
 
     }
 

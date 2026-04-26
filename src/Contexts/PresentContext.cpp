@@ -397,10 +397,7 @@ void InitContext(PresentContext& ctx, DeviceContext& dev) {
         Renderer::DestroyImmediateContext(ctx.Immediate, dev);
     });
 
-    // create in fifo to trigger a resize 
-    // which smooths the initial fps 
-    // (why? why does it start off not smooth until the first resize?)
-    ctx.CurrentSwapchain.UsingFifo = true;
+
 
     CreateSwapchain_(ctx, dev);
     CreateCommandPool_(ctx, dev); 

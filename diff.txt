@@ -1,0 +1,2610 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7c072da..799b5f3 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -190,6 +190,7 @@ set(SRC_FILES
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/RingBuffer.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpanView.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid.h"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid3D.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadedExchange.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Timer.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/stb_impl.cpp"
+@@ -205,6 +206,8 @@ set(SRC_FILES
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/HierarchyManager.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/MaterialManager.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/MaterialManager.h"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/PhysicsBodyManager.cpp"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/PhysicsBodyManager.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/PrimitiveManager.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/PrimitiveManager.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Managers/SkinJointManager.cpp"
+@@ -226,6 +229,9 @@ set(SRC_FILES
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexFull.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexSimple.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh/VertexTangents.h"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/Physics.cpp"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/Physics.h"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics/PhysicsTypes.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/BindlessResource.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/BindlessResource.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Debug/AABBPushConstant.h"
+@@ -263,6 +269,8 @@ set(SRC_FILES
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/ModelInstanceComponent.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/NameComponent.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/PendingComponent.h"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/PhysicsComponent.cpp"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/PhysicsComponent.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/TransformComponent.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Components/TransformComponent.h"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Scene/Entity.cpp"
+@@ -326,6 +334,7 @@ set(SRC_FOLDERS
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Material"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Maths"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh"
++    "${CMAKE_CURRENT_SOURCE_DIR}/src/Physics"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/Debug"
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer/RenderPasses"
+diff --git a/SDL3.dll b/SDL3.dll
+index ccdd5b8..53b8c51 100644
+Binary files a/SDL3.dll and b/SDL3.dll differ
+diff --git a/VulkanEngine.exe b/VulkanEngine.exe
+index b3db383..b4dc2b8 100644
+Binary files a/VulkanEngine.exe and b/VulkanEngine.exe differ
+diff --git a/log.txt b/log.txt
+index 570396b..c9c71f2 100644
+--- a/log.txt
++++ b/log.txt
+@@ -1,261 +1,259 @@
+-[10:47:33.070008100] [Init   ] [info] Enabled Instance Extensions:
+-[10:47:33.070014300] [Init   ] [info]   - VK_KHR_surface
+-[10:47:33.070014900] [Init   ] [info]   - VK_KHR_win32_surface
+-[10:47:33.070015100] [Init   ] [info]   - VK_EXT_surface_maintenance1
+-[10:47:33.070015600] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
+-[10:47:33.070015800] [Init   ] [info]   - VK_EXT_debug_utils
+-[10:47:33.071142900] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
+-[10:47:33.071152700] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
+-[10:47:33.071153200] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
+-[10:47:33.071153400] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
+-[10:47:33.071153600] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
+-[10:47:33.071153800] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
+-[10:47:33.071166900] [Init   ] [info]   - Queue Support:            PASS
+-[10:47:33.071168100] [Init   ] [info]   - Dynamic Rendering:        PASS
+-[10:47:33.071168300] [Init   ] [info]   - Maintenance1:             PASS
+-[10:47:33.071168600] [Init   ] [info]   - Buffer Device Address:    PASS
+-[10:47:33.071169000] [Init   ] [info]   - Shader Int64:             PASS
+-[10:47:33.071169200] [Init   ] [info]   - Partially Bound:          PASS
+-[10:47:33.071169400] [Init   ] [info]   - Update After Bind:        PASS
+-[10:47:33.071169600] [Init   ] [info]   - Runtime Descriptor Array: PASS
+-[10:47:33.071169800] [Init   ] [info]   - Dedicated Transfer:       YES
+-[10:47:33.071169900] [Init   ] [info]   - Dedicated Compute:        YES
+-[10:47:33.071170100] [Init   ] [info]   - Update Unused While Pending: PASS
+-[10:47:33.071171000] [Init   ] [info]   - NonUniform Indexing: PASS
+-[10:47:33.071171300] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
+-[10:47:33.194323300] [Init   ] [info] Queue Configuration:
+-[10:47:33.194329100] [Init   ] [info]   RenderQueue:  Family 0, Index 0
+-[10:47:33.194330900] [Init   ] [info]   UIQueue:      Family 0, Index 1
+-[10:47:33.194331300] [Init   ] [info]   PresentQueue: Family 0, Index 2
+-[10:47:33.194332000] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
+-[10:47:33.194332400] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
+-[10:47:33.219673500] [Init   ] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+-[10:47:33.219677100] [Init   ] [info] Surface capabilities: min=2 max=8 current=800x600 target=800x600
+-[10:47:33.219682200] [Init   ] [info]   Image[0]: 0x60000000006
+-[10:47:33.219682600] [Init   ] [info]   Image[1]: 0x70000000007
+-[10:47:33.219682700] [Init   ] [info]   Image[2]: 0x80000000008
+-[10:47:33.219720400] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
+-[10:47:33.219720700] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
+-[10:47:33.219731200] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
+-[10:47:33.219731400] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
+-[10:47:33.219740800] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
+-[10:47:33.219741000] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
+-[10:47:33.219748500] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
+-[10:47:33.219748700] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
+-[10:47:33.219748900] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
+-[10:47:33.219769400] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
+-[10:47:33.219769500] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
+-[10:47:33.219769700] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
+-[10:47:33.219776000] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
+-[10:47:33.219776200] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
+-[10:47:33.219776400] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
+-[10:47:33.320224300] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
+-[10:47:33.320466300] [Init   ] [info] AllocateBindlessBuffers_ start
+-[10:47:33.385890300] [Init   ] [info] AllocateBindlessBuffers_ end
+-[10:47:33.385892900] [Init   ] [info] BuildBindlessAddressTable_ start
+-[10:47:33.385911100] [Init   ] [info] Frame 0: Transforms:        0x19e00000
+-[10:47:33.385912900] [Init   ] [info] Frame 0: Materials:         0x2a0200000
+-[10:47:33.385914700] [Init   ] [info] Frame 0: RenderableObjects: 0x1dc00000
+-[10:47:33.385916200] [Init   ] [info] Frame 0: MainInstanceIDs:   0x19340900
+-[10:47:33.385917700] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x19711200
+-[10:47:33.385919000] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x1eb50000
+-[10:47:33.385921800] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x1ef20900
+-[10:47:33.385924400] [Init   ] [info] Frame 0: TransparentIDs:    0x1f2f1200
+-[10:47:33.385926500] [Init   ] [info] Frame 1: Transforms:        0x2a4200000
+-[10:47:33.385927900] [Init   ] [info] Frame 1: Materials:         0x2a7f09000
+-[10:47:33.385929100] [Init   ] [info] Frame 1: RenderableObjects: 0x2ac000000
+-[10:47:33.385930300] [Init   ] [info] Frame 1: MainInstanceIDs:   0x1fa00000
+-[10:47:33.385931500] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x2ad000000
+-[10:47:33.385932700] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x2ad400000
+-[10:47:33.385934000] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x2ad800000
+-[10:47:33.385935100] [Init   ] [info] Frame 1: TransparentIDs:    0x2adc00000
+-[10:47:33.385936300] [Init   ] [info] Frame 2: Transforms:        0x2adfe0000
+-[10:47:33.385937400] [Init   ] [info] Frame 2: Materials:         0x2b1ce9000
+-[10:47:33.385938600] [Init   ] [info] Frame 2: RenderableObjects: 0x2b5ce9000
+-[10:47:33.385939900] [Init   ] [info] Frame 2: MainInstanceIDs:   0x2b7e00000
+-[10:47:33.385941100] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x2b8200000
+-[10:47:33.385942300] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x2b6c2b400
+-[10:47:33.385943500] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x2b6ffbd00
+-[10:47:33.385944700] [Init   ] [info] Frame 2: TransparentIDs:    0x2b73cc600
+-[10:47:33.385946300] [Init   ] [info] VertexBuffer address:  0x280010000
+-[10:47:33.385947700] [Init   ] [info] IndexBuffer address:   0x8f70000
+-[10:47:33.385949000] [Init   ] [info] SkinBuffer address:   0x18f70000
+-[10:47:33.385949200] [Init   ] [info] BuildBindlessAddressTable_ end
+-[10:47:33.399896900] [Init   ] [info] SelectionPass INIT
+-[10:47:33.399969000] [Init   ] [info] BUILD JFA PIPELINE
+-[10:47:33.505115700] [Init   ] [info] BUILD COMPOSITE PIPELINE
+-[10:47:33.604177000] [Init   ] [info] SelectionPass INIT Complete
+-[10:47:33.703554300] [Init   ] [info] Bindless texture capacity: 4096
+-[10:47:33.820942500] [Init   ] [info] Application Initialised
+-[10:47:33.826214900] [Upload ] [info] Loading: assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
+-[10:47:33.826217900] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
+-[10:47:33.826219300] [Upload ] [info] LoadGeometry start
+-[10:47:33.826686600] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
+-[10:47:33.826767700] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+-[10:47:33.826768600] [Upload ] [info] LoadTextures start
+-[10:47:33.827533000] [UIRender] [info] Allocated UI Texture 0
+-[10:47:33.827570600] [UIRender] [info] Allocated UI Texture 1
+-[10:47:33.827608900] [UIRender] [info] Allocated UI Texture 2
+-[10:47:33.827624700] [UIRender] [info] Allocated UI Texture 3
+-[10:47:33.827640900] [UIRender] [info] Allocated UI Texture 4
+-[10:47:33.871689000] [Upload ] [info] [Timing] DecodeTextures: 44.91ms
+-[10:47:33.871691600] [Upload ] [info] LoadTextures end — 5 images decoded
+-[10:47:33.871692200] [Upload ] [info] LoadMaterials start
+-[10:47:33.871693100] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
+-[10:47:33.871695800] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
+-[10:47:33.871695900] [Upload ] [info] MaterialType: PBR
+-[10:47:33.871696800] [Upload ] [info] LoadMaterials end
+-[10:47:33.871697200] [Upload ] [info] LoadHierarchy start
+-[10:47:33.871697300] [Upload ] [info] Total gltf nodes: 1
+-[10:47:33.871697900] [Upload ] [info] Root nodes found: 1
+-[10:47:33.871700500] [Upload ] [info] Total nodes processed: 1
+-[10:47:33.871701200] [Upload ] [info] LoadHierarchy end
+-[10:47:33.871703300] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+-[10:47:33.871799200] [Upload ] [info] Uploaded Mesh
+-[10:47:33.877464000] [Upload ] [info] Uploaded Textures
+-[10:47:33.877466600] [Upload ] [info] Uploaded Skins
+-[10:47:33.877468300] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
+-[10:47:33.883267800] [Upload ] [info] Loading: assets/examples/Avocado/glTF-Binary/Avocado.glb
+-[10:47:33.883270600] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
+-[10:47:33.883271000] [Upload ] [info] LoadGeometry start
+-[10:47:33.883292900] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
+-[10:47:33.883297300] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+-[10:47:33.883297600] [Upload ] [info] LoadTextures start
+-[10:47:33.909453200] [Upload ] [info] [Timing] DecodeTextures: 26.15ms
+-[10:47:33.909456500] [Upload ] [info] LoadTextures end — 3 images decoded
+-[10:47:33.909457300] [Upload ] [info] LoadMaterials start
+-[10:47:33.909458100] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
+-[10:47:33.909459500] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
+-[10:47:33.909459700] [Upload ] [info] MaterialType: PBR
+-[10:47:33.909462400] [Upload ] [info] LoadMaterials end
+-[10:47:33.909463600] [Upload ] [info] LoadHierarchy start
+-[10:47:33.909463800] [Upload ] [info] Total gltf nodes: 1
+-[10:47:33.909464700] [Upload ] [info] Root nodes found: 1
+-[10:47:33.909467100] [Upload ] [info] Total nodes processed: 1
+-[10:47:33.909467600] [Upload ] [info] LoadHierarchy end
+-[10:47:33.909469300] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+-[10:47:33.909518400] [Upload ] [info] Uploaded Mesh
+-[10:47:33.917956200] [Upload ] [info] Uploaded Textures
+-[10:47:33.917958000] [Upload ] [info] Uploaded Skins
+-[10:47:33.917960000] [Upload ] [info] Asset 'model2' pendingCount set to 7
+-[10:47:33.934947400] [Upload ] [info] Loading: assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb
+-[10:47:33.934950500] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0, jointCount: 0
+-[10:47:33.934951000] [Upload ] [info] LoadGeometry start
+-[10:47:33.934993800] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
+-[10:47:33.935067600] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
+-[10:47:33.935652500] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
+-[10:47:33.935730600] [Upload ] [info] LoadGeometry end - 3 primitives loaded
+-[10:47:33.935731100] [Upload ] [info] LoadTextures start
+-[10:47:33.983123800] [Upload ] [info] [Timing] DecodeTextures: 47.39ms
+-[10:47:33.983127300] [Upload ] [info] LoadTextures end — 5 images decoded
+-[10:47:33.983128100] [Upload ] [info] LoadMaterials start
+-[10:47:33.983128900] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
+-[10:47:33.983130300] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
+-[10:47:33.983130500] [Upload ] [info] MaterialType: PBR
+-[10:47:33.983132400] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
+-[10:47:33.983132600] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
+-[10:47:33.983132700] [Upload ] [info] MaterialType: Unlit
+-[10:47:33.983133300] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
+-[10:47:33.983133600] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
+-[10:47:33.983133700] [Upload ] [info] MaterialType: Texture
+-[10:47:33.983134000] [Upload ] [info] LoadMaterials end
+-[10:47:33.983134800] [Upload ] [info] LoadHierarchy start
+-[10:47:33.983135000] [Upload ] [info] Total gltf nodes: 10
+-[10:47:33.983138700] [Upload ] [info] Root nodes found: 1
+-[10:47:33.983144700] [Upload ] [info] Total nodes processed: 10
+-[10:47:33.983145700] [Upload ] [info] LoadHierarchy end
+-[10:47:33.983147400] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+-[10:47:33.983255100] [Upload ] [info] Uploaded Mesh
+-[10:47:33.996426400] [Upload ] [info] Uploaded Textures
+-[10:47:33.996428500] [Upload ] [info] Uploaded Skins
+-[10:47:33.996430600] [Upload ] [info] Asset 'model3' pendingCount set to 7
+-[10:47:34.015793600] [Upload ] [info] Loading: assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf
+-[10:47:34.015796800] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0, jointCount: 0
+-[10:47:34.015797300] [Upload ] [info] LoadGeometry start
+-[10:47:34.017927700] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
+-[10:47:34.018259000] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+-[10:47:34.018260300] [Upload ] [info] LoadTextures start
+-[10:47:34.062535100] [Upload ] [info] [Timing] DecodeTextures: 44.27ms
+-[10:47:34.062539600] [Upload ] [info] LoadTextures end — 4 images decoded
+-[10:47:34.062540400] [Upload ] [info] LoadMaterials start
+-[10:47:34.062541200] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
+-[10:47:34.062542500] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
+-[10:47:34.062543700] [Upload ] [info] MaterialType: PBR
+-[10:47:34.062544600] [Upload ] [info] LoadMaterials end
+-[10:47:34.062545000] [Upload ] [info] LoadHierarchy start
+-[10:47:34.062545200] [Upload ] [info] Total gltf nodes: 2
+-[10:47:34.062546000] [Upload ] [info] Root nodes found: 2
+-[10:47:34.062547700] [Upload ] [info] Total nodes processed: 2
+-[10:47:34.062548500] [Upload ] [info] LoadHierarchy end
+-[10:47:34.062549600] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
+-[10:47:34.062800100] [Upload ] [info] Uploaded Mesh
+-[10:47:34.068028100] [Upload ] [info] Uploaded Textures
+-[10:47:34.068029500] [Upload ] [info] Uploaded Skins
+-[10:47:34.068031500] [Upload ] [info] Asset 'model4' pendingCount set to 7
+-[10:47:34.069161000] [Upload ] [info] Loading: assets/examples/Fox/glTF/Fox.gltf
+-[10:47:34.069162600] [Upload ] [info] meshCount: 1, textureCount: 1, materialCount: 1, nodeCount: 26, skinsCount: 1, jointCount: 24
+-[10:47:34.069163000] [Upload ] [info] LoadGeometry start
+-[10:47:34.069214100] [Upload ] [info] [GltfLoader] Loaded 'fox1_0' - 1728 vertices, 0 indices, type: Full
+-[10:47:34.069238200] [Upload ] [info] LoadGeometry end - 1 primitives loaded
+-[10:47:34.069238500] [Upload ] [info] LoadTextures start
+-[10:47:34.077210200] [Upload ] [info] [Timing] DecodeTextures: 7.97ms
+-[10:47:34.077212900] [Upload ] [info] LoadTextures end — 1 images decoded
+-[10:47:34.077214200] [Upload ] [info] LoadMaterials start
+-[10:47:34.077214900] [Upload ] [info] Material 'fox_material': hasTexture=true hasNormal=false hasRoughness=false
+-[10:47:34.077217000] [Upload ] [info] Material 'fox_material': alphaMode=0 alphaCutoff=0.5
+-[10:47:34.077217200] [Upload ] [info] MaterialType: Texture
+-[10:47:34.077217900] [Upload ] [info] LoadMaterials end
+-[10:47:34.077218400] [Upload ] [info] LoadHierarchy start
+-[10:47:34.077218500] [Upload ] [info] Total gltf nodes: 26
+-[10:47:34.077223600] [Upload ] [info] Root nodes found: 2
+-[10:47:34.077233500] [Upload ] [info] Total nodes processed: 26
+-[10:47:34.077241300] [Upload ] [info] LoadHierarchy end
+-[10:47:34.077244100] [Upload ] [info] LoadSkins start
+-[10:47:34.077244600] [Upload ] [info] LoadSkins end
+-[10:47:34.077245000] [Upload ] [info] skinsCount=1 cpuSkinJointOffsets size=1
+-[10:47:34.077245200] [Upload ] [info] LoadAnimations start
+-[10:47:34.077282500] [Upload ] [info] LoadAnimations end — 3 clips loaded
+-[10:47:34.077320900] [Upload ] [info] Uploaded Mesh
+-[10:47:34.077616600] [Upload ] [info] Uploaded Textures
+-[10:47:34.077623300] [Upload ] [info] Uploaded Skins
+-[10:47:34.077624500] [Upload ] [info] Asset 'Fox' pendingCount set to 9
+-[10:47:34.081592800] [Render ] [info] [Render] Geometry ready at span [0, 1]
+-[10:47:34.081594100] [Render ] [info] [Render] Geometry ready at span [1, 1]
+-[10:47:34.081594500] [Render ] [info] [Render] Geometry ready at span [2, 3]
+-[10:47:34.081594700] [Render ] [info] [Render] Geometry ready at span [5, 1]
+-[10:47:34.081594900] [Render ] [info] [Render] Geometry ready at span [6, 1]
+-[10:47:34.081611100] [Render ] [info] RegisterTexture at index 0
+-[10:47:34.081613300] [Render ] [info] RegisterTexture at index 1
+-[10:47:34.081615400] [Render ] [info] RegisterTexture at index 2
+-[10:47:34.081617500] [Render ] [info] RegisterTexture at index 3
+-[10:47:34.081619100] [Render ] [info] RegisterTexture at index 4
+-[10:47:34.081619300] [Render ] [info] [Render] Textures ready at span [0, 5]
+-[10:47:34.081621100] [Render ] [info] RegisterTexture at index 5
+-[10:47:34.081622500] [Render ] [info] RegisterTexture at index 6
+-[10:47:34.081624100] [Render ] [info] RegisterTexture at index 7
+-[10:47:34.081624300] [Render ] [info] [Render] Textures ready at span [5, 3]
+-[10:47:34.081625900] [Render ] [info] RegisterTexture at index 8
+-[10:47:34.081627500] [Render ] [info] RegisterTexture at index 9
+-[10:47:34.081628900] [Render ] [info] RegisterTexture at index 10
+-[10:47:34.081630200] [Render ] [info] RegisterTexture at index 11
+-[10:47:34.081631700] [Render ] [info] RegisterTexture at index 12
+-[10:47:34.081631900] [Render ] [info] [Render] Textures ready at span [8, 5]
+-[10:47:34.081633500] [Render ] [info] RegisterTexture at index 13
+-[10:47:34.081634800] [Render ] [info] RegisterTexture at index 14
+-[10:47:34.081635900] [Render ] [info] RegisterTexture at index 15
+-[10:47:34.081637400] [Render ] [info] RegisterTexture at index 16
+-[10:47:34.081637600] [Render ] [info] [Render] Textures ready at span [13, 4]
+-[10:47:34.081638900] [Render ] [info] RegisterTexture at index 17
+-[10:47:34.081639000] [Render ] [info] [Render] Textures ready at span [17, 1]
+-[10:47:34.085661100] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
+-[10:47:34.085664900] [App    ] [info] Asset finalised: 'model2' Type: 15
+-[10:47:34.085667400] [App    ] [info] Asset finalised: 'model3' Type: 15
+-[10:47:34.085668700] [App    ] [info] Asset finalised: 'model4' Type: 15
+-[10:47:34.085670000] [App    ] [info] Asset finalised: 'Fox' Type: 63
+-[10:47:34.085686800] [App    ] [info] Root InstanceTransform scale: 0.05
+-[10:47:34.089942300] [Render ] [info] [MainRenderPass] Building pipeline 0x02010100 vertex=2 material=1 doubleSided=false
+-[10:47:34.348515300] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
+-[10:47:34.348519700] [Present] [info] Surface capabilities: min=2 max=8 current=800x600 target=800x600
+-[10:47:34.348521300] [Present] [info]   Image[0]: 0x1ee00000001ee
+-[10:47:34.348521600] [Present] [info]   Image[1]: 0x1ef00000001ef
+-[10:47:34.348521800] [Present] [info]   Image[2]: 0x1f000000001f0
++[22:45:21.602288000] [Init   ] [info] Enabled Instance Extensions:
++[22:45:21.602292800] [Init   ] [info]   - VK_KHR_surface
++[22:45:21.602293500] [Init   ] [info]   - VK_KHR_win32_surface
++[22:45:21.602293600] [Init   ] [info]   - VK_EXT_surface_maintenance1
++[22:45:21.602293900] [Init   ] [info]   - VK_KHR_get_surface_capabilities2
++[22:45:21.602294100] [Init   ] [info]   - VK_EXT_debug_utils
++[22:45:21.603617400] [Init   ] [info] Evaluating GPU: NVIDIA GeForce RTX 2070
++[22:45:21.603627400] [Init   ] [info] Family 0: count=16 flags=[GRAPHICS COMPUTE TRANSFER SPARSE ]
++[22:45:21.603627800] [Init   ] [info] Family 1: count=2 flags=[TRANSFER SPARSE ]
++[22:45:21.603628100] [Init   ] [info] Family 2: count=8 flags=[COMPUTE TRANSFER SPARSE ]
++[22:45:21.603628300] [Init   ] [info] Family 3: count=1 flags=[TRANSFER SPARSE ]
++[22:45:21.603628500] [Init   ] [info] Family 4: count=1 flags=[TRANSFER SPARSE ]
++[22:45:21.603643200] [Init   ] [info]   - Queue Support:            PASS
++[22:45:21.603643600] [Init   ] [info]   - Dynamic Rendering:        PASS
++[22:45:21.603643800] [Init   ] [info]   - Maintenance1:             PASS
++[22:45:21.603644000] [Init   ] [info]   - Buffer Device Address:    PASS
++[22:45:21.603645100] [Init   ] [info]   - Shader Int64:             PASS
++[22:45:21.603645300] [Init   ] [info]   - Partially Bound:          PASS
++[22:45:21.603645600] [Init   ] [info]   - Update After Bind:        PASS
++[22:45:21.603645700] [Init   ] [info]   - Runtime Descriptor Array: PASS
++[22:45:21.603645900] [Init   ] [info]   - Dedicated Transfer:       YES
++[22:45:21.603646900] [Init   ] [info]   - Dedicated Compute:        YES
++[22:45:21.603647100] [Init   ] [info]   - Update Unused While Pending: PASS
++[22:45:21.603647200] [Init   ] [info]   - NonUniform Indexing: PASS
++[22:45:21.603647600] [Init   ] [info] Selected GPU: NVIDIA GeForce RTX 2070
++[22:45:21.724956600] [Init   ] [info] Queue Configuration:
++[22:45:21.724962300] [Init   ] [info]   RenderQueue:  Family 0, Index 0
++[22:45:21.724962900] [Init   ] [info]   UIQueue:      Family 0, Index 1
++[22:45:21.724963200] [Init   ] [info]   PresentQueue: Family 0, Index 2
++[22:45:21.724963600] [Init   ] [info]   UploadQueue:  Family 1, Index 0 (dedicated)
++[22:45:21.724965500] [Init   ] [info]   ComputeQueue: Family 2, Index 0 (dedicated)
++[22:45:21.914086100] [Init   ] [info] Swapchain recreated: 960x720 | 3 images | mode: FIFO
++[22:45:21.914092000] [Init   ] [info] Surface capabilities: min=2 max=8 current=800x600 target=960x720
++[22:45:21.914095300] [Init   ] [info]   Image[0]: 0x60000000006
++[22:45:21.914095700] [Init   ] [info]   Image[1]: 0x70000000007
++[22:45:21.914095800] [Init   ] [info]   Image[2]: 0x80000000008
++[22:45:21.914145000] [Init   ] [info] SubmitContexts[0] ImageAvailableSemaphore: 0xd000000000d
++[22:45:21.914145300] [Init   ] [info] SubmitContexts[0] CompositeFinishedFence:  0xe000000000e
++[22:45:21.914157000] [Init   ] [info] SubmitContexts[1] ImageAvailableSemaphore: 0xf000000000f
++[22:45:21.914157200] [Init   ] [info] SubmitContexts[1] CompositeFinishedFence:  0x100000000010
++[22:45:21.914166900] [Init   ] [info] SubmitContexts[2] ImageAvailableSemaphore: 0x110000000011
++[22:45:21.914167100] [Init   ] [info] SubmitContexts[2] CompositeFinishedFence:  0x120000000012
++[22:45:21.914175800] [Init   ] [info] SwapchainSyncObjects[0] ImageAvailableSemaphore:    0x130000000013
++[22:45:21.914176000] [Init   ] [info] SwapchainSyncObjects[0] CompositeFinishedSemaphore: 0x140000000014
++[22:45:21.914176200] [Init   ] [info] SwapchainSyncObjects[0] ImageReleasedFence:         0x150000000015
++[22:45:21.914184600] [Init   ] [info] SwapchainSyncObjects[1] ImageAvailableSemaphore:    0x160000000016
++[22:45:21.914184800] [Init   ] [info] SwapchainSyncObjects[1] CompositeFinishedSemaphore: 0x170000000017
++[22:45:21.914185000] [Init   ] [info] SwapchainSyncObjects[1] ImageReleasedFence:         0x180000000018
++[22:45:21.914191700] [Init   ] [info] SwapchainSyncObjects[2] ImageAvailableSemaphore:    0x190000000019
++[22:45:21.914191800] [Init   ] [info] SwapchainSyncObjects[2] CompositeFinishedSemaphore: 0x1a000000001a
++[22:45:21.914192000] [Init   ] [info] SwapchainSyncObjects[2] ImageReleasedFence:         0x1b000000001b
++[22:45:22.019530000] [Init   ] [info] PresentTimeline semaphore: 0x230000000023
++[22:45:22.019810400] [Init   ] [info] AllocateBindlessBuffers_ start
++[22:45:22.086871600] [Init   ] [info] AllocateBindlessBuffers_ end
++[22:45:22.086874300] [Init   ] [info] BuildBindlessAddressTable_ start
++[22:45:22.086892800] [Init   ] [info] Frame 0: Transforms:        0x340200000
++[22:45:22.086894500] [Init   ] [info] Frame 0: Materials:         0x344000000
++[22:45:22.086896200] [Init   ] [info] Frame 0: RenderableObjects: 0x348000000
++[22:45:22.086898000] [Init   ] [info] Frame 0: MainInstanceIDs:   0x1e810900
++[22:45:22.086899700] [Init   ] [info] Frame 0: PrePassInstanceIDs:0x1ebe1200
++[22:45:22.086901100] [Init   ] [info] Frame 0: SelectionInstanceIDs:0x1f1b0000
++[22:45:22.086902700] [Init   ] [info] Frame 0: ShadowInstanceIDs: 0x1f580900
++[22:45:22.086904500] [Init   ] [info] Frame 0: TransparentIDs:    0x1f951200
++[22:45:22.086905900] [Init   ] [info] Frame 1: Transforms:        0x348f50000
++[22:45:22.086907200] [Init   ] [info] Frame 1: Materials:         0x34cc59000
++[22:45:22.086908400] [Init   ] [info] Frame 1: RenderableObjects: 0x350e00000
++[22:45:22.086910800] [Init   ] [info] Frame 1: MainInstanceIDs:   0x351e00000
++[22:45:22.086913600] [Init   ] [info] Frame 1: PrePassInstanceIDs:0x352200000
++[22:45:22.086914800] [Init   ] [info] Frame 1: SelectionInstanceIDs:0x352600000
++[22:45:22.086916100] [Init   ] [info] Frame 1: ShadowInstanceIDs: 0x352a00000
++[22:45:22.086917400] [Init   ] [info] Frame 1: TransparentIDs:    0x352e00000
++[22:45:22.086918700] [Init   ] [info] Frame 2: Transforms:        0x3531e0000
++[22:45:22.086921400] [Init   ] [info] Frame 2: Materials:         0x356ee9000
++[22:45:22.086922600] [Init   ] [info] Frame 2: RenderableObjects: 0x35aee9000
++[22:45:22.086923900] [Init   ] [info] Frame 2: MainInstanceIDs:   0x35d000000
++[22:45:22.086925800] [Init   ] [info] Frame 2: PrePassInstanceIDs:0x35be2b400
++[22:45:22.086927100] [Init   ] [info] Frame 2: SelectionInstanceIDs:0x35c1fbd00
++[22:45:22.086928400] [Init   ] [info] Frame 2: ShadowInstanceIDs: 0x35c5cc600
++[22:45:22.086929500] [Init   ] [info] Frame 2: TransparentIDs:    0x35c99cf00
++[22:45:22.086931300] [Init   ] [info] VertexBuffer address:  0x320200000
++[22:45:22.086932700] [Init   ] [info] IndexBuffer address:   0xe440000
++[22:45:22.086934000] [Init   ] [info] SkinBuffer address:   0x1e440000
++[22:45:22.086934200] [Init   ] [info] BuildBindlessAddressTable_ end
++[22:45:22.096078800] [Init   ] [info] SelectionPass INIT
++[22:45:22.096177100] [Init   ] [info] BUILD JFA PIPELINE
++[22:45:22.197899800] [Init   ] [info] BUILD COMPOSITE PIPELINE
++[22:45:22.296995500] [Init   ] [info] SelectionPass INIT Complete
++[22:45:22.398360900] [Init   ] [info] Bindless texture capacity: 4096
++[22:45:22.528007400] [Init   ] [info] Application Initialised
++[22:45:22.534286900] [Upload ] [info] Loading: assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb
++[22:45:22.534290500] [Upload ] [info] meshCount: 1, textureCount: 5, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
++[22:45:22.534294200] [Upload ] [info] LoadGeometry start
++[22:45:22.534585500] [UIRender] [info] Allocated UI Texture 0
++[22:45:22.534629000] [UIRender] [info] Allocated UI Texture 1
++[22:45:22.534651800] [UIRender] [info] Allocated UI Texture 2
++[22:45:22.534861900] [Upload ] [info] [GltfLoader] Loaded 'mesh_helmet_LP_13930damagedHelmet_0' - 14556 vertices, 46356 indices, type: Simple
++[22:45:22.534962600] [Upload ] [info] LoadGeometry end - 1 primitives loaded
++[22:45:22.534963100] [Upload ] [info] LoadTextures start
++[22:45:22.583835200] [Upload ] [info] [Timing] DecodeTextures: 48.84ms
++[22:45:22.583841400] [Upload ] [info] LoadTextures end — 5 images decoded
++[22:45:22.583842800] [Upload ] [info] LoadMaterials start
++[22:45:22.583843900] [Upload ] [info] Material 'Material_MR': hasTexture=true hasNormal=true hasRoughness=true
++[22:45:22.583846800] [Upload ] [info] Material 'Material_MR': alphaMode=0 alphaCutoff=0.5
++[22:45:22.583847000] [Upload ] [info] MaterialType: PBR
++[22:45:22.583848000] [Upload ] [info] LoadMaterials end
++[22:45:22.583848700] [Upload ] [info] LoadHierarchy start
++[22:45:22.583849000] [Upload ] [info] Total gltf nodes: 1
++[22:45:22.583849900] [Upload ] [info] Root nodes found: 1
++[22:45:22.583851800] [Upload ] [info] Total nodes processed: 1
++[22:45:22.583858500] [Upload ] [info] LoadHierarchy end
++[22:45:22.583860400] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
++[22:45:22.584068700] [Upload ] [info] Uploaded Mesh
++[22:45:22.590376800] [Upload ] [info] Uploaded Textures
++[22:45:22.590379400] [Upload ] [info] Uploaded Skins
++[22:45:22.590381600] [Upload ] [info] Asset 'damaged_helmet' pendingCount set to 7
++[22:45:22.596374000] [Upload ] [info] Loading: assets/examples/Avocado/glTF-Binary/Avocado.glb
++[22:45:22.596377200] [Upload ] [info] meshCount: 1, textureCount: 3, materialCount: 1, nodeCount: 1, skinsCount: 0, jointCount: 0
++[22:45:22.596377700] [Upload ] [info] LoadGeometry start
++[22:45:22.596408300] [Upload ] [info] [GltfLoader] Loaded 'Avocado_0' - 406 vertices, 2046 indices, type: Tangents
++[22:45:22.596413200] [Upload ] [info] LoadGeometry end - 1 primitives loaded
++[22:45:22.596413500] [Upload ] [info] LoadTextures start
++[22:45:22.622370800] [Upload ] [info] [Timing] DecodeTextures: 25.95ms
++[22:45:22.622374400] [Upload ] [info] LoadTextures end — 3 images decoded
++[22:45:22.622375000] [Upload ] [info] LoadMaterials start
++[22:45:22.622375800] [Upload ] [info] Material '2256_Avocado_d': hasTexture=true hasNormal=true hasRoughness=true
++[22:45:22.622377400] [Upload ] [info] Material '2256_Avocado_d': alphaMode=0 alphaCutoff=0.5
++[22:45:22.622377600] [Upload ] [info] MaterialType: PBR
++[22:45:22.622378500] [Upload ] [info] LoadMaterials end
++[22:45:22.622379000] [Upload ] [info] LoadHierarchy start
++[22:45:22.622379300] [Upload ] [info] Total gltf nodes: 1
++[22:45:22.622380000] [Upload ] [info] Root nodes found: 1
++[22:45:22.622381500] [Upload ] [info] Total nodes processed: 1
++[22:45:22.622382300] [Upload ] [info] LoadHierarchy end
++[22:45:22.622383600] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
++[22:45:22.622436900] [Upload ] [info] Uploaded Mesh
++[22:45:22.626301500] [Upload ] [info] Uploaded Textures
++[22:45:22.626302800] [Upload ] [info] Uploaded Skins
++[22:45:22.626304900] [Upload ] [info] Asset 'model2' pendingCount set to 7
++[22:45:22.643399000] [Upload ] [info] Loading: assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb
++[22:45:22.643402300] [Upload ] [info] meshCount: 3, textureCount: 5, materialCount: 3, nodeCount: 10, skinsCount: 0, jointCount: 0
++[22:45:22.643402800] [Upload ] [info] LoadGeometry start
++[22:45:22.643445000] [Upload ] [info] [GltfLoader] Loaded '5_amber_lr_PBR_0_0' - 1085 vertices, 5556 indices, type: Tangents
++[22:45:22.643518400] [Upload ] [info] [GltfLoader] Loaded '6_eclats_eclats_0_0' - 3057 vertices, 3189 indices, type: Simple
++[22:45:22.644063700] [Upload ] [info] [GltfLoader] Loaded '2_mosquito_lr_original.o_material_0_0_0' - 14536 vertices, 34302 indices, type: Tangents
++[22:45:22.644133800] [Upload ] [info] LoadGeometry end - 3 primitives loaded
++[22:45:22.644134200] [Upload ] [info] LoadTextures start
++[22:45:22.696883900] [Upload ] [info] [Timing] DecodeTextures: 52.74ms
++[22:45:22.696889600] [Upload ] [info] LoadTextures end — 5 images decoded
++[22:45:22.696890400] [Upload ] [info] LoadMaterials start
++[22:45:22.696891200] [Upload ] [info] Material 'material': hasTexture=true hasNormal=true hasRoughness=true
++[22:45:22.696893200] [Upload ] [info] Material 'material': alphaMode=0 alphaCutoff=0.5
++[22:45:22.696893500] [Upload ] [info] MaterialType: PBR
++[22:45:22.696895400] [Upload ] [info] Material 'eclats': hasTexture=false hasNormal=false hasRoughness=false
++[22:45:22.696895800] [Upload ] [info] Material 'eclats': alphaMode=0 alphaCutoff=0.5
++[22:45:22.696895900] [Upload ] [info] MaterialType: Unlit
++[22:45:22.696896500] [Upload ] [info] Material 'original.o_material_0': hasTexture=true hasNormal=true hasRoughness=false
++[22:45:22.696896800] [Upload ] [info] Material 'original.o_material_0': alphaMode=0 alphaCutoff=0.5
++[22:45:22.696896900] [Upload ] [info] MaterialType: Texture
++[22:45:22.696897400] [Upload ] [info] LoadMaterials end
++[22:45:22.696897800] [Upload ] [info] LoadHierarchy start
++[22:45:22.696897900] [Upload ] [info] Total gltf nodes: 10
++[22:45:22.696901700] [Upload ] [info] Root nodes found: 1
++[22:45:22.696911300] [Upload ] [info] Total nodes processed: 10
++[22:45:22.696912100] [Upload ] [info] LoadHierarchy end
++[22:45:22.696914000] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
++[22:45:22.697077300] [Upload ] [info] Uploaded Mesh
++[22:45:22.711028700] [Upload ] [info] Uploaded Textures
++[22:45:22.711031200] [Upload ] [info] Uploaded Skins
++[22:45:22.711033500] [Upload ] [info] Asset 'model3' pendingCount set to 7
++[22:45:22.731265400] [Upload ] [info] Loading: assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf
++[22:45:22.731269700] [Upload ] [info] meshCount: 1, textureCount: 4, materialCount: 1, nodeCount: 2, skinsCount: 0, jointCount: 0
++[22:45:22.731270600] [Upload ] [info] LoadGeometry start
++[22:45:22.733519800] [Upload ] [info] [GltfLoader] Loaded 'SciFiHelmet_0' - 70074 vertices, 70074 indices, type: Tangents
++[22:45:22.733853700] [Upload ] [info] LoadGeometry end - 1 primitives loaded
++[22:45:22.733855100] [Upload ] [info] LoadTextures start
++[22:45:22.777745900] [Upload ] [info] [Timing] DecodeTextures: 43.89ms
++[22:45:22.777750400] [Upload ] [info] LoadTextures end — 4 images decoded
++[22:45:22.777751300] [Upload ] [info] LoadMaterials start
++[22:45:22.777752300] [Upload ] [info] Material 'SciFiHelmet': hasTexture=true hasNormal=true hasRoughness=true
++[22:45:22.777755300] [Upload ] [info] Material 'SciFiHelmet': alphaMode=0 alphaCutoff=0.5
++[22:45:22.777755500] [Upload ] [info] MaterialType: PBR
++[22:45:22.777756400] [Upload ] [info] LoadMaterials end
++[22:45:22.777757000] [Upload ] [info] LoadHierarchy start
++[22:45:22.777757300] [Upload ] [info] Total gltf nodes: 2
++[22:45:22.777758100] [Upload ] [info] Root nodes found: 2
++[22:45:22.777760100] [Upload ] [info] Total nodes processed: 2
++[22:45:22.777760600] [Upload ] [info] LoadHierarchy end
++[22:45:22.777761800] [Upload ] [info] skinsCount=0 cpuSkinJointOffsets size=0
++[22:45:22.778006100] [Upload ] [info] Uploaded Mesh
++[22:45:22.783783600] [Upload ] [info] Uploaded Textures
++[22:45:22.783786200] [Upload ] [info] Uploaded Skins
++[22:45:22.783788300] [Upload ] [info] Asset 'model4' pendingCount set to 7
++[22:45:22.784830300] [Upload ] [info] Loading: assets/examples/Fox/glTF/Fox.gltf
++[22:45:22.784831500] [Upload ] [info] meshCount: 1, textureCount: 1, materialCount: 1, nodeCount: 26, skinsCount: 1, jointCount: 24
++[22:45:22.784832100] [Upload ] [info] LoadGeometry start
++[22:45:22.784882200] [Upload ] [info] [GltfLoader] Loaded 'fox1_0' - 1728 vertices, 0 indices, type: Full
++[22:45:22.784907400] [Upload ] [info] LoadGeometry end - 1 primitives loaded
++[22:45:22.784907700] [Upload ] [info] LoadTextures start
++[22:45:22.793226700] [Upload ] [info] [Timing] DecodeTextures: 8.31ms
++[22:45:22.793229500] [Upload ] [info] LoadTextures end — 1 images decoded
++[22:45:22.793230000] [Upload ] [info] LoadMaterials start
++[22:45:22.793230900] [Upload ] [info] Material 'fox_material': hasTexture=true hasNormal=false hasRoughness=false
++[22:45:22.793232100] [Upload ] [info] Material 'fox_material': alphaMode=0 alphaCutoff=0.5
++[22:45:22.793232300] [Upload ] [info] MaterialType: Texture
++[22:45:22.793233100] [Upload ] [info] LoadMaterials end
++[22:45:22.793233800] [Upload ] [info] LoadHierarchy start
++[22:45:22.793234000] [Upload ] [info] Total gltf nodes: 26
++[22:45:22.793239000] [Upload ] [info] Root nodes found: 2
++[22:45:22.793248500] [Upload ] [info] Total nodes processed: 26
++[22:45:22.793263500] [Upload ] [info] LoadHierarchy end
++[22:45:22.793266200] [Upload ] [info] LoadSkins start
++[22:45:22.793266700] [Upload ] [info] LoadSkins end
++[22:45:22.793267200] [Upload ] [info] skinsCount=1 cpuSkinJointOffsets size=1
++[22:45:22.793267300] [Upload ] [info] LoadAnimations start
++[22:45:22.793306000] [Upload ] [info] LoadAnimations end — 3 clips loaded
++[22:45:22.793339900] [Upload ] [info] Uploaded Mesh
++[22:45:22.793611400] [Upload ] [info] Uploaded Textures
++[22:45:22.793618000] [Upload ] [info] Uploaded Skins
++[22:45:22.793619200] [Upload ] [info] Asset 'Fox' pendingCount set to 9
++[22:45:22.796171100] [Render ] [info] [Render] Geometry ready at span [0, 1]
++[22:45:22.796172600] [Render ] [info] [Render] Geometry ready at span [1, 1]
++[22:45:22.796173000] [Render ] [info] [Render] Geometry ready at span [2, 3]
++[22:45:22.796173200] [Render ] [info] [Render] Geometry ready at span [5, 1]
++[22:45:22.796173300] [Render ] [info] [Render] Geometry ready at span [6, 1]
++[22:45:22.796189400] [Render ] [info] RegisterTexture at index 0
++[22:45:22.796191500] [Render ] [info] RegisterTexture at index 1
++[22:45:22.796193400] [Render ] [info] RegisterTexture at index 2
++[22:45:22.796195300] [Render ] [info] RegisterTexture at index 3
++[22:45:22.796197600] [Render ] [info] RegisterTexture at index 4
++[22:45:22.796197800] [Render ] [info] [Render] Textures ready at span [0, 5]
++[22:45:22.796199600] [Render ] [info] RegisterTexture at index 5
++[22:45:22.796201500] [Render ] [info] RegisterTexture at index 6
++[22:45:22.796203200] [Render ] [info] RegisterTexture at index 7
++[22:45:22.796203300] [Render ] [info] [Render] Textures ready at span [5, 3]
++[22:45:22.796205700] [Render ] [info] RegisterTexture at index 8
++[22:45:22.796207300] [Render ] [info] RegisterTexture at index 9
++[22:45:22.796208800] [Render ] [info] RegisterTexture at index 10
++[22:45:22.796210500] [Render ] [info] RegisterTexture at index 11
++[22:45:22.796212000] [Render ] [info] RegisterTexture at index 12
++[22:45:22.796212100] [Render ] [info] [Render] Textures ready at span [8, 5]
++[22:45:22.796213700] [Render ] [info] RegisterTexture at index 13
++[22:45:22.796215300] [Render ] [info] RegisterTexture at index 14
++[22:45:22.796216700] [Render ] [info] RegisterTexture at index 15
++[22:45:22.796218000] [Render ] [info] RegisterTexture at index 16
++[22:45:22.796218200] [Render ] [info] [Render] Textures ready at span [13, 4]
++[22:45:22.796219200] [Render ] [info] RegisterTexture at index 17
++[22:45:22.796219400] [Render ] [info] [Render] Textures ready at span [17, 1]
++[22:45:22.798040100] [App    ] [info] Asset finalised: 'damaged_helmet' Type: 15
++[22:45:22.798044500] [App    ] [info] Asset finalised: 'model2' Type: 15
++[22:45:22.798047000] [App    ] [info] Asset finalised: 'model3' Type: 15
++[22:45:22.798049000] [App    ] [info] Asset finalised: 'model4' Type: 15
++[22:45:22.798050600] [App    ] [info] Asset finalised: 'Fox' Type: 63
++[22:45:22.798064300] [App    ] [info] Root InstanceTransform scale: 0.05
++[22:45:22.800636200] [Render ] [info] [MainRenderPass] Building pipeline 0x02010100 vertex=2 material=1 doubleSided=false
++[22:45:23.083212400] [Present] [info] Swapchain recreated: 800x600 | 3 images | mode: IMMEDIATE
++[22:45:23.083217300] [Present] [info] Surface capabilities: min=2 max=8 current=800x600 target=800x600
++[22:45:23.083219100] [Present] [info]   Image[0]: 0x1d700000001d7
++[22:45:23.083219400] [Present] [info]   Image[1]: 0x1d800000001d8
++[22:45:23.083219600] [Present] [info]   Image[2]: 0x1d900000001d9
+diff --git a/src/Contexts/PhysicsContext.cpp b/src/Contexts/PhysicsContext.cpp
+index e69de29..fee5862 100644
+--- a/src/Contexts/PhysicsContext.cpp
++++ b/src/Contexts/PhysicsContext.cpp
+@@ -0,0 +1,18 @@
++#include "PhysicsContext.h"
++
++namespace Physics
++{
++    void InitContext(PhysicsContext& ctx)
++    {
++        for (int i = 0; i < 3; i++)
++         ctx.Exchange.Slots[i].Bodies.resize(ctx.Bodies.GetCapacity()); 
++
++
++        ctx.GridEntries.resize(ctx.Bodies.GetCapacity());
++
++    }
++
++    void DestroyContext(PhysicsContext& ctx)
++    {
++    }
++}
+\ No newline at end of file
+diff --git a/src/Contexts/PhysicsContext.h b/src/Contexts/PhysicsContext.h
+index e69de29..fe4d4f4 100644
+--- a/src/Contexts/PhysicsContext.h
++++ b/src/Contexts/PhysicsContext.h
+@@ -0,0 +1,66 @@
++#pragma once
++#include "Maths.h"
++#include "PhysicsTypes.h"
++#include "PhysicsBodyManager.h" 
++#include "ThreadedExchange.h"
++#include <vector>  
++#include "SpatialGrid3D.h"
++
++
++
++// ---------------------------------------------------------------------------
++// Snapshot — written by physics thread, read by app thread
++// ---------------------------------------------------------------------------
++
++struct PhysicsBodySnapshot {
++    Maths::Vec3 Position;
++    float       _pad0;          // for future use
++    Maths::Quat Rotation;
++    Maths::Vec3 Velocity;
++    float       _pad1;          // for future use
++    Maths::Vec3 AngularVelocity;
++    float       _pad2;          // for future use
++};
++
++struct PhysicsSnapshot {
++    std::vector<PhysicsBodySnapshot> Bodies;
++    uint64_t                         SceneSyncID;
++    uint64_t                         PhysicsStepID;
++    double                           StepInterval;
++};
++
++
++
++
++struct PhysicsGridEntry {
++    Maths::IVec3 CellMin {};
++    bool         IsValid { false };
++    Maths::IVec3 CellMax {};
++    bool         InGrid  { false };
++};
++
++
++
++struct PhysicsContext {
++    PhysicsBodyManager                     Bodies; 
++
++    std::vector<PhysicsGridEntry>  GridEntries;
++    SpatialGrid3D<uint32_t, 16, 16, 8> Grid;
++
++
++    ThreadedSlotExchange<PhysicsSnapshot>  Exchange; 
++
++
++    // Last scene sync id rececived from commands
++    uint64_t                               SceneSyncID   = 0;
++    // Internal physics step id
++    uint64_t                               PhysicsStepID = 0;
++};
++
++
++
++namespace Physics
++{
++    void InitContext   (PhysicsContext& ctx);
++    void DestroyContext(PhysicsContext& ctx);
++}
+\ No newline at end of file
+diff --git a/src/Contexts/PresentContext.cpp b/src/Contexts/PresentContext.cpp
+index 292f3cb..9c8df12 100644
+--- a/src/Contexts/PresentContext.cpp
++++ b/src/Contexts/PresentContext.cpp
+@@ -397,6 +397,11 @@ void InitContext(PresentContext& ctx, DeviceContext& dev) {
+         Renderer::DestroyImmediateContext(ctx.Immediate, dev);
+     });
+ 
++    // create in fifo to trigger a resize 
++    // which smooths the initial fps 
++    // (why? why does it start off not smooth until the first resize?)
++    ctx.CurrentSwapchain.UsingFifo = true;
++
+     CreateSwapchain_(ctx, dev);
+     CreateCommandPool_(ctx, dev); 
+ 
+diff --git a/src/Contexts/SceneContext.h b/src/Contexts/SceneContext.h
+index bf22f94..0b61b2b 100644
+--- a/src/Contexts/SceneContext.h
++++ b/src/Contexts/SceneContext.h
+@@ -26,6 +26,8 @@
+ 
+ #include "AABBPushConstant.h"
+ 
++#include "Camera.h"
++
+ 
+ using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
+ 
+@@ -180,9 +182,11 @@ struct SceneContext {
+     std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;
+     std::unordered_map<uint32_t, uint32_t>      DirtyInstanceMaterialLookup; 
+ 
+-    std::vector<PendingComponent> PendingComponents; 
+-
+-    SpatialGrid<16> Grid;      
++    std::vector<PendingComponent> PendingComponents;  
++    uint64_t SceneSyncID = 0;
++    bool bFreeCam = false; 
++    Camera   SceneCamera;
++    SpatialGrid<entt::entity, 16> Grid;      
+     
+     bool DebugDrawGrid  = false;
+     bool DebugDrawAABBs = false;
+diff --git a/src/Contexts/UIContext.cpp b/src/Contexts/UIContext.cpp
+index 73d30e3..e42a895 100644
+--- a/src/Contexts/UIContext.cpp
++++ b/src/Contexts/UIContext.cpp
+@@ -50,8 +50,8 @@ void InitContext(UIContext& ctx, Renderer::UIRenderContext& renderCtx, Renderer:
+     // load a test window
+     UIWindowData windowData;
+     windowData.title = "Test Window";
+-    windowData.x     = 100;
+-    windowData.y     = 100;
++    windowData.x     = 0;
++    windowData.y     = 380;
+     windowData.w     = 600;
+     windowData.h     = 400;
+     windowData.z     = 1;
+diff --git a/src/Core/Application.cpp b/src/Core/Application.cpp
+index 1e46024..5783870 100644
+--- a/src/Core/Application.cpp
++++ b/src/Core/Application.cpp
+@@ -17,11 +17,9 @@
+ 
+ #include "Entity.h"
+ #include "ComponentRegistry.h"
+-#include "Animation.h"
+ 
+-#include "Camera.h" 
+-
+-#include "Scene.h"
++#include "Scene.h" 
++#include "Physics.h"
+ 
+ // ---------------------------------------------------------------------------
+ // Resize event watcher — called from SDL event pump on the event thread
+@@ -70,6 +68,7 @@ void Application::Run() {
+     Initialise();
+ 
+     std::thread AppThread     (&Application::AppLoop,     this);
++    std::thread PhysicsThread (&Application::PhysicsLoop, this);
+     std::thread RenderThread  (&Application::RenderLoop,  this);
+     std::thread UIRenderThread(&Application::UIRenderLoop,this);
+     std::thread PresentThread (&Application::PresentLoop, this);
+@@ -79,11 +78,12 @@ void Application::Run() {
+ 
+ 
+     Log::SetThreadName("Shutdown");
+-    if (AppThread.joinable())       AppThread.join();
++    if (AppThread.joinable())       AppThread.join(); 
++    if (PhysicsThread.joinable())   PhysicsThread.join();
+     if (RenderThread.joinable())    RenderThread.join();
+     if (UIRenderThread.joinable())  UIRenderThread.join();
+     if (PresentThread.joinable())   PresentThread.join();
+-    if (UploadThread.joinable())   UploadThread.join();
++    if (UploadThread.joinable())    UploadThread.join();
+     Shutdown();
+ 
+ }
+@@ -127,6 +127,10 @@ void Application::Initialise() {
+     // --- UI ---
+     UI::InitContext(UICtx, UIRenderCtx, DeviceCtx, w, h);
+ 
++    Physics::InitContext(PhysicsCtx);
++
++
++
+     PerformanceViewer::InitModel(UICtx, UICtx.PVModel);  
+     EntityViewer::InitModel(UICtx, UICtx.EVModel, &SceneCtx);
+  
+@@ -164,8 +168,8 @@ void Application::Initialise() {
+             VK_CHECK(vkAllocateDescriptorSets(DeviceCtx.Device, &allocInfo, &UIFrameExchange.Slots[i].WarpDescriptorSet));
+ 
+             VkExtent3D ImageSize = {
+-                PresentCtx.CurrentSwapchain.Extent.width,
+-                PresentCtx.CurrentSwapchain.Extent.height,
++                (uint32_t)w,
++                (uint32_t)h,
+                 1
+             };
+ 
+@@ -235,6 +239,9 @@ void Application::Initialise() {
+     LOG("Application Initialised");
+ } 
+ 
++// ---------------------------------------------------------------------------
++// Shutdown
++// ---------------------------------------------------------------------------
+ void Application::Shutdown() {
+     Log::SetSynchronous();
+ 
+@@ -274,7 +281,7 @@ void Application::Shutdown() {
+     }
+ 
+ 
+-
++    Physics::DestroyContext(PhysicsCtx);
+     Scene::DestroyContext(SceneCtx);
+ 
+     Renderer::UI::DestroyContext(UIRenderCtx, DeviceCtx);
+@@ -327,7 +334,7 @@ void Application::AppLoop() {
+     UIData*    ActiveUIData    = UIExchange.GetProducer();
+ 
+     uint64_t CurrentPacketID = 3;
+-    Camera   sceneCamera;
++    
+ 
+     while (bIsRunning) {
+         AppTimer.Tick();
+@@ -335,8 +342,8 @@ void Application::AppLoop() {
+         Input::UpdateLocalState(LocalInput, SharedInput);
+ 
+         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F1)) {
+-            bFreeCam = !bFreeCam;
+-            if (bFreeCam) {
++            SceneCtx.bFreeCam = !SceneCtx.bFreeCam;
++            if (SceneCtx.bFreeCam) {
+                 UICtx.SystemInterface->SuppressCursor = true;
+                 UI::ReleaseAllInput(UICtx);
+                 ReleaseMouseButtons(Window);
+@@ -352,7 +359,7 @@ void Application::AppLoop() {
+         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F2)) SceneCtx.DebugDrawAABBs = !SceneCtx.DebugDrawAABBs;
+         if (Input::WasKeyPressed(LocalInput, SDL_SCANCODE_F3)) SceneCtx.DebugDrawGrid  = !SceneCtx.DebugDrawGrid;
+ 
+-        UICtx.bProcessInputs = !bFreeCam;
++        UICtx.bProcessInputs = !SceneCtx.bFreeCam;
+ 
+         CurrentPacketID++;
+         ActiveSceneData->SyncID = CurrentPacketID;
+@@ -363,22 +370,23 @@ void Application::AppLoop() {
+         UI::Begin(UICtx, UIRenderCtx, ActiveUIData, w, h);         
+ 
+         
+-        Scene::Begin (SceneCtx, *ActiveSceneData,AppTimer.DeltaTime, AppTimer.CurrentTimeSeconds);
++        Scene::Begin (SceneCtx, *ActiveSceneData, PhysicsCtx, AppTimer.DeltaTime, AppTimer.CurrentTimeSeconds);
+ 
+ 
+         
+-        Scene::Update(SceneCtx, *ActiveSceneData, UploadCtx, AppTimer.DeltaTime);
++        Scene::Update(SceneCtx, *ActiveSceneData, PhysicsCtx, UploadCtx, AppTimer.DeltaTime);
+ 
+         EntityViewer::RefreshInspector(UICtx.EVModel);
+ 
++        // Update mouse state again after scene update to get 
++        // the most recent inputs (incase scene update takes a long time)
+         Input::UpdateLocalMouseState(LocalInput, SharedInput);
+-
+         UI::Update(UICtx, ActiveUIData, LocalInput);
+-        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, sceneCamera, LocalInput, bFreeCam, WindowWidth, WindowHeight); 
++        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, LocalInput, WindowWidth, WindowHeight); 
+ 
+ 
+         UI::End(UICtx, UIRenderCtx, ActiveUIData);
+-        Scene::End(SceneCtx, *ActiveSceneData);
++        Scene::End(SceneCtx, *ActiveSceneData, PhysicsCtx);
+ 
+         ActiveSceneData->LastFrameContextBit = 0;
+ 
+@@ -393,6 +401,29 @@ void Application::AppLoop() {
+ }
+ 
+ 
++// ---------------------------------------------------------------------------
++// PhysicsLoop
++// ---------------------------------------------------------------------------
++
++void Application::PhysicsLoop() {
++    Log::SetThreadName("Physics",false);
++    Timer PhysicsTimer;
++    PhysicsTimer.Start();
++
++
++    while (bIsRunning) {
++        PhysicsTimer.Tick();
++
++
++        Physics::Begin (PhysicsCtx);
++        Physics::Update(PhysicsCtx, PhysicsInterval);
++        Physics::End   (PhysicsCtx);
++
++
++        PhysicsTimer.SleepUntil(PhysicsInterval);
++    }
++}
++
+ // ---------------------------------------------------------------------------
+ // UIRenderLoop
+ // ---------------------------------------------------------------------------
+@@ -792,9 +823,7 @@ void Application::PresentLoop() {
+     }
+ }
+ 
+-// ---------------------------------------------------------------------------
+-// Shutdown
+-// ---------------------------------------------------------------------------
++
+ void Application::UploadLoop()
+ {
+     Log::SetThreadName("Upload", false); 
+diff --git a/src/Core/Application.h b/src/Core/Application.h
+index d90ae68..c5dc8c1 100644
+--- a/src/Core/Application.h
++++ b/src/Core/Application.h
+@@ -7,6 +7,7 @@
+ #include "UIRenderContext.h"
+ #include "PresentContext.h" 
+ #include "UploadContext.h"
++#include "PhysicsContext.h"
+ #include "UI.h"
+ #include "Input.h"
+ #include "SceneContext.h"  
+@@ -42,23 +43,26 @@ public:
+     std::atomic<int>  MonitorHeight   { 1080 };
+ 
+     SDL_Window* Window = nullptr;   
+-    
+-    bool bFreeCam = false;
++
+ 
+     // --- Renderer contexts (owned by Application, shared read-only after init) ---
+-    Renderer::DeviceContext  DeviceCtx;
+-    Renderer::RenderContext  RenderCtx;
++    Renderer::DeviceContext   DeviceCtx;
++    Renderer::RenderContext   RenderCtx;
+     Renderer::UIRenderContext UIRenderCtx;
+-    Renderer::PresentContext PresentCtx;
+-    Renderer::UploadContext UploadCtx;
++    Renderer::PresentContext  PresentCtx;
++    Renderer::UploadContext   UploadCtx;
+ 
+-    SceneContext SceneCtx; 
+-    UIContext    UICtx;      
++    SceneContext              SceneCtx; 
++    UIContext                 UICtx; 
++    PhysicsContext            PhysicsCtx;     
+ 
+ private:
+     void Initialise();
++
+     void EventLoop();
+-    void AppLoop(); 
++    void AppLoop();
++
++    void PhysicsLoop();
+ 
+     void UIRenderLoop();
+     void RenderLoop(); 
+@@ -89,32 +93,16 @@ private:
+     const double UploadFPS    = 480.0;
+     const double UploadInterval = 1.0 / UploadFPS;
+ 
+-    // // --- Scene exchange (App thread -> Render thread) ---
+-    // static constexpr size_t SCENE_SLOT_COUNT          = 3;
+-    // SceneData SceneSlots[SCENE_SLOT_COUNT];
+-    // ThreadedIndexExchange<uint8_t> SceneIndexExchange{1}; // app=0, exchange=1, render=2
+-    // 
+-    // // --- Rendered frame exchange  (Render thread -> Present Thread)
+-    // static constexpr size_t SCENE_FRAME_SLOT_COUNT = 3;
+-    // Renderer::RenderedFrameData SceneFrameSlots[SCENE_FRAME_SLOT_COUNT];    
+-    // ThreadedIndexExchange<uint8_t> SceneFrameIndexExchange{1}; // render=0, exchange=1, present=2
+-    // 
+-    // 
+-    // // --- UI exchange (App thread -> UIRender thread) ---
+-    // static constexpr size_t UI_SLOT_COUNT = 3;
+-    // UIData UISlots[UI_SLOT_COUNT];
+-    // ThreadedIndexExchange<uint8_t> UIIndexExchange{1}; // app=0, exchange=1, uirender=2
+-    // 
+-    // // --- Rendered frame exchange (UIRender thread -> Present thread)
+-    // static constexpr size_t UI_FRAME_SLOT_COUNT = 3;
+-    // Renderer::RenderedFrameData UIFrameSlots[UI_FRAME_SLOT_COUNT];   
+-    // ThreadedIndexExchange<uint8_t> UIFrameIndexExchange{1}; // uirender=0, exchange=1, present=2
++    const double PhysicsFPS    = 60.0;
++    const double PhysicsInterval = 1.0 / PhysicsFPS;
+ 
+     ThreadedSlotExchange<SceneData>                   SceneExchange;
+-    ThreadedSlotExchange<Renderer::RenderedFrameData> SceneFrameExchange;
++    ThreadedSlotExchange<Renderer::RenderedFrameData> SceneFrameExchange;   
++
+     ThreadedSlotExchange<UIData>                      UIExchange;
+     ThreadedSlotExchange<Renderer::RenderedFrameData> UIFrameExchange;
+ 
++ 
+     // --- Input ---
+     Input::State      SharedInput;
+     Input::LocalState LocalInput;
+diff --git a/src/Core/SpatialGrid.h b/src/Core/SpatialGrid.h
+index 752fa2e..e732fe9 100644
+--- a/src/Core/SpatialGrid.h
++++ b/src/Core/SpatialGrid.h
+@@ -4,10 +4,11 @@
+ 
+ 
+ 
+-template<uint32_t N> struct CellQueryView; // forward declare
+ 
++template<typename T, uint32_t N> struct CellQueryView; // forward declare // forward declare
+ 
+-template<uint32_t N>
++
++template<typename T,uint32_t N>
+ struct SpatialGrid                      
+ {
+     static_assert((N & (N - 1)) == 0, "N must be a power of 2");
+@@ -31,14 +32,14 @@ struct SpatialGrid
+     Maths::IVec2 WorldOrigin;
+     Maths::IVec2 Offset;
+ 
+-    std::array<std::vector<entt::entity>, N * N> Cells;
++    std::array<std::vector<T>, N * N> Cells;
+ 
+     Maths::IVec2 WorldToCell(Maths::Vec3 worldPos) const
+     {
+         return Maths::IVec2(Maths::Floor(Maths::Vec2(worldPos.x, worldPos.y) * InvCellSize));
+     }
+ 
+-    std::vector<entt::entity>* GetCell(Maths::IVec2 worldCell)
++    std::vector<T>* GetCell(Maths::IVec2 worldCell)
+     {
+         Maths::IVec2 relative = worldCell - WorldOrigin + Maths::IVec2(N / 2);
+ 
+@@ -52,7 +53,7 @@ struct SpatialGrid
+         return &Cells[y * N + x];
+     }
+ 
+-    void Insert(entt::entity e, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
++    void Insert(T obj, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
+     {
+         Maths::IVec2 cellMin = WorldToCell(aabbMin);
+         Maths::IVec2 cellMax = WorldToCell(aabbMax);
+@@ -60,10 +61,10 @@ struct SpatialGrid
+         for (int y = cellMin.y; y <= cellMax.y; y++)
+         for (int x = cellMin.x; x <= cellMax.x; x++)
+             if (auto* cell = GetCell({x, y}))
+-                cell->push_back(e);
++                cell->push_back(obj);
+     }
+ 
+-    void Remove(entt::entity e, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
++    void Remove(T obj, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
+     {
+         Maths::IVec2 cellMin = WorldToCell(aabbMin);
+         Maths::IVec2 cellMax = WorldToCell(aabbMax);
+@@ -75,7 +76,7 @@ struct SpatialGrid
+             if (!cell) continue;
+             for (uint32_t i = 0; i < cell->size(); i++)
+             {
+-                if ((*cell)[i] == e)
++                if ((*cell)[i] == obj)
+                 {
+                     (*cell)[i] = cell->back();
+                     cell->pop_back();
+@@ -87,7 +88,7 @@ struct SpatialGrid
+ 
+     // inserts results into a vector (can be slot)
+     void GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax,
+-                  std::vector<entt::entity>& results)
++                  std::vector<T>& results)
+     {
+         Maths::IVec2 cellMin = WorldToCell(aabbMin);
+         Maths::IVec2 cellMax = WorldToCell(aabbMax);
+@@ -100,7 +101,7 @@ struct SpatialGrid
+     
+     // returns iterator for all cells
+     // for (auto e : grid.GetCells(aabbmin, aabbmax) ) { doSomething(e);}
+-    CellQueryView<N> GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
++    CellQueryView<T,N> GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
+     {
+         Maths::IVec2 cellMin = WorldToCell(aabbMin);
+         Maths::IVec2 cellMax = WorldToCell(aabbMax);
+@@ -163,28 +164,28 @@ void SetOrigin(Maths::IVec2 newOrigin)
+ }
+ };  
+ 
+-template<uint32_t N>
++template<typename T, uint32_t N>
+ struct CellQueryView
+ {
+-    SpatialGrid<N>* Grid;
++    SpatialGrid<T,N>* Grid;
+     Maths::IVec2      CellMin;
+     Maths::IVec2      CellMax;
+ 
+     struct Iterator
+     {
+-        SpatialGrid<N>* Grid;
++        SpatialGrid<T,N>* Grid;
+         Maths::IVec2      CellMin;
+         Maths::IVec2      CellMax;
+         Maths::IVec2      Cell;
+-        uint32_t        EntityIndex;
++        uint32_t          TypeIndex;
+ 
+         void AdvanceToValid()
+         {
+             while (Cell.y <= CellMax.y)
+             {
+                 auto* cell = Grid->GetCell(Cell);
+-                if (cell && EntityIndex < cell->size()) return;
+-                EntityIndex = 0;
++                if (cell && TypeIndex < cell->size()) return;
++                TypeIndex = 0;
+                 Cell.x++;
+                 if (Cell.x > CellMax.x)
+                 {
+@@ -194,21 +195,21 @@ struct CellQueryView
+             }
+         }
+ 
+-        entt::entity operator*() const
++        T operator*() const
+         {
+-            return (*Grid->GetCell(Cell))[EntityIndex];
++            return (*Grid->GetCell(Cell))[TypeIndex];
+         }
+ 
+         Iterator& operator++()
+         {
+-            EntityIndex++;
++            TypeIndex++;
+             AdvanceToValid();
+             return *this;
+         }
+ 
+         bool operator!=(const Iterator& other) const
+         {
+-            return Cell != other.Cell || EntityIndex != other.EntityIndex;
++            return Cell != other.Cell || TypeIndex != other.TypeIndex;
+         }
+     };
+ 
+diff --git a/src/Core/SpatialGrid3D.h b/src/Core/SpatialGrid3D.h
+new file mode 100644
+index 0000000..fc5c891
+--- /dev/null
++++ b/src/Core/SpatialGrid3D.h
+@@ -0,0 +1,264 @@
++#pragma once
++#include "Maths.h"  
++#include <cstdint>
++#include <array>
++#include <vector>
++
++template<typename T, uint32_t NX, uint32_t NY, uint32_t NZ> struct CellQueryView3D;
++
++template<typename T, uint32_t NX, uint32_t NY, uint32_t NZ>
++struct SpatialGrid3D                      
++{
++    static_assert((NX & (NX - 1)) == 0, "NX must be a power of 2");
++    static_assert((NY & (NY - 1)) == 0, "NY must be a power of 2");
++    static_assert((NZ & (NZ - 1)) == 0, "NZ must be a power of 2");
++
++    void Init(float cellSize, Maths::IVec3 origin = Maths::IVec3(0))
++    {
++        CellSize    = cellSize;
++        InvCellSize = 1.0f / cellSize;
++        WorldOrigin = origin;
++        Offset      = Maths::IVec3(0);
++    }
++
++    float        CellSize    = 0.f;
++    float        InvCellSize = 0.f;
++    int          HysteresisThreshold = 2;
++    Maths::IVec3 WorldOrigin;
++    Maths::IVec3 Offset;
++
++    std::array<std::vector<T>, NX * NY * NZ> Cells;   
++
++    Maths::IVec3 GetGridCellMin() const
++    {
++        return WorldOrigin - Maths::IVec3(NX / 2, NY / 2, NZ / 2);
++    }
++
++    Maths::IVec3 GetGridCellMax() const
++    {
++        return WorldOrigin + Maths::IVec3(NX / 2 - 1, NY / 2 - 1, NZ / 2 - 1);
++    }
++    Maths::IVec3 WorldToCell(Maths::Vec3 worldPos) const
++    {
++        return Maths::IVec3(Maths::Floor(worldPos * InvCellSize));
++    }
++
++    std::vector<T>* GetCell(Maths::IVec3 worldCell)
++    {
++        Maths::IVec3 relative = worldCell - WorldOrigin + Maths::IVec3(NX / 2, NY / 2, NZ / 2);
++
++        if (relative.x < 0 || relative.x >= (int)NX ||
++            relative.y < 0 || relative.y >= (int)NY ||
++            relative.z < 0 || relative.z >= (int)NZ)
++            return nullptr;
++
++        int x = (relative.x + Offset.x) & (NX - 1);
++        int y = (relative.y + Offset.y) & (NY - 1);
++        int z = (relative.z + Offset.z) & (NZ - 1);
++
++        return &Cells[z * NX * NY + y * NX + x];
++    }
++
++void Insert(T obj, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
++{
++    AddToCells(obj, WorldToCell(aabbMin), WorldToCell(aabbMax));
++}
++
++void AddToCells(T obj, Maths::IVec3 cellMin, Maths::IVec3 cellMax)
++{
++    for (int z = cellMin.z; z <= cellMax.z; z++)
++    for (int y = cellMin.y; y <= cellMax.y; y++)
++    for (int x = cellMin.x; x <= cellMax.x; x++)
++        if (auto* cell = GetCell({x, y, z}))
++            cell->push_back(obj);
++}
++
++void Remove(T obj, Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
++{
++    RemoveFromCells(obj, WorldToCell(aabbMin), WorldToCell(aabbMax));
++}
++
++void RemoveFromCells(T obj, Maths::IVec3 cellMin, Maths::IVec3 cellMax)
++{
++    for (int z = cellMin.z; z <= cellMax.z; z++)
++    for (int y = cellMin.y; y <= cellMax.y; y++)
++    for (int x = cellMin.x; x <= cellMax.x; x++)
++    {
++        auto* cell = GetCell({x, y, z});
++        if (!cell) continue;
++        auto& vec = *cell;
++        for (uint32_t i = 0; i < vec.size();)
++        {
++            if (vec[i] == obj) { vec[i] = vec.back(); vec.pop_back(); }
++            else i++;
++        }
++    }
++}
++
++    void GetCells(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax, std::vector<T>& results)
++    {
++        Maths::IVec3 cellMin = WorldToCell(aabbMin);
++        Maths::IVec3 cellMax = WorldToCell(aabbMax);
++
++        for (int z = cellMin.z; z <= cellMax.z; z++)
++        for (int y = cellMin.y; y <= cellMax.y; y++)
++        for (int x = cellMin.x; x <= cellMax.x; x++)
++            if (auto* cell = GetCell({x, y, z}))
++                results.insert(results.end(), cell->begin(), cell->end());
++    }
++
++    void Query(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax, std::vector<T>& results)
++    {
++        QueryCells(WorldToCell(aabbMin), WorldToCell(aabbMax), results);
++    }
++    
++    void QueryCells(Maths::IVec3 cellMin, Maths::IVec3 cellMax, std::vector<T>& results)
++    {
++        for (int z = cellMin.z; z <= cellMax.z; z++)
++        for (int y = cellMin.y; y <= cellMax.y; y++)
++        for (int x = cellMin.x; x <= cellMax.x; x++)
++            if (auto* cell = GetCell({x, y, z}))
++                results.insert(results.end(), cell->begin(), cell->end());
++    }
++    
++    CellQueryView3D<T, NX, NY, NZ> QueryView(Maths::Vec3 aabbMin, Maths::Vec3 aabbMax)
++    {
++        return QueryViewCells(WorldToCell(aabbMin), WorldToCell(aabbMax));
++    }
++    
++    CellQueryView3D<T, NX, NY, NZ> QueryViewCells(Maths::IVec3 cellMin, Maths::IVec3 cellMax)
++    {
++        cellMin = Maths::Max(cellMin, GetGridCellMin());
++        cellMax = Maths::Min(cellMax, GetGridCellMax());
++        return { this, cellMin, cellMax };
++    }
++
++    void Shift(Maths::IVec3 delta)
++    {
++        int clearX = Maths::Min(Maths::Abs(delta.x), (int32_t)NX);
++        int clearY = Maths::Min(Maths::Abs(delta.y), (int32_t)NY);
++        int clearZ = Maths::Min(Maths::Abs(delta.z), (int32_t)NZ);
++
++        for (int i = 0; i < clearX; i++)
++        {
++            int exposedX = delta.x > 0
++                ? WorldOrigin.x + NX/2 - i
++                : WorldOrigin.x - NX/2 + i;
++            for (int z = 0; z < (int)NZ; z++)
++            for (int y = 0; y < (int)NY; y++)
++                if (auto* cell = GetCell({exposedX, WorldOrigin.y - (int32_t)NY/2 + y, WorldOrigin.z - (int32_t)NZ/2 + z}))
++                    cell->clear();
++        }
++
++        for (int i = 0; i < clearY; i++)
++        {
++            int exposedY = delta.y > 0
++                ? WorldOrigin.y + NY/2 - i
++                : WorldOrigin.y - NY/2 + i;
++            for (int z = 0; z < (int)NZ; z++)
++            for (int x = 0; x < (int)NX; x++)
++                if (auto* cell = GetCell({WorldOrigin.x - (int32_t)NX/2 + x, exposedY, WorldOrigin.z - (int32_t)NZ/2 + z}))
++                    cell->clear();
++        }
++
++        for (int i = 0; i < clearZ; i++)
++        {
++            int exposedZ = delta.z > 0
++                ? WorldOrigin.z + NZ/2 - i
++                : WorldOrigin.z - NZ/2 + i;
++            for (int y = 0; y < (int)NY; y++)
++            for (int x = 0; x < (int)NX; x++)
++                if (auto* cell = GetCell({WorldOrigin.x - (int32_t)NX/2 + x, WorldOrigin.y - (int32_t)NY/2 + y, exposedZ}))
++                    cell->clear();
++        }
++
++        WorldOrigin += delta;
++        Offset.x = (Offset.x + delta.x + NX) & (NX - 1);
++        Offset.y = (Offset.y + delta.y + NY) & (NY - 1);
++        Offset.z = (Offset.z + delta.z + NZ) & (NZ - 1);
++    }
++
++    void SetOrigin(Maths::IVec3 newOrigin)
++    {
++        Maths::IVec3 delta = newOrigin - WorldOrigin;
++        Maths::IVec3 shiftDelta = Maths::IVec3(0);
++        if (Maths::Abs(delta.x) >= HysteresisThreshold) shiftDelta.x = delta.x;
++        if (Maths::Abs(delta.y) >= HysteresisThreshold) shiftDelta.y = delta.y;
++        if (Maths::Abs(delta.z) >= HysteresisThreshold) shiftDelta.z = delta.z;
++        if (shiftDelta == Maths::IVec3(0)) return;
++        Shift(shiftDelta);
++    }
++
++    bool IsInGridCellBounds(Maths::IVec3 cellMin, Maths::IVec3 cellMax) const
++    {
++        Maths::IVec3 gridMin = GetGridCellMin();
++        Maths::IVec3 gridMax = GetGridCellMax();
++        return cellMin.x >= gridMin.x && cellMax.x <= gridMax.x &&
++               cellMin.y >= gridMin.y && cellMax.y <= gridMax.y &&
++               cellMin.z >= gridMin.z && cellMax.z <= gridMax.z;
++    }
++};
++
++template<typename T, uint32_t NX, uint32_t NY, uint32_t NZ>
++struct CellQueryView3D
++{
++    SpatialGrid3D<T, NX, NY, NZ>* Grid;
++    Maths::IVec3                  CellMin;
++    Maths::IVec3                  CellMax;
++
++    struct Iterator
++    {
++        SpatialGrid3D<T, NX, NY, NZ>* Grid;
++        Maths::IVec3                  CellMin;
++        Maths::IVec3                  CellMax;
++        Maths::IVec3                  Cell;
++        uint32_t                      TypeIndex;
++
++        void AdvanceToValid()
++        {
++            while (Cell.z <= CellMax.z)
++            {
++                auto* cell = Grid->GetCell(Cell);
++                if (cell && TypeIndex < cell->size()) return;
++                TypeIndex = 0;
++                Cell.x++;
++                if (Cell.x > CellMax.x)
++                {
++                    Cell.x = CellMin.x;
++                    Cell.y++;
++                    if (Cell.y > CellMax.y)
++                    {
++                        Cell.y = CellMin.y;
++                        Cell.z++;
++                    }
++                }
++            }
++        }
++
++        T operator*() const { return (*Grid->GetCell(Cell))[TypeIndex]; }
++
++        Iterator& operator++()
++        {
++            TypeIndex++;
++            AdvanceToValid();
++            return *this;
++        }
++
++        bool operator!=(const Iterator& other) const
++        {
++            return Cell != other.Cell || TypeIndex != other.TypeIndex;
++        }
++    };
++
++    Iterator begin()
++    {
++        Iterator it{ Grid, CellMin, CellMax, CellMin, 0 };
++        it.AdvanceToValid();
++        return it;
++    }
++
++    Iterator end()
++    {
++        return { Grid, CellMin, CellMax, { CellMin.x, CellMin.y, CellMax.z + 1 }, 0 };
++    }
++};
+\ No newline at end of file
+diff --git a/src/Managers/PhysicsBodyManager.cpp b/src/Managers/PhysicsBodyManager.cpp
+new file mode 100644
+index 0000000..ed66b44
+--- /dev/null
++++ b/src/Managers/PhysicsBodyManager.cpp
+@@ -0,0 +1,68 @@
++#include "PhysicsBodyManager.h"     
++#include "PhysicsContext.h" 
++#include "Physics.h"
++#include "Log.h"
++
++uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
++{   
++    uint64_t highestSyncID = 0;
++    PhysicsBodyPacket packet;
++    auto& manager = ctx.Bodies;
++    while (manager.GetNextCommandPacket(packet))
++    {   
++        highestSyncID = std::max(highestSyncID, packet.SyncID);
++        for (auto& cmd : packet.Commands)
++        {
++            if (auto* c = std::get_if<PhysicsBodyCommands::Spawn>(&cmd))
++            {
++                for (uint32_t i = 0; i < c->Span.Count; i++) {
++                    uint32_t bodyID = c->Span.Start + i;
++                    manager.Get(bodyID) = c->Data[i];  
++                    auto& entry  = ctx.GridEntries[bodyID];
++                    entry.IsValid = true;
++                    entry.InGrid  = false;
++
++                    Physics::InsertBodyInGrid(ctx, bodyID);
++                }
++            }
++            else if (auto* c = std::get_if<PhysicsBodyCommands::Destroy>(&cmd))
++            {   
++                for (uint32_t i = 0; i < c->Span.Count; i++)
++                {
++                    uint32_t bodyID = c->Span.Start + i;
++                    Physics::RemoveBodyFromGrid(ctx, bodyID);
++                }
++                manager.AddRecycle(c->Span);
++            }
++            else if (auto* c = std::get_if<PhysicsBodyCommands::SetOrigin>(&cmd))
++            {
++                Maths::IVec3 newOrigin = ctx.Grid.WorldToCell(c->Origin);
++                Physics::OnGridShift(ctx, newOrigin);
++            }
++            else if (auto* c = std::get_if<PhysicsBodyCommands::ApplyImpulse>(&cmd))
++            {   
++                for (uint32_t i = 0; i < c->Span.Count; i++) {
++                    PhysicsBody& body = manager.Get(c->Span.Start + i);
++                    body.Velocity += c->Impulse / body.Mass;
++                }
++            }
++            else if (auto* c = std::get_if<PhysicsBodyCommands::SetVelocity>(&cmd))
++            {   
++                for (uint32_t i = 0; i < c->Span.Count; i++) {
++                    PhysicsBody& body = manager.Get(c->Span.Start + i);
++                    body.Velocity = c->Velocity;
++                }
++            }
++            else if (auto* c = std::get_if<PhysicsBodyCommands::SetTransform>(&cmd))
++            {   
++                for (uint32_t i = 0; i < c->Span.Count; i++) {
++                    PhysicsBody& body = manager.Get(c->Span.Start + i);
++                    body.Position = c->Position;
++                    body.Rotation = c->Rotation;
++                }
++            }
++        }
++    }
++    manager.CommitRecycles();
++    return highestSyncID;
++}
+\ No newline at end of file
+diff --git a/src/Managers/PhysicsBodyManager.h b/src/Managers/PhysicsBodyManager.h
+new file mode 100644
+index 0000000..b450f08
+--- /dev/null
++++ b/src/Managers/PhysicsBodyManager.h
+@@ -0,0 +1,36 @@
++#pragma once
++#include <variant>
++#include "PooledResourceManager.h"
++#include "PhysicsTypes.h"
++struct PhysicsContext;
++
++namespace PhysicsBodyCommands
++{
++    struct Spawn         { PoolSpan<PhysicsBody> Span; std::vector<PhysicsBody> Data; };
++    struct Destroy       { PoolSpan<PhysicsBody> Span; };
++    struct SetOrigin     { Maths::Vec3 Origin; };
++    struct ApplyImpulse  { PoolSpan<PhysicsBody> Span; Maths::Vec3 Impulse; };
++    struct SetVelocity   { PoolSpan<PhysicsBody> Span; Maths::Vec3 Velocity; };
++    struct SetTransform  { PoolSpan<PhysicsBody> Span; Maths::Vec3 Position; Maths::Quat Rotation; };
++}
++
++using PhysicsBodyCommand = std::variant <
++    PhysicsBodyCommands::Spawn,
++    PhysicsBodyCommands::Destroy,
++    PhysicsBodyCommands::SetOrigin,
++    PhysicsBodyCommands::ApplyImpulse,
++    PhysicsBodyCommands::SetVelocity,
++    PhysicsBodyCommands::SetTransform
++>;
++
++static constexpr uint32_t MAX_PHYSICS_BODIES = 500'000;
++
++using PhysicsBodyManager = PooledResourceManager<PhysicsBodyCommand, PhysicsBody, MAX_PHYSICS_BODIES, 1024>;
++using PhysicsBodyPacket  = PhysicsBodyManager::CommandPacket;
++
++
++namespace PhysicsBodyCommands
++{   
++    // returns the largest command 'sync id'
++    uint64_t ProcessCommands(PhysicsContext& ctx);
++}
+\ No newline at end of file
+diff --git a/src/Maths/Maths.h b/src/Maths/Maths.h
+index 31027b9..2b6e4e7 100644
+--- a/src/Maths/Maths.h
++++ b/src/Maths/Maths.h
+@@ -42,6 +42,8 @@ struct TVec2
+     T&       operator[](int i)              { return (&x)[i]; }
+     const T& operator[](int i) const        { return (&x)[i]; }
+ 
++    TVec2 operator-() const { return { -x, -y }; }  
++
+     TVec2  operator+ (const TVec2& o) const { return Add(*this, o); }
+     TVec2  operator- (const TVec2& o) const { return Sub(*this, o); }
+     TVec2  operator* (const TVec2& o) const { return Mul(*this, o); }
+@@ -106,6 +108,8 @@ struct TVec3
+     T&       operator[](int i)              { return (&x)[i]; }
+     const T& operator[](int i) const        { return (&x)[i]; }
+ 
++    TVec3 operator-() const { return { -x, -y, -z }; }  
++
+     TVec3  operator+ (const TVec3& o) const { return Add(*this, o); }
+     TVec3  operator- (const TVec3& o) const { return Sub(*this, o); }
+     TVec3  operator* (const TVec3& o) const { return Mul(*this, o); }
+@@ -188,6 +192,8 @@ struct TVec4
+     T&       operator[](int i)       { return (&x)[i]; }
+     const T& operator[](int i) const { return (&x)[i]; }
+ 
++    TVec4 operator-() const { return { -x, -y, -z, -w }; }  
++
+     TVec4  operator+ (const TVec4& o) const { return Add(*this, o); }
+     TVec4  operator- (const TVec4& o) const { return Sub(*this, o); }
+     TVec4  operator* (const TVec4& o) const { return Mul(*this, o); }
+diff --git a/src/Physics/Physics.cpp b/src/Physics/Physics.cpp
+new file mode 100644
+index 0000000..3f3c1f9
+--- /dev/null
++++ b/src/Physics/Physics.cpp
+@@ -0,0 +1,282 @@
++#include "Physics.h"
++#include "PhysicsComponent.h"
++#include "TransformComponent.h"
++#include "HierarchyManager.h"
++#include "Entity.h"
++#include "AssetManager.h"
++#include "Log.h"
++
++namespace Physics
++{
++void CollideSphereVsPlane(PhysicsContext& ctx, uint32_t sphereID, uint32_t planeID)
++{
++    PhysicsBody& sphere = ctx.Bodies.Get(sphereID);
++    PhysicsBody& plane  = ctx.Bodies.Get(planeID);
++
++    Maths::Vec3 planeNormal = Maths::Rotate(plane.Rotation, Maths::Vec3(0.0f, 0.0f, 1.0f));
++    float dist = Maths::Dot(planeNormal, sphere.Position - plane.Position);
++
++    if (dist >= sphere.Sphere.Radius) return;
++
++    float penetration = sphere.Sphere.Radius - dist;
++
++    auto& snap = ctx.Exchange.GetProducer()->Bodies[sphereID];
++
++    // position correction
++    snap.Position += planeNormal * penetration;
++
++    // velocity correction
++    float vDotN = Maths::Dot(sphere.Velocity, planeNormal);
++    if (vDotN < 0.0f)
++        snap.Velocity -= planeNormal * (1.0f + sphere.Restitution) * vDotN;
++
++    // angular impulse
++    Maths::Vec3 contactPoint = sphere.Position - planeNormal * dist;
++    Maths::Vec3 rA = contactPoint - sphere.Position;
++    float inertia = 0.4f * sphere.Mass * sphere.Sphere.Radius * sphere.Sphere.Radius;
++    Maths::Vec3 impulseVec = planeNormal * -(1.0f + sphere.Restitution) * vDotN * sphere.Mass;
++    snap.AngularVelocity += Maths::Cross(rA, impulseVec) / inertia;
++}
++
++void CollideSphereVsSphere(PhysicsContext& ctx, uint32_t aID, uint32_t bID)
++{
++    PhysicsBody& bodyA = ctx.Bodies.Get(aID);
++    PhysicsBody& bodyB = ctx.Bodies.Get(bID);
++
++    Maths::Vec3 delta = bodyA.Position - bodyB.Position;
++    float dist = Maths::Length(delta);
++    float minDist = bodyA.Sphere.Radius + bodyB.Sphere.Radius;
++
++    if (dist >= minDist) return;
++    if (dist < 0.0001f) return;
++
++    Maths::Vec3 normal = delta / dist;
++    float penetration = minDist - dist;
++
++    float totalMass    = bodyA.Mass + bodyB.Mass;
++    float ratioA       = bodyB.Mass / totalMass;
++    float ratioB       = bodyA.Mass / totalMass;
++    float restitution  = Maths::Min(bodyA.Restitution, bodyB.Restitution);
++
++    Maths::Vec3 relVel       = bodyA.Velocity - bodyB.Velocity;
++    float       velAlongNormal = Maths::Dot(relVel, normal);
++
++    float impulse = 0.0f;
++    if (velAlongNormal < 0.0f)
++        impulse = -(1.0f + restitution) * velAlongNormal / (1.0f/bodyA.Mass + 1.0f/bodyB.Mass);
++
++    Maths::Vec3 impulseVec = normal * impulse;
++
++    float inertiaA = 0.4f * bodyA.Mass * bodyA.Sphere.Radius * bodyA.Sphere.Radius;
++    float inertiaB = 0.4f * bodyB.Mass * bodyB.Sphere.Radius * bodyB.Sphere.Radius;
++
++    Maths::Vec3 rA = normal  * bodyA.Sphere.Radius;
++    Maths::Vec3 rB = -normal * bodyB.Sphere.Radius;
++
++    auto& snapA = ctx.Exchange.GetProducer()->Bodies[aID];
++    auto& snapB = ctx.Exchange.GetProducer()->Bodies[bID];
++
++    snapA.Position        += normal * penetration * ratioA;
++    snapB.Position        -= normal * penetration * ratioB;
++
++    snapA.Velocity        += impulseVec / bodyA.Mass;
++    snapB.Velocity        -= impulseVec / bodyB.Mass;
++
++    snapA.AngularVelocity += Maths::Cross(rA, impulseVec) / inertiaA;
++    snapB.AngularVelocity -= Maths::Cross(rB, impulseVec) / inertiaB;
++}
++
++void InsertBodyInGrid(PhysicsContext& ctx, uint32_t bodyID)
++{    
++    PhysicsBody& body = ctx.Bodies.Get(bodyID);
++    float radius = body.ShapeType == PhysicsShapeType::Sphere ? body.Sphere.Radius : 0.5f;
++    Maths::Vec3 min = body.Position - Maths::Vec3(radius);
++    Maths::Vec3 max = body.Position + Maths::Vec3(radius);
++
++    auto& entry   = ctx.GridEntries[body.BodyID];
++    entry.CellMin = ctx.Grid.WorldToCell(min);
++    entry.CellMax = ctx.Grid.WorldToCell(max);
++
++    if (ctx.Grid.IsInGridCellBounds(entry.CellMin, entry.CellMax))
++    {
++        entry.InGrid = true;
++        ctx.Grid.AddToCells(body.BodyID, entry.CellMin, entry.CellMax);
++    }
++} 
++
++void RemoveBodyFromGrid(PhysicsContext& ctx, uint32_t bodyID)
++{
++    auto& entry = ctx.GridEntries[bodyID];
++    if (entry.InGrid)
++        ctx.Grid.RemoveFromCells(bodyID, entry.CellMin, entry.CellMax);
++    entry.InGrid  = false;
++    entry.IsValid = false;
++}
++
++
++
++void UpdateBodyInGrid(PhysicsContext& ctx, uint32_t bodyID)
++{   
++    PhysicsBody& body = ctx.Bodies.Get(bodyID);
++    float radius = body.ShapeType == PhysicsShapeType::Sphere ? body.Sphere.Radius : 0.5f;
++    Maths::Vec3 min = body.Position - Maths::Vec3(radius);
++    Maths::Vec3 max = body.Position + Maths::Vec3(radius);
++
++    Maths::IVec3 newCellMin = ctx.Grid.WorldToCell(min);
++    Maths::IVec3 newCellMax = ctx.Grid.WorldToCell(max);
++
++    auto& entry = ctx.GridEntries[body.BodyID];
++    if (newCellMin == entry.CellMin && newCellMax == entry.CellMax) return;
++
++    ctx.Grid.RemoveFromCells(body.BodyID, entry.CellMin, entry.CellMax);
++    entry.CellMin = newCellMin;
++    entry.CellMax = newCellMax;
++    ctx.Grid.AddToCells(body.BodyID, entry.CellMin, entry.CellMax);
++}
++
++
++void OnGridShift(PhysicsContext& ctx, Maths::IVec3 newOrigin)
++{
++    ctx.Grid.SetOrigin(newOrigin);
++    
++    Maths::IVec3 gridMin = ctx.Grid.GetGridCellMin();
++    Maths::IVec3 gridMax = ctx.Grid.GetGridCellMax();
++
++    for (uint32_t i = 0; i < MAX_PHYSICS_BODIES; i++)
++    {
++        auto& entry = ctx.GridEntries[i];
++        if (!entry.InGrid) continue;
++
++        if (entry.CellMin.x < gridMin.x || entry.CellMax.x > gridMax.x ||
++            entry.CellMin.y < gridMin.y || entry.CellMax.y > gridMax.y ||
++            entry.CellMin.z < gridMin.z || entry.CellMax.z > gridMax.z)
++        {
++            entry.InGrid = false;
++        }
++    }
++} 
++
++
++void WriteSnapshot(PhysicsContext& ctx)
++{
++    auto& snapshot = *ctx.Exchange.GetProducer();
++    
++    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
++    {
++        PhysicsBody& body = ctx.Bodies.Get(i);
++        if (body.BodyID == INVALID_ID) continue;
++        if (body.MotionType == PhysicsMotionType::Static) continue;
++
++        auto& snap = snapshot.Bodies[i];
++
++        // After updating physics, snapshot contains 'deltas'
++        // Add the deltas to the main  PhysicsBodies in the manager,
++        // the copy that final result back to the snapshot to send
++        // to the scene
++        body.Position        += snap.Position;
++        body.Velocity        += snap.Velocity;
++        body.AngularVelocity += snap.AngularVelocity;
++
++        snap.Position        = body.Position;
++        snap.Rotation        = body.Rotation;
++        snap.Velocity        = body.Velocity;
++        snap.AngularVelocity = body.AngularVelocity;
++    }
++
++    snapshot.PhysicsStepID = ctx.PhysicsStepID;
++    snapshot.SceneSyncID   = ctx.SceneSyncID;
++}
++
++void Physics::Step(PhysicsContext& ctx, double dt)
++{
++    const Maths::Vec3 Gravity = { 0.0f, 0.0f, -9.81f };
++    float fdt = (float)dt;
++
++    // Pass 1 — integrate and update grid
++    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
++    {
++        PhysicsBody& body = ctx.Bodies.Get(i);
++        if (body.BodyID == INVALID_ID) continue;
++        if (body.MotionType != PhysicsMotionType::Dynamic) continue;
++        body.Velocity += Gravity * fdt;
++        body.Position += body.Velocity * fdt;
++        UpdateBodyInGrid(ctx, i);
++    }
++
++    // Pass 2 — broad phase, collect typed pairs
++    std::vector<std::pair<uint32_t, uint32_t>> SpherePlanePairs;
++    std::vector<std::pair<uint32_t, uint32_t>> SphereSpherePairs;
++
++    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
++    {
++        PhysicsBody& body = ctx.Bodies.Get(i);
++        if (body.BodyID == INVALID_ID) continue;
++        //if (body.MotionType != PhysicsMotionType::Dynamic) continue;
++        auto& entry = ctx.GridEntries[i];
++        if (!entry.InGrid) continue;
++
++        for (uint32_t otherID : ctx.Grid.QueryViewCells(entry.CellMin, entry.CellMax))
++        {
++            if (otherID <= i) continue;
++            PhysicsBody& other = ctx.Bodies.Get(otherID);
++            if (other.BodyID == INVALID_ID) continue;
++
++            PhysicsShapeType typeA = body.ShapeType;
++            PhysicsShapeType typeB = other.ShapeType;
++
++            if (typeA == PhysicsShapeType::Sphere && typeB == PhysicsShapeType::Sphere)
++                SphereSpherePairs.push_back({i, otherID});
++            else if (typeA == PhysicsShapeType::Sphere && typeB == PhysicsShapeType::Plane)
++                SpherePlanePairs.push_back({i, otherID});
++            else if (typeA == PhysicsShapeType::Plane && typeB == PhysicsShapeType::Sphere)
++                SpherePlanePairs.push_back({otherID, i});
++        }
++    }
++
++    // Pass 3 — narrow phase, branchless per list
++    for (auto& [a, b] : SpherePlanePairs)
++        CollideSphereVsPlane(ctx, a,b);
++
++    for (auto& [a, b] : SphereSpherePairs)
++        CollideSphereVsSphere(ctx, a, b);
++}
++
++
++
++
++void Begin(PhysicsContext& ctx)
++{   
++    ctx.PhysicsStepID++;
++    uint64_t sceneSyncID = PhysicsBodyCommands::ProcessCommands(ctx);
++    ctx.SceneSyncID = std::max(ctx.SceneSyncID, sceneSyncID);  
++
++
++        // zero out snapshot deltas for this step
++    auto& snapshot = *ctx.Exchange.GetProducer();
++    for (uint32_t i = 0; i < ctx.Bodies.Size(); i++)
++    {
++        auto& snap           = snapshot.Bodies[i];
++        snap.Position        = {};
++        snap.Velocity        = {};
++        snap.AngularVelocity = {};
++    }
++}
++
++void Update(PhysicsContext& ctx, double dt)
++{
++    //LOG("Physics::Update - Step");
++    Step(ctx, dt);
++    //LOG("Physics::Update - done");
++}
++
++void End(PhysicsContext& ctx)
++{
++    //LOG("Physics::End - WriteSnapshot");
++    WriteSnapshot(ctx);
++    //LOG("Physics::End - Publish");
++    ctx.Exchange.Publish();
++
++    //LOG("Physics::End - done");
++}
++
++} // namespace Physics
+\ No newline at end of file
+diff --git a/src/Physics/Physics.h b/src/Physics/Physics.h
+new file mode 100644
+index 0000000..6904b36
+--- /dev/null
++++ b/src/Physics/Physics.h
+@@ -0,0 +1,27 @@
++#pragma once
++#include "PhysicsContext.h"
++#include "PhysicsComponent.h"
++
++struct Entity;
++struct AssetHandle;
++
++namespace Physics
++{    
++    // spatial grid operations
++    void InsertBodyInGrid(PhysicsContext& ctx,   uint32_t bodyID);
++    void RemoveBodyFromGrid(PhysicsContext& ctx, uint32_t bodyID);
++    void UpdateBodyInGrid(PhysicsContext& ctx,   uint32_t bodyID);
++    void OnGridShift(PhysicsContext& ctx, Maths::IVec3 newOrigin); 
++
++    
++    void Step           (PhysicsContext& ctx, double dt);
++    void WriteSnapshot  (PhysicsContext& ctx);  
++
++
++
++
++    // App side interface
++    void Begin(PhysicsContext& ctx);
++    void Update(PhysicsContext& ctx, double dt);
++    void End(PhysicsContext& ctx);
++}
+\ No newline at end of file
+diff --git a/src/Physics/PhysicsTypes.h b/src/Physics/PhysicsTypes.h
+new file mode 100644
+index 0000000..0a1cc05
+--- /dev/null
++++ b/src/Physics/PhysicsTypes.h
+@@ -0,0 +1,45 @@
++#pragma once
++#include "Maths.h"
++#include "PoolSpan.h"
++#include <cstdint>
++
++
++enum class PhysicsMotionType : uint8_t { Static, Kinematic, Dynamic };
++enum class PhysicsShapeType  : uint8_t { Plane, Sphere };
++
++struct PlaneShape  { Maths::Vec3 Normal; float Distance; };
++struct SphereShape { float Radius; };
++
++struct PhysicsBody {
++    uint32_t          BodyID          { INVALID_ID };
++    PhysicsMotionType MotionType      { PhysicsMotionType::Static };
++    PhysicsShapeType  ShapeType       { PhysicsShapeType::Sphere };
++    Maths::Vec3       Position        {};
++    Maths::Quat       Rotation        {};
++    Maths::Vec3       Velocity        {};
++    Maths::Vec3       AngularVelocity {};
++    float             Mass            { 1.0f };
++    float             Restitution     { 0.5f };
++
++    union {
++        PlaneShape  Plane;
++        SphereShape Sphere;
++    };
++
++    PhysicsBody() : Sphere{} {}
++};
++
++
++
++enum class PhysicsComponentType : uint8_t { Rigid, Skinned };
++struct PhysicsComponentData {
++    PhysicsMotionType MotionType  { PhysicsMotionType::Dynamic };
++    PhysicsShapeType  ShapeType   { PhysicsShapeType::Sphere };
++    float             Mass        { 1.0f };
++    float             Restitution { 0.5f };
++    union {
++        PlaneShape  Plane;
++        SphereShape Sphere;
++    };
++    PhysicsComponentData() : Sphere{} {}
++};
+\ No newline at end of file
+diff --git a/src/Renderer/RendererTypes.h b/src/Renderer/RendererTypes.h
+index 4d02f1d..af7ac9e 100644
+--- a/src/Renderer/RendererTypes.h
++++ b/src/Renderer/RendererTypes.h
+@@ -78,6 +78,7 @@ struct QueueFamilyIndices {
+     std::optional<uint32_t> GraphicsFamily;
+     std::optional<uint32_t> TransferFamily;
+     std::optional<uint32_t> ComputeFamily;
++    std::optional<uint32_t> PhysicsFamily;
+ 
+     bool HasDedicatedTransfer() const {
+         return TransferFamily.has_value() &&
+@@ -87,6 +88,11 @@ struct QueueFamilyIndices {
+         return ComputeFamily.has_value() &&
+                ComputeFamily.value() != GraphicsFamily.value();
+     }
++    bool HasDedicatedPhysics() const {
++        return PhysicsFamily.has_value() && ComputeFamily.has_value() &&
++               PhysicsFamily.value() != ComputeFamily.value() &&
++               PhysicsFamily.value() != GraphicsFamily.value();
++    }
+     bool IsComplete() const {
+         return GraphicsFamily.has_value() && TransferFamily.has_value();
+     }
+diff --git a/src/Scene/Components/PhysicsComponent.cpp b/src/Scene/Components/PhysicsComponent.cpp
+new file mode 100644
+index 0000000..73ba74a
+--- /dev/null
++++ b/src/Scene/Components/PhysicsComponent.cpp
+@@ -0,0 +1,109 @@
++#include "PhysicsComponent.h"
++#include "Physics.h"
++#include "Entity.h"
++#include "TransformComponent.h"
++
++
++PhysicsComponent* AttachRigid(Entity& entity, PhysicsContext& physicsCtx, PhysicsComponentData data)
++{
++    auto* tc = entity.TryGet<TransformComponent>();
++    if (!tc) tc = entity.Add<TransformComponent>();
++
++    auto& component                 = entity.Scene->Entities.emplace<PhysicsComponent>(entity.ID);
++    component.Type                  = PhysicsComponentType::Rigid;
++    component.Bodies                = { data };
++    component.BodySpan              = physicsCtx.Bodies.AcquireSpan(1);
++    component.ValidAtSceneSyncID = entity.Scene->SceneSyncID;
++    //component.PhysicsCtx            = &physicsCtx;   
++    
++    PhysicsBody body{};
++    body.BodyID      = component.BodySpan.Start;
++    body.MotionType  = data.MotionType;
++    body.ShapeType   = data.ShapeType;
++    body.Mass        = data.Mass;
++    body.Restitution = data.Restitution;
++    body.Position    = entity.Scene->EntityTransforms[tc->TransformID].Translation;
++
++    if (data.ShapeType == PhysicsShapeType::Sphere)
++        body.Sphere = data.Sphere;
++    else if (data.ShapeType == PhysicsShapeType::Plane)
++        body.Plane = data.Plane;
++
++    physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::Spawn{ component.BodySpan, { body } });
++    return &component;
++}
++
++
++
++PhysicsComponent* AttachSkinned(Entity& entity, PhysicsContext& physicsCtx, AssetHandle handle)
++{
++    const Asset& asset  = *handle;
++    auto& component     = entity.Scene->Entities.emplace<PhysicsComponent>(entity.ID);
++    component.Type      = PhysicsComponentType::Skinned;
++    component.ValidAtSceneSyncID = entity.Scene->SceneSyncID;
++    //component.PhysicsCtx            = &physicsCtx; 
++
++    auto* tc = entity.TryGet<TransformComponent>();
++    if (!tc) tc = entity.Add<TransformComponent>();
++    Maths::Mat4 entityMat = entity.Scene->EntityTransforms[tc->TransformID].ToMatrix();
++
++    std::vector<PhysicsBody> bodies;
++
++    for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
++    {
++        const HierarchyNode& node = entity.Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
++        if (!node.IsBone) continue;
++
++        PhysicsComponentData data{};
++        data.MotionType  = PhysicsMotionType::Kinematic;
++        data.ShapeType   = PhysicsShapeType::Sphere;
++        data.Mass        = 1.0f;
++        data.Restitution = 0.5f;
++        data.Sphere      = { 0.1f };
++        component.Bodies.push_back(data);
++
++        const TRSNode& trs = entity.Scene->AssetTransforms.Get(asset.TRSSpan.Start + i);
++        Maths::Mat4 worldMat = entityMat * trs.ToMatrix();
++
++        PhysicsBody body{};
++        body.BodyID      = component.BodySpan.Start + (uint32_t)bodies.size();
++        body.MotionType  = data.MotionType;
++        body.ShapeType   = data.ShapeType;
++        body.Mass        = data.Mass;
++        body.Restitution = data.Restitution;
++        body.Position    = Maths::Vec3(worldMat[3]);
++        body.Sphere      = { 0.1f };
++        bodies.push_back(body);
++    }
++
++    component.BodySpan = physicsCtx.Bodies.AcquireSpan(bodies.size());
++
++    // fix up body IDs now that we have the span
++    for (uint32_t i = 0; i < bodies.size(); i++)
++        bodies[i].BodyID = component.BodySpan.Start + i;
++
++    physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::Spawn{ component.BodySpan, std::move(bodies) });
++    return &component;
++}
++
++
++PhysicsComponent* PhysicsComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsComponentData data)
++{
++    return AttachRigid(entity, physicsCtx, data);
++}
++
++PhysicsComponent* PhysicsComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, AssetHandle handle)
++{
++    if (handle.IsReady()) return AttachSkinned(entity, physicsCtx, handle);
++    //TODO: don't forget to fix up the pending component list if the physics context does get moved/destroyed/recreated
++    PhysicsContext* physicsPtr = &physicsCtx;
++    entity.Scene->PendingComponents.push_back({
++        [handle]()                     mutable -> bool { return !handle.IsValid() || handle.IsReady(); },
++        [entity, physicsPtr, handle]() mutable         { AttachSkinned(entity, *physicsPtr, handle); }
++    });
++
++    return nullptr;
++}
++
++
++
+diff --git a/src/Scene/Components/PhysicsComponent.h b/src/Scene/Components/PhysicsComponent.h
+new file mode 100644
+index 0000000..4fe0ed9
+--- /dev/null
++++ b/src/Scene/Components/PhysicsComponent.h
+@@ -0,0 +1,24 @@
++#pragma once
++#include "PhysicsTypes.h"
++#include "PhysicsContext.h"
++#include "PoolSpan.h"
++#include "AssetManager.h"
++#include <vector>     
++
++struct Entity;  // forward declare
++
++
++
++struct PhysicsComponent {
++    PhysicsComponentType              Type     { PhysicsComponentType::Rigid };
++    PoolSpan<PhysicsBody>             BodySpan {};
++    std::vector<PhysicsComponentData> Bodies;
++    uint64_t                          ValidAtSceneSyncID     { 0 };
++
++
++    // Single body attach
++    static PhysicsComponent* OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsComponentData data);
++
++    // Skinned attach — one capsule per bone, defers if asset not ready
++    static PhysicsComponent* OnAdd(Entity& entity, PhysicsContext& physicsCtx, AssetHandle handle);
++};
+\ No newline at end of file
+diff --git a/src/Scene/Components/TransformComponent.cpp b/src/Scene/Components/TransformComponent.cpp
+index f70f203..47ee3a4 100644
+--- a/src/Scene/Components/TransformComponent.cpp
++++ b/src/Scene/Components/TransformComponent.cpp
+@@ -9,4 +9,5 @@ TransformComponent* TransformComponent::OnAdd(Entity& entity)
+     uint32_t id = entity.Scene->EntityTransforms.Allocate();
+     entity.Scene->EntityTransforms[id] = TRSNode();
+     return &entity.Scene->Entities.emplace<TransformComponent>(entity.ID, id);
+-}
+\ No newline at end of file
++}
++
+diff --git a/src/Scene/Components/TransformComponent.h b/src/Scene/Components/TransformComponent.h
+index 6dc6eeb..3ef5e6b 100644
+--- a/src/Scene/Components/TransformComponent.h
++++ b/src/Scene/Components/TransformComponent.h
+@@ -1,11 +1,11 @@
+ #pragma once
+ #include <cstdint>
+ struct Entity;
++struct TRSNode;
+ 
+ struct TransformComponent
+ {
+     uint32_t TransformID { UINT32_MAX };
+     static TransformComponent* OnAdd(Entity& entity);
+ 
+-
+ };
+\ No newline at end of file
+diff --git a/src/Scene/Entity.cpp b/src/Scene/Entity.cpp
+index 9fadf84..eb50db0 100644
+--- a/src/Scene/Entity.cpp
++++ b/src/Scene/Entity.cpp
+@@ -1,11 +1,40 @@
+ // Entity.cpp
+ #include "Entity.h"
+ 
++#include "Scene.h"
+ #include "ModelInstanceComponent.h"
+ #include "TransformComponent.h" 
+ 
+ 
+ 
++const TRSNode* Entity::GetTransform() const
++{
++    auto* tc = Scene->Entities.try_get<TransformComponent>(ID);
++    if (!tc) return nullptr;
++    return &Scene->EntityTransforms[tc->TransformID];
++}
++
++const Maths::Vec3* Entity::GetPosition() const
++{
++    auto* t = GetTransform();
++    if (!t) return nullptr;
++    return &t->Translation;
++}
++
++const Maths::Quat* Entity::GetRotation() const
++{
++    auto* t = GetTransform();
++    if (!t) return nullptr;
++    return &t->Rotation;
++}
++
++const Maths::Vec3* Entity::GetScale() const
++{
++    auto* t = GetTransform();
++    if (!t) return nullptr;
++    return &t->Scale;
++}
++
+ void Entity::SetTransform(const Maths::Mat4& transform)
+ {
+     if (!Has<TransformComponent>()) return;
+@@ -55,4 +84,24 @@ void Entity::MovePosition(const Maths::Vec3& movement)
+     auto& tc = Get<TransformComponent>();
+     Scene->EntityTransforms[tc.TransformID].Translation += movement;
+     Scene->Entities.patch<TransformComponent>(ID);
++}
++
++
++void Entity::SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& rotation)
++{
++    if (!Has<TransformComponent>()) return;
++    auto& tc = Get<TransformComponent>();
++    Scene->EntityTransforms[tc.TransformID].Translation = position;
++    Scene->EntityTransforms[tc.TransformID].Rotation    = rotation;
++
++    if (auto* model = TryGet<ModelInstanceComponent>())
++    {
++        if (!model->Asset) return;
++        const Asset& asset = *model->Asset;
++        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
++        {
++            const HierarchyNode& node = Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
++            Scene::MarkTransformDirty(*Scene, model->TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
++        }
++    }
+ }
+\ No newline at end of file
+diff --git a/src/Scene/Entity.h b/src/Scene/Entity.h
+index e420ba0..7df4155 100644
+--- a/src/Scene/Entity.h
++++ b/src/Scene/Entity.h
+@@ -5,6 +5,7 @@
+ struct Entity;
+ struct TRSNode;
+ 
++
+ template<typename T, typename... Args>
+ concept HasOnAdd = requires(Entity& e, Args&&... args) {
+     { T::OnAdd(e, std::forward<Args>(args)...) } -> std::same_as<T*>;
+@@ -75,4 +76,20 @@ struct Entity
+ 
+     void MovePosition(const Maths::Vec3& position);
+ 
++    const TRSNode*     GetTransform() const;
++    const Maths::Vec3* GetPosition()  const;
++    const Maths::Quat* GetRotation()  const;
++    const Maths::Vec3* GetScale()     const; 
++
++
++
++    // Normally, Setting/modifying the transforms/positions through other methods will instantly update, and 
++    // then send a command to the physics thread notifying of this update it there is a physics component.
++    // Then, this 'entity' won't be updated by the physics thread until the right scene sync id is received
++    // from the physics thread.   
++    //
++    // This method below skips this, allowing constant physics driven movement.
++    // SetPhysicsResult() is used to update physics without going through the 
++    // 'Scene->Entities.patch<TransformComponent>(ID);' to avoid delaying physics updates.
++    void SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& rotation);
+ };
+\ No newline at end of file
+diff --git a/src/Scene/Scene.cpp b/src/Scene/Scene.cpp
+index 2bf7fcd..30c39ad 100644
+--- a/src/Scene/Scene.cpp
++++ b/src/Scene/Scene.cpp
+@@ -1,6 +1,9 @@
+ #include "Scene.h"
+ #include "SceneContext.h"
+ #include "UploadContext.h" 
++#include "PhysicsContext.h"
++#include "Physics.h"
++
+ #include "Input.h"
+ 
+ #include "Entity.h"
+@@ -79,16 +82,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+                         Maths::Max(
+                             Maths::Dot(Maths::Vec3(instanceTransform[1]), Maths::Vec3(instanceTransform[1])),
+                             Maths::Dot(Maths::Vec3(instanceTransform[2]), Maths::Vec3(instanceTransform[2]))));    
+-                            
+-
+                     Maths::Vec3 worldCenter = Maths::Vec3(instanceTransform * Maths::Vec4(Maths::Vec3(sphere), 1.0f));
+                     float     radiusSq    = sphere.w * sphere.w * maxScaleSq;
+ 
+-                    if (aabb) { 
+-                        aabb->Expand(worldCenter, sqrt(radiusSq)); 
+-                    }
+-
+-
++                    if (aabb) {  aabb->Expand(worldCenter, sqrt(radiusSq)); }
+                     inMainFrustum = SphereInFrustum(mainFrustum, worldCenter, radiusSq);
+                 }
+                 if (inMainFrustum || inShadowFrustum) {anyVisible = true;}
+@@ -129,8 +126,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+         }
+     }
+ 
+-
+-
+     if (scene.DebugDrawGrid)
+     {
+         Maths::IVec2 gridMin = scene.Grid.WorldOrigin - Maths::IVec2(scene.Grid.Size / 2);
+@@ -163,7 +158,39 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+ }
+ 
+ 
++    void SetPhysicsRigidTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc)
++    {
++        const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];
++        physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
++            {physics.BodySpan.Start, 1}, trs.Translation, trs.Rotation
++        });
++    }
++
++    // 
++    void SetPhysicsSkinnedTransform(SceneContext& sceneCtx, PhysicsContext& physicsCtx, PhysicsComponent& physics, TransformComponent& tc, ModelInstanceComponent& model)
++    {
++        const TRSNode& entityTRS = sceneCtx.EntityTransforms[tc.TransformID];
++        Maths::Mat4 entityMat = entityTRS.ToMatrix();
++
++        if (!model.Asset) return;
++        const Asset& asset = *model.Asset;
++
++        uint32_t bodyIndex = 0;
++        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
++        {
++            const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
++            if (!node.IsBone) continue;
++
++            Maths::Mat4 worldMat = entityMat * sceneCtx.InstanceTransforms[model.TransformSpan.Start + i];
++            Maths::Vec3 position = Maths::Vec3(worldMat[3]);
++            Maths::Quat rotation = Maths::QuatFromEuler(Maths::Vec3(0.0f)); // TODO: extract rotation from worldMat
+ 
++            physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetTransform{
++                {physics.BodySpan.Start + bodyIndex, 1}, position, rotation
++            });
++            bodyIndex++;
++        }
++    }
+ 
+ 
+ 
+@@ -186,9 +213,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+         }
+     }
+ 
+-    void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData)
++    void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
+     {   
+-
++        // 
+         for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
+         {
+             auto& model = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
+@@ -199,6 +226,15 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+             {
+                 const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+                 Scene::MarkTransformDirty(sceneCtx, model.TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
++            } 
++
++            if (auto* physics = sceneCtx.Entities.try_get<PhysicsComponent>(entityID))
++            {
++                physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
++                if (physics->Type == PhysicsComponentType::Rigid)
++                    SetPhysicsRigidTransform(sceneCtx, physicsCtx, *physics, tc);
++                else if (physics->Type == PhysicsComponentType::Skinned)
++                    SetPhysicsSkinnedTransform(sceneCtx, physicsCtx, *physics, tc, model);
+             }
+         }
+         sceneCtx.DirtyEntityTransforms.clear();
+@@ -365,21 +401,50 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+         }
+     }
+ 
++    void ApplyPhysics(SceneContext& sceneCtx, PhysicsContext& physicsCtx)
++    {
++        if (!physicsCtx.Exchange.Consume()) return;
++        
++        auto& snapshot = *physicsCtx.Exchange.GetConsumer();
++        
++        auto view = sceneCtx.Entities.view<PhysicsComponent, TransformComponent>();
++        for (auto entityID : view)
++        {
++            auto& physics = view.get<PhysicsComponent>(entityID);
++            if (snapshot.SceneSyncID < physics.ValidAtSceneSyncID) continue;
++
++            Entity entity = { entityID, &sceneCtx };
++    
++            for (uint32_t i = 0; i < physics.BodySpan.Count; i++)
++            {   
++                if (physics.Bodies[i].MotionType == PhysicsMotionType::Static) continue;
++                auto& snap = snapshot.Bodies[physics.BodySpan.Start + i];
++                //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
++                entity.SetPhysicsResult(snap.Position, snap.Rotation);
++            }
++        }
++    }
++
+ 
+ 
+ 
+-    void Begin(SceneContext& sceneCtx, SceneData& sceneData, float deltaTime, double totalTime)
++    void Begin(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, float deltaTime, double totalTime)
+     {
+         sceneData.Batches.Clear();
++        sceneCtx.SceneSyncID = sceneData.SyncID;
+         sceneData.DeltaTime = deltaTime;
+-        sceneData.TotalTime = totalTime;
++        sceneData.TotalTime = totalTime; 
++        ProcessAssetCommands(sceneCtx);
++        UpdatePendingComponents(sceneCtx);
++
++        // Put recycled 'spans' back into the available list 
++        physicsCtx.Bodies.PopRecycles();
+     }
+ 
+-    void Update(SceneContext& sceneCtx, SceneData& sceneData, Renderer::UploadContext& uploadCtx, float deltaTime)
++    void Update(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, Renderer::UploadContext& uploadCtx, float deltaTime)
+     {
+-        ProcessAssetCommands(sceneCtx);
+-        UpdatePendingComponents(sceneCtx);
+ 
++        ApplyPhysics(sceneCtx, physicsCtx);
+         // --- Test entities ---
+         static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+         static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "assets/examples/Avocado/glTF-Binary/Avocado.glb");
+@@ -388,7 +453,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+         static AssetHandle foxAsset     {};
+         static Entity      FoxEntity    {};
+         static Entity      SponzaEntity {};
+-
++        static Entity      FloorEntity  {};
+         static bool initialized = false;
+         if (!initialized) {
+             initialized = true;
+@@ -403,13 +468,41 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+             FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
+             FoxEntity.Add<NameComponent>("FoxSkinEntity");
+             FoxEntity.Add<TransformComponent>();
++            FoxEntity.SetPosition({10,0,0});
+             FoxEntity.Add<ModelInstanceComponent>(foxAsset);
+             FoxEntity.Add<AABBComponent>();
+             auto fox_anim = FoxEntity.Add<AnimationComponent>();
+             fox_anim->ClipIndex = 0;
+-            fox_anim->Playing   = true;
+-        }
++            fox_anim->Playing   = true;  
++
++            // Dynamic sphere on the fox entity
++            PhysicsComponentData sphereData{};
++            sphereData.MotionType  = PhysicsMotionType::Dynamic;
++            sphereData.ShapeType   = PhysicsShapeType::Sphere;
++            sphereData.Sphere      = { 0.5f };
++            sphereData.Mass        = 1.0f;
++            sphereData.Restitution = 0.6f;
++            FoxEntity.Add<PhysicsComponent>(physicsCtx, sphereData);
++             
++
++            // Static floor plane
++            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
++            FloorEntity.Add<TransformComponent>();
++            FloorEntity.SetPosition({0,0,-10});
++
++
++            PhysicsComponentData planeData{};
++            planeData.MotionType = PhysicsMotionType::Static;
++            planeData.ShapeType  = PhysicsShapeType::Plane;
++            FloorEntity.Add<PhysicsComponent>(physicsCtx, planeData);
++
++
+ 
++
++        } 
++
++        //FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });  
++        
+         static bool has_run = false;
+         if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
+             int N = 0;
+@@ -435,7 +528,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+         }
+ 
+         double currentTime = Timer::GetGlobalTicksNS() / 1000000000.0;
+-        FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });
++        
+         Animation::UpdateAnimations(sceneCtx, deltaTime);
+ 
+         auto view        = sceneCtx.Entities.view<TransformComponent>();
+@@ -461,52 +554,57 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
+                     float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
+                     float angle = currentTime * speed;
+                     Entity entity = { e, &sceneCtx };
+-                    Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
+-                    entity.SetPosition(2.f * pos);
+-                    entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
++                    // Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
++                    // entity.SetPosition(2.f * pos);
++                    // entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
+                 }
+             });
+         }
+         for (auto& t : threads) t.join();
+     }
+ 
+-    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, Camera& camera, const Input::LocalState& input, bool bFreeCam, int width, int height)
++    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height)
+     {
+-        if (bFreeCam) {
++        if (sceneCtx.bFreeCam) {
+             auto [dx, dy] = Input::GetMouseDelta(input);
+-            camera.Yaw   -= dx * camera.Sensitivity;
+-            camera.Pitch -= dy * camera.Sensitivity;
+-            camera.Pitch  = Maths::Clamp(camera.Pitch, -(float)Maths::HalfPi + 0.01f, (float)Maths::HalfPi - 0.01f);
++            sceneCtx.SceneCamera.Yaw   -= dx * sceneCtx.SceneCamera.Sensitivity;
++            sceneCtx.SceneCamera.Pitch -= dy * sceneCtx.SceneCamera.Sensitivity;
++            sceneCtx.SceneCamera.Pitch  = Maths::Clamp(sceneCtx.SceneCamera.Pitch, -(float)Maths::HalfPi + 0.01f, (float)Maths::HalfPi - 0.01f);
+         }
+ 
+         Maths::Vec3 forward;
+-        forward.x = cos(camera.Pitch) * cos(camera.Yaw);
+-        forward.y = cos(camera.Pitch) * sin(camera.Yaw);
+-        forward.z = sin(camera.Pitch);
++        forward.x = cos(sceneCtx.SceneCamera.Pitch) * cos(sceneCtx.SceneCamera.Yaw);
++        forward.y = cos(sceneCtx.SceneCamera.Pitch) * sin(sceneCtx.SceneCamera.Yaw);
++        forward.z = sin(sceneCtx.SceneCamera.Pitch);
+ 
+-        if (bFreeCam) {
++        if (sceneCtx.bFreeCam) {
+             float multiplier = Input::IsKeyDown(input, SDL_SCANCODE_LSHIFT) ? 10.f : 2.f;
+             Maths::Vec3 right = Maths::Normalise(Maths::Cross(forward, Maths::Vec3(0.0f, 0.0f, 1.0f)));
+-            float speed = camera.Speed * sceneData.DeltaTime * multiplier;
+-            if (Input::IsKeyDown(input, SDL_SCANCODE_W)) camera.Position += forward * speed;
+-            if (Input::IsKeyDown(input, SDL_SCANCODE_S)) camera.Position -= forward * speed;
+-            if (Input::IsKeyDown(input, SDL_SCANCODE_D)) camera.Position += right   * speed;
+-            if (Input::IsKeyDown(input, SDL_SCANCODE_A)) camera.Position -= right   * speed;
++            float speed = sceneCtx.SceneCamera.Speed * sceneData.DeltaTime * multiplier;
++            if (Input::IsKeyDown(input, SDL_SCANCODE_W)) sceneCtx.SceneCamera.Position += forward * speed;
++            if (Input::IsKeyDown(input, SDL_SCANCODE_S)) sceneCtx.SceneCamera.Position -= forward * speed;
++            if (Input::IsKeyDown(input, SDL_SCANCODE_D)) sceneCtx.SceneCamera.Position += right   * speed;
++            if (Input::IsKeyDown(input, SDL_SCANCODE_A)) sceneCtx.SceneCamera.Position -= right   * speed;
+         }
+ 
+-        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(camera.Position.x, camera.Position.y) * sceneCtx.Grid.InvCellSize));
++        Maths::IVec2 cameraCell = Maths::IVec2(Maths::Floor(Maths::Vec2(sceneCtx.SceneCamera.Position.x, sceneCtx.SceneCamera.Position.y) * sceneCtx.Grid.InvCellSize));
+         sceneCtx.Grid.SetOrigin(cameraCell);
+ 
+-        sceneData.ViewMatrix       = Maths::LookAt(camera.Position, camera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
++        sceneData.ViewMatrix       = Maths::LookAt(sceneCtx.SceneCamera.Position, sceneCtx.SceneCamera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
+         sceneData.ProjectionMatrix = Maths::Perspective(Maths::Radians(60.0f), (float)width / (float)height, 0.1f, 100.0f);
+-        sceneData.CameraPos        = camera.Position;
++        sceneData.CameraPos        = sceneCtx.SceneCamera.Position;
+     }
+ 
+-    void End(SceneContext& sceneCtx, SceneData& sceneData)
++    void End(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
+     {
+         BuildSceneObjects   (sceneCtx, sceneData);
+-        FlushDirtyTransforms(sceneCtx, sceneData);
+-        FlushDirtyMaterials (sceneCtx, sceneData);
++        FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx);
++        FlushDirtyMaterials (sceneCtx, sceneData); 
++
++        auto sceneSyncID = sceneData.SyncID;
++        // Push all the accumulated physics commands to the physics thread 
++        physicsCtx.Bodies.CommitCommands(sceneSyncID);
++
+     }
+ 
+ 
+diff --git a/src/Scene/Scene.h b/src/Scene/Scene.h
+index e7ae82e..68aacd8 100644
+--- a/src/Scene/Scene.h
++++ b/src/Scene/Scene.h
+@@ -4,6 +4,9 @@
+ struct SceneContext;
+ struct SceneData;
+ 
++struct PhysicsContext;
++struct PhysicsSnapshot;
++
+ namespace Renderer {struct UploadContext;}
+ namespace Input {struct LocalState;}
+ 
+@@ -15,20 +18,20 @@ namespace Scene {
+ 
+     void ProcessAssetCommands(SceneContext& sceneCtx);
+     void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex = INVALID_ID); 
+-    void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData); 
++    void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData, PhysicsContext& physicsCtx); 
+ 
+     void MarkMaterialDirty(SceneContext& scene, uint32_t id); 
+     void FlushDirtyMaterials(SceneContext& scene, SceneData& sceneData);     
+ 
+     void UpdatePendingComponents(SceneContext& sceneCtx);
++    void ApplyPhysics(SceneContext& sceneCtx, PhysicsContext& physicsCtx);
+ 
+ 
+ 
+-
+-    void Begin       (SceneContext& sceneCtx, SceneData& sceneData, float deltaTime, double totalTime);
+-    void Update      (SceneContext& sceneCtx, SceneData& sceneData, Renderer::UploadContext& uploadCtx, float deltaTime);
+-    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, Camera& camera, const Input::LocalState& input, bool bFreeCam, int width, int height);
+-    void End         (SceneContext& sceneCtx, SceneData& sceneData);
++    void Begin       (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, float deltaTime, double totalTime);
++    void Update      (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx,  Renderer::UploadContext& uploadCtx, float deltaTime);
++    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height);
++    void End         (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx);
+ 
+ 
+ 
+diff --git a/src/UI/EntityViewer/EntityViewerModel.cpp b/src/UI/EntityViewer/EntityViewerModel.cpp
+index c3f2233..e5e22cd 100644
+--- a/src/UI/EntityViewer/EntityViewerModel.cpp
++++ b/src/UI/EntityViewer/EntityViewerModel.cpp
+@@ -294,8 +294,8 @@ void InitModel(UIContext& ctx, EntityViewerModel& model, SceneContext* scene) {
+ 
+     UIWindowData windowData;
+     windowData.title = "Entity Viewer";
+-    windowData.x     = 100;
+-    windowData.y     = 100;
++    windowData.x     = 0;
++    windowData.y     = 573;
+     windowData.w     = 400;
+     windowData.h     = 600;
+     windowData.z     = 1;     
