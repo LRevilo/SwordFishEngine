@@ -89,7 +89,21 @@ template<typename T> TVec3<T> Max  (const TVec3<T>& a, const TVec3<T>& b)       
 template<typename T> T        Dot  (const TVec3<T>& a, const TVec3<T>& b)         { return a.x*b.x + a.y*b.y + a.z*b.z; }
 template<>           float    Dot  (const TVec3<float>& a, const TVec3<float>& b) { return glm::dot(ToGLM(a), ToGLM(b)); }
 
-TVec3<float> Lerp    (const TVec3<float>& a, const TVec3<float>& b, float t)   { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
+//TVec3<float> Lerp    (const TVec3<float>& a, const TVec3<float>& b, float t)   { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); } 
+TVec3<float> Lerp(const TVec3<float>& a, const TVec3<float>& b, float t)
+{
+    __m128 va   = _mm_set_ps(0.f, a.z, a.y, a.x);
+    __m128 vb   = _mm_set_ps(0.f, b.z, b.y, b.x);
+    __m128 vt   = _mm_set1_ps(t);
+    __m128 r    = _mm_add_ps(va, _mm_mul_ps(_mm_sub_ps(vb, va), vt));
+
+    TVec3<float> result;
+    result.x = _mm_cvtss_f32(r);
+    result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+    result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+    return result;
+}
+
 TVec3<float> Normalise(const TVec3<float>& v)                                  { return FromGLM(glm::normalize(ToGLM(v))); }
 TVec3<float> Floor(const TVec3<float>& v)                                      { return FromGLM(glm::floor(ToGLM(v))); }
 TVec3<float> Cross   (const TVec3<float>& a, const TVec3<float>& b)            { return FromGLM(glm::cross(ToGLM(a), ToGLM(b))); }
@@ -110,7 +124,21 @@ template<typename T> T        Dot  (const TVec4<T>& a, const TVec4<T>& b)       
 template<>           float    Dot  (const TVec4<float>& a, const TVec4<float>& b) { return glm::dot(ToGLM(a), ToGLM(b)); }
 
 
-TVec4<float> Lerp    (const TVec4<float>& a, const TVec4<float>& b, float t)  { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
+//TVec4<float> Lerp    (const TVec4<float>& a, const TVec4<float>& b, float t)  { return FromGLM(glm::mix(ToGLM(a), ToGLM(b), t)); }
+TVec4<float> Lerp(const TVec4<float>& a, const TVec4<float>& b, float t)
+{
+    __m128 va = _mm_set_ps(a.w, a.z, a.y, a.x);
+    __m128 vb = _mm_set_ps(b.w, b.z, b.y, b.x);
+    __m128 vt = _mm_set1_ps(t);
+    __m128 r  = _mm_add_ps(va, _mm_mul_ps(_mm_sub_ps(vb, va), vt));
+
+    TVec4<float> result;
+    result.x = _mm_cvtss_f32(r);
+    result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+    result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+    result.w = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,3)));
+    return result;
+}
 TVec4<float> Normalise(const TVec4<float>& v)                                 { return FromGLM(glm::normalize(ToGLM(v))); } 
 TVec4<float> Floor(const TVec4<float>& v)                                     { return FromGLM(glm::floor(ToGLM(v))); }
 float        Length  (const TVec4<float>& v)                                  { return glm::length(ToGLM(v)); }
@@ -161,9 +189,137 @@ INSTANTIATE_VEC(uint32_t)
 // ---------------------------------------------------------------------------
 // Quat
 // ---------------------------------------------------------------------------
-Quat Multiply    (const Quat& a, const Quat& b)          { return FromGLM(ToGLM(a) * ToGLM(b)); }
+// Quat Multiply    (const Quat& a, const Quat& b)          { return FromGLM(ToGLM(a) * ToGLM(b)); } 
+// Quat Multiply    (const Quat& a, const Quat& b) {
+// 
+//     float x = a.w*b.x + a.x*b.w + a.y*b.z - a.z*b.y;
+//     float y = a.w*b.y - a.x*b.z + a.y*b.w + a.z*b.x;
+//     float z = a.w*b.z + a.x*b.y - a.y*b.x + a.z*b.w;
+//     float w = a.w*b.w - a.x*b.x - a.y*b.y - a.z*b.z;    
+//     return Maths::Quat(x,y,z,w);
+// }
+Quat Multiply(const Quat& a, const Quat& b)
+{
+    __m128 qa = _mm_set_ps(a.w, a.z, a.y, a.x);
+    __m128 qb = _mm_set_ps(b.w, b.z, b.y, b.x);
+
+    __m128 r = _mm_add_ps(
+        _mm_add_ps(
+            _mm_mul_ps(_mm_set1_ps(a.w), qb),
+            _mm_mul_ps(_mm_set1_ps(a.x), _mm_set_ps(-b.x,  b.y, -b.z,  b.w))
+        ),
+        _mm_add_ps(
+            _mm_mul_ps(_mm_set1_ps(a.y), _mm_set_ps(-b.y,  b.x,  b.w, -b.z)),
+            _mm_mul_ps(_mm_set1_ps(a.z), _mm_set_ps(-b.z,  b.w, -b.x,  b.y))
+        )
+    );
+
+    Quat result;
+    result.x = _mm_cvtss_f32(r);
+    result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+    result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+    result.w = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,3)));
+    return result;
+}
+
+
 Quat Normalise   (const Quat& q)                         { return FromGLM(glm::normalize(ToGLM(q))); }
-Quat Slerp       (const Quat& a, const Quat& b, float t) { return FromGLM(glm::slerp(ToGLM(a), ToGLM(b), t)); }
+Quat Slerp       (const Quat& a, const Quat& b, float t) { return FromGLM(glm::slerp(ToGLM(a), ToGLM(b), t)); } 
+Quat Slerp_Fast(const Quat& a, const Quat& b, float t)
+{
+    float dot = a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+
+    __m128 qa = _mm_set_ps(a.w, a.z, a.y, a.x);
+    __m128 qb = _mm_set_ps(b.w, b.z, b.y, b.x);
+
+    // take shortest path
+    if (dot < 0.f)
+    {
+        qb  = _mm_sub_ps(_mm_setzero_ps(), qb);
+        dot = -dot;
+    }
+
+    // quaternions nearly identical, just lerp
+    if (dot > 0.9995f)
+    {
+        __m128 r = _mm_add_ps(qa, _mm_mul_ps(_mm_sub_ps(qb, qa), _mm_set1_ps(t)));
+        // normalize
+        float nx = a.x, ny = a.y, nz = a.z, nw = a.w;
+        float len = 1.f / sqrtf(nx*nx + ny*ny + nz*nz + nw*nw);
+        r = _mm_mul_ps(r, _mm_set1_ps(len));
+
+        Quat result;
+        result.x = _mm_cvtss_f32(r);
+        result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+        result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+        result.w = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,3)));
+        return result;
+    }
+
+    float normTheta = 1.f - Arcsin_Fast_Normalised(dot);
+    float sinTheta  = SinHalfPi_Fast(normTheta);
+    
+    float sa = SinHalfPi_Fast((1.f - t) * normTheta) / sinTheta;
+    float sb = SinHalfPi_Fast(t         * normTheta)  / sinTheta;
+
+    __m128 r = _mm_add_ps(_mm_mul_ps(qa, _mm_set1_ps(sa)),
+                          _mm_mul_ps(qb, _mm_set1_ps(sb)));
+
+    Quat result;
+    result.x = _mm_cvtss_f32(r);
+    result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+    result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+    result.w = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,3)));
+    return result;
+}
+// Quat Slerp(const Quat& a, const Quat& b, float t)
+// {
+//     float dot = a.x*b.x + a.y*b.y + a.z*b.z + a.w*b.w;
+// 
+//     __m128 qa = _mm_set_ps(a.w, a.z, a.y, a.x);
+//     __m128 qb = _mm_set_ps(b.w, b.z, b.y, b.x);
+// 
+//     // take shortest path
+//     if (dot < 0.f)
+//     {
+//         qb  = _mm_sub_ps(_mm_setzero_ps(), qb);
+//         dot = -dot;
+//     }
+// 
+//     // quaternions nearly identical, just lerp
+//     if (dot > 0.9995f)
+//     {
+//         __m128 r = _mm_add_ps(qa, _mm_mul_ps(_mm_sub_ps(qb, qa), _mm_set1_ps(t)));
+//         // normalize
+//         float nx = a.x, ny = a.y, nz = a.z, nw = a.w;
+//         float len = 1.f / sqrtf(nx*nx + ny*ny + nz*nz + nw*nw);
+//         r = _mm_mul_ps(r, _mm_set1_ps(len));
+// 
+//         Quat result;
+//         result.x = _mm_cvtss_f32(r);
+//         result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+//         result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+//         result.w = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,3)));
+//         return result;
+//     }
+// 
+//     float theta    = acosf(dot);
+//     float sinTheta = sinf(theta);
+//     float sa       = sinf((1.f - t) * theta) / sinTheta;
+//     float sb       = sinf(t * theta)          / sinTheta;
+// 
+//     __m128 r = _mm_add_ps(_mm_mul_ps(qa, _mm_set1_ps(sa)),
+//                           _mm_mul_ps(qb, _mm_set1_ps(sb)));
+// 
+//     Quat result;
+//     result.x = _mm_cvtss_f32(r);
+//     result.y = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,1)));
+//     result.z = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,2)));
+//     result.w = _mm_cvtss_f32(_mm_shuffle_ps(r, r, _MM_SHUFFLE(0,0,0,3)));
+//     return result;
+// }
+
+
 Quat QuatFromAxisAngle(const Vec3& axis, float angle)    { return FromGLM(glm::angleAxis(angle, ToGLM(axis))); }
 Quat QuatFromEuler   (const Vec3& euler)                 { return FromGLM(glm::quat(ToGLM(euler))); }
 Vec3 QuatToEulerAngles(const Quat& q)                    { return FromGLM(glm::eulerAngles(ToGLM(q))); }
@@ -232,12 +388,32 @@ Vec3 TransformDirection(const Mat4& m, const Vec3& v)  { return FromGLM(glm::vec
 
 Vec4 Transform     (const Mat4& m, const Vec4& v)      { return FromGLM(ToGLM(m) * ToGLM(v)); }
 
-Mat4 TRS(const Vec3& t, const Quat& r, const Vec3& s)
+// Mat4 TRS(const Vec3& t, const Quat& r, const Vec3& s)
+// {
+//     return FromGLM(glm::translate(glm::mat4(1.f), ToGLM(t))
+//                  * glm::toMat4(ToGLM(r))
+//                  * glm::scale(glm::mat4(1.f), ToGLM(s)));
+// } 
+
+Mat4 Mat4FromTRS(const Vec3& t, const Quat& r, const Vec3& s)
 {
-    return FromGLM(glm::translate(glm::mat4(1.f), ToGLM(t))
-                 * glm::toMat4(ToGLM(r))
-                 * glm::scale(glm::mat4(1.f), ToGLM(s)));
+    float x = r.x, y = r.y, z = r.z, w = r.w;
+
+    float x2 = x + x,       y2 = y + y,         z2 = z + z;  
+
+    float xx = x * x2,      xy = x * y2,        xz = x * z2;
+    float yy = y * y2,      yz = y * z2,        zz = z * z2;
+    float wx = w * x2,      wy = w * y2,        wz = w * z2;
+
+    Mat4 result;
+    _mm_store_ps(&result.data[0],  _mm_mul_ps(_mm_set_ps(0.f, xz - wy, xy + wz, 1.f - (yy + zz)), _mm_set1_ps(s.x)));
+    _mm_store_ps(&result.data[4],  _mm_mul_ps(_mm_set_ps(0.f, yz + wx, 1.f - (xx + zz), xy - wz), _mm_set1_ps(s.y)));
+    _mm_store_ps(&result.data[8],  _mm_mul_ps(_mm_set_ps(0.f, 1.f - (xx + yy), yz - wx, xz + wy), _mm_set1_ps(s.z)));
+    _mm_store_ps(&result.data[12], _mm_set_ps(1.f, t.z, t.y, t.x));
+    return result;
 }
+
+
 Mat4 LookAt(const Vec3& eye, const Vec3& center, const Vec3& up)
 {
     return FromGLM(glm::lookAt(ToGLM(eye), ToGLM(center), ToGLM(up)));
@@ -322,6 +498,7 @@ float Cos    (float v)                     { return glm::cos(v); }
 float Tan    (float v)                     { return glm::tan(v); }  
 
 
+
 int32_t Abs(int32_t v)                     { return v < 0 ? -v : v; }
 int32_t Min(int32_t a, int32_t b)          { return a < b ? a : b; }
 int32_t Max(int32_t a, int32_t b)          { return a > b ? a : b; }
@@ -337,5 +514,53 @@ float Degrees(float radians)               { return glm::degrees(radians); }
 Vec3 Degrees(const Vec3& v)                { return FromGLM(glm::degrees(ToGLM(v))); }
 
 
+// Handbook of Mathematical Functions
+// M. Abramowitz and I.A. Stegun, Ed.
+
+float Arcsin_Fast(float x) {
+  float negate = float(x < 0);
+  x = abs(x);
+  float ret = -0.0187293;
+  ret *= x;
+  ret += 0.0742610;
+  ret *= x;
+  ret -= 0.2121144;
+  ret *= x;
+  ret += 1.5707288;
+  ret = 3.14159265358979*0.5 - sqrt(1.0 - x)*ret;
+  return ret - 2 * negate * ret;
+}     
+
+float Arccos_Fast(float x)
+{
+    return 3.14159265358979*0.5 - Arcsin_Fast(x);
+}
+
+float Arcsin_Fast_Normalised(float x) {
+  float sign = (float)((x>=0.f) - (x<=0.f));  
+  x = fabs(x);
+  float ret = -0.0187293;
+  ret *= x;
+  ret += 0.0742610;
+  ret *= x;
+  ret -= 0.2121144;
+  ret *= x;
+  ret += 1.5707288;
+
+  return (1.f - (2.f/Pi)*sqrt(1.0 - x)*ret)*sign;
+}   
+
+float SinHalfPi_Fast(float x) {
+    float x2 = x*x;
+    float ret = -0.004284352588;
+    ret *= x2;
+    ret += 0.07935067784;
+    ret *= x2;
+    ret += -0.6458482979;
+    ret *= x2;
+    ret += 1.570781972;
+    ret *= x;
+    return ret;
+}
 
 } // namespace Maths

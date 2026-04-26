@@ -493,6 +493,15 @@ void Application::UIRenderLoop() {
         uint64_t tFenceEnd = Timer::GetGlobalTicksNS();
 
 
+        // Wait for present thread and this thread to finish before resizing or rendering
+        std::vector<VkSemaphore> waitSems   = { UIRenderCtx.TimelineSemaphore,       UIFrameProducer->PresentDoneTimeline };
+        std::vector<uint64_t>    waitValues = { UIFrameProducer->FrameSyncID,   UIFrameProducer->PresentDoneSyncID   }; 
+        VkSemaphoreWaitInfo waitInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO };
+        waitInfo.semaphoreCount = (uint32_t)waitSems.size();
+        waitInfo.pSemaphores    = waitSems.data();
+        waitInfo.pValues        = waitValues.data();
+        vkWaitSemaphores(DeviceCtx.Device, &waitInfo, UINT64_MAX);  
+
 
         uint64_t tResizeStart = Timer::GetGlobalTicksNS();
         Renderer::UI::ResizeRenderedFrame(UIRenderCtx, PresentCtx, DeviceCtx, UIFrameProducer);
@@ -584,8 +593,9 @@ void Application::RenderLoop()
 
         // --- Get latest scene data if available ---
         if (SceneExchange.Consume()) {
-            ActiveScene = SceneExchange.GetConsumer();
+            ActiveScene = SceneExchange.GetConsumer(); 
         }
+
 
         // --- Process app thread commands --- 
         
@@ -595,8 +605,17 @@ void Application::RenderLoop()
         Renderer::Render::ProcessSkinCommands(RenderCtx, UploadCtx, DeviceCtx);
         PerformanceViewer::Get()->RenderCommandsMs.Store((Timer::GetGlobalTicksNS() - tCommandsStart) / 1e6f);
 
-   
+        // Was in 'resize', now here, Wait for present thread to have finished before rendering to the image or resizing
+        // Prevents flickering and render thread from clearing the image before present thread is done.
+        std::vector<VkSemaphore> waitSems   = { RenderCtx.TimelineSemaphore,       SceneFrameProducer->PresentDoneTimeline };
+        std::vector<uint64_t>    waitValues = { SceneFrameProducer->FrameSyncID,   SceneFrameProducer->PresentDoneSyncID   };
+            VkSemaphoreWaitInfo waitInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO };
+            waitInfo.semaphoreCount = (uint32_t)waitSems.size();
+            waitInfo.pSemaphores    = waitSems.data();
+            waitInfo.pValues        = waitValues.data();
+        vkWaitSemaphores(DeviceCtx.Device, &waitInfo, UINT64_MAX); 
 
+            
         Renderer::Render::ResizeRenderedFrame(RenderCtx, PresentCtx, DeviceCtx, SceneFrameProducer);
 
         CurrentFramePacketID++;
@@ -725,7 +744,8 @@ void Application::PresentLoop() {
         
         if (SceneFrameExchange.Consume()) {
             ActiveSceneFrame = SceneFrameExchange.GetConsumer();
-        }
+        }  
+
         
         if (UIFrameExchange.Consume()) {
             ActiveUIFrame = UIFrameExchange.GetConsumer();

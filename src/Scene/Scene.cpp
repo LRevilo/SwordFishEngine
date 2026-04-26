@@ -277,10 +277,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 const TRSNode& entityTRS = sceneCtx.EntityTransforms[info.EntityTransformID];
                 transform = entityTRS.ToMatrix() * transform;
             }
-
-
-
-
+ 
              // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
             // then mutliply by that before sending to render thread
             if (info.SkinJointIndex != INVALID_ID)
@@ -484,9 +481,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
                 FoxEntity.Add<ModelInstanceComponent>(foxAsset);
                 FoxEntity.Add<AABBComponent>();
-                // auto fox_anim = FoxEntity.Add<AnimationComponent>();
-                // fox_anim->ClipIndex = 0;
-                // fox_anim->Playing   = true;  
+                auto fox_anim = FoxEntity.Add<AnimationComponent>();
+                fox_anim->ClipIndex = 0;
+                fox_anim->Playing   = true;  
 
                 // Dynamic sphere on the fox entity
                 PhysicsShape shape{};

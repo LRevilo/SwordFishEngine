@@ -413,7 +413,11 @@ void RegisterTexture(RenderContext& ctx, DeviceContext& dev, size_t index)
 
 void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
     DeviceContext& dev, RenderedFrameData* renderedFrame)
-{
+{   
+
+
+
+
     uint32_t width  = ctx.TargetWidth.load(std::memory_order_acquire);
     uint32_t height = ctx.TargetHeight.load(std::memory_order_acquire);
     if (width == 0 || height == 0) return;
@@ -425,14 +429,9 @@ void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
                             renderedFrame->Frame.Extent.height != height;
     if (colorNeedsResize) { 
 
-        std::vector<VkSemaphore> waitSems   = { ctx.TimelineSemaphore,       renderedFrame->PresentDoneTimeline };
-        std::vector<uint64_t>    waitValues = { renderedFrame->FrameSyncID,   renderedFrame->PresentDoneSyncID   };
 
-        VkSemaphoreWaitInfo waitInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO };
-        waitInfo.semaphoreCount = (uint32_t)waitSems.size();
-        waitInfo.pSemaphores    = waitSems.data();
-        waitInfo.pValues        = waitValues.data();
-        vkWaitSemaphores(dev.Device, &waitInfo, UINT64_MAX);
+
+
 
 
 

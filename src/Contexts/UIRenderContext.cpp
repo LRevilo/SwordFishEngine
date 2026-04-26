@@ -704,15 +704,7 @@ void ResizeRenderedFrame(UIRenderContext& ctx, PresentContext& presentCtx, Devic
                        renderedFrame->Frame.Extent.height != height;
 
     if (!needsResize) return;   
-    // Wait for present thread and this thread to finish before resizing
-    std::vector<VkSemaphore> waitSems   = { ctx.TimelineSemaphore,       renderedFrame->PresentDoneTimeline };
-    std::vector<uint64_t>    waitValues = { renderedFrame->FrameSyncID,   renderedFrame->PresentDoneSyncID   };
-    
-    VkSemaphoreWaitInfo waitInfo{ VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO };
-    waitInfo.semaphoreCount = (uint32_t)waitSems.size();
-    waitInfo.pSemaphores    = waitSems.data();
-    waitInfo.pValues        = waitValues.data();
-    vkWaitSemaphores(dev.Device, &waitInfo, UINT64_MAX);  
+
 
 
     VkFormat format = renderedFrame->Frame.Format;

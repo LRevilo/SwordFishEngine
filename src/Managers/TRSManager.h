@@ -12,11 +12,17 @@ struct TRSNode
     Maths::Quat Rotation    {};
     Maths::Vec3 Scale       { 1.f, 1.f, 1.f };
 
+   // Maths::Mat4 ToMatrix() const
+   // {
+   //     return Maths::Translate(Translation)
+   //          * Maths::Rotate(Rotation)
+   //          * Maths::Scale(Scale);
+   // } 
+
+
     Maths::Mat4 ToMatrix() const
     {
-        return Maths::Translate(Translation)
-             * Maths::Rotate(Rotation)
-             * Maths::Scale(Scale);
+        return Maths::Mat4FromTRS(Translation, Rotation, Scale);
     }
 };
 

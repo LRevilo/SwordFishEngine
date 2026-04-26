@@ -22,13 +22,21 @@ void SampleAnimation(
 {
     const Asset& asset = *instance.Asset;
 
-    // Step 1 — sample all channels into a local TRS array
-    std::vector<TRSNode> sampledTRS(asset.HierarchySpan.Count);
-    std::vector<bool>    animated(asset.HierarchySpan.Count, false);
+    static std::vector<TRSNode> sampledTRS;
+    static std::vector<bool>    animated;
+
+    if (sampledTRS.size() < asset.HierarchySpan.Count)
+    {
+        sampledTRS.resize(asset.HierarchySpan.Count);
+        animated.resize(asset.HierarchySpan.Count);
+    }
 
     // Initialize with asset default TRS
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+    {
         sampledTRS[i] = scene.AssetTransforms.Get(asset.TRSSpan.Start + i);
+        animated[i]   = false;
+    }
 
     // Sample each channel
     for (auto& channel : clip.Channels)
@@ -63,7 +71,7 @@ void SampleAnimation(
             {
                 Maths::Quat prev = Maths::Quat( channel.Values[prevIdx].x, channel.Values[prevIdx].y, channel.Values[prevIdx].z, channel.Values[prevIdx].w );
                 Maths::Quat next = Maths::Quat( channel.Values[nextIdx].x, channel.Values[nextIdx].y, channel.Values[nextIdx].z, channel.Values[nextIdx].w );
-                trs.Rotation     = Maths::Slerp(prev, next, alpha);
+                trs.Rotation     = Maths::Slerp_Fast(prev, next, alpha);
                 break;
             }
             case AnimationTargetProperty::Scale:
@@ -73,19 +81,22 @@ void SampleAnimation(
             }
         }
     }
+
     // second pass to mark nodes/transforms as dirty
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         const HierarchyNode& node = scene.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
         uint32_t slot = instance.TransformSpan.Start + i;
 
+        auto mat = sampledTRS[i].ToMatrix();
+
         if (node.ParentIndex == INVALID_ID)
-            scene.InstanceTransforms[slot] = sampledTRS[i].ToMatrix();
+            scene.InstanceTransforms[slot] = mat;
         else
         {
             uint32_t parentLocal = node.ParentIndex - asset.HierarchySpan.Start;
             uint32_t parentSlot  = instance.TransformSpan.Start + parentLocal;
-            scene.InstanceTransforms[slot] = scene.InstanceTransforms[parentSlot] * sampledTRS[i].ToMatrix();
+            scene.InstanceTransforms[slot] = scene.InstanceTransforms[parentSlot] * mat;
         }
 
         Scene::MarkTransformDirty(scene, slot, entityTransformID, node.SkinJointIndex);

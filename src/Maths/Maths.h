@@ -289,6 +289,8 @@ struct Quat
 Quat Multiply    (const Quat& a, const Quat& b);
 Quat Normalise   (const Quat& q);
 Quat Slerp       (const Quat& a, const Quat& b, float t);
+Quat Slerp_Fast  (const Quat& a, const Quat& b, float t);
+
 Quat QuatFromAxisAngle(const Vec3& axis, float angle);
 Quat QuatFromEuler   (const Vec3& euler);
 Vec3 QuatToEulerAngles(const Quat& q);  
@@ -336,7 +338,7 @@ Mat4 Translate       (const Mat4& m, const Vec3& t);
 Mat4 Rotate          (const Quat& q);
 Mat4 Rotate          (const Mat4& m, float angle, const Vec3& axis);
 Mat4 Scale           (const Vec3& s);
-Mat4 TRS             (const Vec3& t, const Quat& r, const Vec3& s);
+Mat4 Mat4FromTRS     (const Vec3& t, const Quat& r, const Vec3& s);
 Mat4 LookAt          (const Vec3& eye, const Vec3& center, const Vec3& up);
 Mat4 Perspective     (float fov, float aspect, float near, float far);
 Mat4 Orthographic    (float left, float right, float bottom, float top, float near, float far);
@@ -425,6 +427,12 @@ float Sin    (float v);
 float Cos    (float v);
 float Tan    (float v); 
 
+
+float Arcsin_Fast(float x);
+float Arccos_Fast(float x); 
+
+float SinHalfPi_Fast(float x);
+float Arcsin_Fast_Normalised(float x);
 
 int32_t Abs(int32_t v);
 int32_t Min(int32_t a, int32_t b);
