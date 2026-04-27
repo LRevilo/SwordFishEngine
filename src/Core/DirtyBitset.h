@@ -19,7 +19,9 @@ struct DirtyBitset
         // same thing, except instead of setting the bit,
         // we clear it
         Words[id >> 6] &= ~(1ULL << (id & 63));
-    } 
+    }  
+
+    uint32_t CountMarkedBits() const;
     
     void MarkBitRange(uint32_t start, uint32_t count);
     void ClearBitRange(uint32_t start, uint32_t count);

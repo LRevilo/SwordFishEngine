@@ -117,7 +117,7 @@ void SampleAnimation(
             scene.InstanceTransforms[slot] = scene.InstanceTransforms[parentSlot] * mat;
         }
 
-        Scene::MarkTransformDirty(scene, slot, entityTransformID, node.SkinJointIndex);
+        //Scene::MarkTransformDirty(scene, slot, entityTransformID, node.SkinJointIndex);
 
     }
 }
@@ -166,7 +166,8 @@ void UpdateAnimations(SceneContext& scene, float deltaTime)
 
         auto* flags = scene.Entities.try_get<EntityFlagsComponent>(entityID);
         if (flags && flags->IsVisible) {
-            SampleAnimation(scene, clip, state.Time, model,state.ChannelCursors, entityTransformID); 
+            SampleAnimation(scene, clip, state.Time, model,state.ChannelCursors, entityTransformID);
+            scene.Entities.patch<TransformComponent>(entityID); 
         }
     }  
     auto t1 = Timer::GetGlobalTicksNS(); 

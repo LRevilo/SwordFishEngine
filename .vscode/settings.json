@@ -151,6 +151,7 @@
         "stdfloat": "cpp",
         "future": "cpp",
         "resumable": "cpp",
-        "*.h_ex": "cpp"
+        "*.h_ex": "cpp",
+        "semaphore": "cpp"
     }
 }

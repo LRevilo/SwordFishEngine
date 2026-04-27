@@ -337,11 +337,35 @@ bool  Quat::operator!=(const Quat& o) const { return !(*this == o); }
 // ---------------------------------------------------------------------------
 Mat4 Mat4::Identity()                                  { return FromGLM(glm::identity<glm::mat4>()); }
 
-// Mat4 Multiply      (const Mat4& a, const Mat4& b)      { return FromGLM(ToGLM(a) * ToGLM(b)); }  
+// Mat4 Multiply      (const Mat4& a, const Mat4& b)      { return FromGLM(ToGLM(a) * ToGLM(b)); } 
+// Basic 
+//Mat4 Multiply(const Mat4& a, const Mat4& b)
+//{
+//    Mat4 result;
+//
+//    __m128 a0 = _mm_load_ps(&a.data[0]);
+//    __m128 a1 = _mm_load_ps(&a.data[4]);
+//    __m128 a2 = _mm_load_ps(&a.data[8]);
+//    __m128 a3 = _mm_load_ps(&a.data[12]);
+//
+//    for (int i = 0; i < 4; i++)
+//    {
+//        __m128 r = _mm_add_ps(
+//            _mm_add_ps(_mm_mul_ps(a0, _mm_set1_ps(b.data[i*4 + 0])),
+//                       _mm_mul_ps(a1, _mm_set1_ps(b.data[i*4 + 1]))),
+//            _mm_add_ps(_mm_mul_ps(a2, _mm_set1_ps(b.data[i*4 + 2])),
+//                       _mm_mul_ps(a3, _mm_set1_ps(b.data[i*4 + 3])))
+//        );
+//        _mm_store_ps(&result.data[i*4], r);
+//    }
+//
+//    return result;
+//}
+
+// fuse multiply add
 Mat4 Multiply(const Mat4& a, const Mat4& b)
 {
     Mat4 result;
-
     __m128 a0 = _mm_load_ps(&a.data[0]);
     __m128 a1 = _mm_load_ps(&a.data[4]);
     __m128 a2 = _mm_load_ps(&a.data[8]);
@@ -349,17 +373,22 @@ Mat4 Multiply(const Mat4& a, const Mat4& b)
 
     for (int i = 0; i < 4; i++)
     {
-        __m128 r = _mm_add_ps(
-            _mm_add_ps(_mm_mul_ps(a0, _mm_set1_ps(b.data[i*4 + 0])),
-                       _mm_mul_ps(a1, _mm_set1_ps(b.data[i*4 + 1]))),
-            _mm_add_ps(_mm_mul_ps(a2, _mm_set1_ps(b.data[i*4 + 2])),
-                       _mm_mul_ps(a3, _mm_set1_ps(b.data[i*4 + 3])))
-        );
+        __m128 b0 = _mm_set1_ps(b.data[i*4 + 0]);
+        __m128 b1 = _mm_set1_ps(b.data[i*4 + 1]);
+        __m128 b2 = _mm_set1_ps(b.data[i*4 + 2]);
+        __m128 b3 = _mm_set1_ps(b.data[i*4 + 3]);
+
+        __m128 r = _mm_fmadd_ps(a0, b0,
+                   _mm_fmadd_ps(a1, b1,
+                   _mm_fmadd_ps(a2, b2,
+                   _mm_mul_ps  (a3, b3))));
+
         _mm_store_ps(&result.data[i*4], r);
     }
-
     return result;
-}
+} 
+
+
 
 
 Mat4 Transpose     (const Mat4& m)                     { return FromGLM(glm::transpose(ToGLM(m))); }

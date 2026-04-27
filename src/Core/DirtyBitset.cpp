@@ -11,8 +11,30 @@ inline uint32_t CountTrailingZeros(uint64_t word)
 #else
     return __builtin_ctzll(word);
 #endif
+} 
+
+inline uint32_t PopCount(uint64_t word)
+{
+#if defined(_MSC_VER)
+    return (uint32_t)__popcnt64(word);
+#else
+    return (uint32_t)__builtin_popcountll(word);
+#endif
 }
 
+
+uint32_t DirtyBitset::CountMarkedBits() const
+{
+    uint32_t total = 0;
+    for (uint32_t w = 0; w < WordCount; w += 4)
+    {
+        __m256i chunk = _mm256_loadu_si256((__m256i*)&Words[w]);
+        if (_mm256_testz_si256(chunk, chunk)) continue;
+        for (uint32_t i = w; i < w + 4 && i < WordCount; i++)
+            total += PopCount(Words[i]);
+    }
+    return total;
+}
 
 DirtyBitset::DirtyBitset(uint32_t capacity)
 {  

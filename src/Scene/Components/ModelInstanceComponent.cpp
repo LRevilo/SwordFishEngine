@@ -85,8 +85,11 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             entity.Scene->InstanceTransforms[slot] = entity.Scene->InstanceTransforms[parentSlot] * trs.ToMatrix();
         }
 
-        Scene::MarkTransformDirty(*entity.Scene, slot, entityTransformID, node.SkinJointIndex);
-    }
+        //Scene::MarkTransformDirty(*entity.Scene, slot, entityTransformID, node.SkinJointIndex);
+    } 
+    if (auto* tc = entity.Scene->Entities.try_get<TransformComponent>(entity.ID))
+        entity.Scene->Entities.patch<TransformComponent>(entity.ID);
+        
     //LOG("Root InstanceTransform scale: {}", Maths::Length(Maths::Vec3(entity.Scene->InstanceTransforms[instance.TransformSpan.Start][0])));
     return &instance;
 }

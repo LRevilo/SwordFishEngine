@@ -185,217 +185,164 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
     void FlushDirtyInstanceTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
     {   
-        // Harvest frame context bits from returning slot
-        // and clear from bitset if fully retired
-        for (auto& dirty : sceneData.DirtyTransforms)
-        {
-            sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] |= sceneData.LastFrameContextBit;
-            if (sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] == 0b111)
-                sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirty.InstanceID);
-        }
+        auto t0 = Timer::GetGlobalTicksNS();
 
-        // Clear the slot ready for new data once frame context bits are updated
-        sceneData.DirtyTransforms.clear();
-
-        for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
+        //LOG("FlushDirtyInstanceTransforms: entity loop start"); 
+        uint32_t totalTransforms = 0;
+        sceneCtx.EntityScratchBuffer.clear();
+        sceneCtx.SpanScratchBuffer.clear();
+        
+        auto view = entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()};         
+        for (auto entityID : view)
         {
             auto& modelInstance  = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
             auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
-            if (!modelInstance.Asset) continue; 
+            if (!modelInstance.Asset) continue;     
             const Asset& asset = *modelInstance.Asset; 
-
             const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];   
-            if (auto* physics = sceneCtx.Entities.try_get<PhysicsRigidBodyComponent>(entityID))
-            {
-                physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
-                physicsCtx.Bodies.AddCommand(
-                    PhysicsBodyCommands::SetTransform{
-                    {physics->BodyID, 1}, 
-                    trs.Translation, 
-                    trs.Rotation
-                });
-        
-            }
-
-            Maths::Mat4 entityMat = trs.ToMatrix();
-            for (uint32_t i = 0; i < modelInstance.TransformSpan.Count; i++)
-            {
-                uint32_t id = modelInstance.TransformSpan.Start + i;
-                Maths::Mat4 transform = entityMat * sceneCtx.InstanceTransforms[id];
-
-                uint32_t skinJointIdx = asset.PerNodeSkinJointIndex[i];
-                if (skinJointIdx != INVALID_ID)
-                {
-                    const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(skinJointIdx);
-                    transform = transform * sj.InverseBindMatrix;
+            if (auto* physics = sceneCtx.Entities.try_get<PhysicsRigidBodyComponent>(entityID))  {   
+                if (physics->UserMovedTransform) {       
+                    physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
+                    physicsCtx.Bodies.AddCommand(
+                        PhysicsBodyCommands::SetTransform{
+                        {physics->BodyID, 1}, 
+                        trs.Translation, 
+                        trs.Rotation
+                    });
                 }
+                physics->UserMovedTransform = false;
+            } 
+            // Collect entities for later multithreadin
+            sceneCtx.EntityScratchBuffer.push_back((uint32_t)entityID);
+            // output offset for this entity, ie, where in the 'dirty transform' 
+            sceneCtx.SpanScratchBuffer.push_back(totalTransforms); 
+            totalTransforms += modelInstance.TransformSpan.Count;
 
-                sceneData.DirtyTransforms.push_back({ id, transform });
-            }
             // Set frame context bits to 0, ie, this transform has been freshly dirtied, so no frame contexts on the render thread 
             // have seen the new data.  
             memset(&sceneCtx.InstanceTransformFrameContextBits[modelInstance.TransformSpan.Start], 0, modelInstance.TransformSpan.Count);
-
             // Since we already pushed the updated transforms to the exchange, we can remove their 'dirty' state from the bitset
             sceneCtx.InstanceTransformDirtyBitset.ClearBitRange(modelInstance.TransformSpan.Start, modelInstance.TransformSpan.Count);
-
         }
+        sceneData.DirtyTransforms.clear();
+        sceneData.DirtyTransforms.resize(totalTransforms); 
+
+        // Set up for multithreading
+        uint32_t entityCount = (uint32_t)sceneCtx.EntityScratchBuffer.size();
+        uint32_t threadCount =   8;//sceneCtx.WorkerThreadPool.ThreadCount();
+        uint32_t chunkSize   = (entityCount + threadCount - 1) / threadCount;
+
+        struct FlushTransformJob
+        {
+            const uint32_t* Entities;
+            const uint32_t* OutputOffsets;
+            uint32_t        Begin;
+            uint32_t        End;
+            SceneContext*   SceneCtx;
+            DirtyTransform* Output;
+        };
+        auto FlushTask = [](FlushTransformJob job)
+        {
+            SceneContext& sceneCtx = *job.SceneCtx;
+            for (uint32_t e = job.Begin; e < job.End; e++)
+            {
+                entt::entity entityID  = (entt::entity)job.Entities[e];
+                uint32_t     outputIdx = job.OutputOffsets[e];
+                auto& modelInstance    = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
+                auto& tc               = sceneCtx.Entities.get<TransformComponent>(entityID);
+                if (!modelInstance.Asset) continue;
+                const Asset&   asset     = *modelInstance.Asset;
+                const TRSNode& trs       = sceneCtx.EntityTransforms[tc.TransformID];
+                Maths::Mat4    entityMat = trs.ToMatrix();
+                for (uint32_t i = 0; i < modelInstance.TransformSpan.Count; i++)
+                {
+                    uint32_t    id        = modelInstance.TransformSpan.Start + i;
+                    Maths::Mat4 transform = entityMat * sceneCtx.InstanceTransforms[id];
+                    uint32_t    skinIdx   = asset.PerNodeSkinJointIndex[i];
+                    if (skinIdx != INVALID_ID)
+                    {
+                        const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(skinIdx);
+                        transform           = transform * sj.InverseBindMatrix;
+                    }
+                    job.Output[outputIdx + i] = { id, transform };
+                }
+            }
+        };
+
+        // Dispatch threads
+        for (uint32_t t = 0; t < threadCount; t++)
+        {
+            uint32_t begin = t * chunkSize;
+            uint32_t end   = Maths::Min(begin + chunkSize, entityCount);
+            if (begin >= entityCount) break;
+
+            FlushTransformJob job;
+            job.Entities      = sceneCtx.EntityScratchBuffer.data();
+            job.OutputOffsets = sceneCtx.SpanScratchBuffer.data();
+            job.Begin         = begin;
+            job.End           = end;
+            job.SceneCtx      = &sceneCtx;
+            job.Output        = sceneData.DirtyTransforms.data();
+
+            sceneCtx.WorkerThreadPool.Submit(t, [job, FlushTask]() { FlushTask(job); });
+        }
+
+        sceneCtx.WorkerThreadPool.WaitAll();
+        // single threaded version
+        //for (auto entityID : view)
+        //{
+        //    auto& modelInstance  = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
+        //    auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
+        //    if (!modelInstance.Asset) continue; 
+        //    const Asset& asset = *modelInstance.Asset; 
+        //    const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];   
+        //    Maths::Mat4 entityMat = trs.ToMatrix();
+        //    for (uint32_t i = 0; i < modelInstance.TransformSpan.Count; i++)
+        //    {
+        //        uint32_t id = modelInstance.TransformSpan.Start + i;
+        //        Maths::Mat4 transform = entityMat * sceneCtx.InstanceTransforms[id];
+        //
+        //        uint32_t skinJointIdx = asset.PerNodeSkinJointIndex[i];
+        //        if (skinJointIdx != INVALID_ID)
+        //        {
+        //            const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(skinJointIdx);
+        //            transform = transform * sj.InverseBindMatrix;
+        //        }
+        //
+        //        sceneData.DirtyTransforms.push_back({ id, transform });
+        //    }
+        //
+        //} 
+          auto te1 = Timer::GetGlobalTicksNS();  
+        //LOG("FlushDirtyInstanceTransforms: entity loop done, DirtyTransforms.size={}", sceneData.DirtyTransforms.size());
+
+
+        // clear the reactive entt storage
+        sceneCtx.DirtyEntityTransforms.clear(); 
+
 
         // Collect all dirty ids from bitset into dense list
         sceneCtx.InstanceTransformDirtyList.clear();
 
         // anything that the previous loop modified and already pushed to the exchange, has been marked clean
         // so it will be excluded
-        sceneCtx.InstanceTransformDirtyBitset.CollectAll(sceneCtx.InstanceTransformDirtyList);
-        
+        sceneCtx.InstanceTransformDirtyBitset.CollectAll(sceneCtx.InstanceTransformDirtyList);   
+
+        //LOG("FlushDirtyInstanceTransforms: CollectAll done, DirtyList.size={}", sceneCtx.InstanceTransformDirtyList.size());
         // Write remaining dirty transforms into the slot
         // This will be transforms that have been marked dirty, but didn't go through the 
         // dirty entity transform system, ie, things without 'entity' transforms, or
         // things that belong to a different system, and have been marked dirty.
         for (uint32_t id : sceneCtx.InstanceTransformDirtyList)  {
             sceneData.DirtyTransforms.push_back({ id, sceneCtx.InstanceTransforms[id] });
-        }
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex)
-    {   
-        // look up transform id, reset frame context bit to 0, 
-        // indicating that this id has not yet cycled through all frame context slots   
-        // if the id is not found, then add it to the list of dirty transforms, while
-        // also setting the frame context bit to 0
-        auto it = scene.DirtyInstanceTransformLookup.find(id);
-        if (it != scene.DirtyInstanceTransformLookup.end()) {
-            scene.DirtyInstanceTransforms[it->second].FrameContextBit = 0;
-            scene.DirtyInstanceTransforms[it->second].SkinJointIndex  = skinJointIndex; 
-        }
-        else
-        {
-            uint32_t index = scene.DirtyInstanceTransforms.size();
-            scene.DirtyInstanceTransforms.push_back({ id, entityTransformID, skinJointIndex, 0 });
-            scene.DirtyInstanceTransformLookup[id] = index;
-        }
-    }
-
-    void FlushDirtyTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
-    {   
-        auto t0 = Timer::GetGlobalTicksNS();
-
-        for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
-        {
-            auto& model = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
-            auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
-            if (!model.Asset) continue;
-            const Asset& asset = *model.Asset;
-            for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
-            {
-                const HierarchyNode& node = sceneCtx.AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-                Scene::MarkTransformDirty(sceneCtx, model.TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
-            } 
+        } 
+        auto t1 = Timer::GetGlobalTicksNS();  
         
-            // if entity with physics body has had its transform modified,
-            // then set the new transform straight away, notify the physics thread
-            // and then only begin updating this body from the physics thread after
-            // the correct sync id
-            if (auto* physics = sceneCtx.Entities.try_get<PhysicsRigidBodyComponent>(entityID))
-            {
-                physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
-                const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];
-                physicsCtx.Bodies.AddCommand(
-                    PhysicsBodyCommands::SetTransform{
-                    {physics->BodyID, 1}, 
-                    trs.Translation, 
-                    trs.Rotation
-                });
-        
-            }
-        }
-        sceneCtx.DirtyEntityTransforms.clear();
-
-
-        // Harvest frame context bits from returning slot
-        // The returning 'slot' from render thread has been stamped with
-        // which frame context index was last rendered using it (LastFrameContextBit).
-        // Take all the dirty transforms in this slot, and |= the LastFrameContextBit to it.
-        // When a dirty transform's FrameContextBit is full, it means that the render thread has filled
-        // all its gpu buffers with the new info, so we can stop sending it this transform. 
-        for (auto& dirty : sceneData.DirtyTransforms)
-        {
-            auto it = sceneCtx.DirtyInstanceTransformLookup.find(dirty.InstanceID);
-            if (it != sceneCtx.DirtyInstanceTransformLookup.end()) {
-                sceneCtx.DirtyInstanceTransforms[it->second].FrameContextBit |= sceneData.LastFrameContextBit;
-            }
-        }
-
-
-        // Removal pass
-      
-        for (int i = (int)sceneCtx.DirtyInstanceTransforms.size() - 1; i >= 0; i--){ 
-            // Removing dirty transforms whos  frame context bit is full 
-            // Swap to the back, then pop, to avoid shifting everything around
-            // TODO: un hardcode the 3 bit for 3 slots incase we want to use a different number of slots
-            if (sceneCtx.DirtyInstanceTransforms[i].FrameContextBit == 0b111)  {
-                uint32_t id        = sceneCtx.DirtyInstanceTransforms[i].InstanceID;
-                uint32_t lastIndex = sceneCtx.DirtyInstanceTransforms.size() - 1;
-                if (i != lastIndex)
-                {
-                    std::swap(sceneCtx.DirtyInstanceTransforms[i], sceneCtx.DirtyInstanceTransforms[lastIndex]);
-                    sceneCtx.DirtyInstanceTransformLookup[sceneCtx.DirtyInstanceTransforms[i].InstanceID] = i;
-                }
-                sceneCtx.DirtyInstanceTransforms.pop_back();
-                sceneCtx.DirtyInstanceTransformLookup.erase(id);
-            }
-        }
-  
-
-        // Write fresh dirty list into slot
-        sceneData.DirtyTransforms.clear();  
-
-        // profile timing
-
-        auto te = Timer::GetGlobalTicksNS();
-        for (auto& info : sceneCtx.DirtyInstanceTransforms)
-        {
-            Maths::Mat4 transform = sceneCtx.InstanceTransforms[info.InstanceID];
-
-            // if this transform belongs to an entity with a transform, multiply it to convert to world space. 
-
-            if (info.EntityTransformID != INVALID_ID)
-            {
-                const TRSNode& entityTRS = sceneCtx.EntityTransforms[info.EntityTransformID];
-                transform = entityTRS.ToMatrix() * transform;
-            }
- 
-             // if this transform has a corresponding SkinJointIndex (ie, an inverse bind matrix for skinnin)
-            // then mutliply by that before sending to render thread
-            if (info.SkinJointIndex != INVALID_ID)
-            {
-                const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(info.SkinJointIndex);
-                transform = transform * sj.InverseBindMatrix;
-            }
-
-       
-            sceneData.DirtyTransforms.push_back({ info.InstanceID, transform });
-        }
-        //LOG("DirtyTransforms: {}", scene.DirtyInstanceTransforms.size()); 
-
-        auto t1 = Timer::GetGlobalTicksNS();
-        PerformanceViewer::Get()->SceneFlushTransformMs.Store((te-t0)/1e6); 
-
-        PerformanceViewer::Get()->SceneEntityTransformMs.Store((t1-te)/1e6);
+        PerformanceViewer::Get()->SceneEntityTransformMs.Store((te1-t0)/1e6);
+        PerformanceViewer::Get()->SceneFlushTransformMs.Store((t1-t0)/1e6); 
+        //LOG("FlushDirtyInstanceTransforms: done, DirtyTransforms.size={}", sceneData.DirtyTransforms.size());
     }
+
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id)
     {   
@@ -519,8 +466,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
             auto& snap = snapshot.Bodies[physics.BodyID];
             //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
-            entity.SetPhysicsResult(snap.Position, snap.Rotation);
-
+            entity.SetPhysicsResult(snap.Position, snap.Rotation); 
+            physics.UserMovedTransform = false;
         } 
 
         auto t1 = Timer::GetGlobalTicksNS();  
@@ -542,6 +489,20 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         // Put recycled 'spans' back into the available list 
         physicsCtx.Bodies.PopRecycles();
+
+
+        // Harvest frame context bits from returning slot
+        // and clear from bitset if fully retired
+        for (auto& dirty : sceneData.DirtyTransforms)
+        {
+            sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] |= sceneData.LastFrameContextBit;
+            if (sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] == 0b111)
+                sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirty.InstanceID);
+        }
+        //LOG("FlushDirtyInstanceTransforms: harvest done");
+        // Clear the slot ready for new data once frame context bits are updated
+        sceneData.DirtyTransforms.clear(); 
+
 
         auto t1 = Timer::GetGlobalTicksNS();  
         PerformanceViewer::Get()->SceneBeginMs.Store((t1-t0)/1e6);
@@ -573,7 +534,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             foxAsset = sceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
             uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
 
-            for (int i = 0; i < 10000; i ++) {
+            for (int i = 0; i < 30000; i ++) {
                 FoxEntity = { sceneCtx.Entities.create(), &sceneCtx };
                 FoxEntity.Add<NameComponent>("FoxSkinEntity");
                 FoxEntity.Add<TransformComponent>();
@@ -767,7 +728,9 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
     {   
         auto t0 = Timer::GetGlobalTicksNS();
         BuildSceneObjects   (sceneCtx, sceneData); 
-        FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx); 
+
+        //FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx); 
+        FlushDirtyInstanceTransforms(sceneCtx, sceneData, physicsCtx); 
         FlushDirtyMaterials (sceneCtx, sceneData); 
 
         auto sceneSyncID = sceneData.SyncID;

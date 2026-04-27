@@ -882,10 +882,9 @@ void LoadAnimations(
         }
 
         // Create additional mapping from Node->SkinJointIndex
-        pending->Info.PerNodeSkinJointIndex.reserve(pending->Resources.HierarchyNodes.size()); 
-        for (auto& node : pending->Resources.HierarchyNodes) {
-            pending->Info.PerNodeSkinJointIndex.push_back(node.SkinJointIndex);
-        }
+        pending->Resources.PerNodeSkinJointIndex.reserve(pending->Resources.HierarchyNodes.size());
+        for (auto& node : pending->Resources.HierarchyNodes)
+            pending->Resources.PerNodeSkinJointIndex.push_back(node.SkinJointIndex);
 
         // Fix primitives
         // GeometryID references Geometry (relative -> absolute)

@@ -1,11 +1,13 @@
 
-#include "Common.h"
+#include "Common.h"  
+
 
 struct SceneContext;
 struct SceneData;
 
 struct PhysicsContext;
 struct PhysicsSnapshot;
+struct DirtyTransform;
 
 namespace Renderer {struct UploadContext;}
 namespace Input {struct LocalState;}
@@ -20,12 +22,11 @@ namespace Scene {
 
     void MarkInstanceTransformDirty(SceneContext& scene, uint32_t id);
     void MarkInstanceTransformDirtyRange(SceneContext& scene, uint32_t id, uint32_t count);
+
     void FlushDirtyInstanceTransforms(SceneContext& scene, SceneData& sceneData, PhysicsContext& physicsCtx);
 
 
 
-    void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex = INVALID_ID); 
-    void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData, PhysicsContext& physicsCtx); 
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id); 
     void FlushDirtyMaterials(SceneContext& scene, SceneData& sceneData);     

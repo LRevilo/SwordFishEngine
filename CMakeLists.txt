@@ -194,6 +194,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/SpatialGrid3D.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadedExchange.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadPool.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Timer.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/stb_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/vma_impl.cpp"

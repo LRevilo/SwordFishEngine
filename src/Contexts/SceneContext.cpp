@@ -1,6 +1,7 @@
 #include "SceneContext.h"
 #include "UploadContext.h"
-#include "ComponentRegistry.h"
+#include "ComponentRegistry.h" 
+#include "Log.h"
   
 
 namespace Scene
@@ -25,9 +26,15 @@ namespace Scene
         uint32_t transformsCapacity = sceneCtx.InstanceTransforms.GetCapacity();
         sceneCtx.InstanceTransformFrameContextBits.assign(transformsCapacity, 0b111);
 
+        uint32_t threadCount = std::max(1u, std::thread::hardware_concurrency() - 4);
+        sceneCtx.WorkerThreadPool.Init(threadCount);
+
+        LOG("ThreadPool Size: {}", threadCount);
+
     }  
     void DestroyContext(SceneContext& sceneCtx) {
-        sceneCtx.Entities.on_update<TransformComponent>().disconnect(&sceneCtx.DirtyEntityTransforms);
+        sceneCtx.Entities.on_update<TransformComponent>().disconnect(&sceneCtx.DirtyEntityTransforms); 
+        sceneCtx.WorkerThreadPool.Destroy();
     }
 
  

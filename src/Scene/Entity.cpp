@@ -3,7 +3,8 @@
 
 #include "Scene.h"
 #include "ModelInstanceComponent.h"
-#include "TransformComponent.h" 
+#include "TransformComponent.h"    
+#include "PhysicsComponent.h"
 
 
 
@@ -42,7 +43,12 @@ void Entity::SetTransform(const Maths::Mat4& transform)
     TRSNode& trs = Scene->EntityTransforms[tc.TransformID];
     Maths::Vec3 skew; Maths::Vec4 perspective;
     Maths::Decompose(transform, trs.Translation, trs.Rotation, trs.Scale, skew, perspective);
-    Scene->Entities.patch<TransformComponent>(ID);
+    Scene->Entities.patch<TransformComponent>(ID); 
+
+    if (auto* physics = Scene->Entities.try_get<PhysicsRigidBodyComponent>(ID))
+    {
+        physics->UserMovedTransform = true;
+    }
     
 }
 
@@ -51,7 +57,12 @@ void Entity::SetTransform(const TRSNode& trs)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID] = trs;
-    Scene->Entities.patch<TransformComponent>(ID);
+    Scene->Entities.patch<TransformComponent>(ID);   
+
+    if (auto* physics = Scene->Entities.try_get<PhysicsRigidBodyComponent>(ID))
+    {
+        physics->UserMovedTransform = true;
+    }
 }
 
 void Entity::SetPosition(const Maths::Vec3& position)
@@ -59,7 +70,12 @@ void Entity::SetPosition(const Maths::Vec3& position)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID].Translation = position;
-    Scene->Entities.patch<TransformComponent>(ID);
+    Scene->Entities.patch<TransformComponent>(ID); 
+
+    if (auto* physics = Scene->Entities.try_get<PhysicsRigidBodyComponent>(ID))
+    {
+        physics->UserMovedTransform = true;
+    }
 }
 
 void Entity::SetRotation(const Maths::Quat& rotation)
@@ -67,7 +83,12 @@ void Entity::SetRotation(const Maths::Quat& rotation)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID].Rotation = rotation;
-    Scene->Entities.patch<TransformComponent>(ID);
+    Scene->Entities.patch<TransformComponent>(ID);  
+
+    if (auto* physics = Scene->Entities.try_get<PhysicsRigidBodyComponent>(ID))
+    {
+        physics->UserMovedTransform = true;
+    }
 }
 
 void Entity::SetScale(const Maths::Vec3& scale)
@@ -75,7 +96,12 @@ void Entity::SetScale(const Maths::Vec3& scale)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID].Scale = scale;
-    Scene->Entities.patch<TransformComponent>(ID);
+    Scene->Entities.patch<TransformComponent>(ID); 
+
+    if (auto* physics = Scene->Entities.try_get<PhysicsRigidBodyComponent>(ID))
+    {
+        physics->UserMovedTransform = true;
+    }
 }
 
 void Entity::MovePosition(const Maths::Vec3& movement)
@@ -83,7 +109,12 @@ void Entity::MovePosition(const Maths::Vec3& movement)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID].Translation += movement;
-    Scene->Entities.patch<TransformComponent>(ID);
+    Scene->Entities.patch<TransformComponent>(ID); 
+
+    if (auto* physics = Scene->Entities.try_get<PhysicsRigidBodyComponent>(ID))
+    {
+        physics->UserMovedTransform = true;
+    }
 }
 
 
@@ -93,15 +124,17 @@ void Entity::SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& ro
     auto& tc = Get<TransformComponent>();
     Scene->EntityTransforms[tc.TransformID].Translation = position;
     Scene->EntityTransforms[tc.TransformID].Rotation    = rotation;
+    Scene->Entities.patch<TransformComponent>(ID);    
 
-    if (auto* model = TryGet<ModelInstanceComponent>())
-    {
-        if (!model->Asset) return;
-        const Asset& asset = *model->Asset;
-        for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
-        {
-            const HierarchyNode& node = Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-            Scene::MarkTransformDirty(*Scene, model->TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
-        }
-    }
+
+    // if (auto* model = TryGet<ModelInstanceComponent>())
+    // {
+    //     if (!model->Asset) return;
+    //     const Asset& asset = *model->Asset;
+    //     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
+    //     {
+    //         const HierarchyNode& node = Scene->AssetHierarchy.Get(asset.HierarchySpan.Start + i);
+    //         Scene::MarkTransformDirty(*Scene, model->TransformSpan.Start + i, tc.TransformID, node.SkinJointIndex);
+    //     }
+    // }
 }

@@ -28,7 +28,9 @@
 
 #include "Camera.h"    
 
-#include "DirtyBitset.h"
+#include "DirtyBitset.h"   
+
+#include "ThreadPool.h"
 
 
 using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
@@ -157,7 +159,11 @@ struct SceneData {
 
 }; 
 
-struct SceneContext {   
+struct SceneContext { 
+
+    ThreadPool WorkerThreadPool;
+    
+      
     AssetManager          Assets;
     HierarchyManager      AssetHierarchy;
     PrimitiveManager      AssetPrimitives;
@@ -166,7 +172,11 @@ struct SceneContext {
     MaterialManager       AssetMaterials; 
     BoundingSphereManager AssetBoundingSpheres; 
 
-    entt::registry              Entities;  
+
+    entt::registry              Entities;
+    std::vector<uint32_t>       EntityScratchBuffer; // reusable scratch buffer for entity ID collection
+    std::vector<uint32_t>       SpanScratchBuffer; // reusable scratch buffer for spans, etc
+
     ReactiveStorage             DirtyEntityTransforms;
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
 
@@ -192,8 +202,6 @@ struct SceneContext {
     PoolAllocator                               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
     std::vector<DeferredMaterialFree>           DeferredMaterialFrees;
 
-    std::vector<DirtyTransformInfo>             DirtyInstanceTransforms;
-    std::unordered_map<uint32_t, uint32_t>      DirtyInstanceTransformLookup; 
 
     std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;
     std::unordered_map<uint32_t, uint32_t>      DirtyInstanceMaterialLookup; 
