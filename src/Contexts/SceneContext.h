@@ -66,7 +66,7 @@ namespace Renderer {
 struct UIElement {
     Rml::CompiledGeometryHandle Geometry;
     Rml::TextureHandle          Texture;
-    Maths::Mat4                  Transform;
+    Maths::Mat4                 Transform;
     bool                        ScissorEnabled;
     VkRect2D                    ScissorRect;
 };

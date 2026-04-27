@@ -227,9 +227,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
 
         auto t1 = Timer::GetGlobalTicksNS();  
-        //sceneData.DirtyTransforms.clear();
         if (totalTransforms > sceneData.DirtyInstanceTransforms.size()) {
-            // sceneData.DirtyTransforms.resize(totalTransforms);
             sceneData.DirtyInstanceTransforms.resize(totalTransforms);
             sceneData.DirtyInstanceTransformIDs.resize(totalTransforms);
         }
@@ -307,38 +305,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         }
         sceneCtx.WorkerThreadPool.WaitAll();
 
-        // single threaded version
-        // for (auto entityID : view)
-        // {
-        //     auto& modelInstance  = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
-        //     auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
-        //     if (!modelInstance.Asset) continue; 
-        //     const Asset& asset = *modelInstance.Asset; 
-        //     const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];   
-        //     Maths::Mat4 entityMat = trs.ToMatrix();
-        //     for (uint32_t i = 0; i < modelInstance.TransformSpan.Count; i++)
-        //     {
-        //         uint32_t id = modelInstance.TransformSpan.Start + i;
-        //         Maths::Mat4 transform = entityMat * sceneCtx.InstanceTransforms[id];
-        // 
-        //         uint32_t skinJointIdx = asset.PerNodeSkinJointIndex[i];
-        //         if (skinJointIdx != INVALID_ID)
-        //         {
-        //             const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(skinJointIdx);
-        //             transform = transform * sj.InverseBindMatrix;
-        //         }
-        // 
-        //         sceneData.DirtyTransforms.push_back({ id, transform });
-        //     }
-        // 
-        // } 
-
-        //LOG("FlushDirtyInstanceTransforms: entity loop done, DirtyTransforms.size={}", sceneData.DirtyTransforms.size());
-
-
         // clear the reactive entt storage
         sceneCtx.DirtyEntityTransforms.clear(); 
-
 
         // Collect all dirty ids from bitset into dense list
         sceneCtx.InstanceTransformDirtyList.clear();
@@ -519,7 +487,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             sceneCtx.InstanceTransformFrameContextBits[dirtyID] |= sceneData.LastFrameContextBit;
             if (sceneCtx.InstanceTransformFrameContextBits[dirtyID] == 0b111)
                 {   
-                    //sceneCtx.InstanceTransformFrameContextBits[dirtyID] = 0;
                     sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirtyID);
                 }
         }
