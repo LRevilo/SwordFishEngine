@@ -113,7 +113,7 @@ void AssetManager::Tick()
 
         // Non mananged data
         asset.Animations         = std::move(pending.Resources.Animations);
-
+        asset.PerNodeSkinJointIndex = std::move(pending.Resources.PerNodeSkinJointIndex);
         // Set type last — Ready bit is the visibility gate
         asset.Type = pending.Info.Type | AssetType::Ready;
         LOG("Asset finalised: '{}' Type: {}", asset.Name, (uint32_t)asset.Type);

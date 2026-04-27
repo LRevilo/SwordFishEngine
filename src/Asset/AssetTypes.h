@@ -70,7 +70,7 @@ struct Asset
 
     // general non flattenable data
     std::vector<AnimationClip> Animations;
-
+    std::vector<uint32_t> PerNodeSkinJointIndex;
 
 
     bool Has(AssetType flag) const { return (Type & flag) != AssetType::None; }
@@ -93,7 +93,10 @@ struct AssetResources
 
 
     // general non flattenable data
-    std::vector<AnimationClip> Animations;
+    std::vector<AnimationClip> Animations; 
+
+    // 
+    std::vector<uint32_t> PerNodeSkinJointIndex;
 };
 
 struct PendingAsset

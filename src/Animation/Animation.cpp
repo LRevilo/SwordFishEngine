@@ -118,6 +118,7 @@ void SampleAnimation(
         }
 
         Scene::MarkTransformDirty(scene, slot, entityTransformID, node.SkinJointIndex);
+
     }
 }
 

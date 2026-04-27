@@ -17,6 +17,13 @@ namespace Scene {
     void BuildSceneObjects(SceneContext& scene, SceneData& sceneData);
 
     void ProcessAssetCommands(SceneContext& sceneCtx);
+
+    void MarkInstanceTransformDirty(SceneContext& scene, uint32_t id);
+    void MarkInstanceTransformDirtyRange(SceneContext& scene, uint32_t id, uint32_t count);
+    void FlushDirtyInstanceTransforms(SceneContext& scene, SceneData& sceneData, PhysicsContext& physicsCtx);
+
+
+
     void MarkTransformDirty(SceneContext& scene, uint32_t id, uint32_t entityTransformID, uint32_t skinJointIndex = INVALID_ID); 
     void FlushDirtyTransforms(SceneContext& scene, SceneData& sceneData, PhysicsContext& physicsCtx); 
 

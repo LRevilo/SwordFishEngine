@@ -171,8 +171,21 @@ struct SceneContext {
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
 
 
-    DirtyBitset                 DirtyInstanceTransformBitset { 1'000'000 };
+
+    // Instance Transforms
     PoolArray<Maths::Mat4>      InstanceTransforms   { 1'000'000 }; 
+
+    // Bitset of dirty instance transforms, mirrors instance transform order 
+    DirtyBitset                 InstanceTransformDirtyBitset { 1'000'000 };
+
+    // Dense list of dirty tranform ids per frame, generated from dirty bitset
+    std::vector<uint32_t>       InstanceTransformDirtyList; 
+
+    // List of how many 'frame contexts' each transform has 'seen'.
+    // When a 'transform' has been copied all the 'frames in flight' buffers 
+    // on the gpu, then it is safe to mark as 'clean' again. 
+    // Order mirrors instance transforms
+    std::vector<uint8_t>        InstanceTransformFrameContextBits;
 
 
     PoolArray<MaterialInstance>                 InstanceMaterials    { 1'000'000 };

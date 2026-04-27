@@ -20,7 +20,10 @@ namespace Scene
 
 
         sceneCtx.DirtyEntityTransforms.bind(sceneCtx.Entities);  // connect to registry
-        sceneCtx.DirtyEntityTransforms.on_update<TransformComponent>();  // watch for patch/replace calls
+        sceneCtx.DirtyEntityTransforms.on_update<TransformComponent>();  // watch for patch/replace calls  
+
+        uint32_t transformsCapacity = sceneCtx.InstanceTransforms.GetCapacity();
+        sceneCtx.InstanceTransformFrameContextBits.assign(transformsCapacity, 0b111);
 
     }  
     void DestroyContext(SceneContext& sceneCtx) {

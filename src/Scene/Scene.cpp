@@ -171,6 +171,102 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
 
 
+    void MarkInstanceTransformDirty(SceneContext& scene, uint32_t id)
+    {
+        scene.InstanceTransformDirtyBitset.MarkBit(id);
+        scene.InstanceTransformFrameContextBits[id] = 0;
+    }
+
+    void MarkInstanceTransformDirtyRange(SceneContext& scene, uint32_t start, uint32_t count)
+    {
+        scene.InstanceTransformDirtyBitset.MarkBitRange(start, count);
+        memset(&scene.InstanceTransformFrameContextBits[start], 0, count);
+    } 
+
+    void FlushDirtyInstanceTransforms(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)
+    {   
+        // Harvest frame context bits from returning slot
+        // and clear from bitset if fully retired
+        for (auto& dirty : sceneData.DirtyTransforms)
+        {
+            sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] |= sceneData.LastFrameContextBit;
+            if (sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] == 0b111)
+                sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirty.InstanceID);
+        }
+
+        // Clear the slot ready for new data once frame context bits are updated
+        sceneData.DirtyTransforms.clear();
+
+        for (auto entityID : entt::basic_view{sceneCtx.DirtyEntityTransforms, sceneCtx.Entities.storage<ModelInstanceComponent>()})
+        {
+            auto& modelInstance  = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
+            auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
+            if (!modelInstance.Asset) continue; 
+            const Asset& asset = *modelInstance.Asset; 
+
+            const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];   
+            if (auto* physics = sceneCtx.Entities.try_get<PhysicsRigidBodyComponent>(entityID))
+            {
+                physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
+                physicsCtx.Bodies.AddCommand(
+                    PhysicsBodyCommands::SetTransform{
+                    {physics->BodyID, 1}, 
+                    trs.Translation, 
+                    trs.Rotation
+                });
+        
+            }
+
+            Maths::Mat4 entityMat = trs.ToMatrix();
+            for (uint32_t i = 0; i < modelInstance.TransformSpan.Count; i++)
+            {
+                uint32_t id = modelInstance.TransformSpan.Start + i;
+                Maths::Mat4 transform = entityMat * sceneCtx.InstanceTransforms[id];
+
+                uint32_t skinJointIdx = asset.PerNodeSkinJointIndex[i];
+                if (skinJointIdx != INVALID_ID)
+                {
+                    const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(skinJointIdx);
+                    transform = transform * sj.InverseBindMatrix;
+                }
+
+                sceneData.DirtyTransforms.push_back({ id, transform });
+            }
+            // Set frame context bits to 0, ie, this transform has been freshly dirtied, so no frame contexts on the render thread 
+            // have seen the new data.  
+            memset(&sceneCtx.InstanceTransformFrameContextBits[modelInstance.TransformSpan.Start], 0, modelInstance.TransformSpan.Count);
+
+            // Since we already pushed the updated transforms to the exchange, we can remove their 'dirty' state from the bitset
+            sceneCtx.InstanceTransformDirtyBitset.ClearBitRange(modelInstance.TransformSpan.Start, modelInstance.TransformSpan.Count);
+
+        }
+
+        // Collect all dirty ids from bitset into dense list
+        sceneCtx.InstanceTransformDirtyList.clear();
+
+        // anything that the previous loop modified and already pushed to the exchange, has been marked clean
+        // so it will be excluded
+        sceneCtx.InstanceTransformDirtyBitset.CollectAll(sceneCtx.InstanceTransformDirtyList);
+        
+        // Write remaining dirty transforms into the slot
+        // This will be transforms that have been marked dirty, but didn't go through the 
+        // dirty entity transform system, ie, things without 'entity' transforms, or
+        // things that belong to a different system, and have been marked dirty.
+        for (uint32_t id : sceneCtx.InstanceTransformDirtyList)  {
+            sceneData.DirtyTransforms.push_back({ id, sceneCtx.InstanceTransforms[id] });
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -299,8 +395,6 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         PerformanceViewer::Get()->SceneFlushTransformMs.Store((te-t0)/1e6); 
 
         PerformanceViewer::Get()->SceneEntityTransformMs.Store((t1-te)/1e6);
-     
-
     }
 
     void MarkMaterialDirty(SceneContext& scene, uint32_t id)

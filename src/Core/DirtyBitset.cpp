@@ -23,6 +23,63 @@ DirtyBitset::DirtyBitset(uint32_t capacity)
     WordCount = words;
     Words.assign(WordCount, 0);
 }
+void DirtyBitset::MarkBitRange(uint32_t start, uint32_t count)
+{
+    if (count == 0) return;
+
+    uint32_t end        = start + count - 1;
+    uint32_t firstWord  = start >> 6;
+    uint32_t lastWord   = end   >> 6;
+
+    if (firstWord == lastWord)
+    {
+        // range fits entirely within a single word
+        // build a mask covering just the bits from start to end
+        // e.g. start=2, count=3 -> bits 2,3,4 set -> 0b00011100
+        uint64_t mask = (~0ULL >> (63 - (end & 63))) & (~0ULL << (start & 63));
+        Words[firstWord] |= mask;
+        return;
+    }
+
+    // first partial word - set all bits from (start % 64) to 63
+    // e.g. start=5 -> set bits 5..63 of the first word
+    Words[firstWord] |= (~0ULL << (start & 63));
+
+    // middle complete words - every bit dirty
+    for (uint32_t w = firstWord + 1; w < lastWord; w++)
+        Words[w] = ~0ULL;
+
+    // last partial word - set all bits from 0 to (end % 64)
+    // e.g. end lands at bit 3 -> set bits 0..3 of the last word
+    Words[lastWord] |= (~0ULL >> (63 - (end & 63)));
+}
+
+void DirtyBitset::ClearBitRange(uint32_t start, uint32_t count)
+{
+    if (count == 0) return;
+
+    uint32_t end       = start + count - 1;
+    uint32_t firstWord = start >> 6;
+    uint32_t lastWord  = end   >> 6;
+
+    if (firstWord == lastWord)
+    {
+        // range fits in a single word, clear just those bits
+        uint64_t mask = (~0ULL >> (63 - (end & 63))) & (~0ULL << (start & 63));
+        Words[firstWord] &= ~mask;
+        return;
+    }
+
+    // first partial word - clear bits from (start % 64) to 63
+    Words[firstWord] &= ~(~0ULL << (start & 63));
+
+    // middle complete words - all clean
+    for (uint32_t w = firstWord + 1; w < lastWord; w++)
+        Words[w] = 0;
+
+    // last partial word - clear bits from 0 to (end % 64)
+    Words[lastWord] &= ~(~0ULL >> (63 - (end & 63)));
+}
 
 void DirtyBitset::ClearAll()
 {
