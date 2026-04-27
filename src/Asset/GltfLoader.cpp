@@ -623,7 +623,47 @@ void LoadAnimations(
             }
 
             clip.Channels.push_back(std::move(animChannel));
-        }
+        }   
+        
+        // Translation (0) first, then Rotation (1), then Scale (2).
+        std::sort(clip.Channels.begin(), clip.Channels.end(), [](const AnimationChannel& a, const AnimationChannel& b) {
+            return (uint8_t)a.Property < (uint8_t)b.Property;
+        });  
+
+
+        // // build per-node channel lookup
+        // // NodeChannels[localNodeIndex] = list of channel indices targeting that node
+        // uint32_t maxNodeIndex = 0;
+        // for (auto& ch : clip.Channels)
+        //     maxNodeIndex = Maths::Max(maxNodeIndex, ch.NodeLocalIndex);
+        // 
+        // clip.NodeChannels_.resize(maxNodeIndex + 1);
+        // for (uint32_t i = 0; i < clip.Channels.size(); i++)
+        //     clip.NodeChannels_[clip.Channels[i].NodeLocalIndex].push_back(i);
+
+        // ---------------------
+
+
+        // find max node index to size the vector
+        // uint32_t maxNodeIndex = 0;
+        // for (auto& ch : clip.Channels)
+        //     maxNodeIndex = Maths::Max(maxNodeIndex, ch.NodeLocalIndex);
+        // 
+        // clip.NodeChannels.resize(maxNodeIndex + 1);
+        // 
+        // for (uint32_t i = 0; i < (uint32_t)clip.Channels.size(); i++)
+        // {
+        //     auto& ch  = clip.Channels[i];
+        //     auto& nch = clip.NodeChannels[ch.NodeLocalIndex];
+        //     switch (ch.Property)
+        //     {
+        //         case AnimationTargetProperty::Translation: nch.TranslationChannel = i; break;
+        //         case AnimationTargetProperty::Rotation:    nch.RotationChannel    = i; break;
+        //         case AnimationTargetProperty::Scale:       nch.ScaleChannel       = i; break;
+        //         default: break;
+        //     }
+        // }
+
 
         outClips.push_back(std::move(clip));
     }

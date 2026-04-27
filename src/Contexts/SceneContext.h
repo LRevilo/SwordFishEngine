@@ -150,6 +150,10 @@ struct SceneData {
 
     SceneBatches Batches;
 
+    std::vector<uint32_t> DirtyInstanceTransformIDs; 
+    std::vector<Maths::Mat4> DirtyInstanceTransforms; 
+
+
     std::vector<DirtyTransform> DirtyTransforms;
     std::vector<DirtyMaterial>  DirtyMaterials;   
 

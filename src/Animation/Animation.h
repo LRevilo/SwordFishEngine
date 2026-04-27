@@ -10,8 +10,7 @@ namespace Animation
         const AnimationClip& clip,
         float time,
         ModelInstanceComponent& instance,
-        std::vector<uint32_t>& cursors,
-        uint32_t entityTransformID = INVALID_ID
+        std::vector<uint32_t>& cursors
         );
 
 

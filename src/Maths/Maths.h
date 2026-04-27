@@ -349,6 +349,40 @@ void Decompose(const Mat4& m, Vec3& translation, Quat& rotation, Vec3& scale, Ve
 
 
 // ---------------------------------------------------------------------------
+// Mat4x3 — 4 columns, 3 rows (transform matrix without implicit last row)
+// ---------------------------------------------------------------------------
+struct alignas(16) Mat4x3
+{
+    float data[12] = {};
+
+    Mat4x3() = default;
+    static Mat4x3 Identity();
+    static Mat4x3 FromMat4(const Mat4& m);
+    Mat4          ToMat4()  const;
+
+    Vec3&       operator[](int col)       { return reinterpret_cast<Vec3&>(data[col * 3]); }
+    const Vec3& operator[](int col) const { return reinterpret_cast<const Vec3&>(data[col * 3]); }
+
+    Mat4x3  operator* (const Mat4x3& o) const;
+    Vec3    operator* (const Vec3& o)   const;
+    Mat4x3& operator*=(const Mat4x3& o);
+    bool    operator==(const Mat4x3& o) const;
+    bool    operator!=(const Mat4x3& o) const;
+};
+
+Mat4x3 Multiply        (const Mat4x3& a, const Mat4x3& b);
+Mat4x3 Transpose       (const Mat4x3& m);
+Mat4x3 Inverse         (const Mat4x3& m);
+Mat4x3 Mat4x3FromTRS   (const Vec3& t, const Quat& r, const Vec3& s);
+Vec3   TransformPoint  (const Mat4x3& m, const Vec3& v);
+Vec3   TransformDirection(const Mat4x3& m, const Vec3& v);
+
+
+
+
+
+
+// ---------------------------------------------------------------------------
 // Mat3
 // ---------------------------------------------------------------------------
 struct Mat3

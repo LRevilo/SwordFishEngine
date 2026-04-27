@@ -478,6 +478,130 @@ Mat4 operator*(float s, const Mat4& m) { return Scale(m, s); }
 Mat4 operator*(const Mat4& m, float s) { return Scale(m, s); }
 
 
+
+
+// ---------------------------------------------------------------------------
+// Mat4
+// ---------------------------------------------------------------------------
+
+
+
+Mat4x3 Multiply(const Mat4x3& a, const Mat4x3& b)
+{
+    Mat4x3 r;
+
+    // load a's columns
+    __m128 a0 = _mm_set_ps(0.f, a.data[2],  a.data[1],  a.data[0]);
+    __m128 a1 = _mm_set_ps(0.f, a.data[5],  a.data[4],  a.data[3]);
+    __m128 a2 = _mm_set_ps(0.f, a.data[8],  a.data[7],  a.data[6]);
+    __m128 a3 = _mm_set_ps(0.f, a.data[11], a.data[10], a.data[9]);
+
+    // process first 3 columns of b (last row implicit 0)
+    for (int i = 0; i < 3; i++)
+    {
+        __m128 b0 = _mm_set1_ps(b.data[i*3 + 0]);
+        __m128 b1 = _mm_set1_ps(b.data[i*3 + 1]);
+        __m128 b2 = _mm_set1_ps(b.data[i*3 + 2]);
+
+        __m128 res = _mm_fmadd_ps(a0, b0,
+                     _mm_fmadd_ps(a1, b1,
+                     _mm_mul_ps  (a2, b2)));
+
+        r.data[i*3 + 0] = _mm_cvtss_f32(res);
+        r.data[i*3 + 1] = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,1)));
+        r.data[i*3 + 2] = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,2)));
+    }
+
+    // last column of b has implicit w=1, so add a3
+    __m128 b0 = _mm_set1_ps(b.data[9]);
+    __m128 b1 = _mm_set1_ps(b.data[10]);
+    __m128 b2 = _mm_set1_ps(b.data[11]);
+
+    __m128 res = _mm_fmadd_ps(a0, b0,
+                 _mm_fmadd_ps(a1, b1,
+                 _mm_fmadd_ps(a2, b2,
+                 a3)));
+
+    r.data[9]  = _mm_cvtss_f32(res);
+    r.data[10] = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,1)));
+    r.data[11] = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,2)));
+
+    return r;
+}
+
+Vec3 TransformPoint(const Mat4x3& m, const Vec3& v)
+{
+    __m128 a0 = _mm_set_ps(0.f, m.data[2],  m.data[1],  m.data[0]);
+    __m128 a1 = _mm_set_ps(0.f, m.data[5],  m.data[4],  m.data[3]);
+    __m128 a2 = _mm_set_ps(0.f, m.data[8],  m.data[7],  m.data[6]);
+    __m128 a3 = _mm_set_ps(0.f, m.data[11], m.data[10], m.data[9]);
+
+    __m128 res = _mm_fmadd_ps(a0, _mm_set1_ps(v.x),
+                 _mm_fmadd_ps(a1, _mm_set1_ps(v.y),
+                 _mm_fmadd_ps(a2, _mm_set1_ps(v.z),
+                 a3)));
+
+    Vec3 result;
+    result.x = _mm_cvtss_f32(res);
+    result.y = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,1)));
+    result.z = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,2)));
+    return result;
+}
+
+Vec3 TransformDirection(const Mat4x3& m, const Vec3& v)
+{
+    __m128 a0 = _mm_set_ps(0.f, m.data[2], m.data[1], m.data[0]);
+    __m128 a1 = _mm_set_ps(0.f, m.data[5], m.data[4], m.data[3]);
+    __m128 a2 = _mm_set_ps(0.f, m.data[8], m.data[7], m.data[6]);
+
+    __m128 res = _mm_fmadd_ps(a0, _mm_set1_ps(v.x),
+                 _mm_fmadd_ps(a1, _mm_set1_ps(v.y),
+                 _mm_mul_ps  (a2, _mm_set1_ps(v.z))));
+
+    Vec3 result;
+    result.x = _mm_cvtss_f32(res);
+    result.y = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,1)));
+    result.z = _mm_cvtss_f32(_mm_shuffle_ps(res, res, _MM_SHUFFLE(0,0,0,2)));
+    return result;
+}
+
+Mat4x3 Mat4x3FromTRS(const Vec3& t, const Quat& r, const Vec3& s)
+{
+    float x = r.x, y = r.y, z = r.z, w = r.w;
+    float x2 = x+x, y2 = y+y, z2 = z+z;
+    float xx = x*x2, xy = x*y2, xz = x*z2;
+    float yy = y*y2, yz = y*z2, zz = z*z2;
+    float wx = w*x2, wy = w*y2, wz = w*z2;
+
+    Mat4x3 result;
+    _mm_storeu_ps(&result.data[0], _mm_mul_ps(_mm_set_ps(0.f, xz-wy, xy+wz, 1.f-(yy+zz)), _mm_set1_ps(s.x)));
+    _mm_storeu_ps(&result.data[3], _mm_mul_ps(_mm_set_ps(0.f, yz+wx, 1.f-(xx+zz), xy-wz), _mm_set1_ps(s.y)));
+    _mm_storeu_ps(&result.data[6], _mm_mul_ps(_mm_set_ps(0.f, 1.f-(xx+yy), yz-wx, xz+wy), _mm_set1_ps(s.z)));
+    result.data[9]  = t.x;
+    result.data[10] = t.y;
+    result.data[11] = t.z;
+    return result;
+}
+
+Mat4x3 Mat4x3::FromMat4(const Mat4& m)
+{
+    Mat4x3 r;
+    __m128 col0 = _mm_load_ps(&m.data[0]);
+    __m128 col1 = _mm_load_ps(&m.data[4]);
+    __m128 col2 = _mm_load_ps(&m.data[8]);
+    __m128 col3 = _mm_load_ps(&m.data[12]);
+
+    _mm_storeu_ps(&r.data[0], col0); // stores 4 floats, 4th is discarded (overlaps)
+    _mm_storeu_ps(&r.data[3], col1);
+    _mm_storeu_ps(&r.data[6], col2);
+    r.data[9]  = m.data[12];
+    r.data[10] = m.data[13];
+    r.data[11] = m.data[14];
+    return r;
+}
+
+
+
 // ---------------------------------------------------------------------------
 // Mat3
 // ---------------------------------------------------------------------------
