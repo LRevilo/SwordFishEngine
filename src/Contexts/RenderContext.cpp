@@ -494,10 +494,15 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->TotalTime            = (float)data->TotalTime;
         frameData->_pad                 = 0;
 
-        // --- Dirty transforms ---
+        // // --- Dirty transforms ---
+        // Maths::Mat4* transformBuffer = (Maths::Mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
+        // for (auto& dirty : data->DirtyTransforms)
+        //     transformBuffer[dirty.InstanceID] = dirty.Transform;
         Maths::Mat4* transformBuffer = (Maths::Mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
-        for (auto& dirty : data->DirtyTransforms)
-            transformBuffer[dirty.InstanceID] = dirty.Transform;
+        for (uint32_t i = 0; i < data->DirtyInstanceTransformIDs.size(); i++) {
+            transformBuffer[data->DirtyInstanceTransformIDs[i]] = data->DirtyInstanceTransforms[i].ToMat4(); 
+        }
+
 
         // --- Dirty materials ---
         uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;

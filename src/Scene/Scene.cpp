@@ -223,34 +223,46 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             memset(&sceneCtx.InstanceTransformFrameContextBits[modelInstance.TransformSpan.Start], 0, modelInstance.TransformSpan.Count);
             // Since we already pushed the updated transforms to the exchange, we can remove their 'dirty' state from the bitset
             sceneCtx.InstanceTransformDirtyBitset.ClearBitRange(modelInstance.TransformSpan.Start, modelInstance.TransformSpan.Count);
-        }
+        } 
+
+
         auto t1 = Timer::GetGlobalTicksNS();  
         //sceneData.DirtyTransforms.clear();
-        if (totalTransforms > sceneData.DirtyTransforms.size())
-            sceneData.DirtyTransforms.resize(totalTransforms);
+        if (totalTransforms > sceneData.DirtyInstanceTransforms.size()) {
+            // sceneData.DirtyTransforms.resize(totalTransforms);
+            sceneData.DirtyInstanceTransforms.resize(totalTransforms);
+            sceneData.DirtyInstanceTransformIDs.resize(totalTransforms);
+        }
         //sceneData.DirtyTransforms.resize(totalTransforms); 
 
        //   // Set up for multithreading
         uint32_t entityCount = (uint32_t)sceneCtx.EntityScratchBuffer.size();
-        uint32_t threadCount =  sceneCtx.WorkerThreadPool.ThreadCount();
+        uint32_t threadCount = sceneCtx.WorkerThreadPool.ThreadCount();
         uint32_t chunkSize   = (entityCount + threadCount - 1) / threadCount;
-        
-        struct FlushTransformJob
+
+        struct SharedFlushContext
         {
             const uint32_t* Entities;
             const uint32_t* OutputOffsets;
-            uint32_t        Begin;
-            uint32_t        End;
             SceneContext*   SceneCtx;
-            DirtyTransform* Output;
+            Maths::Mat4x3*  OutputTransforms;
+            uint32_t*       OutputIDs;
         };
+
+        struct FlushTransformJob
+        {
+            SharedFlushContext* Shared;
+            uint32_t            Begin;
+            uint32_t            End;
+        };
+
         auto FlushTask = [](FlushTransformJob job)
         {
-            SceneContext& sceneCtx = *job.SceneCtx;
+            SceneContext& sceneCtx = *job.Shared->SceneCtx;
             for (uint32_t e = job.Begin; e < job.End; e++)
             {
-                entt::entity entityID  = (entt::entity)job.Entities[e];
-                uint32_t     outputIdx = job.OutputOffsets[e];
+                entt::entity entityID  = (entt::entity)job.Shared->Entities[e];
+                uint32_t     outputIdx = job.Shared->OutputOffsets[e];
                 auto& modelInstance    = sceneCtx.Entities.get<ModelInstanceComponent>(entityID);
                 auto& tc               = sceneCtx.Entities.get<TransformComponent>(entityID);
                 if (!modelInstance.Asset) continue;
@@ -265,32 +277,36 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                     if (skinIdx != INVALID_ID)
                     {
                         const SkinJoint& sj = sceneCtx.AssetSkinJoints.Get(skinIdx);
-                        transform           = transform * sj.InverseBindMatrix;
+                        transform           = transform * sj.InverseBindMatrix.ToMat4();
                     }
-                    job.Output[outputIdx + i] = { id, transform };
+                    job.Shared->OutputTransforms[outputIdx + i] = Maths::Mat4x3::FromMat4(transform);
+                    job.Shared->OutputIDs[outputIdx + i]        = id;
                 }
             }
         };
-        
-        // Dispatch threads
+
+        SharedFlushContext shared;
+        shared.Entities         = sceneCtx.EntityScratchBuffer.data();
+        shared.OutputOffsets    = sceneCtx.SpanScratchBuffer.data();
+        shared.SceneCtx         = &sceneCtx;
+        shared.OutputTransforms = sceneData.DirtyInstanceTransforms.data();
+        shared.OutputIDs        = sceneData.DirtyInstanceTransformIDs.data();
+
         for (uint32_t t = 0; t < threadCount; t++)
         {
             uint32_t begin = t * chunkSize;
             uint32_t end   = Maths::Min(begin + chunkSize, entityCount);
             if (begin >= entityCount) break;
-        
+
             FlushTransformJob job;
-            job.Entities      = sceneCtx.EntityScratchBuffer.data();
-            job.OutputOffsets = sceneCtx.SpanScratchBuffer.data();
-            job.Begin         = begin;
-            job.End           = end;
-            job.SceneCtx      = &sceneCtx;
-            job.Output        = sceneData.DirtyTransforms.data();
-        
+            job.Shared = &shared;
+            job.Begin  = begin;
+            job.End    = end;
+
             sceneCtx.WorkerThreadPool.Submit(t, [job, FlushTask]() { FlushTask(job); });
         }
-        
         sceneCtx.WorkerThreadPool.WaitAll();
+
         // single threaded version
         // for (auto entityID : view)
         // {
@@ -337,14 +353,15 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         // dirty entity transform system, ie, things without 'entity' transforms, or
         // things that belong to a different system, and have been marked dirty.
         for (uint32_t id : sceneCtx.InstanceTransformDirtyList)  {
-            sceneData.DirtyTransforms.push_back({ id, sceneCtx.InstanceTransforms[id] });
+            sceneData.DirtyInstanceTransforms.push_back(Maths::Mat4x3::FromMat4(sceneCtx.InstanceTransforms[id]));
+            sceneData.DirtyInstanceTransformIDs.push_back(id);
         } 
         auto t2 = Timer::GetGlobalTicksNS();  
         
         PerformanceViewer::Get()->SceneEntityTransformMs.Store((t1-t0)/1e6);
         PerformanceViewer::Get()->SceneFlushTransformMs.Store((t2-t1 )/1e6); 
         //LOG("FlushDirtyInstanceTransforms: done, DirtyTransforms.size={}", sceneData.DirtyTransforms.size()); 
-        LOG("TotalTransforms: {}",totalTransforms);
+        //LOG("TotalTransforms: {}",totalTransforms);
     }
 
 
@@ -497,19 +514,19 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         // Harvest frame context bits from returning slot
         // and clear from bitset if fully retired
-        for (auto& dirty : sceneData.DirtyTransforms)
+        for (auto& dirtyID : sceneData.DirtyInstanceTransformIDs)
         {
-            sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] |= sceneData.LastFrameContextBit;
-            if (sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] == 0b111)
+            sceneCtx.InstanceTransformFrameContextBits[dirtyID] |= sceneData.LastFrameContextBit;
+            if (sceneCtx.InstanceTransformFrameContextBits[dirtyID] == 0b111)
                 {   
-                    sceneCtx.InstanceTransformFrameContextBits[dirty.InstanceID] = 0;
-                    sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirty.InstanceID);
+                    //sceneCtx.InstanceTransformFrameContextBits[dirtyID] = 0;
+                    sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirtyID);
                 }
         }
         //LOG("FlushDirtyInstanceTransforms: harvest done");
         // Clear the slot ready for new data once frame context bits are updated
-        sceneData.DirtyTransforms.clear(); 
-
+        sceneData.DirtyInstanceTransformIDs.clear(); 
+        sceneData.DirtyInstanceTransforms.clear(); 
 
         auto t1 = Timer::GetGlobalTicksNS();  
         PerformanceViewer::Get()->SceneBeginMs.Store((t1-t0)/1e6);

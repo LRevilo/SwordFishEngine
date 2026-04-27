@@ -360,6 +360,14 @@ struct alignas(16) Mat4x3
     static Mat4x3 FromMat4(const Mat4& m);
     Mat4          ToMat4()  const;
 
+    explicit Mat4x3(float s)
+    {
+        memset(data, 0, sizeof(data));
+        data[0] = s;
+        data[4] = s;
+        data[8] = s;
+    }
+
     Vec3&       operator[](int col)       { return reinterpret_cast<Vec3&>(data[col * 3]); }
     const Vec3& operator[](int col) const { return reinterpret_cast<const Vec3&>(data[col * 3]); }
 

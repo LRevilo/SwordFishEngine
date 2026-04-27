@@ -92,21 +92,7 @@ struct DirtyMaterial
 };
 
 
-struct DirtyTransformInfo
-{
-    uint32_t InstanceID;                        // TransformID
-    uint32_t EntityTransformID { INVALID_ID };  // 
-    uint32_t SkinJointIndex    { INVALID_ID };  // index into AssetSkinJoints, or INVALID_ID if not a bone
-    uint8_t  FrameContextBit   { 0 };
-};   
-
-struct DirtyTransform
-{
-    uint32_t  InstanceID;
-    Maths::Mat4 Transform;
-};
  
-
 
 
 struct DeferredMaterialFree
@@ -150,11 +136,11 @@ struct SceneData {
 
     SceneBatches Batches;
 
-    std::vector<uint32_t> DirtyInstanceTransformIDs; 
-    std::vector<Maths::Mat4> DirtyInstanceTransforms; 
+    std::vector<uint32_t>      DirtyInstanceTransformIDs; 
+    std::vector<Maths::Mat4x3> DirtyInstanceTransforms; 
 
 
-    std::vector<DirtyTransform> DirtyTransforms;
+
     std::vector<DirtyMaterial>  DirtyMaterials;   
 
 

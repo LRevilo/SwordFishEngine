@@ -14,8 +14,9 @@ void SkinJointCommands::ProcessCommands(SkinJointManager& manager)
                 auto& task = std::get<SkinJointCommands::Ready>(cmd);
                 auto& span = task.Pending->Info.SkinJointSpan;
                 //LOG("SkinJoints ready, span [{}, {}], {} joints", span.Start, span.Count, task.Pending->Resources.SkinJoints.size());
-                for (uint32_t i = 0; i < span.Count; i++)
+                for (uint32_t i = 0; i < span.Count; i++) {
                     manager.Get(span.Start + i) = std::move(task.Pending->Resources.SkinJoints[i]);
+                }
                 task.Pending->DecrementPending();
             }
             else if (std::holds_alternative<SkinJointCommands::Destroy>(cmd))

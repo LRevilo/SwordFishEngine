@@ -7,9 +7,9 @@
 struct PendingAsset;
 
 struct SkinJoint {
+    Maths::Mat4x3 InverseBindMatrix  { Maths::Mat4x3(1.0f) };
     uint32_t    SkinIndex          { UINT32_MAX };
     uint32_t    LocalIndex         { UINT32_MAX };
-    Maths::Mat4 InverseBindMatrix  { Maths::Mat4(1.0f) };
 };
 
 namespace SkinJointCommands

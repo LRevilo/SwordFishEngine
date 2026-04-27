@@ -598,8 +598,17 @@ Mat4x3 Mat4x3::FromMat4(const Mat4& m)
     r.data[10] = m.data[13];
     r.data[11] = m.data[14];
     return r;
-}
+} 
 
+Mat4 Mat4x3::ToMat4() const
+{
+    Mat4 m;
+    _mm_store_ps(&m.data[0],  _mm_set_ps(0.f, data[2],  data[1],  data[0]));
+    _mm_store_ps(&m.data[4],  _mm_set_ps(0.f, data[5],  data[4],  data[3]));
+    _mm_store_ps(&m.data[8],  _mm_set_ps(0.f, data[8],  data[7],  data[6]));
+    _mm_store_ps(&m.data[12], _mm_set_ps(1.f, data[11], data[10], data[9]));
+    return m;
+}
 
 
 // ---------------------------------------------------------------------------

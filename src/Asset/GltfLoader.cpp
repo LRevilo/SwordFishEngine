@@ -527,7 +527,10 @@ void LoadTextures(
                         SkinJoint sj;
                         sj.SkinIndex  = skinIdx;
                         sj.LocalIndex = gltfToLocal[skin.joints[i]]; // relative
-                        memcpy(&sj.InverseBindMatrix, &mat, sizeof(Maths::Mat4));
+                        //memcpy(&sj.InverseBindMatrix, &mat, sizeof(Maths::Mat4)); 
+                        Maths::Mat4 mat4;
+                        memcpy(&mat4, &mat, sizeof(Maths::Mat4));
+                        sj.InverseBindMatrix = Maths::Mat4x3::FromMat4(mat4);
                         outSkinJoints.push_back(sj);
                     });
             }
@@ -538,7 +541,7 @@ void LoadTextures(
                     SkinJoint sj;
                     sj.SkinIndex         = skinIdx;
                     sj.LocalIndex        = gltfToLocal[skin.joints[i]]; // relative
-                    sj.InverseBindMatrix = Maths::Mat4(1.0f);
+                    sj.InverseBindMatrix = Maths::Mat4x3(1.0f);
                     outSkinJoints.push_back(sj);
                 }
             }
