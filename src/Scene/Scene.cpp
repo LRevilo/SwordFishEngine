@@ -296,7 +296,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         //LOG("DirtyTransforms: {}", scene.DirtyInstanceTransforms.size()); 
 
         auto t1 = Timer::GetGlobalTicksNS();
-        PerformanceViewer::Get()->SceneFlushTransformMs.Store((t1-t0)/1e6);  
+        PerformanceViewer::Get()->SceneFlushTransformMs.Store((te-t0)/1e6); 
+
         PerformanceViewer::Get()->SceneEntityTransformMs.Store((t1-te)/1e6);
      
 

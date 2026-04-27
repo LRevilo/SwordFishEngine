@@ -177,6 +177,8 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Application.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/CachedMap.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Common.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/DirtyBitset.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/DirtyBitset.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Log.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/main.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/MultiRingBuffer.h"

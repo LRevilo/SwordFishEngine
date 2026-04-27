@@ -88,7 +88,7 @@ struct PerformanceViewerModel
     PerfValue(SceneUpdateMs,        "Update Ms",            "Scene"); 
     PerfValue(SceneEndMs,           "End Ms",               "Scene"); 
 
-    PerfValue(SceneEntityTransformMs, "Transform Multiply Ms",    "Scene");
+    PerfValue(SceneEntityTransformMs, "Transform Entity Ms",    "Scene");
     PerfValue(SceneSkinJointMs,       "SkinJoin Multiply Ms",     "Scene");
 
 

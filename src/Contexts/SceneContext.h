@@ -26,7 +26,9 @@
 
 #include "AABBPushConstant.h"
 
-#include "Camera.h"
+#include "Camera.h"    
+
+#include "DirtyBitset.h"
 
 
 using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
@@ -169,6 +171,7 @@ struct SceneContext {
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
 
 
+    DirtyBitset                 DirtyInstanceTransformBitset { 1'000'000 };
     PoolArray<Maths::Mat4>      InstanceTransforms   { 1'000'000 }; 
 
 
