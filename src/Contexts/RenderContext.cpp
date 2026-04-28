@@ -505,11 +505,17 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
 
 
         // --- Dirty materials ---
+        // uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
+        // for (auto& dirty : data->DirtyMaterials)
+        //     dirty.Data.Visit([&](auto& mat) {
+        //         memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
+        //     });
         uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
-        for (auto& dirty : data->DirtyMaterials)
-            dirty.Data.Visit([&](auto& mat) {
-                memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
-            });
+        for (uint32_t i = 0; i < data->DirtyInstanceMaterialSpans.size(); i++) {
+            memcpy(materialBuffer + data->DirtyInstanceMaterialSpans[i].Start, 
+                   data->DirtyInstanceMaterialBytes[i].Data, 
+                   data->DirtyInstanceMaterialSpans[i].Count);
+        }
 
         auto& batches = data->Batches;
         // Sort for gpu cache friendlyness - causes massive stuttering at high counts 

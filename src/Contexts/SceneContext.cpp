@@ -26,6 +26,11 @@ namespace Scene
         uint32_t transformsCapacity = sceneCtx.InstanceTransforms.GetCapacity();
         sceneCtx.InstanceTransformFrameContextBits.assign(transformsCapacity, 0b111);
 
+
+        uint32_t materialsCapacity = sceneCtx.InstanceMaterials.GetCapacity();
+        sceneCtx.InstanceMaterialFrameContextBits.assign(materialsCapacity, 0b111);
+
+
         uint32_t threadCount = std::max(1u, std::thread::hardware_concurrency() - 4);
         sceneCtx.WorkerThreadPool.Init(threadCount);
 

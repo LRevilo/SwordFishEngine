@@ -332,77 +332,25 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         //LOG("TotalTransforms: {}",totalTransforms);
     }
 
-
-    void MarkMaterialDirty(SceneContext& scene, uint32_t id)
-    {   
-        // similar to the transforms, but materials can have varying size
-        // so the id is first resolved to the byte offset through the
-        // InstanceMaterials to find the 'allocated' byte offset    
-        // The allocated size can be got from the variant
-        uint32_t byteOffset = scene.InstanceMaterials[id].ByteSpan.Start;
-
-        auto it = scene.DirtyInstanceMaterialLookup.find(byteOffset);
-        if (it != scene.DirtyInstanceMaterialLookup.end())
-            scene.DirtyInstanceMaterials[it->second].FrameContextBit = 0;
-        else
-        {
-            uint32_t index = static_cast<uint32_t>(scene.DirtyInstanceMaterials.size());
-            scene.DirtyInstanceMaterials.push_back({ id, byteOffset, 0 });
-            scene.DirtyInstanceMaterialLookup[byteOffset] = index;
-        }
+    void MarkMaterialInstanceDirty(SceneContext& scene, uint32_t id)
+    {
+        scene.InstanceMaterialDirtyBitset.MarkBit(id);
+        scene.InstanceMaterialFrameContextBits[id] = 0;
     }
     
-    void FlushDirtyMaterials(SceneContext& scene, SceneData& sceneData)
+    void FlushDirtyInstanceMaterials(SceneContext& scene, SceneData& sceneData)
     {
-        // Harvest frame context bits from returning slot
-        for (auto& dirty : sceneData.DirtyMaterials)
-        {
-            auto it = scene.DirtyInstanceMaterialLookup.find(dirty.InstanceByteOffset);
-            if (it != scene.DirtyInstanceMaterialLookup.end())
-                scene.DirtyInstanceMaterials[it->second].FrameContextBit |= sceneData.LastFrameContextBit;
-        }
-    
-        // Removal pass
+        scene.InstanceMaterialDirtyList.clear();
+        scene.InstanceMaterialDirtyBitset.CollectAll(scene.InstanceMaterialDirtyList);
 
-        for (int i = (int)scene.DirtyInstanceMaterials.size() - 1; i >= 0; i--)
+        for (uint32_t id : scene.InstanceMaterialDirtyList)
         {
-            if (scene.DirtyInstanceMaterials[i].FrameContextBit == 0b111)
-            {
-                uint32_t byteOffset        = scene.DirtyInstanceMaterials[i].InstanceByteOffset;
-                uint32_t lastIndex = static_cast<uint32_t>(scene.DirtyInstanceMaterials.size() - 1);
-                if (static_cast<uint32_t>(i) != lastIndex)
-                {
-                    std::swap(scene.DirtyInstanceMaterials[i], scene.DirtyInstanceMaterials[lastIndex]);
-                    scene.DirtyInstanceMaterialLookup[scene.DirtyInstanceMaterials[i].InstanceByteOffset] = i;
-                }
-                scene.DirtyInstanceMaterials.pop_back();
-                scene.DirtyInstanceMaterialLookup.erase(byteOffset);
-            }
+            auto& instance = scene.InstanceMaterials[id];
+            scene.InstanceMaterialFrameContextBits[id] = 0;
+            sceneData.DirtyInstanceMaterialIDs.push_back(id);
+            sceneData.DirtyInstanceMaterialSpans.push_back(instance.ByteSpan);
+            sceneData.DirtyInstanceMaterialBytes.push_back(*reinterpret_cast<const MaterialBytes*>(instance.Data.Data));
         }
-       
-    
-        // Tick deferred frees and release spans that have cycled through all frame contexts      
-        // 
-        for (auto& deferred : scene.DeferredMaterialFrees)
-            deferred.FrameContextBit |= sceneData.LastFrameContextBit;
-    
-        for (int i = (int)scene.DeferredMaterialFrees.size() - 1; i >= 0; i--)
-        {
-            if (scene.DeferredMaterialFrees[i].FrameContextBit == 0b111)
-            {
-                scene.MaterialInstanceAllocator.Free(scene.DeferredMaterialFrees[i].ByteSpan);
-                scene.DeferredMaterialFrees.erase(scene.DeferredMaterialFrees.begin() + i);
-            }
-        }
-    
-        // Write fresh dirty list into slot — now uses ByteOffset instead of ID
-        sceneData.DirtyMaterials.clear();
-        for (auto& info : scene.DirtyInstanceMaterials)
-        {
-            auto& instance = scene.InstanceMaterials[info.InstanceID];
-            sceneData.DirtyMaterials.push_back({ instance.ByteSpan.Start, instance.Data });
-        }
-        //LOG("DirtyMaterials: {}", scene.DirtyInstanceMaterials.size());
     }
 
     void ProcessAssetCommands(SceneContext& sceneCtx)
@@ -485,17 +433,29 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         for (auto& dirtyID : sceneData.DirtyInstanceTransformIDs)
         {
             sceneCtx.InstanceTransformFrameContextBits[dirtyID] |= sceneData.LastFrameContextBit;
-            if (sceneCtx.InstanceTransformFrameContextBits[dirtyID] == 0b111)
-                {   
+            if (sceneCtx.InstanceTransformFrameContextBits[dirtyID] == 0b111) {   
                     sceneCtx.InstanceTransformDirtyBitset.ClearBit(dirtyID);
-                }
+            }
         }
         //LOG("FlushDirtyInstanceTransforms: harvest done");
         // Clear the slot ready for new data once frame context bits are updated
         sceneData.DirtyInstanceTransformIDs.clear(); 
         sceneData.DirtyInstanceTransforms.clear(); 
 
-        auto t1 = Timer::GetGlobalTicksNS();  
+
+        // same for material instances
+        for (auto& dirtyID : sceneData.DirtyInstanceMaterialIDs)
+        {
+            sceneCtx.InstanceMaterialFrameContextBits[dirtyID] |= sceneData.LastFrameContextBit;
+            if (sceneCtx.InstanceMaterialFrameContextBits[dirtyID] == 0b111) {
+                sceneCtx.InstanceMaterialDirtyBitset.ClearBit(dirtyID);
+            }
+        }
+        sceneData.DirtyInstanceMaterialIDs.clear(); 
+        sceneData.DirtyInstanceMaterialSpans.clear();
+        sceneData.DirtyInstanceMaterialBytes.clear(); 
+
+         auto t1 = Timer::GetGlobalTicksNS();  
         PerformanceViewer::Get()->SceneBeginMs.Store((t1-t0)/1e6);
     }
 
@@ -724,7 +684,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
         //FlushDirtyTransforms(sceneCtx, sceneData, physicsCtx); 
         FlushDirtyInstanceTransforms(sceneCtx, sceneData, physicsCtx); 
-        FlushDirtyMaterials (sceneCtx, sceneData); 
+        FlushDirtyInstanceMaterials (sceneCtx, sceneData); 
 
         auto sceneSyncID = sceneData.SyncID;
         // Push all the accumulated physics commands to the physics thread 

@@ -28,8 +28,8 @@ namespace Scene {
 
 
 
-    void MarkMaterialDirty(SceneContext& scene, uint32_t id); 
-    void FlushDirtyMaterials(SceneContext& scene, SceneData& sceneData);     
+    void MarkMaterialInstanceDirty(SceneContext& scene, uint32_t id); 
+    void FlushDirtyInstanceMaterials(SceneContext& scene, SceneData& sceneData);     
 
     void UpdatePendingComponents(SceneContext& sceneCtx);
     void ApplyPhysics(SceneContext& sceneCtx, PhysicsContext& physicsCtx);

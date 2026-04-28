@@ -61,7 +61,7 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             MaterialInstance& matInstance = entity.Scene->InstanceMaterials[instanceIndex];
             matInstance.Data     = assetMat;
             matInstance.ByteSpan = byteSpan;
-            Scene::MarkMaterialDirty(*entity.Scene, instanceIndex);
+            Scene::MarkMaterialInstanceDirty(*entity.Scene, instanceIndex);
         }
     }  
 

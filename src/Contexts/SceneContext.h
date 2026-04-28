@@ -87,7 +87,7 @@ struct DirtyMaterialInfo
 
 struct DirtyMaterial
 {
-    uint32_t     InstanceByteOffset; // where to write in GPU buffer
+    uint32_t InstanceByteOffset; // where to write in GPU buffer
     Material Data;       // variant (can get byte size from this)
 };
 
@@ -140,9 +140,9 @@ struct SceneData {
     std::vector<Maths::Mat4x3> DirtyInstanceTransforms; 
 
 
-
+    std::vector<uint32_t>           DirtyInstanceMaterialIDs;
     std::vector<PoolSpan<uint32_t>> DirtyInstanceMaterialSpans;
-    std::vector<Material>       DirtyInstanceMaterials;
+    std::vector<MaterialBytes>      DirtyInstanceMaterialBytes;
 
 
     std::vector<DirtyMaterial>  DirtyMaterials;   
@@ -171,7 +171,7 @@ struct SceneContext {
     std::vector<uint32_t>       EntityScratchBuffer; // reusable scratch buffer for entity ID collection
     std::vector<uint32_t>       SpanScratchBuffer; // reusable scratch buffer for spans, etc
 
-    ReactiveStorage             DirtyEntityTransforms;
+    ReactiveStorage             DirtyEntityTransforms; // entt reactive storage, using entt 'patch' system to mark a transform as dirty 
     PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
 
 
@@ -193,18 +193,33 @@ struct SceneContext {
 
 
 
+    // Bitset of dirty instance materials, mirrors instance material order 
+    DirtyBitset                 InstanceMaterialDirtyBitset { 1'000'000 };
+
+    // Dense list of dirty material ids per frame, generated from dirty bitset
+    std::vector<uint32_t>       InstanceMaterialDirtyList; 
+
+    // List of how many 'frame contexts' each material has 'seen'.
+    // When a 'material' has been copied all the 'frames in flight' buffers 
+    // on the gpu, then it is safe to mark as 'clean' again. 
+    // Order mirrors instance transforms
+    std::vector<uint8_t>        InstanceMaterialFrameContextBits;
+
 
     PoolArray<MaterialInstance>                 InstanceMaterials    { 1'000'000 };
-    PoolAllocator                               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
+    PoolAllocator                               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 }; 
+    
     std::vector<DeferredMaterialFree>           DeferredMaterialFrees;
 
 
 
 
-
+    // old ------------------------
     std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;
     std::unordered_map<uint32_t, uint32_t>      DirtyInstanceMaterialLookup; 
+    // -----------------------------
 
+    
     std::vector<PendingComponent> PendingComponents;  
     uint64_t SceneSyncID = 0;
     bool bFreeCam = false; 
