@@ -1,6 +1,6 @@
 #pragma once
 #include "PoolSpan.h"
-#include "AssetTypes.h"  // for AssetHandle, MaterialData
+#include "AssetTypes.h"  // for AssetHandle, Material
 #include "Maths.h"   
 
 

@@ -38,7 +38,7 @@ namespace Scene {
 
     void Begin       (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, float deltaTime, double totalTime);
     void Update      (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx,  Renderer::UploadContext& uploadCtx, float deltaTime);
-    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height);
+    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, const Input::LocalState& input, int width, int height);
     void End         (SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx);
 
 

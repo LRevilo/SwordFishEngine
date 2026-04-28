@@ -88,7 +88,7 @@ struct DirtyMaterialInfo
 struct DirtyMaterial
 {
     uint32_t     InstanceByteOffset; // where to write in GPU buffer
-    MaterialData Data;       // variant (can get byte size from this)
+    Material Data;       // variant (can get byte size from this)
 };
 
 
@@ -141,6 +141,10 @@ struct SceneData {
 
 
 
+    std::vector<PoolSpan<uint32_t>> DirtyInstanceMaterialSpans;
+    std::vector<Material>       DirtyInstanceMaterials;
+
+
     std::vector<DirtyMaterial>  DirtyMaterials;   
 
 
@@ -188,9 +192,14 @@ struct SceneContext {
     std::vector<uint8_t>        InstanceTransformFrameContextBits;
 
 
+
+
     PoolArray<MaterialInstance>                 InstanceMaterials    { 1'000'000 };
     PoolAllocator                               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 };
     std::vector<DeferredMaterialFree>           DeferredMaterialFrees;
+
+
+
 
 
     std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;

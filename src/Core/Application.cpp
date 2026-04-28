@@ -416,7 +416,7 @@ void Application::AppLoop() {
         // the most recent inputs (incase scene update takes a long time)
         Input::UpdateLocalMouseState(LocalInput, SharedInput);
         UI::Update(UICtx, ActiveUIData, LocalInput);
-        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, LocalInput, WindowWidth, WindowHeight); 
+        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, PhysicsCtx ,LocalInput, WindowWidth, WindowHeight); 
 
 
         UI::End(UICtx, UIRenderCtx, ActiveUIData);

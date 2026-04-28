@@ -37,6 +37,10 @@ uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
             {   
                 manager.AddRecycle(c->Span);
             }
+            else if (auto* c = std::get_if<PhysicsBodyCommands::SetGridOrigin>(&cmd))
+            {
+                ctx.GridOrigin = c->GridOrigin;
+            }
             else if (auto* c = std::get_if<PhysicsBodyCommands::ApplyImpulse>(&cmd))
             {   
                 for (uint32_t i = 0; i < c->Span.Count; i++) {

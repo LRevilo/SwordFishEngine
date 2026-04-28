@@ -47,7 +47,7 @@ namespace GltfLoader
     
     void LoadMaterials(
         const fastgltf::Asset& asset, 
-        std::vector<MaterialData>& outMaterials);  
+        std::vector<Material>& outMaterials);  
     
     void LoadHierarchy(
         const fastgltf::Asset& asset,

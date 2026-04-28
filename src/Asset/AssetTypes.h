@@ -60,7 +60,7 @@ struct Asset
     PoolSpan<TRSNode>          TRSSpan;
     PoolSpan<SkinJoint>        SkinJointSpan;
     PoolSpan<BoundingSphere>   BoundingSphereSpan;
-    PoolSpan<MaterialData>     MaterialSpan;
+    PoolSpan<Material>         MaterialSpan;
     PoolSpan<Primitive>        PrimitiveSpan;
 
     // renderthread
@@ -83,7 +83,7 @@ struct AssetResources
     std::vector<TRSNode>          TRSNodes;
     std::vector<SkinJoint>        SkinJoints;
     std::vector<BoundingSphere>   BoundingSpheres;
-    std::vector<MaterialData>     Materials;
+    std::vector<Material>     Materials;
     std::vector<Primitive>        Primitives;
 
     // renderthread  

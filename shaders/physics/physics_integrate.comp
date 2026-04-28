@@ -2,8 +2,13 @@
 #extension GL_GOOGLE_include_directive : enable
 #include "physics/types/physics_push_constant.glsl"
 #include "physics/types/physics_body.glsl"
+#include "physics/types/physics_grid_entry.glsl"
 
 layout(local_size_x = 64) in;
+
+layout(set = 0, binding = 0) readonly buffer GridEntryBuffer {
+    PhysicsGridEntry entries[];
+};
 
 layout(set = 0, binding = 4) buffer BodyBufferRead {
     PhysicsBody bodiesRead[];
@@ -30,7 +35,9 @@ void main() {
     //}
     
         // Skip inactive bodies
-    if (GetMotionType(body) == MOTION_NONE) return; 
+    if (GetMotionType(body) == MOTION_NONE) {return;}
+
+
 
     // Before the Collision pass, clear the 'write' buffer that the collision pass
     // will write the 'deltas' into using atomicAdd
@@ -38,13 +45,13 @@ void main() {
     bodiesWrite[bodyID].velocity    = vec3(0.0);
     bodiesWrite[bodyID].angVelocity = vec3(0.0);
 
-
+        // dont integrate bodies outside the grid
+    if (entries[bodyID].inGrid != 1) { return; } 
     // Only integrate dynamic bodies — static and kinematic are not affected by forces
     if (GetMotionType(body) != MOTION_DYNAMIC) {return;}
 
     // Apply gravity if body is affected by it
-    if (HasGravity(body))
-        body.velocity.z -= gravity * deltaTime;
+    if (HasGravity(body)) {body.velocity.z -= gravity * deltaTime;}
 
     // Integrate position
     body.position += body.velocity * deltaTime;

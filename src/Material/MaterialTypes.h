@@ -37,22 +37,27 @@ enum class MaterialType : uint8_t
 // >;  
 
 
-using MaterialData = MaterialVariant <
+using Material = MaterialVariant <
     MaterialEntry<MaterialUnlit,   MaterialType::Unlit>,
     MaterialEntry<MaterialTexture, MaterialType::Texture>,
     MaterialEntry<MaterialPBR,     MaterialType::PBR>
 >;
 
+struct alignas(Material::DATA_ALIGNMENT) MaterialBytes
+{
+    uint8_t Data[Material::DATA_SIZE];
+};
+
 struct MaterialInstance
 {
-    MaterialData       Data;  // variant
+    Material       Data;  // variant
     PoolSpan<uint32_t> ByteSpan; // byte offset and size in GPU buffer
 };    
  
 
 
 
-// inline MaterialType GetMaterialType(const MaterialData& data)
+// inline MaterialType GetMaterialType(const Material& data)
 // {
 //     return std::visit([](auto& mat) {
 //         using T = std::decay_t<decltype(mat)>;
@@ -63,7 +68,7 @@ struct MaterialInstance
 // }
 
 
-inline MaterialType GetMaterialType(const MaterialData& data)
+inline MaterialType GetMaterialType(const Material& data)
 {
     return (MaterialType)data.Type();
 }

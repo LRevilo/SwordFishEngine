@@ -5,6 +5,13 @@
 #include "physics/types/physics_shape.glsl"
 #include "physics/types/physics_grid_entry.glsl"
 
+// Calculates the bounds of the physics objects, and determines
+// if they lie in the current physics grid.
+// Also converts the body positions to 'grid space' in the buffer
+// to try avoid floating point errors
+
+
+
 layout(local_size_x = 64) in;
 
 // ---------------------------------------------------------------------------

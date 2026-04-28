@@ -683,7 +683,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         PerformanceViewer::Get()->SceneUpdateMs.Store((t1-t0)/1e6);
     }
 
-    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, const Input::LocalState& input, int width, int height)
+    void PostUIUpdate(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx, const Input::LocalState& input, int width, int height)
     {
         if (sceneCtx.bFreeCam) {
             auto [dx, dy] = Input::GetMouseDelta(input);
@@ -713,6 +713,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         sceneData.ViewMatrix       = Maths::LookAt(sceneCtx.SceneCamera.Position, sceneCtx.SceneCamera.Position + forward, Maths::Vec3(0.0f, 0.0f, 1.0f));
         sceneData.ProjectionMatrix = Maths::Perspective(Maths::Radians(60.0f), (float)width / (float)height, 0.1f, 200.0f);
         sceneData.CameraPos        = sceneCtx.SceneCamera.Position;
+
+        physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::SetGridOrigin(sceneCtx.SceneCamera.Position));
     }
 
     void End(SceneContext& sceneCtx, SceneData& sceneData, PhysicsContext& physicsCtx)

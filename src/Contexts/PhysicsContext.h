@@ -101,8 +101,8 @@ struct PhysicsContext {
     PhysicsComputeResources    ComputeResources; 
 
     Maths::Vec3 GridOrigin {0,0,0};
-    float CellSize = 8.f;
-    Maths::IVec3 GridDimensions { 16, 16, 8 };
+    float CellSize = 16.f;
+    Maths::IVec3 GridDimensions { GRID_X, GRID_Y, GRID_Z};
     float Gravity =  9.81f;
 
 

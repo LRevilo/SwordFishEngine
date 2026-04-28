@@ -47,7 +47,7 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             materialInitialized[localMaterialIndex] = true;
 
             // Get the asset's material data
-            const MaterialData& assetMat = entity.Scene->AssetMaterials.Get(prim.MaterialID);
+            const Material& assetMat = entity.Scene->AssetMaterials.Get(prim.MaterialID);
 
             //   // Allocate byte span in GPU material buffer based on material type size
             //   uint32_t size = std::visit([](auto& mat){ return (uint32_t)sizeof(mat); }, assetMat);  

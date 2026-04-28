@@ -255,7 +255,7 @@ void LoadGeometry(
         return MaterialType::Unlit;
     }
 
-MaterialData BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type)
+Material BuildMaterial(const fastgltf::Material& gltfMat, MaterialType type)
 {
     Maths::Vec4 baseColor = {
         gltfMat.pbrData.baseColorFactor[0],
@@ -356,7 +356,7 @@ void LoadTextures(
     //  Load materials, remap texture IDs, fill pending resources 
     void LoadMaterials(
         const fastgltf::Asset& asset, 
-        std::vector<MaterialData>& outMaterials)
+        std::vector<Material>& outMaterials)
     {   
         LOG("LoadMaterials start");
 
@@ -364,7 +364,7 @@ void LoadTextures(
         {
             MaterialType    type    = DetectMaterialType(gltfMat); 
             //MaterialType type = MaterialType::PBR;
-            MaterialData materialData = BuildMaterial(gltfMat, type); 
+            Material materialData = BuildMaterial(gltfMat, type); 
             PipelineFlags::SetBlendMode(materialData.Flags, BlendMode::Masked);
            
             outMaterials.push_back(materialData);

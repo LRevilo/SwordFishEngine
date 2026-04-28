@@ -13,7 +13,7 @@ namespace MaterialCommands
 }
 
 using MaterialCommand = std::variant<MaterialCommands::Ready, MaterialCommands::Destroy>;
-using MaterialManager = PooledResourceManager<MaterialCommand, MaterialData, 4096, 1024>;
+using MaterialManager = PooledResourceManager<MaterialCommand, Material, 4096, 1024>;
 using MaterialPacket  = MaterialManager::CommandPacket;
 
 namespace MaterialCommands

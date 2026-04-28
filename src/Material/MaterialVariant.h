@@ -25,12 +25,12 @@ struct MaterialVariant
     // std::max on an initializer list picks the largest
     // constexpr means this is computed at compile time
     // So SIZE is the size of the largest type in the variant, evaluated once, never recomputed
-    static constexpr size_t SIZE = std::max({sizeof(typename Entries::Type)...});
+    static constexpr size_t DATA_SIZE = std::max({sizeof(typename Entries::Type)...});
 
     // Picks the strictest alignment across all material types, minimum 4 bytes
     // Minimum 4 ensures the 4 header bytes are always naturally aligned
     static constexpr size_t MIN_ALIGNMENT = 4;
-    static constexpr size_t ALIGNMENT = std::max({alignof(typename Entries::Type)..., MIN_ALIGNMENT});
+    static constexpr size_t DATA_ALIGNMENT = std::max({alignof(typename Entries::Type)..., MIN_ALIGNMENT});
 
     // This recursively walks the entry list at compile time to find the stable enum value for T
     //
@@ -67,7 +67,7 @@ struct MaterialVariant
     // alignas(ALIGNMENT) ensures the raw byte array starts at the correct memory alignment for whichever type is stored.
     // Without this, reinterpret_cast could give you misaligned access which is undefined behavior.
     // uint8_t Data[SIZE] - just raw bytes, large enough for any type in Entries...
-    alignas(ALIGNMENT) uint8_t Data[SIZE];
+    alignas(DATA_ALIGNMENT) uint8_t Data[DATA_SIZE];
 
     MaterialVariant() : MaterialType(0), Flags(0), _pad0(0), _pad1(0), Data{} {}
 
@@ -169,4 +169,7 @@ private:
             return VisitImpl<Fn, Rest...>(std::forward<Fn>(fn));
         return fn(Get<typename First::Type>());
     }
-};
+};   
+
+
+
