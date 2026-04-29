@@ -9,46 +9,47 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE INTERNAL "")
 
 
-
-# Technical Requirement: Retrieve the SDK path from the OS environment
+# Retrieve the SDK path from the OS environment
 file(TO_CMAKE_PATH "$ENV{VULKAN_SDK}" CLEAN_VULKAN_SDK)
-
-# Technical Requirement: Validate the path
+# Validate the path
 if(NOT CLEAN_VULKAN_SDK)
     message(FATAL_ERROR "VULKAN_SDK environment variable not found.")
 else()
     message(STATUS "Vulkan SDK found at: ${CLEAN_VULKAN_SDK}")
 endif()
 
-# Technical Requirement: Anchor the search to the SDK version
+# Anchor the search to the SDK version
 set(Vulkan_ROOT ${CLEAN_VULKAN_SDK})
 find_package(Vulkan REQUIRED)
 
-# Find Headers
-find_path(SHADERC_INCLUDE_DIR 
-    NAMES shaderc/shaderc.hpp
-    PATHS "${CLEAN_VULKAN_SDK}/Include"
-    NO_DEFAULT_PATH
-)
 
-# Find Library (ShaderC)
 find_library(SHADERC_LIB 
-    NAMES shaderc_shared
+    NAMES shaderc_combined
     PATHS "${CLEAN_VULKAN_SDK}/Lib"
     NO_DEFAULT_PATH
 )
 
-# Technical Requirement: Find the Vulkan Import Lib
+# Find the Vulkan Import Lib
 find_library(VULKAN_LIB 
     NAMES vulkan-1
     PATHS "${CLEAN_VULKAN_SDK}/Lib"
     NO_DEFAULT_PATH
 )
 
+
+#-----------------
+# SDL
+#------------------
 set(SDL_TESTS OFF CACHE BOOL "" FORCE)
 set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+
+set(SDL_STATIC ON CACHE BOOL "" FORCE)
+set(SDL_SHARED OFF CACHE BOOL "" FORCE) 
+
+set(CMAKE_MESSAGE_LOG_LEVEL WARNING)
 add_subdirectory(vendor/SDL)
+set(CMAKE_MESSAGE_LOG_LEVEL STATUS)
 
 
 
@@ -98,6 +99,7 @@ add_subdirectory(vendor/RmlUi)
 # SPDLOG
 # -------------------------------------------------------------------
 set(SPDLOG_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(SPDLOG_COMPILED_LIB ON CACHE BOOL "" FORCE)
 add_subdirectory(vendor/spdlog)
 
 
@@ -181,7 +183,6 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/DirtyBitset.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/EntryPoint.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Log.h"
-    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/main.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/MultiRingBuffer.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Platform.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Platform.h"
@@ -197,6 +198,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadedExchange.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/ThreadPool.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Timer.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Engine.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/stb_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/vma_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Implementation/WuffsHelper.c"
@@ -309,14 +311,15 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/UIWindowData.h"
 )
 
-add_executable(${PROJECT_NAME}
-    ${SRC_FILES}
-    ${LIB_FILES}
-)
+# add_executable(${PROJECT_NAME}
+#     ${SRC_FILES}
+#     ${LIB_FILES}
+# )
+
+
 
 set(LIB_FOLDERS
     "${Vulkan_INCLUDE_DIRS}"
-    "${SHADERC_INCLUDE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/volk"
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/VMA/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/glm"
@@ -326,10 +329,13 @@ set(LIB_FOLDERS
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/entt"
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/wuffs" 
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/SDL/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/spdlog/include"
 )
 
 # Automatically handled by script
 set(SRC_FOLDERS
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Animation"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Asset"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Contexts"
@@ -352,15 +358,21 @@ set(SRC_FOLDERS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/UI/PerformanceViewer"
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE
+
+ # Change add_executable to add_library
+ add_library(${PROJECT_NAME} STATIC
+    ${SRC_FILES}
+    ${LIB_FILES}
+)
+# include folders so that  include "path/to/header.h" can just be include "header.h"
+target_include_directories(${PROJECT_NAME} PUBLIC
     ${SRC_FOLDERS}
     ${LIB_FOLDERS}
-
 ) 
 
 # Linking
-target_link_libraries(${PROJECT_NAME} PRIVATE 
-    SDL3::SDL3
+target_link_libraries(${PROJECT_NAME} PUBLIC  
+    SDL3::SDL3-static
     ${SHADERC_LIB}
     rmlui_core 
     spdlog::spdlog 
@@ -368,49 +380,61 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     libjpeg-turbo-static
 )
 
-target_compile_definitions(${PROJECT_NAME} PUBLIC 
+set(ENGINE_COMPILE_DEFS
     VK_NO_PROTOTYPES
     VMA_STATIC_VULKAN_FUNCTIONS=0
     VMA_DYNAMIC_VULKAN_FUNCTIONS=1
     GLM_ENABLE_EXPERIMENTAL
     GLM_FORCE_RADIANS
     GLM_FORCE_DEPTH_ZERO_TO_ONE
-)      
+    SPDLOG_COMPILED_LIB
+    FMT_UNICODE=0
+)
+
+target_compile_definitions(${PROJECT_NAME} PUBLIC ${ENGINE_COMPILE_DEFS})  
+
+# internal defs
+target_compile_definitions(${PROJECT_NAME} PRIVATE ENGINE_BUILD)
+
 
 
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE 
     /GL
     )
-
     target_link_options(${PROJECT_NAME} PRIVATE /LTCG)  
-
-
-    # delay loading dlls so that they can go in 'Engine/' instead of next to the exe
-    target_link_options(${PROJECT_NAME} PRIVATE 
-    /DELAYLOAD:SDL3.dll 
-    /DELAYLOAD:shaderc_shared.dll
-    )
-    target_link_libraries(${PROJECT_NAME} PRIVATE delayimp)
-
 endif()
+
 
 
 if(WIN32)
-    add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "$<TARGET_FILE:${PROJECT_NAME}>"
-        "${CMAKE_SOURCE_DIR}/../${PROJECT_NAME}.exe"
-        
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "$<TARGET_FILE:SDL3-shared>"
-        "${CMAKE_SOURCE_DIR}/SDL3.dll"
-
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CLEAN_VULKAN_SDK}/Bin/shaderc_shared.dll"
-        "${CMAKE_SOURCE_DIR}/shaderc_shared.dll"
-
-        COMMENT "Manual binary deployment to root to prevent header pollution."
-        VERBATIM
-    )
+    set(ENGINE_SYSTEM_LIBS "winmm;setupapi;cfgmgr32;version;imm32")
+else()
+    set(ENGINE_SYSTEM_LIBS "")
 endif()
+
+
+# Write out all the src folder paths to a cmake so that other projects can  do the same thing
+# also pass on public engine compile defs and other libs
+file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/EngineIncludes.cmake"
+    "set(VULKAN_ENGINE_INCLUDE_DIRS \"${SRC_FOLDERS};${LIB_FOLDERS}\")\n"
+    "set(VULKAN_ENGINE_COMPILE_DEFS \"${ENGINE_COMPILE_DEFS}\")\n"
+    "set(VULKAN_ENGINE_LIB \"${CMAKE_CURRENT_SOURCE_DIR}/build/VulkanEngineSDK.lib\")\n"
+    "set(VULKAN_ENGINE_SYSTEM_LIBS \"${ENGINE_SYSTEM_LIBS}\")\n"
+)
+
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND lib.exe /OUT:${CMAKE_CURRENT_SOURCE_DIR}/build/VulkanEngineSDK.lib
+        "$<TARGET_FILE:${PROJECT_NAME}>"
+        "$<TARGET_FILE:SDL3-static>"
+        "$<TARGET_FILE:rmlui_core>"
+        "$<TARGET_FILE:spdlog>"
+        "$<TARGET_FILE:fastgltf>"
+        "$<TARGET_FILE:freetype>"
+        "${CLEAN_VULKAN_SDK}/Lib/shaderc_combined.lib"
+        "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
+    COMMENT "Merging all libs into VulkanEngineSDK.lib"
+    VERBATIM
+)
+
