@@ -79,12 +79,12 @@ PipelineInfo SelectionRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
     VertexType vertexType = (VertexType)ObjectHeader::VertexType(pipelineID);
 
     VkShaderModule vert = Renderer::LoadShader(dev.Device,
-        "shaders/selection/seed.vert",
+        "Engine/shaders/selection/seed.vert",
         shaderc_glsl_vertex_shader,
         {{ GetVertexDefine(vertexType), "" }});
 
     VkShaderModule frag = Renderer::LoadShader(dev.Device,
-        "shaders/selection/seed.frag",
+        "Engine/shaders/selection/seed.frag",
         shaderc_glsl_fragment_shader, {});
 
     VkPipelineShaderStageCreateInfo stages[2] = {};
@@ -481,8 +481,8 @@ void SelectionRenderPass::BuildJFAPipeline(Renderer::RenderContext& ctx, Rendere
 
 
     // shaders
-    VkShaderModule vert = Renderer::LoadShader(dev.Device, "shaders/fullscreen.vert", shaderc_glsl_vertex_shader, {});
-    VkShaderModule frag = Renderer::LoadShader(dev.Device, "shaders/selection/jfa.frag",        shaderc_glsl_fragment_shader, {});
+    VkShaderModule vert = Renderer::LoadShader(dev.Device, "Engine/shaders/fullscreen.vert", shaderc_glsl_vertex_shader, {});
+    VkShaderModule frag = Renderer::LoadShader(dev.Device, "Engine/shaders/selection/jfa.frag",        shaderc_glsl_fragment_shader, {});
 
     VkPipelineShaderStageCreateInfo stages[2] = {};
     stages[0] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };
@@ -590,8 +590,8 @@ void SelectionRenderPass::BuildCompositePipeline(Renderer::RenderContext& ctx, R
     vkCreatePipelineLayout(dev.Device, &layoutInfo, nullptr, &CompositePipelineLayout);
     CompositeSetLayout = setLayout;
 
-    VkShaderModule vert = Renderer::LoadShader(dev.Device, "shaders/fullscreen.vert",          shaderc_glsl_vertex_shader,   {});
-    VkShaderModule frag = Renderer::LoadShader(dev.Device, "shaders/selection/composite.frag", shaderc_glsl_fragment_shader, {});
+    VkShaderModule vert = Renderer::LoadShader(dev.Device, "Engine/shaders/fullscreen.vert",          shaderc_glsl_vertex_shader,   {});
+    VkShaderModule frag = Renderer::LoadShader(dev.Device, "Engine/shaders/selection/composite.frag", shaderc_glsl_fragment_shader, {});
 
     VkPipelineShaderStageCreateInfo stages[2] = {};
     stages[0] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };

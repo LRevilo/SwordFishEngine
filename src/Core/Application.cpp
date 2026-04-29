@@ -21,6 +21,7 @@
 #include "Scene.h" 
 #include "Physics.h"  
 
+Application::Application(AppInfo info): Info(info) {} 
 
 
 // ---------------------------------------------------------------------------
@@ -66,6 +67,7 @@ void Application::RequestResize(int width, int height) {
 // ---------------------------------------------------------------------------
 
 void Application::Run() {
+    Log::Init();
     Log::SetThreadName("Init");
     Initialise();
 
@@ -95,6 +97,11 @@ void Application::Run() {
 // ---------------------------------------------------------------------------
 
 void Application::Initialise() {
+
+
+
+    InitDLLPath(Info.AppDir);
+
 
     CreateWindow();   
 
@@ -232,8 +239,8 @@ void Application::Initialise() {
 
 
 
-    //MeshLoader::Inspect("assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
-    //MeshLoader::Load("assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");  
+    //MeshLoader::Inspect("Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+    //MeshLoader::Load("Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");  
 
 
     // start all thread loops with bool when init is done
@@ -299,6 +306,7 @@ void Application::Shutdown() {
     SDL_Quit();
 
     LOG("Application Shutdown");
+    Log::Shutdown();
 }
 
 // ---------------------------------------------------------------------------

@@ -20,17 +20,26 @@
 struct SDL_Window;
 static bool ResizeEventWatcher(void* UserData, SDL_Event* e);
 
+struct AppInfo
+{
+    const char* WindowTitle = "VulkanEngine";
+    const char* AppDir      = nullptr;  // "GamePrototype", "VulkanEngine", etc.
+    int         Argc        = 0;
+    char**      Argv        = nullptr;
+};
 
 class Application {
 public: 
 
-    Application() = default;
+    Application(AppInfo info = {});      
     ~Application() = default;
     Application(const Application&) = delete;
     Application& operator=(const Application&) = delete;
 
     void Run();
     void RequestResize(int width, int height);
+
+    AppInfo Info;
 
     // --- Window state (written from event thread, read everywhere) ---
     std::atomic<int>  WindowWidth    { 800 };

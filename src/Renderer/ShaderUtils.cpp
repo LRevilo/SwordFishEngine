@@ -31,7 +31,7 @@ std::vector<uint32_t> Renderer::CompileShader(
     shaderc::CompileOptions options;
     options.SetOptimizationLevel(shaderc_optimization_level_performance);
     options.SetTargetEnvironment(shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_4);
-    options.SetIncluder(std::make_unique<ShaderIncluder>("shaders"));
+    options.SetIncluder(std::make_unique<ShaderIncluder>("Engine/shaders"));
 
     for (auto& [name, value] : defines)
         options.AddMacroDefinition(name, value);

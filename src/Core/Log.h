@@ -14,7 +14,7 @@
 
 namespace Log { 
     inline thread_local std::shared_ptr<spdlog::logger> ThreadLogger = nullptr;   
-    inline auto FileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("log.txt", true);
+    inline auto FileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("Engine/log.txt", true);
 
     inline void Init() {
         spdlog::init_thread_pool(8192, 1);
@@ -27,7 +27,8 @@ namespace Log {
         spdlog::register_logger(logger);
         spdlog::set_default_logger(logger);
         ThreadLogger = logger;
-    }  
+    } 
+    inline void Shutdown() {spdlog::shutdown();} 
 
     inline void SetThreadName(const std::string& name, bool suppress = false) {
         spdlog::drop(name);

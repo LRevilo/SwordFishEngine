@@ -179,6 +179,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Common.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/DirtyBitset.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/DirtyBitset.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/EntryPoint.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/Log.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/main.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/Core/MultiRingBuffer.h"
@@ -382,23 +383,29 @@ if(MSVC)
     /GL
     )
 
-    target_link_options(${PROJECT_NAME} PRIVATE /LTCG)
+    target_link_options(${PROJECT_NAME} PRIVATE /LTCG)  
+
+
+    # delay loading dlls so that they can go in 'Engine/' instead of next to the exe
+    target_link_options(${PROJECT_NAME} PRIVATE 
+    /DELAYLOAD:SDL3.dll 
+    /DELAYLOAD:shaderc_shared.dll
+    )
+    target_link_libraries(${PROJECT_NAME} PRIVATE delayimp)
+
 endif()
 
 
 if(WIN32)
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-        # 1. Move ONLY the executable, not the entire project tree
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "$<TARGET_FILE:${PROJECT_NAME}>"
-        "${CMAKE_SOURCE_DIR}/${PROJECT_NAME}.exe"
+        "${CMAKE_SOURCE_DIR}/../${PROJECT_NAME}.exe"
         
-        # 2. Copy SDL3.dll to root
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "$<TARGET_FILE:SDL3-shared>"
         "${CMAKE_SOURCE_DIR}/SDL3.dll"
 
-        # 3. Copy shaderc_shared.dll to root
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CLEAN_VULKAN_SDK}/Bin/shaderc_shared.dll"
         "${CMAKE_SOURCE_DIR}/shaderc_shared.dll"

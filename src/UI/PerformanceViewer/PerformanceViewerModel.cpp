@@ -23,7 +23,7 @@ namespace PerformanceViewer
     std::string rml = R"(
         <rml>
         <head>
-            <link type="text/rcss" href="ui/perf_overlay.rcss"/>
+            <link type="text/rcss" href="Engine/ui/perf_overlay.rcss"/>
         </head>
         <body data-model="perf">
             <div id="perf-overlay">

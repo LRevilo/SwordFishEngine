@@ -105,7 +105,7 @@ PipelineInfo DepthPreRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
         pipelineID, (uint32_t)vertexType, GetVertexDefine(vertexType));
     
     VkShaderModule vert = Renderer::LoadShader(dev.Device,
-        "shaders/depth.vert",
+        "Engine/shaders/depth.vert",
         shaderc_glsl_vertex_shader,
         {{ GetVertexDefine(vertexType), "" }});
 

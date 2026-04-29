@@ -132,8 +132,8 @@ void DebugRenderer::BuildAABBPipeline(Renderer::RenderContext& ctx, Renderer::De
 
     vkCreatePipelineLayout(dev.Device, &layoutInfo, nullptr, &AABBPipelineLayout);
 
-    VkShaderModule vert = Renderer::LoadShader(dev.Device, "shaders/debug/aabb.vert", shaderc_glsl_vertex_shader, {});
-    VkShaderModule frag = Renderer::LoadShader(dev.Device, "shaders/debug/aabb.frag", shaderc_glsl_fragment_shader, {});
+    VkShaderModule vert = Renderer::LoadShader(dev.Device, "Engine/shaders/debug/aabb.vert", shaderc_glsl_vertex_shader, {});
+    VkShaderModule frag = Renderer::LoadShader(dev.Device, "Engine/shaders/debug/aabb.frag", shaderc_glsl_fragment_shader, {});
 
     VkPipelineShaderStageCreateInfo stages[2] = {};
     stages[0] = { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO };

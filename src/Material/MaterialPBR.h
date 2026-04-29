@@ -16,8 +16,6 @@ struct MaterialPBR
     Maths::Vec4   EmissiveFactor    { 0.0f };
 
 
-
-
     void OffsetTextureIDs(uint32_t offset)
     {
         OffsetID(AlbedoTextureID,    offset);

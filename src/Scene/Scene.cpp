@@ -466,10 +466,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
   
         // --- Test entities ---
-        static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
-        static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "assets/examples/Avocado/glTF-Binary/Avocado.glb");
-        static AssetHandle modelHandle3 = sceneCtx.Assets.Load("model3",         "assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
-        static AssetHandle modelHandle4 = sceneCtx.Assets.Load("model4",         "assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");
+        static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+        static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "Engine/assets/examples/Avocado/glTF-Binary/Avocado.glb");
+        static AssetHandle modelHandle3 = sceneCtx.Assets.Load("model3",         "Engine/assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
+        static AssetHandle modelHandle4 = sceneCtx.Assets.Load("model4",         "Engine/assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");
         static AssetHandle foxAsset     {};
         static Entity      FoxEntity    {};
         static Entity      SponzaEntity {};
@@ -482,7 +482,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             TRSNode fox_node;
             fox_node.Scale    = { 0.05f, 0.05f, 0.05f };
             fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
-            foxAsset = sceneCtx.Assets.Load("Fox", "assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
+            foxAsset = sceneCtx.Assets.Load("Fox", "Engine/assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
             uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
 
             for (int i = 0; i < 30000; i ++) {

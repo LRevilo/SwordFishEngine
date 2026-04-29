@@ -300,7 +300,7 @@ void InitModel(UIContext& ctx, EntityViewerModel& model, SceneContext* scene) {
     windowData.h     = 600;
     windowData.z     = 1;     
     
-    model.DocHandle = ctx.Documents.CreateWindowDocument(ctx.RmlContext, "ui/entity_viewer.rml", windowData);
+    model.DocHandle = ctx.Documents.CreateWindowDocument(ctx.RmlContext, "Engine/ui/entity_viewer.rml", windowData);
 
     return; 
 

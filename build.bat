@@ -64,7 +64,7 @@ taskkill /f /im "%APP_NAME%.exe" /t >nul 2>&1
 
 :: Verify the file is no longer locked before proceeding
 :WAIT_FOR_LOCK
-2>nul ( >>".\%APP_NAME%.exe" (call ))
+2>nul ( >>"..\%APP_NAME%.exe" (call ))
 if %ERRORLEVEL% neq 0 (
     echo [WAIT] Waiting for %APP_NAME%.exe to exit...
     ping 1.0.0.0 -n 1 -w 200 >nul
@@ -108,7 +108,7 @@ if %ERRORLEVEL% neq 0 goto :IDLE_LOOP
 echo --- BUILD SUCCESSFUL: RUNNING %APP_NAME% ---   
 
 :: Start the app in the background while keeping output in the current console
-start /b "" ".\%APP_NAME%.exe"
+start /b "" /d ".." "..\%APP_NAME%.exe"
 
 :: Focus Logic with scroll lock Key bypass to activate window
 powershell -ExecutionPolicy Bypass -Command ^

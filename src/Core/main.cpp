@@ -1,17 +1,15 @@
 #include "Application.h"
-#include "Log.h"
-#include <iostream>
-#include <exception>
+
+
+extern AppInfo GetAppInfo();
+extern void OnInit();
+extern void OnUpdate(float deltaTime);
+extern void OnPostUIUpdate(float deltaTime);
+extern void OnShutdown();
+
 
 int main() {
-    Log::Init();
-
     Application App;
-    try {  App.Run(); }
-    catch (const std::exception& e) {
-        std::cerr << "CRITICAL ERROR: " << e.what() << std::endl; 
-        return EXIT_FAILURE;
-    }
-    spdlog::shutdown();
-    return EXIT_SUCCESS;
+    App.Run();
+    return 0;
 }

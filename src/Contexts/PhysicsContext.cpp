@@ -229,13 +229,13 @@ void InitComputeResources_(PhysicsContext& ctx, Renderer::DeviceContext& deviceC
         return pipeline;
     };
 
-    compute.BoundsPipeline        = CreateComputePipeline("shaders/physics/physics_bounds.comp");
-    compute.GridCountPipeline     = CreateComputePipeline("shaders/physics/physics_grid_count.comp");
-    compute.GridPrefixSumPipeline = CreateComputePipeline("shaders/physics/physics_grid_prefix_sum.comp");
-    compute.GridScatterPipeline   = CreateComputePipeline("shaders/physics/physics_grid_scatter.comp");
-    compute.IntegratePipeline     = CreateComputePipeline("shaders/physics/physics_integrate.comp");
-    compute.CollidePipeline       = CreateComputePipeline("shaders/physics/physics_collide.comp");
-    compute.FinalisePipeline      = CreateComputePipeline("shaders/physics/physics_finalise.comp");
+    compute.BoundsPipeline        = CreateComputePipeline("Engine/shaders/physics/physics_bounds.comp");
+    compute.GridCountPipeline     = CreateComputePipeline("Engine/shaders/physics/physics_grid_count.comp");
+    compute.GridPrefixSumPipeline = CreateComputePipeline("Engine/shaders/physics/physics_grid_prefix_sum.comp");
+    compute.GridScatterPipeline   = CreateComputePipeline("Engine/shaders/physics/physics_grid_scatter.comp");
+    compute.IntegratePipeline     = CreateComputePipeline("Engine/shaders/physics/physics_integrate.comp");
+    compute.CollidePipeline       = CreateComputePipeline("Engine/shaders/physics/physics_collide.comp");
+    compute.FinalisePipeline      = CreateComputePipeline("Engine/shaders/physics/physics_finalise.comp");
 }
 
 void DestroyComputeResources_(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)

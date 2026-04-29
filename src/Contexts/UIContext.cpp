@@ -25,12 +25,12 @@ void InitContext(UIContext& ctx, Renderer::UIRenderContext& renderCtx, Renderer:
     Rml::Factory::RegisterEventListenerInstancer(&UI::GlobalInstancer);
     UI::Listeners::SetDocumentManager(&ctx.Documents);
 
-    Rml::LoadFontFace("ui/fonts/segoeui.ttf");
-    Rml::LoadFontFace("ui/fonts/segoeuii.ttf");
-    Rml::LoadFontFace("ui/fonts/segoeuib.ttf");
-    Rml::LoadFontFace("ui/fonts/segoeuil.ttf");
-    Rml::LoadFontFace("ui/fonts/segoeuisl.ttf");
-    Rml::LoadFontFace("ui/fonts/segoeuiz.ttf");
+    Rml::LoadFontFace("Engine/ui/fonts/segoeui.ttf");
+    Rml::LoadFontFace("Engine/ui/fonts/segoeuii.ttf");
+    Rml::LoadFontFace("Engine/ui/fonts/segoeuib.ttf");
+    Rml::LoadFontFace("Engine/ui/fonts/segoeuil.ttf");
+    Rml::LoadFontFace("Engine/ui/fonts/segoeuisl.ttf");
+    Rml::LoadFontFace("Engine/ui/fonts/segoeuiz.ttf");
 
     ctx.RmlContext = Rml::CreateContext("main", Rml::Vector2i(width, height));
     if (!ctx.RmlContext) { LOG_ERROR("RmlUi could not create main context!"); return; }
@@ -38,14 +38,14 @@ void InitContext(UIContext& ctx, Renderer::UIRenderContext& renderCtx, Renderer:
     ctx.SystemInterface->GenerateSystemCursors();       
 
     
-    //ctx.RmlContext->LoadDocument("ui/test_overlay.rml")->Show(); 
+    //ctx.RmlContext->LoadDocument("Engine/ui/test_overlay.rml")->Show(); 
 
 
     //UI::DocumentManager::Init(ctx);
-    //ctx.Reloader.Start("ui/");  
+    //ctx.Reloader.Start("Engine/ui/");  
 
     // register overlay (not a window, just a plain document)
-    ctx.Documents.RegisterFromFile(ctx.RmlContext, "ui/test_overlay.rml");
+    ctx.Documents.RegisterFromFile(ctx.RmlContext, "Engine/ui/test_overlay.rml");
 
     // load a test window
     UIWindowData windowData;
@@ -55,13 +55,13 @@ void InitContext(UIContext& ctx, Renderer::UIRenderContext& renderCtx, Renderer:
     windowData.w     = 600;
     windowData.h     = 400;
     windowData.z     = 1;
-    //ctx.Documents.CreateWindowDocument(ctx.RmlContext, "ui/test_window.rml", windowData);
+    //ctx.Documents.CreateWindowDocument(ctx.RmlContext, "Engine/ui/test_window.rml", windowData);
 
 
 
 
     // start hot reload 
-    ctx.Documents.StartHotReload("ui/");
+    ctx.Documents.StartHotReload("Engine/ui/");
 } 
 
 
