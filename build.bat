@@ -43,12 +43,9 @@ powershell -ExecutionPolicy Bypass -Command ^
     "$root = (Get-Item .).FullName + '\';" ^
     "$files = Get-ChildItem -Path src -File -Recurse | Where-Object { $_.Extension -match '^\.(cpp|c|h|hpp)$' };" ^
     "$srcFilesList = $files | ForEach-Object { '    \"${CMAKE_CURRENT_SOURCE_DIR}/' + $_.FullName.Replace($root, '').Replace('\', '/') + '\"' } | Sort-Object;" ^
-    "$srcFoldersList = $files | ForEach-Object { '    \"${CMAKE_CURRENT_SOURCE_DIR}/' + $_.DirectoryName.Replace($root, '').Replace('\', '/') + '\"' } | Select-Object -Unique | Sort-Object;" ^
     "$newSrcFiles = 'set(SRC_FILES' + [Environment]::NewLine + ($srcFilesList -join [Environment]::NewLine) + [Environment]::NewLine + ')';" ^
-    "$newSrcFolders = 'set(SRC_FOLDERS' + [Environment]::NewLine + ($srcFoldersList -join [Environment]::NewLine) + [Environment]::NewLine + ')';" ^
     "$content = Get-Content $cmakePath -Raw;" ^
     "$content = [Regex]::Replace($content, 'set\(SRC_FILES\s*.*?\)', $newSrcFiles, [System.Text.RegularExpressions.RegexOptions]::Singleline);" ^
-    "$content = [Regex]::Replace($content, 'set\(SRC_FOLDERS\s*.*?\)', $newSrcFolders, [System.Text.RegularExpressions.RegexOptions]::Singleline);" ^
     "Set-Content -Path $cmakePath -Value $content -NoNewline;" ^
     "Write-Host 'CMakeLists.txt updated successfully.'"
 

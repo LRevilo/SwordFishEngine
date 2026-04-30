@@ -582,7 +582,7 @@ index e69de29..fee5862 100644
 --- a/src/Contexts/PhysicsContext.cpp
 +++ b/src/Contexts/PhysicsContext.cpp
 @@ -0,0 +1,18 @@
-+#include "PhysicsContext.h"
++#include "SF/Contexts/PhysicsContext.h"
 +
 +namespace Physics
 +{
@@ -607,12 +607,12 @@ index e69de29..fe4d4f4 100644
 +++ b/src/Contexts/PhysicsContext.h
 @@ -0,0 +1,66 @@
 +#pragma once
-+#include "Maths.h"
-+#include "PhysicsTypes.h"
-+#include "PhysicsBodyManager.h" 
-+#include "ThreadedExchange.h"
++#include "SF/Maths/Maths.h"
++#include "SF/Physics/PhysicsTypes.h"
++#include "SF/Managers/PhysicsBodyManager.h" 
++#include "SF/Core/ThreadedExchange.h"
 +#include <vector>  
-+#include "SpatialGrid3D.h"
++#include "SF/Core/SpatialGrid3D.h"
 +
 +
 +
@@ -697,7 +697,7 @@ index bf22f94..0b61b2b 100644
  
  #include "AABBPushConstant.h"
  
-+#include "Camera.h"
++#include "SF/Scene/Camera.h"
 +
  
  using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
@@ -738,15 +738,15 @@ index 1e46024..5783870 100644
 +++ b/src/Core/Application.cpp
 @@ -17,11 +17,9 @@
  
- #include "Entity.h"
- #include "ComponentRegistry.h"
--#include "Animation.h"
+ #include "SF/Scene/Entity.h"
+ #include "SF/Scene/Components/ComponentRegistry.h"
+-#include "SF/Animation/Animation.h"
  
--#include "Camera.h" 
+-#include "SF/Scene/Camera.h" 
 -
--#include "Scene.h"
-+#include "Scene.h" 
-+#include "Physics.h"
+-#include "SF/Scene/Scene.h"
++#include "SF/Scene/Scene.h" 
++#include "SF/Physics/Physics.h"
  
  // ---------------------------------------------------------------------------
  // Resize event watcher — called from SDL event pump on the event thread
@@ -918,13 +918,13 @@ index d90ae68..c5dc8c1 100644
 --- a/src/Core/Application.h
 +++ b/src/Core/Application.h
 @@ -7,6 +7,7 @@
- #include "UIRenderContext.h"
- #include "PresentContext.h" 
- #include "UploadContext.h"
-+#include "PhysicsContext.h"
- #include "UI.h"
- #include "Input.h"
- #include "SceneContext.h"  
+ #include "SF/Contexts/UIRenderContext.h"
+ #include "SF/Contexts/PresentContext.h" 
+ #include "SF/Contexts/UploadContext.h"
++#include "SF/Contexts/PhysicsContext.h"
+ #include "SF/UI/UI.h"
+ #include "SF/Input/Input.h"
+ #include "SF/Contexts/SceneContext.h"  
 @@ -42,23 +43,26 @@ public:
      std::atomic<int>  MonitorHeight   { 1080 };
  
@@ -1151,7 +1151,7 @@ index 0000000..fc5c891
 +++ b/src/Core/SpatialGrid3D.h
 @@ -0,0 +1,264 @@
 +#pragma once
-+#include "Maths.h"  
++#include "SF/Maths/Maths.h"  
 +#include <cstdint>
 +#include <array>
 +#include <vector>
@@ -1421,10 +1421,10 @@ index 0000000..ed66b44
 --- /dev/null
 +++ b/src/Managers/PhysicsBodyManager.cpp
 @@ -0,0 +1,68 @@
-+#include "PhysicsBodyManager.h"     
-+#include "PhysicsContext.h" 
-+#include "Physics.h"
-+#include "Log.h"
++#include "SF/Managers/PhysicsBodyManager.h"     
++#include "SF/Contexts/PhysicsContext.h" 
++#include "SF/Physics/Physics.h"
++#include "SF/Core/Log.h"
 +
 +uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
 +{   
@@ -1498,8 +1498,8 @@ index 0000000..b450f08
 @@ -0,0 +1,36 @@
 +#pragma once
 +#include <variant>
-+#include "PooledResourceManager.h"
-+#include "PhysicsTypes.h"
++#include "SF/Core/PooledResourceManager.h"
++#include "SF/Physics/PhysicsTypes.h"
 +struct PhysicsContext;
 +
 +namespace PhysicsBodyCommands
@@ -1570,13 +1570,13 @@ index 0000000..3f3c1f9
 --- /dev/null
 +++ b/src/Physics/Physics.cpp
 @@ -0,0 +1,282 @@
-+#include "Physics.h"
-+#include "PhysicsComponent.h"
-+#include "TransformComponent.h"
-+#include "HierarchyManager.h"
-+#include "Entity.h"
-+#include "AssetManager.h"
-+#include "Log.h"
++#include "SF/Physics/Physics.h"
++#include "SF/Scene/Components/PhysicsComponent.h"
++#include "SF/Scene/Components/TransformComponent.h"
++#include "SF/Managers/HierarchyManager.h"
++#include "SF/Scene/Entity.h"
++#include "SF/Asset/AssetManager.h"
++#include "SF/Core/Log.h"
 +
 +namespace Physics
 +{
@@ -1860,8 +1860,8 @@ index 0000000..6904b36
 +++ b/src/Physics/Physics.h
 @@ -0,0 +1,27 @@
 +#pragma once
-+#include "PhysicsContext.h"
-+#include "PhysicsComponent.h"
++#include "SF/Contexts/PhysicsContext.h"
++#include "SF/Scene/Components/PhysicsComponent.h"
 +
 +struct Entity;
 +struct AssetHandle;
@@ -1894,8 +1894,8 @@ index 0000000..0a1cc05
 +++ b/src/Physics/PhysicsTypes.h
 @@ -0,0 +1,45 @@
 +#pragma once
-+#include "Maths.h"
-+#include "PoolSpan.h"
++#include "SF/Maths/Maths.h"
++#include "SF/Core/PoolSpan.h"
 +#include <cstdint>
 +
 +
@@ -1969,10 +1969,10 @@ index 0000000..73ba74a
 --- /dev/null
 +++ b/src/Scene/Components/PhysicsComponent.cpp
 @@ -0,0 +1,109 @@
-+#include "PhysicsComponent.h"
-+#include "Physics.h"
-+#include "Entity.h"
-+#include "TransformComponent.h"
++#include "SF/Scene/Components/PhysicsComponent.h"
++#include "SF/Physics/Physics.h"
++#include "SF/Scene/Entity.h"
++#include "SF/Scene/Components/TransformComponent.h"
 +
 +
 +PhysicsComponent* AttachRigid(Entity& entity, PhysicsContext& physicsCtx, PhysicsComponentData data)
@@ -2085,10 +2085,10 @@ index 0000000..4fe0ed9
 +++ b/src/Scene/Components/PhysicsComponent.h
 @@ -0,0 +1,24 @@
 +#pragma once
-+#include "PhysicsTypes.h"
-+#include "PhysicsContext.h"
-+#include "PoolSpan.h"
-+#include "AssetManager.h"
++#include "SF/Physics/PhysicsTypes.h"
++#include "SF/Contexts/PhysicsContext.h"
++#include "SF/Core/PoolSpan.h"
++#include "SF/Asset/AssetManager.h"
 +#include <vector>     
 +
 +struct Entity;  // forward declare
@@ -2145,11 +2145,11 @@ index 9fadf84..eb50db0 100644
 +++ b/src/Scene/Entity.cpp
 @@ -1,11 +1,40 @@
  // Entity.cpp
- #include "Entity.h"
+ #include "SF/Scene/Entity.h"
  
-+#include "Scene.h"
- #include "ModelInstanceComponent.h"
- #include "TransformComponent.h" 
++#include "SF/Scene/Scene.h"
+ #include "SF/Scene/Components/ModelInstanceComponent.h"
+ #include "SF/Scene/Components/TransformComponent.h" 
  
  
  
@@ -2249,15 +2249,15 @@ index 2bf7fcd..30c39ad 100644
 --- a/src/Scene/Scene.cpp
 +++ b/src/Scene/Scene.cpp
 @@ -1,6 +1,9 @@
- #include "Scene.h"
- #include "SceneContext.h"
- #include "UploadContext.h" 
-+#include "PhysicsContext.h"
-+#include "Physics.h"
+ #include "SF/Scene/Scene.h"
+ #include "SF/Contexts/SceneContext.h"
+ #include "SF/Contexts/UploadContext.h" 
++#include "SF/Contexts/PhysicsContext.h"
++#include "SF/Physics/Physics.h"
 +
- #include "Input.h"
+ #include "SF/Input/Input.h"
  
- #include "Entity.h"
+ #include "SF/Scene/Entity.h"
 @@ -79,16 +82,10 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                          Maths::Max(
                              Maths::Dot(Maths::Vec3(instanceTransform[1]), Maths::Vec3(instanceTransform[1])),

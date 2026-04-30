@@ -1,0 +1,50 @@
+#include "SF/Scene/Components/PhysicsComponent.h"
+#include "SF/Physics/Physics.h"
+#include "SF/Scene/Entity.h"
+#include "SF/Scene/Components/TransformComponent.h"
+
+
+PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsShape shape, PhysicsMotionType motionType, float mass, float restitution)
+{
+    auto& component              = entity.Scene->Entities.emplace<PhysicsRigidBodyComponent>(entity.ID, shape, motionType, mass, restitution);
+    component.BodyID             = physicsCtx.Bodies.AcquireSpan(1).Start;
+    component.ValidAtSceneSyncID = entity.Scene->SceneSyncID;
+
+    auto* tc = entity.TryGet<TransformComponent>();
+    if (!tc) tc = entity.Add<TransformComponent>();
+
+    PhysicsBody body{};
+    body.MotionType  = component.MotionType;
+    body.Mass        = component.Mass;
+    body.Restitution = component.Restitution;
+    body.Position    = entity.Scene->EntityTransforms[tc->TransformID].Translation;
+    body.Rotation    = entity.Scene->EntityTransforms[tc->TransformID].Rotation;
+
+    physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::Spawn{ {component.BodyID,1}, { body }, { component.Shape } });
+    return &component;
+}
+
+
+
+//PhysicsComponent* AttachSkinned(Entity& entity, PhysicsContext& physicsCtx, AssetHandle handle)
+//{
+//  // TODO: actually figure out how to do this;
+//}
+
+
+
+// PhysicsComponent* PhysicsComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, AssetHandle handle)
+// {
+//     if (handle.IsReady()) return AttachSkinned(entity, physicsCtx, handle);
+//     //TODO: don't forget to fix up the pending component list if the physics context does get moved/destroyed/recreated
+//     PhysicsContext* physicsPtr = &physicsCtx;
+//     entity.Scene->PendingComponents.push_back({
+//         [handle]()                     mutable -> bool { return !handle.IsValid() || handle.IsReady(); },
+//         [entity, physicsPtr, handle]() mutable         { AttachSkinned(entity, *physicsPtr, handle); }
+//     });
+// 
+//     return nullptr;
+// }
+
+
+
