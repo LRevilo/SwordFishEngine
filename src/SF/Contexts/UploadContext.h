@@ -9,6 +9,8 @@
 #include "SF/Core/RingBuffer.h" 
 #include "SF/Asset/AssetCommands.h"
 
+namespace SF {
+
 
 struct SceneContext;
 
@@ -87,3 +89,5 @@ SkinResource UploadSkin(Renderer::UploadContext& uploadCtx, Renderer::DeviceCont
 
 
 }}
+
+} // namespace SF

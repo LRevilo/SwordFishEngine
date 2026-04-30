@@ -5,6 +5,8 @@
 #include "SF/Asset/AssetManager.h"
 #include <vector>     
 
+namespace SF {
+
 struct Entity;  // forward declare
 
 
@@ -21,3 +23,5 @@ struct PhysicsRigidBodyComponent {
     // Single body 
     static PhysicsRigidBodyComponent* OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsShape shape, PhysicsMotionType motionType, float mass, float restitution);
 };
+
+} // namespace SF

@@ -2,6 +2,8 @@
 #include "SF/Animation/AnimationTypes.h"
 #include "SF/Contexts/SceneContext.h"
 
+namespace SF {
+
 struct ModelInstanceComponent;
 namespace Animation
 {
@@ -17,3 +19,5 @@ namespace Animation
 
     void UpdateAnimations(SceneContext& scene, float deltaTime);
 }
+
+} // namespace SF

@@ -5,6 +5,8 @@
 #include <SDL3/SDL_vulkan.h>
 #include "SF/Renderer/RendererTypes.h"
 
+namespace SF {
+
 namespace Renderer {
 
 // ---------------------------------------------------------------------------
@@ -68,3 +70,5 @@ void ChainFeatures(void* root, Features&... features)
 }
 
 }} // namespace Renderer::Device
+
+} // namespace SF

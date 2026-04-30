@@ -4,6 +4,8 @@
 #include "SF/Physics/PhysicsTypes.h"
 #include "SF/Physics/PhysicsConstants.h"  
 
+namespace SF {
+
 struct PhysicsContext;
 
 
@@ -41,3 +43,5 @@ namespace PhysicsBodyCommands
     // returns the largest command 'sync id'
     uint64_t ProcessCommands(PhysicsContext& ctx);
 }
+
+} // namespace SF

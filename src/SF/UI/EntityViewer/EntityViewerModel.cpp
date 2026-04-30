@@ -9,6 +9,8 @@
 
 #include "SF/Contexts/UIContext.h"
 
+namespace SF {
+
 // Refresh      
 namespace EntityViewer {  
 void RefreshEntityList(EntityViewerModel& model) {
@@ -307,3 +309,5 @@ void InitModel(UIContext& ctx, EntityViewerModel& model, SceneContext* scene) {
 }  
 
 }// end namespace
+
+} // namespace SF

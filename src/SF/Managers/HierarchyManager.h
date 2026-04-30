@@ -6,6 +6,8 @@
 #include "SF/Core/PoolSpan.h"
 #include "SF/Geometry/GeometryTypes.h"
 
+namespace SF {
+
 struct PendingAsset;
 struct Primitive;
 
@@ -35,3 +37,5 @@ namespace HierarchyCommands
 {
     void ProcessCommands(HierarchyManager& manager);
 }
+
+} // namespace SF

@@ -10,6 +10,8 @@
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Physics/PhysicsProfileTimer.h"
 
+namespace SF {
+
 namespace Renderer {
     struct DeviceContext;
 }
@@ -143,3 +145,5 @@ namespace Physics
     void InitContext   (PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx);
     void DestroyContext(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx);
 }
+
+} // namespace SF

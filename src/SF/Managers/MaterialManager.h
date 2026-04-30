@@ -4,6 +4,8 @@
 #include "SF/Core/PooledResourceManager.h"
 #include "SF/Material/MaterialTypes.h"
 
+namespace SF {
+
 struct PendingAsset;
 
 namespace MaterialCommands
@@ -20,3 +22,5 @@ namespace MaterialCommands
 {
     void ProcessCommands(MaterialManager& manager);
 }
+
+} // namespace SF

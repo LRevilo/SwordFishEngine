@@ -15,9 +15,13 @@
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Core/ThreadedExchange.h"
 
-
-
 struct SDL_Window;
+
+namespace SF {
+
+
+
+
 static bool ResizeEventWatcher(void* UserData, SDL_Event* e);
 
 struct AppInfo
@@ -117,3 +121,5 @@ private:
     Input::LocalState LocalInput;
 
 };
+
+} // namespace SF

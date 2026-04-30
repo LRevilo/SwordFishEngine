@@ -1,6 +1,8 @@
 #pragma once
 #include <string> 
 
+namespace SF {
+
 struct UIWindowData {
     int x = 0;
     int y = 0;
@@ -15,3 +17,6 @@ struct UIWindowData {
 
 };   
 
+
+
+} // namespace SF

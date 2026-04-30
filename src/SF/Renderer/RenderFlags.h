@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 
+namespace SF {
+
 namespace RenderFlags
 {
     static constexpr uint8_t CAST_SHADOWS    = 1 << 0;
@@ -23,3 +25,6 @@ namespace RenderFlags
     inline void SetShadowFrustum(uint8_t& flags,   bool v) { v ? flags |= SHADOW_FRUSTUM  : flags &= ~SHADOW_FRUSTUM;  }
     inline void SetHighlighted(uint8_t& flags,     bool v) { v ? flags |= HIGHLIGHTED     : flags &= ~HIGHLIGHTED;     }
 }
+
+
+} // namespace SF

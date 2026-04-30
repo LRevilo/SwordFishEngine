@@ -13,6 +13,8 @@
 
 #include "ImageDecoder.h"
 
+namespace SF {
+
 namespace Renderer {
     struct DeviceContext;
     struct UploadContext;
@@ -74,3 +76,5 @@ namespace GltfLoader
     void   Inspect      (const std::filesystem::path& path);    
 
 }
+
+} // namespace SF

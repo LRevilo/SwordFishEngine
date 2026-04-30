@@ -5,6 +5,8 @@
 #include "SF/Geometry/GeometryTypes.h"
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Core/PooledResourceManager.h" 
+
+namespace SF {
 //#include "AssetCommands.h"
 
 struct PendingAsset;
@@ -52,3 +54,6 @@ using GeometryCommand = std::variant<
                                                                        // max storage, max commands
 using GeometryManager = PooledResourceManager<GeometryCommand, GeometryResource, 4096, 1024>; 
 using GeometryPacket  = GeometryManager::CommandPacket;
+
+
+} // namespace SF

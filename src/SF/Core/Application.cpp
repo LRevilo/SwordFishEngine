@@ -21,6 +21,8 @@
 #include "SF/Scene/Scene.h" 
 #include "SF/Physics/Physics.h"  
 
+namespace SF {
+
 Application::Application(AppInfo info): Info(info) {} 
 
 
@@ -920,3 +922,5 @@ void Application::CreateWindow() {
         SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE);
     ASSERT(Window, "Failed to create SDL3 window!");   
 }
+
+} // namespace SF

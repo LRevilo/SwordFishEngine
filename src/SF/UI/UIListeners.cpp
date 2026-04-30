@@ -7,6 +7,8 @@
 
 #include <print> // Required for std::println
 
+namespace SF {
+
 static DocumentManager* Documents = nullptr;
 namespace UI::Listeners {
     void SetDocumentManager(DocumentManager* docs) { Documents = docs; }
@@ -132,3 +134,5 @@ namespace UI {
 
 
 }
+
+} // namespace SF

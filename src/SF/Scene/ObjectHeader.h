@@ -2,6 +2,8 @@
 #pragma once
 #include <cstdint>
 
+namespace SF {
+
 // Bit layout of the packed 32-bit object header / pipeline ID:
 // [31:24] VertexType
 // [23:16] MaterialType
@@ -24,3 +26,5 @@ namespace ObjectHeader
     inline uint8_t  PipelineFlags(uint32_t header) { return (header >> 8)  & 0xFF; }
     inline uint8_t  RenderFlags(uint32_t header)   { return  header        & 0xFF; }
 }
+
+} // namespace SF

@@ -14,6 +14,8 @@
 #include "SF/UI/PerformanceViewer/PerformanceViewerModel.h"
 #include "SF/UI/EntityViewer/EntityViewerModel.h"   
 
+namespace SF {
+
 namespace Renderer {
     struct DeviceContext;
     struct UIRenderContext;
@@ -52,3 +54,5 @@ namespace UI {
     void InitContext(UIContext& ctx, Renderer::UIRenderContext& renderCtx, Renderer::DeviceContext& dev, int width, int height); 
     void Shutdown(UIContext& ctx,Renderer::UIRenderContext& renderCtx, Renderer::DeviceContext& dev);
 }
+
+} // namespace SF

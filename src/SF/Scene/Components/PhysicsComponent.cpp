@@ -3,6 +3,8 @@
 #include "SF/Scene/Entity.h"
 #include "SF/Scene/Components/TransformComponent.h"
 
+namespace SF {
+
 
 PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsShape shape, PhysicsMotionType motionType, float mass, float restitution)
 {
@@ -48,3 +50,6 @@ PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::OnAdd(Entity& entity, Phys
 
 
 
+
+
+} // namespace SF

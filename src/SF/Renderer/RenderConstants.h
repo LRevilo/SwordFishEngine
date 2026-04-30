@@ -2,6 +2,8 @@
 #pragma once
 #include <cstdint>
 
+namespace SF {
+
 enum class SamplerType : uint32_t
 {
     LinearRepeat    = 0,
@@ -14,3 +16,5 @@ enum class SamplerType : uint32_t
 
     Count           // always last — gives you the total number
 };
+
+} // namespace SF

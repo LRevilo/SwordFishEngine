@@ -2,6 +2,8 @@
 #include "SF/Core/Common.h"
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct MaterialPBR
 {
     uint32_t      AlbedoTextureID   { INVALID_ID };
@@ -25,3 +27,5 @@ struct MaterialPBR
     }
 
 };
+
+} // namespace SF

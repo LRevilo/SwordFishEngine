@@ -6,6 +6,8 @@
 #include <functional>
 #include <cstdint>
 
+namespace SF {
+
 struct WorkerThread
 {
     std::atomic<bool>      HasWork { false };
@@ -69,3 +71,5 @@ struct ThreadPool
 
     uint32_t ThreadCount() const { return (uint32_t)Workers.size(); }
 };
+
+} // namespace SF

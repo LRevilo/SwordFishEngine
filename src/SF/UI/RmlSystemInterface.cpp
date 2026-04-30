@@ -5,6 +5,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_timer.h>
 
+namespace SF {
+
 RmlSystemInterface::RmlSystemInterface() {}  
 
 /* Technical Requirement: RmlUi needs elapsed time in seconds for animations/inputs */
@@ -71,3 +73,6 @@ RmlSystemInterface::~RmlSystemInterface() {
 
 
 
+
+
+} // namespace SF

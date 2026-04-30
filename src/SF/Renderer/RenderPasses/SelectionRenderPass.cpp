@@ -9,6 +9,8 @@
 #include "SF/Renderer/ShaderUtils.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void SelectionRenderPass::Init(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, uint32_t frameCount)
 {
     MaskImages.resize(frameCount);
@@ -674,3 +676,5 @@ void SelectionRenderPass::BuildCompositePipeline(Renderer::RenderContext& ctx, R
     vkDestroyShaderModule(dev.Device, vert, nullptr);
     vkDestroyShaderModule(dev.Device, frag, nullptr);
 }
+
+} // namespace SF

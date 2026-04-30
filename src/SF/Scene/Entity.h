@@ -2,6 +2,8 @@
 #include <entt.hpp>
 #include "SF/Contexts/SceneContext.h"
 
+namespace SF {
+
 struct Entity;
 struct TRSNode;
 
@@ -93,3 +95,5 @@ struct Entity
     // 'Scene->Entities.patch<TransformComponent>(ID);' to avoid delaying physics updates.
     void SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& rotation);
 };
+
+} // namespace SF

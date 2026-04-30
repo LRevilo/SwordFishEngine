@@ -1,6 +1,8 @@
 #pragma once
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct VertexFull
 {
     Maths::Vec3  position;
@@ -13,3 +15,5 @@ struct VertexFull
     Maths::UVec4 joints;
     Maths::Vec4  weights;
 };
+
+} // namespace SF

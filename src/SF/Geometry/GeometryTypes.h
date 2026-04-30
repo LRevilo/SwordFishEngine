@@ -10,6 +10,8 @@
 #include "SF/Geometry/VertexTangents.h"
 #include "SF/Geometry/VertexFull.h"
 
+namespace SF {
+
 enum class VertexLayout : uint32_t
 {
     Position  = 1 << 0,
@@ -192,3 +194,6 @@ inline BoundingSphere ComputeBoundingSphere(const Mesh& mesh)
 
     return result;
 }
+
+
+} // namespace SF

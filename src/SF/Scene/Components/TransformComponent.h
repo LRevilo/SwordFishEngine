@@ -1,5 +1,7 @@
 #pragma once
 #include <cstdint>
+
+namespace SF {
 struct Entity;
 struct TRSNode;
 
@@ -9,3 +11,5 @@ struct TransformComponent
     static TransformComponent* OnAdd(Entity& entity);
 
 };
+
+} // namespace SF

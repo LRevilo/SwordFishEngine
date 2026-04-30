@@ -6,6 +6,8 @@
 #include <vector>
 #include <unordered_map>
 
+namespace SF {
+
 namespace fs = std::filesystem;   
 
 class AssetManager
@@ -37,3 +39,6 @@ private:
 
 
 
+
+
+} // namespace SF

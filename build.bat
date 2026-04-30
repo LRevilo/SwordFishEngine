@@ -1,7 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 
-set "APP_NAME=VulkanEngine"
+set "APP_NAME=SwordfishEngine"
 set "LOG_WINDOW_TITLE=%APP_NAME% Build"
 set "SIGNAL_FILE_PATH=%TEMP%\%APP_NAME%_rebuild.tmp"
 

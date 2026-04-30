@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <vector>
 
+namespace SF {
+
 class PoolAllocator
 {
 public:
@@ -52,3 +54,5 @@ private:
     uint32_t                        m_Capacity;
     std::vector<PoolSpan<uint32_t>> m_FreeList;
 };
+
+} // namespace SF

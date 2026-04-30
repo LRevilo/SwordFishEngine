@@ -17,6 +17,8 @@
 #include "SF/Scene/Camera.h"
 #include "SF/UI/PerformanceViewer/PerformanceViewerModel.h"
 
+namespace SF {
+
 namespace Scene {
 
 
@@ -707,3 +709,5 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
 
 
 }
+
+} // namespace SF

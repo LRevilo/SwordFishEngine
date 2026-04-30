@@ -3,6 +3,8 @@
 #include "SF/Core/Log.h"
 #include "SF/Managers/TRSManager.h"
 
+namespace SF {
+
 TransformComponent* TransformComponent::OnAdd(Entity& entity)
 {
 
@@ -11,3 +13,6 @@ TransformComponent* TransformComponent::OnAdd(Entity& entity)
     return &entity.Scene->Entities.emplace<TransformComponent>(entity.ID, id);
 }
 
+
+
+} // namespace SF

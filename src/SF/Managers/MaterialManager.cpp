@@ -2,6 +2,8 @@
 #include "SF/Asset/AssetTypes.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void MaterialCommands::ProcessCommands(MaterialManager& manager)
 {
     MaterialPacket packet;
@@ -28,3 +30,5 @@ void MaterialCommands::ProcessCommands(MaterialManager& manager)
     }
     manager.CommitRecycles();
 }
+
+} // namespace SF

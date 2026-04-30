@@ -1,6 +1,8 @@
 #pragma once
 #include <RmlUi/Core/RenderInterface.h>
 
+namespace SF {
+
 namespace Renderer {
     struct UIRenderContext;
 }
@@ -45,3 +47,5 @@ private:
     Renderer::UIRenderContext* UIRenderCtx = nullptr;     
     UIContext* UICtx = nullptr;
 };
+
+} // namespace SF

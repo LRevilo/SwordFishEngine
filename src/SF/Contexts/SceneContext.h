@@ -32,6 +32,8 @@
 
 #include "SF/Core/ThreadPool.h"
 
+namespace SF {
+
 
 using ReactiveStorage = entt::reactive_mixin<entt::storage<void>>;
 
@@ -240,3 +242,6 @@ namespace Scene
 } 
 
 
+
+
+} // namespace SF

@@ -3,6 +3,8 @@
 #include <array>
 #include <new> 
 
+namespace SF {
+
 // Ring buffer for SPSC, rigtorp's version caches the read and write
 // indexs making it faster than my old implementation
 
@@ -77,3 +79,5 @@ public:
     }
 
 };
+
+} // namespace SF

@@ -6,6 +6,8 @@
 #include "SF/Renderer/ShaderUtils.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void DebugRenderer::Init(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev)
 {   
     int frameCount = ctx.FrameContextCount; 
@@ -208,3 +210,5 @@ void DebugRenderer::BuildAABBPipeline(Renderer::RenderContext& ctx, Renderer::De
     vkDestroyShaderModule(dev.Device, vert, nullptr);
     vkDestroyShaderModule(dev.Device, frag, nullptr);
 }
+
+} // namespace SF

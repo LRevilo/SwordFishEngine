@@ -4,6 +4,8 @@
 #include "SF/Renderer/ShaderUtils.h"  
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 
 void AllocateGpuBuffers_(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
 {
@@ -288,3 +290,5 @@ namespace Physics
         ctx.ProfileTimer.Destroy(deviceCtx.Device);
     }
 }
+
+} // namespace SF

@@ -8,6 +8,8 @@
 #include "SF/Core/Log.h"
 #include "SF/Core/Timer.h"
 
+namespace SF {
+
 namespace Physics
 {  
 
@@ -351,3 +353,5 @@ void End(PhysicsContext& ctx, Renderer::DeviceContext& deviceCtx)
 }
 
 } // namespace Physics
+
+} // namespace SF

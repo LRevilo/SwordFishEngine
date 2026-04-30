@@ -11,6 +11,8 @@
 #include "SF/Scene/Components/TransformComponent.h" 
 #include "SF/Scene/Components/EntityFlagsComponent.h"
 #include "SF/Scene/Components/ModelInstanceComponent.h"
+
+namespace SF {
 namespace Animation
 {
 // void SampleAnimation(
@@ -390,3 +392,5 @@ void UpdateAnimations(SceneContext& scene, float deltaTime)
 }
 
 } // namespace Animation
+
+} // namespace SF

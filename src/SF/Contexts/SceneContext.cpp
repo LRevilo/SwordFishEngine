@@ -2,6 +2,8 @@
 #include "SF/Contexts/UploadContext.h"
 #include "SF/Scene/Components/ComponentRegistry.h" 
 #include "SF/Core/Log.h"
+
+namespace SF {
   
 
 namespace Scene
@@ -44,3 +46,6 @@ namespace Scene
 
  
 }
+
+
+} // namespace SF

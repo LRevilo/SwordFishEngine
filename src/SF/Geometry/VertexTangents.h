@@ -1,6 +1,8 @@
 #pragma once
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct VertexTangents
 {
     Maths::Vec3  position;
@@ -10,3 +12,5 @@ struct VertexTangents
     Maths::Vec4  tangent;
 
 };
+
+} // namespace SF

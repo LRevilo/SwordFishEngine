@@ -4,6 +4,8 @@
 #include "SF/Core/PooledResourceManager.h"
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct PendingAsset;
 
 struct SkinJoint {
@@ -26,3 +28,5 @@ namespace SkinJointCommands
 {
     void ProcessCommands(SkinJointManager& manager);
 }
+
+} // namespace SF

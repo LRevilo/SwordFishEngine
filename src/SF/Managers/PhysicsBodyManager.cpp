@@ -3,6 +3,8 @@
 #include "SF/Physics/Physics.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
 {   
     uint64_t highestSyncID = 0;
@@ -74,3 +76,5 @@ uint64_t PhysicsBodyCommands::ProcessCommands(PhysicsContext& ctx)
     manager.CommitRecycles();
     return highestSyncID;
 }
+
+} // namespace SF

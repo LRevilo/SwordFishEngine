@@ -6,6 +6,8 @@
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Contexts/DeviceContext.h"
 
+namespace SF {
+
 // ---------------------------------------------------------------------------
 // RenderUtils
 // ---------------------------------------------------------------------------
@@ -125,3 +127,5 @@ void FreeDescriptorSet(
 VkSampler CreateSampler(DeviceContext& dev, const VkSamplerCreateInfo& info);
 
 } // namespace Renderer
+
+} // namespace SF

@@ -2,6 +2,8 @@
 #include "SF/Asset/AssetTypes.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void SkinJointCommands::ProcessCommands(SkinJointManager& manager)
 {
     SkinJointPacket packet;
@@ -29,3 +31,5 @@ void SkinJointCommands::ProcessCommands(SkinJointManager& manager)
     }
     manager.CommitRecycles();
 }
+
+} // namespace SF

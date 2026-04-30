@@ -2,6 +2,8 @@
 #include "SF/Core/Log.h"
 #include <cstring>
 
+namespace SF {
+
 
 
 
@@ -494,3 +496,5 @@ VkSampler Renderer::CreateSampler(DeviceContext& dev, const VkSamplerCreateInfo&
     VK_OK(vkCreateSampler(dev.Device, &info, nullptr, &sampler));
     return sampler;
 }
+
+} // namespace SF

@@ -17,6 +17,8 @@
 
 #include "SF/Animation/AnimationTypes.h"
 
+namespace SF {
+
 
 namespace fs = std::filesystem;  
 
@@ -122,3 +124,5 @@ struct AssetHandle
     Asset& operator*()  const;
     Asset* operator->() const;
 };
+
+} // namespace SF

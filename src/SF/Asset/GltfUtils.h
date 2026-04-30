@@ -7,20 +7,23 @@
 
 
 
-template<> struct fastgltf::ElementTraits<Maths::Vec2> : fastgltf::ElementTraitsBase<Maths::Vec2, fastgltf::AccessorType::Vec2, float> {};
-template<> struct fastgltf::ElementTraits<Maths::Vec3> : fastgltf::ElementTraitsBase<Maths::Vec3, fastgltf::AccessorType::Vec3, float> {};
-template<> struct fastgltf::ElementTraits<Maths::Vec4> : fastgltf::ElementTraitsBase<Maths::Vec4, fastgltf::AccessorType::Vec4, float> {};
-template<> struct fastgltf::ElementTraits<Maths::IVec2> : fastgltf::ElementTraitsBase<Maths::IVec2, fastgltf::AccessorType::Vec2, int32_t> {};
-template<> struct fastgltf::ElementTraits<Maths::IVec3> : fastgltf::ElementTraitsBase<Maths::IVec3, fastgltf::AccessorType::Vec3, int32_t> {};
-template<> struct fastgltf::ElementTraits<Maths::IVec4> : fastgltf::ElementTraitsBase<Maths::IVec4, fastgltf::AccessorType::Vec4, int32_t> {};
-template<> struct fastgltf::ElementTraits<Maths::UVec2> : fastgltf::ElementTraitsBase<Maths::UVec2, fastgltf::AccessorType::Vec2, uint32_t> {};
-template<> struct fastgltf::ElementTraits<Maths::UVec3> : fastgltf::ElementTraitsBase<Maths::UVec3, fastgltf::AccessorType::Vec3, uint32_t> {};
-template<> struct fastgltf::ElementTraits<Maths::UVec4> : fastgltf::ElementTraitsBase<Maths::UVec4, fastgltf::AccessorType::Vec4, uint32_t> {};
-template<> struct fastgltf::ElementTraits<Maths::Quat>  : fastgltf::ElementTraitsBase<Maths::Quat,  fastgltf::AccessorType::Vec4, float> {};
-template<> struct fastgltf::ElementTraits<Maths::Mat2>  : fastgltf::ElementTraitsBase<Maths::Mat2,  fastgltf::AccessorType::Mat2, float> {};
-template<> struct fastgltf::ElementTraits<Maths::Mat3>  : fastgltf::ElementTraitsBase<Maths::Mat3,  fastgltf::AccessorType::Mat3, float> {};
-template<> struct fastgltf::ElementTraits<Maths::Mat4>  : fastgltf::ElementTraitsBase<Maths::Mat4,  fastgltf::AccessorType::Mat4, float> {};
 
+
+template<> struct fastgltf::ElementTraits<SF::Maths::Vec2> : fastgltf::ElementTraitsBase<SF::Maths::Vec2, fastgltf::AccessorType::Vec2, float> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::Vec3> : fastgltf::ElementTraitsBase<SF::Maths::Vec3, fastgltf::AccessorType::Vec3, float> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::Vec4> : fastgltf::ElementTraitsBase<SF::Maths::Vec4, fastgltf::AccessorType::Vec4, float> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::IVec2> : fastgltf::ElementTraitsBase<SF::Maths::IVec2, fastgltf::AccessorType::Vec2, int32_t> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::IVec3> : fastgltf::ElementTraitsBase<SF::Maths::IVec3, fastgltf::AccessorType::Vec3, int32_t> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::IVec4> : fastgltf::ElementTraitsBase<SF::Maths::IVec4, fastgltf::AccessorType::Vec4, int32_t> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::UVec2> : fastgltf::ElementTraitsBase<SF::Maths::UVec2, fastgltf::AccessorType::Vec2, uint32_t> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::UVec3> : fastgltf::ElementTraitsBase<SF::Maths::UVec3, fastgltf::AccessorType::Vec3, uint32_t> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::UVec4> : fastgltf::ElementTraitsBase<SF::Maths::UVec4, fastgltf::AccessorType::Vec4, uint32_t> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::Quat>  : fastgltf::ElementTraitsBase<SF::Maths::Quat,  fastgltf::AccessorType::Vec4, float> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::Mat2>  : fastgltf::ElementTraitsBase<SF::Maths::Mat2,  fastgltf::AccessorType::Mat2, float> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::Mat3>  : fastgltf::ElementTraitsBase<SF::Maths::Mat3,  fastgltf::AccessorType::Mat3, float> {};
+template<> struct fastgltf::ElementTraits<SF::Maths::Mat4>  : fastgltf::ElementTraitsBase<SF::Maths::Mat4,  fastgltf::AccessorType::Mat4, float> {};
+
+namespace SF {
 
 namespace GltfUtils {
 
@@ -68,3 +71,5 @@ inline size_t GetVertexCount(const fastgltf::Asset& asset, const fastgltf::Primi
 }
 
 } // namespace GltfUtils
+
+} // namespace SF

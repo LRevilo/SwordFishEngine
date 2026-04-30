@@ -13,6 +13,8 @@
 #include "SF/UI/UIWindowData.h" 
 #include <optional>
 
+namespace SF {
+
 namespace fs = std::filesystem;
 
 class DocumentManager;
@@ -87,3 +89,6 @@ private:
     RingBuffer<std::vector<fs::path>, 256> m_PathBatchQueue;
 };   
 
+
+
+} // namespace SF

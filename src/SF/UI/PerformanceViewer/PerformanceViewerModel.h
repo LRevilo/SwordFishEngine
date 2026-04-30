@@ -2,6 +2,8 @@
 #include <atomic>
 #include <RmlUi/Core.h>
 #include "SF/UI/DocumentManager.h"
+
+namespace SF {
 struct UIContext;
 struct PerformanceViewerModel;
 
@@ -115,3 +117,6 @@ struct PerformanceViewerModel
     DocumentHandle DocHandle;
 };
 
+
+
+} // namespace SF

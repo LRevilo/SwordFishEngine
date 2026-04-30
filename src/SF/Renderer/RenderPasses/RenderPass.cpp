@@ -6,6 +6,8 @@
 #include "SF/Managers/GeometryManager.h"
 #include <volk.h>
 
+namespace SF {
+
 void RenderPass::RecordDrawCalls(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev,
                                   Renderer::FrameContext* frame, uint32_t frameContextIndex,
                                   uint32_t& commandOffset)
@@ -60,3 +62,5 @@ void RenderPass::Destroy(Renderer::DeviceContext& dev)
             vkDestroyPipeline(dev.Device, (VkPipeline)pipeline.Handle, nullptr);
     PipelineHandles.clear();
 }
+
+} // namespace SF

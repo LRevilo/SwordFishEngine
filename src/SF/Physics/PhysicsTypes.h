@@ -3,6 +3,8 @@
 #include "SF/Core/PoolSpan.h"
 #include <cstdint>
 
+namespace SF {
+
 
 enum class PhysicsMotionType : uint8_t { 
     None,
@@ -94,3 +96,6 @@ struct PhysicsPushConstants {
 };
 
 
+
+
+} // namespace SF

@@ -1,6 +1,8 @@
 #pragma once
 #include "SF/Maths/Maths.h" 
 
+namespace SF {
+
 struct AABBPushConstant {
     Maths::Vec3 min;
     float     _pad0;
@@ -16,3 +18,6 @@ inline uint32_t PackColor(uint8_t r, uint8_t g, uint8_t b) {
 
 }
 
+
+
+} // namespace SF

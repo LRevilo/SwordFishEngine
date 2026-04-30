@@ -8,6 +8,8 @@
 #include <functional>
 #include <format>
 
+namespace SF {
+
 namespace ComponentInspectors {
 
 inline void InspectName(Entity& entity, std::vector<FieldGroup>& groups) {
@@ -65,3 +67,5 @@ inline std::unordered_map<std::string, std::function<void(Entity&, std::vector<F
 }
 
 }
+
+} // namespace SF

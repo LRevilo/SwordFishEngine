@@ -4,6 +4,8 @@
 #include <memory>
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Core/PooledResourceManager.h"
+
+namespace SF {
 //#include "AssetCommands.h"
 
 
@@ -48,3 +50,6 @@ using TextureCommand = std::variant<
 
 using TextureManager = PooledResourceManager<TextureCommand, TextureResource, 1024, 1024>;
 using TexturePacket   = TextureManager::CommandPacket;
+
+
+} // namespace SF

@@ -13,6 +13,8 @@
 #include <cstring>
 #include <unordered_map>
 
+namespace SF {
+
 
 namespace {
 
@@ -943,3 +945,5 @@ void Submit(UIRenderContext& ctx, FrameContext* frameCtx, RenderedFrameData* ren
 
 
 }} // End namespace Renderer::UI
+
+} // namespace SF

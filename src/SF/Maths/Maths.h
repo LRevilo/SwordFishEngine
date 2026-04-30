@@ -2,6 +2,8 @@
 #include <cstdint>
 #include <type_traits>
 
+namespace SF {
+
 
 #define SWZ2(T, a, b)       TVec2<T> a##b()    const { return { a, b }; }
 #define SWZ3(T, a, b, c)    TVec3<T> a##b##c() const { return { a, b, c }; }
@@ -495,3 +497,5 @@ Vec3  Degrees(const Vec3& v);
 #undef SWZ2
 #undef SWZ3
 #undef SWZ4
+
+} // namespace SF

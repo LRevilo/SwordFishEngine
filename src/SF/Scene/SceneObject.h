@@ -3,6 +3,8 @@
 #include <cstdint>
 #include "SF/Scene/ObjectHeader.h"
 
+namespace SF {
+
 
 struct SceneObject
 {   
@@ -42,3 +44,5 @@ struct SceneObject
         return obj;
     }
 };
+
+} // namespace SF

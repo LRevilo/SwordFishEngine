@@ -3,6 +3,8 @@
 #include "SF/Asset/AssetTypes.h"  // for AssetHandle, Material
 #include "SF/Maths/Maths.h"   
 
+namespace SF {
+
 
 struct Entity;
 struct MaterialInstance;
@@ -26,3 +28,5 @@ struct ModelInstanceComponent
     static ModelInstanceComponent* OnAdd(Entity& entity, AssetHandle handle);  
 
 };
+
+} // namespace SF

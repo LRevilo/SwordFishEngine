@@ -1,5 +1,7 @@
 #include "SF/Input/Input.h"
 
+namespace SF {
+
 namespace Input {
 
     State::State() {
@@ -164,3 +166,5 @@ namespace Input {
         return { Local.MouseWheelXDelta, Local.MouseWheelYDelta };
     }
 } // namespace Input
+
+} // namespace SF

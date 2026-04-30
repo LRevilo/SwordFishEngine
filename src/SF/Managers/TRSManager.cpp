@@ -2,6 +2,8 @@
 #include "SF/Asset/AssetTypes.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void TRSCommands::ProcessCommands(TRSManager& manager)
 {
     TRSPacket packet;
@@ -28,3 +30,5 @@ void TRSCommands::ProcessCommands(TRSManager& manager)
     }
     manager.CommitRecycles();
 }
+
+} // namespace SF

@@ -5,6 +5,8 @@
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Renderer/Debug/AABBPushConstant.h"
 
+namespace SF {
+
 namespace Renderer {
     struct RenderContext;
     struct DeviceContext;
@@ -36,3 +38,5 @@ private:
     
     void BuildAABBPipeline(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev);
 };
+
+} // namespace SF

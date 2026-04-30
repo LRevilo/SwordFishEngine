@@ -4,6 +4,8 @@
 #include <array>
 #include <vector>
 
+namespace SF {
+
 template<typename T, uint32_t NX, uint32_t NY, uint32_t NZ> struct CellQueryView3D;
 
 template<typename T, uint32_t NX, uint32_t NY, uint32_t NZ>
@@ -262,3 +264,5 @@ struct CellQueryView3D
         return { Grid, CellMin, CellMax, { CellMin.x, CellMin.y, CellMax.z + 1 }, 0 };
     }
 };
+
+} // namespace SF

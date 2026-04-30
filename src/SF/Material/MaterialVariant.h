@@ -2,6 +2,8 @@
 #include <cstdint>
 #include <algorithm>
 
+namespace SF {
+
 
 // ---------------------------------------------------------------------------
 // MaterialEntry — pairs a material struct type with its stable MaterialType enum value
@@ -173,3 +175,6 @@ private:
 
 
 
+
+
+} // namespace SF

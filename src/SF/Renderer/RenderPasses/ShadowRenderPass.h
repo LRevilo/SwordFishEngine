@@ -2,6 +2,8 @@
 #pragma once
 #include "SF/Renderer/RenderPasses/RenderPass.h"
 
+namespace SF {
+
 class ShadowRenderPass : public RenderPass
 {
 public:
@@ -29,3 +31,5 @@ public:
                 uint32_t frameContextIndex,
                 uint32_t& commandOffset) override;
 };
+
+} // namespace SF

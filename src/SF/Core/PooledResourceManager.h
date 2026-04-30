@@ -7,6 +7,8 @@
 #include "SF/Core/PoolSpan.h"
 #include "SF/Core/RingBuffer.h"
 
+namespace SF {
+
 template<typename CommandType, typename ResourceType, uint32_t Capacity, size_t BufferSize = 128>
 class PooledResourceManager
 {
@@ -244,3 +246,5 @@ private:
     // Thread B — pending recycles
     std::vector<PoolSpan<ResourceType>> m_PendingRecycles;
 };
+
+} // namespace SF

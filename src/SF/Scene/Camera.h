@@ -1,6 +1,8 @@
 #pragma once
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct Camera
 {
     Maths::Vec3 Position  = { 0.0f, 0.0f, 0.0f };
@@ -9,3 +11,5 @@ struct Camera
     float     Sensitivity = 0.002f;
     float     Speed       = 5.0f;
 };
+
+} // namespace SF

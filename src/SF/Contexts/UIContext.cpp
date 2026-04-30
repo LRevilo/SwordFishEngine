@@ -5,6 +5,8 @@
 #include "SF/UI/Elements/ElementRegistry.h"
 #include "SF/UI/UIListeners.h"
 
+namespace SF {
+
 
 
 namespace UI { 
@@ -88,3 +90,5 @@ void Shutdown(UIContext& ctx,Renderer::UIRenderContext& renderCtx, Renderer::Dev
 
 
 }
+
+} // namespace SF

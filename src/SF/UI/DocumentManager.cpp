@@ -3,6 +3,8 @@
 #include <set>
 #include <algorithm>
 
+namespace SF {
+
 bool DocumentHandle::IsValid() const {
     if (!Manager || Index == UINT32_MAX) return false;
     return Manager->GetSlot(Index).Generation == Generation;
@@ -238,3 +240,6 @@ void DocumentManager::ProcessReloads(Rml::Context* ctx) {
         }
     }
 }
+
+
+} // namespace SF

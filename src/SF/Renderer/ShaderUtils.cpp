@@ -3,6 +3,8 @@
 #include <fstream>
 #include "SF/Core/Log.h"   
 
+namespace SF {
+
 std::string Renderer::LoadShaderSource(const std::string& filepath)
 {
     std::ifstream file(filepath, std::ios::ate | std::ios::binary);
@@ -139,3 +141,5 @@ void Renderer::ShaderIncluder::ReleaseInclude(shaderc_include_result* result)
     // delete the result struct itself
     delete result;
 }
+
+} // namespace SF

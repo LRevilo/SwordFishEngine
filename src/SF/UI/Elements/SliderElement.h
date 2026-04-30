@@ -1,6 +1,8 @@
 #pragma once
 #include <RmlUi/Core.h>
 
+namespace SF {
+
 class SliderElement : public Rml::Element {
 public:
     SliderElement(const Rml::String& tag) : Rml::Element(tag) {}
@@ -41,3 +43,5 @@ private:
         Rml::Log::Message(Rml::Log::LT_INFO, "SetInnerRML done, children: %d", GetNumChildren());
     }
 };
+
+} // namespace SF

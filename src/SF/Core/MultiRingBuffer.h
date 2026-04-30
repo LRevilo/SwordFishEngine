@@ -7,6 +7,8 @@
 #include <algorithm>
 #include "SF/Core/RingBuffer.h"
 
+namespace SF {
+
 template<typename CommandType, uint32_t MaxChannels = 16, size_t ChannelCapacity = 1024>
 class MultiRingBuffer
 {
@@ -123,3 +125,5 @@ private:
     uint32_t                         m_ChannelCount;
     std::atomic<uint64_t>            m_GlobalTimestamp { 0 };
 };
+
+} // namespace SF

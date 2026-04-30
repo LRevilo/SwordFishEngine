@@ -2,6 +2,8 @@
 #include "SF/Asset/AssetTypes.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void HierarchyCommands::ProcessCommands(HierarchyManager& manager)
 {
     HierarchyPacket packet;
@@ -33,3 +35,5 @@ void HierarchyCommands::ProcessCommands(HierarchyManager& manager)
     }
     manager.CommitRecycles();
 }
+
+} // namespace SF

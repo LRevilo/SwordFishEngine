@@ -11,6 +11,8 @@
 #include <vector>
 #include <iostream>
 
+namespace SF {
+
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
@@ -619,3 +621,5 @@ void PresentFrame(
 
 
 }}// end namespace Renderer::Present
+
+} // namespace SF

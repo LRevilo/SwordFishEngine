@@ -18,6 +18,8 @@
 
 #include "SF/UI/UIInputUtils.h" 
 
+namespace SF {
+
 namespace UI {
 
     void Begin(UIContext& ctx, Renderer::UIRenderContext& renderCtx, UIData* data, int width, int height) {
@@ -118,3 +120,5 @@ namespace UI {
 
 
 } // namespace UI
+
+} // namespace SF

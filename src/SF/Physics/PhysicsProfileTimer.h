@@ -2,6 +2,8 @@
 #include <volk.h>
 #include <unordered_map>
 
+namespace SF {
+
 enum class PhysicsProfileSlot : uint32_t {
     Bounds        = 0,
     GridCount     = 1,
@@ -71,3 +73,5 @@ struct PhysicsProfileTimer {
         return it != Results.end() ? it->second : 0.0f;
     }
 };
+
+} // namespace SF

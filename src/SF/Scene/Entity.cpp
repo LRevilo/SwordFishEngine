@@ -6,6 +6,8 @@
 #include "SF/Scene/Components/TransformComponent.h"    
 #include "SF/Scene/Components/PhysicsComponent.h"
 
+namespace SF {
+
 
 
 const TRSNode* Entity::GetTransform() const
@@ -138,3 +140,5 @@ void Entity::SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& ro
     //     }
     // }
 }
+
+} // namespace SF

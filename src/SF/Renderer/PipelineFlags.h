@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 
+namespace SF {
+
 enum class BlendMode : uint8_t
 {
     Opaque      = 0,
@@ -31,3 +33,5 @@ namespace PipelineFlags
     inline void   SetDoubleSided(uint8_t& flags, bool v)    { flags =  v ? flags | DOUBLE_SIDED_BIT  : flags & ~DOUBLE_SIDED_BIT;  }
     inline void   SetWireframe(uint8_t& flags, bool v)      { flags =  v ? flags | WIREFRAME_BIT     : flags & ~WIREFRAME_BIT;     }
 }
+
+} // namespace SF

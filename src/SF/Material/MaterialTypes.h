@@ -11,6 +11,8 @@
 
 #include <concepts>
 
+namespace SF {
+
 
 // used to apply texture id 'offsets' when loading textures
 // Concept, so that not every material struct needs to define
@@ -52,3 +54,5 @@ inline MaterialType GetMaterialType(const Material& material)
 {
     return (MaterialType)material.Type();
 }
+
+} // namespace SF

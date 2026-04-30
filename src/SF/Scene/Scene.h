@@ -1,6 +1,8 @@
 
 #include "SF/Core/Common.h"  
 
+namespace SF {
+
 
 struct SceneContext;
 struct SceneData;
@@ -49,3 +51,5 @@ namespace Scene {
     
        
 }
+
+} // namespace SF

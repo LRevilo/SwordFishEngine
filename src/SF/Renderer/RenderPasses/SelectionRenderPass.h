@@ -2,6 +2,8 @@
 #pragma once
 #include "SF/Renderer/RenderPasses/RenderPass.h"
 
+namespace SF {
+
 class SelectionRenderPass : public RenderPass
 {
 public:
@@ -56,3 +58,5 @@ private:
     void BuildJFAPipeline(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev);
     void BuildCompositePipeline(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev);
 };
+
+} // namespace SF

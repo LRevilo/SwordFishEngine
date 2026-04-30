@@ -10,6 +10,8 @@
 
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 
 void MainRenderPass::Init(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, uint32_t frameCount)
 {   
@@ -248,3 +250,5 @@ PipelineInfo MainRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
 
     return { (uint64_t)pipeline };
 }
+
+} // namespace SF

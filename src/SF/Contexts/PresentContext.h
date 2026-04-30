@@ -13,6 +13,8 @@
 #include "SF/Contexts/DeviceContext.h"
 #include "SF/Contexts/RenderContext.h"
 
+namespace SF {
+
 namespace Renderer {
 
 // ---------------------------------------------------------------------------
@@ -159,3 +161,5 @@ void PresentFrame(
 
 
 }}// namespace Renderer::Present
+
+} // namespace SF

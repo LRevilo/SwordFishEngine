@@ -1,6 +1,8 @@
 #pragma once
 #include "SF/Core/ResourceManager.h"  
 
+namespace SF {
+
 namespace UITextureCommands
 {
     struct Create
@@ -46,3 +48,5 @@ struct UITextureResource {
 
 using UITextureManager = ResourceManager<UITextureCommand, UITextureResource, 1024>;
 using UITexturePacket  = UITextureManager::CommandPacket;
+
+} // namespace SF

@@ -2,6 +2,8 @@
 #include "SF/Asset/AssetTypes.h"
 #include "SF/Core/Log.h"  
 
+namespace SF {
+
 
 void BoundingSphereCommands::ProcessCommands(BoundingSphereManager& manager)
 {
@@ -30,3 +32,5 @@ void BoundingSphereCommands::ProcessCommands(BoundingSphereManager& manager)
     }
     manager.CommitRecycles();
 }
+
+} // namespace SF

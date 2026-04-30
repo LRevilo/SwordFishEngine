@@ -35,6 +35,8 @@
 #include "SF/Core/Timer.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 namespace GltfLoader
 {   
     std::optional<fastgltf::Asset> ParseGltf(const std::filesystem::path& path)
@@ -1004,3 +1006,5 @@ void LoadAnimations(
         LOG("[GltfLoader] Nodes: {}", asset->nodes.size());
     }
 }
+
+} // namespace SF

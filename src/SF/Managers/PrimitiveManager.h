@@ -4,6 +4,8 @@
 #include "SF/Core/PooledResourceManager.h"
 #include "SF/Geometry/GeometryTypes.h"
 
+namespace SF {
+
 struct PendingAsset;
 
 struct Primitive
@@ -32,3 +34,5 @@ namespace PrimitiveCommands
 {
     void ProcessCommands(PrimitiveManager& manager);
 }
+
+} // namespace SF

@@ -9,8 +9,10 @@
 #define NOMINMAX
 #include <windows.h>
 #undef CreateWindow
-#endif
+#endif   
 
+
+namespace SF {
 // add additional dll path
 void InitDLLPath(const char* additionalDllDir)
 {
@@ -49,3 +51,5 @@ void ReleaseMouseButtons(SDL_Window* window) {
     SendMessage(hwnd, WM_XBUTTONUP, MAKEWPARAM(0, XBUTTON2), 0);
 #endif
 }
+
+} // namespace SF

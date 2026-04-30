@@ -1,5 +1,7 @@
 #pragma once
 #include <RmlUi/Core.h>
+
+namespace SF {
 // This macro performs the concatenation once the counter has been expanded to a digit
 #define REG_CONCATENATE(Instance, Suffix, UniqueID) Instance ## _ ## Suffix ## _ ## UniqueID
 // This macro forces the expansion of __COUNTER__ by passing it as an argument
@@ -64,3 +66,5 @@ namespace UI {
     RegisterListener(WindowFocusListener, "focus_window");
 
 }
+
+} // namespace SF

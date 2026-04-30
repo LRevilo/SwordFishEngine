@@ -2,6 +2,8 @@
 #include "SF/Core/DirtyBitset.h"
 #include <immintrin.h>
 
+namespace SF {
+
 inline uint32_t CountTrailingZeros(uint64_t word)
 {
 #if defined(_MSC_VER)
@@ -139,3 +141,5 @@ void DirtyBitset::CollectAll(std::vector<uint32_t>& outDirty) const
         }
     }
 }
+
+} // namespace SF

@@ -2,6 +2,8 @@
 #include <SDL3/SDL.h>
 #include <RmlUi/Core/Input.h>
 
+namespace SF {
+
 namespace {   
 
     int SDLToRmlButton(int sdl_button) {
@@ -108,3 +110,6 @@ namespace {
     }
 }
 
+
+
+} // namespace SF

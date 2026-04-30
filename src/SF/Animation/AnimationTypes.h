@@ -4,6 +4,8 @@
 #include "SF/Maths/Maths.h"  
 #include "SF/Core/Common.h"
 
+namespace SF {
+
 enum class AnimationTargetProperty : uint8_t
 {
     Translation,
@@ -46,3 +48,5 @@ struct AnimationClip
     //
     //std::vector<NodeAnimationChannels> NodeChannels;
 };
+
+} // namespace SF

@@ -1,6 +1,8 @@
 #pragma once
 #include <RmlUi/Core/FileInterface.h> 
 
+namespace SF {
+
 class RmlFileInterface : public Rml::FileInterface {
 public:     
 
@@ -10,3 +12,5 @@ public:
     bool Seek(Rml::FileHandle file, long offset, int origin) override;
     size_t Tell(Rml::FileHandle file) override;
 };
+
+} // namespace SF

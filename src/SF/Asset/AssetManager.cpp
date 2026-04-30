@@ -1,6 +1,8 @@
 #include "SF/Asset/AssetManager.h" 
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 size_t AssetManager::AllocSlot()
 {
     if (!m_FreeList.empty())
@@ -123,3 +125,6 @@ void AssetManager::Tick()
     }
 }
 
+
+
+} // namespace SF

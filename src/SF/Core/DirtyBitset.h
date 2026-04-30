@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <vector>
 
+namespace SF {
+
 struct DirtyBitset
 {
     DirtyBitset(uint32_t capacity);
@@ -34,3 +36,5 @@ private:
     uint32_t              WordCount;
     std::vector<uint64_t> Words;
 };
+
+} // namespace SF

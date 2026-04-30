@@ -8,6 +8,8 @@
 #include "SF/Renderer/RenderUtils.h"
 #include "SF/Renderer/ShaderUtils.h"  
 
+namespace SF {
+
 
  // MainRenderPass.cpp
 
@@ -179,3 +181,5 @@ PipelineInfo ShadowRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
 
     return { (uint64_t)pipeline };
 }
+
+} // namespace SF

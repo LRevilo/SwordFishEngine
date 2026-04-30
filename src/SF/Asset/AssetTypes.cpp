@@ -1,6 +1,8 @@
 #include "SF/Asset/AssetTypes.h"   
 #include "SF/Asset/AssetManager.h"
 
+namespace SF {
+
 
 
 bool AssetHandle::IsValid() const
@@ -24,3 +26,5 @@ std::string AssetHandle::Name() const
 AssetHandle::operator bool() const { return IsValid() && IsReady(); }
 Asset& AssetHandle::operator*()  const { return Manager->GetAsset(Index); }
 Asset* AssetHandle::operator->() const { return &Manager->GetAsset(Index); }
+
+} // namespace SF

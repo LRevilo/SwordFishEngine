@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 #include "SF/Maths/Maths.h"
+
+namespace SF {
 struct Entity;
 
 struct AABBComponent
@@ -23,3 +25,5 @@ struct AABBComponent
     Maths::Vec3 Center() const { return (Min + Max) * 0.5f; }
     Maths::Vec3 Extents() const { return (Max - Min) * 0.5f; }
 };
+
+} // namespace SF

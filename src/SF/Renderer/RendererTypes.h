@@ -6,6 +6,8 @@
 #include <optional>
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 
 // RendererTypes.h
 // Shared Vulkan primitive types used across all renderer contexts.
@@ -151,3 +153,5 @@ struct UIVertex {
 
 
 } // namespace Renderer
+
+} // namespace SF

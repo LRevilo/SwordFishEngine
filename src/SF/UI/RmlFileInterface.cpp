@@ -1,6 +1,8 @@
 #include "SF/UI/RmlFileInterface.h"
 #include <fstream>
 
+namespace SF {
+
 
 Rml::FileHandle RmlFileInterface::Open(const Rml::String& path) {
     std::ifstream* f = new std::ifstream( path, std::ios::binary);
@@ -34,3 +36,6 @@ size_t RmlFileInterface::Tell(Rml::FileHandle file) {
     auto* f = reinterpret_cast<std::ifstream*>(file);
     return static_cast<size_t>(f->tellg());
 }
+
+
+} // namespace SF

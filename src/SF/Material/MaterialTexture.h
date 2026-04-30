@@ -2,6 +2,8 @@
 #include "SF/Core/Common.h"
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct MaterialTexture
 {
     uint32_t  AlbedoTextureID;
@@ -15,3 +17,5 @@ struct MaterialTexture
         OffsetID(AlbedoTextureID,    offset);
     }
 };
+
+} // namespace SF

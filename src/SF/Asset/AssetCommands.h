@@ -3,6 +3,8 @@
 #include <memory>
 #include <variant>
 
+namespace SF {
+
 
 namespace AssetCommands
 {
@@ -24,3 +26,5 @@ using AssetCommand = std::variant<
     AssetCommands::Load, 
     AssetCommands::Free
 >;
+
+} // namespace SF

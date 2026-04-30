@@ -2,7 +2,17 @@
 #include <vector>
 #include <functional>
 #include <string>
-#include <entt.hpp>
+#include <entt.hpp>  
+
+
+#include "SF/Scene/Components/NameComponent.h"
+#include "SF/Scene/Components/TransformComponent.h"
+#include "SF/Scene/Components/ModelInstanceComponent.h"
+#include "SF/Scene/Components/AABBComponent.h"
+#include "SF/Scene/Components/EntityFlagsComponent.h"
+#include "SF/Scene/Components/AnimationComponent.h"
+
+namespace SF {
 
 struct ComponentViewerEntry {
     std::string   name;
@@ -24,22 +34,11 @@ namespace ComponentRegistry {
     }
 }
 
-
-#include "NameComponent.h"
 RegisterComponent(NameComponent,          "Name",           "background-color:rgb(219, 187, 60);");
-
-#include "SF/Scene/Components/TransformComponent.h"
 RegisterComponent(TransformComponent,     "Transform",      "background-color:rgb(74, 144, 217);");
-
-#include "SF/Scene/Components/ModelInstanceComponent.h"
-RegisterComponent(ModelInstanceComponent, "Model Instance",  "background-color:rgb(42, 157, 124);");
-
-
-#include "AABBComponent.h"
+RegisterComponent(ModelInstanceComponent, "Model Instance", "background-color:rgb(42, 157, 124);");
 RegisterComponent(AABBComponent,          "AABB",           "background-color:rgb(157, 59, 42);");
+RegisterComponent(EntityFlagsComponent,   "Entity Flags",   "background-color:rgb(255, 255, 255);");
+RegisterComponent(AnimationComponent,     "Animation",      "background-color:rgb(0, 26, 255);");
 
-#include "EntityFlagsComponent.h"
-RegisterComponent(EntityFlagsComponent,   "Entity Flags",    "background-color:rgb(255, 255, 255);");
-
-#include "AnimationComponent.h"
-RegisterComponent(AnimationComponent,   "Animation",        "background-color:rgb(0, 26, 255);");
+} // namespace SF

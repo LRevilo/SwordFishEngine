@@ -4,6 +4,8 @@
 #include "SF/Core/PooledResourceManager.h"
 #include "SF/Maths/Maths.h"
 
+namespace SF {
+
 struct PendingAsset;
 
 struct TRSNode
@@ -40,3 +42,5 @@ namespace TRSCommands
 {
     void ProcessCommands(TRSManager& manager);
 }
+
+} // namespace SF

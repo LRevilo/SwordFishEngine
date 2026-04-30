@@ -3,6 +3,8 @@
 #include "jpeglib.h"
 #include <stb_image.h>
 #include "SF/Core/Log.h"
+
+namespace SF {
     
 struct DecodedImage {
     uint8_t* Data     { nullptr };
@@ -125,3 +127,5 @@ inline DecodedImage DecodeImage(const fastgltf::Asset& asset, size_t textureInde
        
     return result;
 }
+
+} // namespace SF

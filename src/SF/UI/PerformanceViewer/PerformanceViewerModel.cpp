@@ -1,6 +1,8 @@
 #include "SF/UI/PerformanceViewer/PerformanceViewerModel.h"
 #include "SF/Contexts/UIContext.h"
 
+namespace SF {
+
 namespace PerformanceViewer
 {   
 
@@ -70,3 +72,5 @@ void Update(PerformanceViewerModel& model)
     model.Handle.DirtyAllVariables();
     }
 }
+
+} // namespace SF

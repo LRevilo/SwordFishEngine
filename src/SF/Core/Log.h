@@ -5,6 +5,8 @@
 #include <spdlog/sinks/basic_file_sink.h>
 #include <cstdlib>
 
+namespace SF {
+
 // ---------------------------------------------------------------------------
 // Log
 // ---------------------------------------------------------------------------
@@ -167,3 +169,5 @@ inline const char* GetVkResultString(VkResult result) {
 #endif
 
 #endif // Vulkan detection
+
+} // namespace SF

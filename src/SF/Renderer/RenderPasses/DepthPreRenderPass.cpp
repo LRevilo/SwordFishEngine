@@ -10,6 +10,8 @@
 
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 void DepthPreRenderPass::Init(Renderer::RenderContext& ctx, Renderer::DeviceContext& dev, uint32_t frameCount)
 {
     DepthImages.resize(frameCount);
@@ -174,3 +176,5 @@ PipelineInfo DepthPreRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
 
     return { (uint64_t)pipeline };
 }
+
+} // namespace SF

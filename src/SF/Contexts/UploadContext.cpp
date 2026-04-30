@@ -5,6 +5,8 @@
 #include "SF/Asset/GltfLoader.h"
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 namespace Renderer { namespace Upload {
 
 void InitContext(UploadContext& ctx, DeviceContext& dev)
@@ -285,3 +287,6 @@ SkinResource UploadSkin(Renderer::UploadContext& uploadCtx, Renderer::DeviceCont
 
 
 }} // namespace Renderer::Upload
+
+
+} // namespace SF

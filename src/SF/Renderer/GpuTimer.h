@@ -4,6 +4,8 @@
 #include <unordered_map>
 #include <unordered_set>
 
+namespace SF {
+
 enum class GpuTimerSlot : uint32_t {
     DepthPrePass = 0,
     MainPass     = 1,
@@ -83,3 +85,5 @@ struct GpuTimer {
         return it != Results.end() ? it->second : 0.0f;
     }
 };
+
+} // namespace SF

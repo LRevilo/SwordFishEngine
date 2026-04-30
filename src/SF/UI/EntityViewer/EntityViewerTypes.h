@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+namespace SF {
+
 
 
 struct Field {
@@ -35,3 +37,5 @@ struct ComponentEntry {
     std::string  dot_style; // e.g. "background-color: #2a9d7c;"
     bool         selected = false;
 };
+
+} // namespace SF

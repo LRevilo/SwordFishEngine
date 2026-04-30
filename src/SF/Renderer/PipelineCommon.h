@@ -6,6 +6,8 @@
 #include "SF/Material/MaterialTypes.h" 
 #include "SF/Renderer/PipelineFlags.h"
 
+namespace SF {
+
 struct PipelineInfo {
     uint64_t     Handle   = 0;
 };   
@@ -60,3 +62,6 @@ inline const char* GetMaterialShader(MaterialType material)
 
 
 
+
+
+} // namespace SF

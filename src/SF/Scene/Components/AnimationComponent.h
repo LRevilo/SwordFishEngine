@@ -1,6 +1,8 @@
 #pragma once
 #include <cstdint>
 #include "SF/Maths/Maths.h"
+
+namespace SF {
 struct Entity;
 
 struct AnimationComponent
@@ -13,3 +15,5 @@ struct AnimationComponent
     bool     Loop       { true };
     std::vector<uint32_t> ChannelCursors; // one per channel, allocated when clip is set
 };
+
+} // namespace SF

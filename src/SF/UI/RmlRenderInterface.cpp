@@ -8,6 +8,8 @@
 #include "SF/Contexts/UIRenderContext.h"
 #include "SF/Contexts/UIContext.h"
 
+namespace SF {
+
 RmlRenderInterface::RmlRenderInterface(UIContext& uiCtx, Renderer::UIRenderContext& renderCtx)
     : UICtx(&uiCtx), UIRenderCtx(&renderCtx)
 {}
@@ -158,3 +160,5 @@ void RmlRenderInterface::SetTransform(const Rml::Matrix4f* transform) {
         UICtx->Transform = Maths::Mat4(1.0f);
     }
 }
+
+} // namespace SF

@@ -3,6 +3,8 @@
 #include <array>
 #include <atomic> 
 
+namespace SF {
+
 namespace Input {  
 
     struct Vec2 {
@@ -82,3 +84,5 @@ namespace Input {
     Vec2 GetMouseWheelDelta(const LocalState& Local);
 
 } // namespace Input
+
+} // namespace SF

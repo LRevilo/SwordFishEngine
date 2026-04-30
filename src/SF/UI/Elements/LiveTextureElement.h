@@ -3,6 +3,8 @@
 
 #include "SF/UI/UI.h"
 
+namespace SF {
+
 class LiveTextureElement : public Rml::Element
 {
 public:
@@ -28,3 +30,6 @@ private:
 }; 
 
 
+
+
+} // namespace SF

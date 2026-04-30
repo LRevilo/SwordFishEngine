@@ -5,6 +5,8 @@
 #include "SF/Scene/Entity.h"   
 #include "SF/Core/Log.h"
 
+namespace SF {
+
 static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
 {
     const Asset& asset = *handle;
@@ -108,3 +110,5 @@ ModelInstanceComponent* ModelInstanceComponent::OnAdd(Entity& entity, AssetHandl
 
     return nullptr;
 }
+
+} // namespace SF

@@ -5,6 +5,8 @@
 #include <vector>
 #include <filesystem>
 
+namespace SF {
+
 namespace Renderer {
 
 // ---------------------------------------------------------------------------
@@ -69,3 +71,5 @@ private:
 
 
 } // namespace Renderer
+
+} // namespace SF

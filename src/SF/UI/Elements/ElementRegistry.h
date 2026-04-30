@@ -3,6 +3,12 @@
 #include <vector>
 #include <functional>
 
+
+#include "LiveTextureElement.h"
+#include "SliderElement.h"
+
+namespace SF {    
+    
 #define RegisterElement(ClassName, RmlName) \
     inline bool ClassName##_registered = \
         (UI::Element::GetElementRegistrations().push_back([]() { \
@@ -10,14 +16,12 @@
                 new Rml::ElementInstancerGeneric<ClassName>()); \
         }), true);
 
-
 namespace UI { namespace Element {
     inline std::vector<std::function<void()>>& GetElementRegistrations()
     {
         static std::vector<std::function<void()>> registrations;
         return registrations;
     }
-
     inline void RegisterAllElements()
     {
         for (auto& reg : GetElementRegistrations())
@@ -25,8 +29,7 @@ namespace UI { namespace Element {
     }
 }}
 
-#include "LiveTextureElement.h"
 RegisterElement(LiveTextureElement, "live-texture")   
-
-#include "SliderElement.h"
 RegisterElement(SliderElement, "slider")
+
+} // namespace SF

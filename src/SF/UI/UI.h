@@ -6,6 +6,8 @@
 #include "SF/Input/Input.h"
 #include "SF/Contexts/SceneContext.h"
 
+namespace SF {
+
 
 namespace Renderer {
     struct UIRenderContext;
@@ -25,3 +27,5 @@ namespace UI {
     void SetDimensions(UIContext& ctx,int width, int height);
     int  GetRmlModifierState(const Input::LocalState& localInput);
 }
+
+} // namespace SF

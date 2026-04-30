@@ -1,4 +1,6 @@
 #pragma once
+
+namespace SF {
 template<typename T>
 struct SpanView
 {
@@ -17,3 +19,5 @@ public:
     const T* begin()                const { return m_Data; }
     const T* end()                  const { return m_Data + m_Count; }
 };
+
+} // namespace SF

@@ -6,6 +6,8 @@
 #include "SF/UI/EntityViewer/EntityViewerTypes.h"
 #include "SF/UI/DocumentManager.h"
 
+namespace SF {
+
 struct SceneContext;
 struct Entity;  
 struct UIContext;
@@ -60,3 +62,5 @@ void RefreshInspector       (EntityViewerModel& model);
 void UpdateVirtualScroll(EntityViewerModel& model);
 
 }
+
+} // namespace SF

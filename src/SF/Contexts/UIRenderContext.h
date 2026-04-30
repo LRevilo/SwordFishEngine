@@ -13,6 +13,8 @@
 #include "SF/Managers/UITextureManager.h"
 #include "SF/Managers/UIGeometryManager.h"
 
+namespace SF {
+
 namespace Renderer {      
     
 struct FrameContext;
@@ -150,3 +152,5 @@ void Submit(UIRenderContext& ctx, FrameContext* frameCtx, RenderedFrameData* ren
 
 
 }} // namespace Renderer::UI
+
+} // namespace SF

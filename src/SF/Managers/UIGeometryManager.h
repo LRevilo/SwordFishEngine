@@ -4,6 +4,8 @@
 #include "SF/Renderer/RendererTypes.h" 
 #include "SF/Core/ResourceManager.h"
 
+namespace SF {
+
 namespace UIGeometryCommands
 {
     struct Create
@@ -32,3 +34,5 @@ struct UIGeometryResource {
 
 using UIGeometryManager = ResourceManager<UIGeometryCommand, UIGeometryResource, 1024>;
 using UIGeometryPacket  = UIGeometryManager::CommandPacket;
+
+} // namespace SF

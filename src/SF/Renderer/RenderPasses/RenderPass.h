@@ -6,6 +6,8 @@
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Renderer/PipelineCommon.h"
 
+namespace SF {
+
 namespace Renderer {
     struct RenderContext;
     struct DeviceContext;
@@ -100,3 +102,5 @@ protected:
     std::vector<std::vector<uint32_t>>                         GeoIDs;
     std::vector<CachedMap<uint32_t, uint32_t, 16, UINT32_MAX>> GeoCache;
 };
+
+} // namespace SF

@@ -5,6 +5,8 @@
 #include "SF/Renderer/RenderUtils.h"
 #include "SF/Core/Log.h" 
 
+namespace SF {
+
 // --- Bindless resources init ---
 
 void CreateBindlessDescriptorPool_(BindlessResource& bindless, Renderer::DeviceContext& devCtx)
@@ -468,3 +470,6 @@ void Destroy(BindlessResource& bindless, Renderer::RenderContext& renderCtx, Ren
 }}
 
 
+
+
+} // namespace SF

@@ -4,6 +4,8 @@
 #include "SF/Core/PooledResourceManager.h"
 #include "SF/Geometry/GeometryTypes.h"
 
+namespace SF {
+
 struct PendingAsset;
 
 namespace BoundingSphereCommands
@@ -31,3 +33,5 @@ namespace BoundingSphereCommands
 {  
     void ProcessCommands(BoundingSphereManager& manager);
 }
+
+} // namespace SF

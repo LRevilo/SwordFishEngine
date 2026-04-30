@@ -7,6 +7,8 @@
 
 #include "SF/Renderer/RendererTypes.h"
 
+namespace SF {
+
 // Temporary migration shim.
 // These aliases let existing code keep compiling while moving
 // call sites over to the Renderer:: namespace incrementally.
@@ -42,3 +44,5 @@ using VkQueueFamilyIndices = Renderer::QueueFamilyIndices;
 struct alignas(16) RmlPushConstants {
     Maths::Mat4 Transform;
 };
+
+} // namespace SF

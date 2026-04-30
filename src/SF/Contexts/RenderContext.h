@@ -28,6 +28,8 @@
 
 #include "SF/Renderer/Debug/DebugRenderer.h"
 
+namespace SF {
+
 struct SceneData; 
 struct SceneObject;
 
@@ -179,3 +181,5 @@ void End    (RenderContext& renderCtx, FrameContext* frameCtx, RenderedFrameData
 void Submit (RenderContext& renderCtx, FrameContext* frameCtx, RenderedFrameData* renderedFrame);
 
 }}// namespace Renderer::Render       
+
+} // namespace SF

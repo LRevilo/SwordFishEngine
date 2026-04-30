@@ -5,6 +5,8 @@
 #include <thread>
 #include "SF/Core/RingBuffer.h"
 
+namespace SF {
+
 template<typename CommandType, typename ResourceType, size_t BufferSize = 128>
 class ResourceManager {
 public:  
@@ -146,3 +148,5 @@ private:
     std::vector<size_t> PendingRecycles;
     RingBuffer<std::vector<size_t>, BufferSize> RecycleBuffer;
 };
+
+} // namespace SF

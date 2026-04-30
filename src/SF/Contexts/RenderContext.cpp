@@ -13,6 +13,8 @@
 #include <cstring>
 #include <iostream>
 
+namespace SF {
+
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
@@ -727,3 +729,6 @@ void Submit(RenderContext& ctx, FrameContext* frame, RenderedFrameData* rendered
 
 
 
+
+
+} // namespace SF

@@ -2,6 +2,8 @@
 #include "SF/Maths/Maths.h"  
 #include <cstdint>
 
+namespace SF {
+
 
 
 
@@ -225,3 +227,5 @@ struct CellQueryView
         return { Grid, CellMin, CellMax, { CellMin.x, CellMax.y + 1 }, 0 };
     }
 };
+
+} // namespace SF

@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <algorithm>
 
+namespace SF {
+
 
 
 // A fixed-capacity pool of T with contiguous block allocation, reference counting,
@@ -227,3 +229,5 @@ private:
     uint32_t                   m_Capacity;
     bool                       m_AllowGrowth;
 };
+
+} // namespace SF

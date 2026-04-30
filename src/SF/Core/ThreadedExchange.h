@@ -3,6 +3,8 @@
 #include <bit>
 #include <cstdint>
 
+namespace SF {
+
 
 template<typename T>
 struct ThreadedIndexExchange {
@@ -53,3 +55,5 @@ struct ThreadedSlotExchange {
         return true;
     }
 };
+
+} // namespace SF

@@ -3,6 +3,8 @@
 #include "SF/Core/PoolAllocator.h"
 #include <vector>
 
+namespace SF {
+
 namespace Renderer {
     struct RenderContext;
     struct DeviceContext;
@@ -121,3 +123,6 @@ namespace Renderer {namespace Bindless {
 void Init(BindlessResource& bindless, Renderer::RenderContext& renderCtx, Renderer::DeviceContext &devCtx); 
 void Destroy(BindlessResource& bindless, Renderer::RenderContext& renderCtx, Renderer::DeviceContext &devCtx);
 }}
+
+
+} // namespace SF

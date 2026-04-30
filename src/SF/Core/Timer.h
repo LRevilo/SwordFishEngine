@@ -1,5 +1,7 @@
 #include <SDL3/SDL.h>
 
+namespace SF {
+
 struct Timer {
     uint64_t StartTicksNS = 0;
     uint64_t LastTicksNS = 0;
@@ -46,3 +48,5 @@ struct Timer {
         return SDL_GetTicksNS();
     }
 };
+
+} // namespace SF
