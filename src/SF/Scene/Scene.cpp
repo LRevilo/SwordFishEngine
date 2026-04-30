@@ -105,8 +105,8 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 
                 SceneObject obj;
                 obj.VertexType         = (uint8_t)prim.VertexType;
-                obj.MaterialType       = materialInstance.Data.MaterialType;
-                obj.PipelineFlags      = materialInstance.Data.Flags;
+                obj.MaterialType       = materialInstance.Header.TypeID;
+                obj.PipelineFlags      = materialInstance.Header.Flags;
 
                 RenderFlags::SetHighlighted(obj.RenderFlags, highlighted);
                 obj.RenderFlags        |= RenderFlags::CAST_SHADOWS | RenderFlags::RECEIVE_SHADOWS;  
@@ -115,7 +115,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 if (inShadowFrustum) obj.RenderFlags |= RenderFlags::SHADOW_FRUSTUM;  
                 
                 obj.GeometryID         = prim.GeometryID;
-                obj.MaterialByteOffset = materialInstance.ByteSpan.Start;
+                obj.MaterialByteOffset = materialInstance.ByteOffset;
                 obj.TransformID        = model.TransformSpan.Start + i;
                 obj.SkinID             = node.SkinIndex != INVALID_ID ? asset.SkinSpan.Start + node.SkinIndex : INVALID_ID;
                 
@@ -345,13 +345,34 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         scene.InstanceMaterialDirtyList.clear();
         scene.InstanceMaterialDirtyBitset.CollectAll(scene.InstanceMaterialDirtyList);
 
+        // for (uint32_t id : scene.InstanceMaterialDirtyList)
+        // {
+        //     auto& instance = scene.InstanceMaterials[id];
+        //     scene.InstanceMaterialFrameContextBits[id] = 0;
+        //     sceneData.DirtyInstanceMaterialIDs.push_back(id);
+        //     sceneData.DirtyInstanceMaterialSpans.push_back(instance.ByteSpan);
+        //     sceneData.DirtyInstanceMaterialBytes.push_back(*reinterpret_cast<const MaterialBytes*>(instance.Data.Data));
+        // }
+
         for (uint32_t id : scene.InstanceMaterialDirtyList)
         {
             auto& instance = scene.InstanceMaterials[id];
             scene.InstanceMaterialFrameContextBits[id] = 0;
-            sceneData.DirtyInstanceMaterialIDs.push_back(id);
-            sceneData.DirtyInstanceMaterialSpans.push_back(instance.ByteSpan);
-            sceneData.DirtyInstanceMaterialBytes.push_back(*reinterpret_cast<const MaterialBytes*>(instance.Data.Data));
+
+            uint32_t localOffset = (uint32_t)sceneData.DirtyInstanceMaterialBytes.size();
+
+            sceneData.DirtyInstanceMaterialSpans.push_back({
+                instance.ByteOffset,  // GPU offset
+                localOffset,          // local offset into DirtyInstanceMaterialBytes
+                instance.Header.Size  // size
+            });
+
+            // append bytes into the exchange slot's buffer
+            sceneData.DirtyInstanceMaterialBytes.insert(
+                sceneData.DirtyInstanceMaterialBytes.end(),
+                scene.InstanceMaterialBytes.data() + instance.ByteOffset,
+                scene.InstanceMaterialBytes.data() + instance.ByteOffset + instance.Header.Size
+            );
         }
     }
 

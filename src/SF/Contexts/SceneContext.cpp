@@ -31,7 +31,7 @@ namespace Scene
 
         uint32_t materialsCapacity = sceneCtx.InstanceMaterials.GetCapacity();
         sceneCtx.InstanceMaterialFrameContextBits.assign(materialsCapacity, 0b111);
-
+        sceneCtx.InstanceMaterialBytes.resize(BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024);
 
         uint32_t threadCount = std::max(1u, std::thread::hardware_concurrency() - 4);
         sceneCtx.WorkerThreadPool.Init(threadCount);

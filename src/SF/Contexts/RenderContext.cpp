@@ -497,9 +497,6 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->_pad                 = 0;
 
         // // --- Dirty transforms ---
-        // Maths::Mat4* transformBuffer = (Maths::Mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
-        // for (auto& dirty : data->DirtyTransforms)
-        //     transformBuffer[dirty.InstanceID] = dirty.Transform;
         Maths::Mat4* transformBuffer = (Maths::Mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
         for (uint32_t i = 0; i < data->DirtyInstanceTransformIDs.size(); i++) {
             transformBuffer[data->DirtyInstanceTransformIDs[i]] = data->DirtyInstanceTransforms[i].ToMat4(); 
@@ -507,16 +504,12 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
 
 
         // --- Dirty materials ---
-        // uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
-        // for (auto& dirty : data->DirtyMaterials)
-        //     dirty.Data.Visit([&](auto& mat) {
-        //         memcpy(materialBuffer + dirty.InstanceByteOffset, &mat, sizeof(mat));
-        //     });
         uint8_t* materialBuffer = (uint8_t*)ctx.Bindless.MaterialBuffers[frameContextIndex].pMappedData;
         for (uint32_t i = 0; i < data->DirtyInstanceMaterialSpans.size(); i++) {
-            memcpy(materialBuffer + data->DirtyInstanceMaterialSpans[i].Start, 
-                   data->DirtyInstanceMaterialBytes[i].Data, 
-                   data->DirtyInstanceMaterialSpans[i].Count);
+            const auto& span = data->DirtyInstanceMaterialSpans[i];
+            memcpy(materialBuffer + span.BufferOffset,
+                   data->DirtyInstanceMaterialBytes.data() + span.LocalOffset,
+                   span.Size);
         }
 
         auto& batches = data->Batches;

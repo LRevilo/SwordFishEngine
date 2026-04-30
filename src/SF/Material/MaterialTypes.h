@@ -22,7 +22,6 @@ concept HasTextureIDs = requires(T t, uint32_t offset) {
     t.OffsetTextureIDs(offset);
 };
 
-
 enum class MaterialType : uint8_t
 {   
     Unlit,   
@@ -44,15 +43,26 @@ struct alignas(Material::DATA_ALIGNMENT) MaterialBytes
     uint8_t Data[Material::DATA_SIZE];
 };
 
-struct MaterialInstance
-{
-    Material           Data;     // variant
-    PoolSpan<uint32_t> ByteSpan; // byte offset and size in GPU buffer
-};    
-
 inline MaterialType GetMaterialType(const Material& material)
 {
     return (MaterialType)material.Type();
 }
+
+
+
+struct MaterialHeader {
+    uint8_t  TypeID;
+    uint8_t  Flags;
+    uint16_t Size; // actual byte size of this material's data
+};
+
+
+struct MaterialInstance
+{
+    MaterialHeader     Header;     // TypeId, flags, and Size
+    uint32_t           ByteOffset; // byte offset into cpu and GPU buffer
+};    
+
+
 
 } // namespace SF

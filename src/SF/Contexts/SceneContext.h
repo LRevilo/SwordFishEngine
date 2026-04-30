@@ -80,28 +80,28 @@ struct UIData {
 };
 
 
-struct DirtyMaterialInfo
-{   
-    uint32_t InstanceID;
-    uint32_t InstanceByteOffset; 
-    uint8_t  FrameContextBit { 0 };
-};
-
-struct DirtyMaterial
-{
-    uint32_t InstanceByteOffset; // where to write in GPU buffer
-    Material Data;       // variant (can get byte size from this)
-};
-
-
- 
-
-
-struct DeferredMaterialFree
-{
-    PoolSpan<uint32_t> ByteSpan;
-    uint8_t            FrameContextBit = 0;
-};
+//  struct DirtyMaterialInfo
+//  {   
+//      uint32_t InstanceID;
+//      uint32_t InstanceByteOffset; 
+//      uint8_t  FrameContextBit { 0 };
+//  };
+//  
+//  struct DirtyMaterial
+//  {
+//      uint32_t InstanceByteOffset; // where to write in GPU buffer
+//      Material Data;       // variant (can get byte size from this)
+//  };
+//  
+//  
+//   
+//  
+//  
+//  struct DeferredMaterialFree
+//  {
+//      PoolSpan<uint32_t> ByteSpan;
+//      uint8_t            FrameContextBit = 0;
+//  };
 
 enum class ObjectFlags : uint32_t
 {
@@ -124,7 +124,11 @@ struct SceneBatches
 };
 
 
-
+struct DirtyMaterialSpan {
+    uint32_t BufferOffset;
+    uint32_t LocalOffset;
+    uint32_t Size;
+};
 
 struct SceneData {           
     uint8_t        LastFrameContextBit   = 0;
@@ -142,15 +146,11 @@ struct SceneData {
     std::vector<Maths::Mat4x3> DirtyInstanceTransforms; 
 
 
-    std::vector<uint32_t>           DirtyInstanceMaterialIDs;
-    std::vector<PoolSpan<uint32_t>> DirtyInstanceMaterialSpans;
-    std::vector<MaterialBytes>      DirtyInstanceMaterialBytes;
+    std::vector<uint32_t>          DirtyInstanceMaterialIDs;
+    std::vector<DirtyMaterialSpan> DirtyInstanceMaterialSpans;
+    std::vector<uint8_t>           DirtyInstanceMaterialBytes;
 
-
-    std::vector<DirtyMaterial>  DirtyMaterials;   
-
-
-
+git 
     std::vector<AABBPushConstant>    DebugAABBs;
 
 }; 
@@ -208,18 +208,10 @@ struct SceneContext {
     std::vector<uint8_t>        InstanceMaterialFrameContextBits;
 
 
-    PoolArray<MaterialInstance>                 InstanceMaterials    { 1'000'000 };
-    PoolAllocator                               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 }; 
-    
-    std::vector<DeferredMaterialFree>           DeferredMaterialFrees;
+    PoolArray<MaterialInstance> InstanceMaterials    { 1'000'000 };
+    std::vector<uint8_t>        InstanceMaterialBytes;
+    PoolAllocator               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 }; 
 
-
-
-
-    // old ------------------------
-    std::vector<DirtyMaterialInfo>              DirtyInstanceMaterials;
-    std::unordered_map<uint32_t, uint32_t>      DirtyInstanceMaterialLookup; 
-    // -----------------------------
 
     
     std::vector<PendingComponent> PendingComponents;  

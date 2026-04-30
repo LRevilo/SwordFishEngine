@@ -59,19 +59,19 @@ struct MaterialVariant
 
     // CPU only — never copied to GPU buffer
     // 4 bytes total, always naturally aligned
-    // MaterialType and Flags are the only meaningful fields
-    // _pad0 and _pad1 reserved for future use
+    // MaterialType and Flags are the only meaningful fields for engine materials
+
     uint8_t MaterialType = 0; // stable ID, never reorder — set once at construction, immutable
     uint8_t Flags        = 0; // PipelineFlags — DoubleSided, BlendMode etc
-    uint8_t _pad0        = 0;
-    uint8_t _pad1        = 0;
+    uint16_t Size        = 0;
+
 
     // alignas(ALIGNMENT) ensures the raw byte array starts at the correct memory alignment for whichever type is stored.
     // Without this, reinterpret_cast could give you misaligned access which is undefined behavior.
     // uint8_t Data[SIZE] - just raw bytes, large enough for any type in Entries...
     alignas(DATA_ALIGNMENT) uint8_t Data[DATA_SIZE];
 
-    MaterialVariant() : MaterialType(0), Flags(0), _pad0(0), _pad1(0), Data{} {}
+    MaterialVariant() : MaterialType(0), Flags(0), Size(0), Data{} {}
 
     // TypeOf<T>() - resolves the stable enum value at compile time, stores it in MaterialType at runtime
     // new (Data) T(val) — placement new. Doesn't allocate memory — constructs a T at the address Data.
@@ -84,7 +84,7 @@ struct MaterialVariant
     }
 
     template<typename T>
-    MaterialVariant(const T& val) : MaterialType(0), Flags(0), _pad0(0), _pad1(0), Data{}
+    MaterialVariant(const T& val) : MaterialType(0), Flags(0), Size(0), Data{}
     {
         MaterialType = (uint8_t)TypeOf<T>();
         new (Data) T(val);

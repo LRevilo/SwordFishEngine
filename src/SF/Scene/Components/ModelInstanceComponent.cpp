@@ -55,14 +55,20 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
             //   uint32_t size = std::visit([](auto& mat){ return (uint32_t)sizeof(mat); }, assetMat);  
 
             uint32_t size = 0;
-            assetMat.Visit([&size](auto& mat) { size = (uint32_t)sizeof(mat); });  
+            assetMat.Visit([&size](auto& mat) { size = (uint32_t)sizeof(mat); });
             
-            PoolSpan<uint32_t> byteSpan = entity.Scene->MaterialInstanceAllocator.Allocate(size);
-
-            // Store both the material data and its GPU byte span
+            uint32_t byteOffset = entity.Scene->MaterialInstanceAllocator.Allocate(size).Start;
+            
             MaterialInstance& matInstance = entity.Scene->InstanceMaterials[instanceIndex];
-            matInstance.Data     = assetMat;
-            matInstance.ByteSpan = byteSpan;
+            matInstance.Header.TypeID     = assetMat.MaterialType;
+            matInstance.Header.Flags      = assetMat.Flags;
+            matInstance.Header.Size       = (uint16_t)size;
+            matInstance.ByteOffset        = byteOffset;
+            
+            // Copy raw bytes into CPU material buffer
+            assetMat.Visit([&](auto& mat) {
+            memcpy(entity.Scene->InstanceMaterialBytes.data() + byteOffset, &mat, size);
+            });
             Scene::MarkMaterialInstanceDirty(*entity.Scene, instanceIndex);
         }
     }  
