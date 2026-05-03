@@ -1,16 +1,17 @@
 #include "SF/Scene/Components/PhysicsComponent.h"
 #include "SF/Physics/Physics.h"
-#include "SF/Scene/Entity.h"
 #include "SF/Scene/Components/TransformComponent.h"
+#include "SF/Scene/Entity.h"
+#include "SF/Contexts/SceneContext.h"
 
 namespace SF {
 
 
 PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsShape shape, PhysicsMotionType motionType, float mass, float restitution)
 {
-    auto& component              = entity.Scene->Entities.emplace<PhysicsRigidBodyComponent>(entity.ID, shape, motionType, mass, restitution);
+    auto& component              = GetRegistry().emplace<PhysicsRigidBodyComponent>(entity.ID, shape, motionType, mass, restitution);
     component.BodyID             = physicsCtx.Bodies.AcquireSpan(1).Start;
-    component.ValidAtSceneSyncID = entity.Scene->SceneSyncID;
+    component.ValidAtSceneSyncID = GetScene().SceneSyncID;
 
     auto* tc = entity.TryGet<TransformComponent>();
     if (!tc) tc = entity.Add<TransformComponent>();
@@ -19,8 +20,8 @@ PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::OnAdd(Entity& entity, Phys
     body.MotionType  = component.MotionType;
     body.Mass        = component.Mass;
     body.Restitution = component.Restitution;
-    body.Position    = entity.Scene->EntityTransforms[tc->TransformID].Translation;
-    body.Rotation    = entity.Scene->EntityTransforms[tc->TransformID].Rotation;
+    body.Position    = GetScene().EntityTransforms[tc->TransformID].Translation;
+    body.Rotation    = GetScene().EntityTransforms[tc->TransformID].Rotation;
 
     physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::Spawn{ {component.BodyID,1}, { body }, { component.Shape } });
     return &component;

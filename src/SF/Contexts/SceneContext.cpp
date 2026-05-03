@@ -3,6 +3,8 @@
 #include "SF/Scene/Components/ComponentRegistry.h" 
 #include "SF/Core/Log.h"
 
+#include "SF/Scene/Entity.h"
+
 namespace SF {
   
 
@@ -35,6 +37,8 @@ namespace Scene
 
         uint32_t threadCount = std::max(1u, std::thread::hardware_concurrency() - 4);
         sceneCtx.WorkerThreadPool.Init(threadCount);
+
+        InitEntityScene(sceneCtx);
 
         LOG("ThreadPool Size: {}", threadCount);
 

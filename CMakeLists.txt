@@ -162,6 +162,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Animation/AnimationTypes.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/API.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/API.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/APIInternal.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetCommands.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetManager.h"

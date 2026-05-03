@@ -1,6 +1,7 @@
 #pragma once
 #include "SF/UI/EntityViewer/EntityViewerTypes.h"
-#include "SF/Scene/Entity.h"
+#include "SF/Scene/Entity.h" 
+#include "SF/Contexts/SceneContext.h"
 #include "SF/Scene/Components/ComponentRegistry.h"
 //
 // #include <glm/gtx/quaternion.hpp>
@@ -22,7 +23,7 @@ inline void InspectName(Entity& entity, std::vector<FieldGroup>& groups) {
 inline void InspectTransform(Entity& entity, std::vector<FieldGroup>& groups) {
     auto& tc = entity.Get<TransformComponent>();
     if (tc.TransformID == UINT32_MAX) return;
-    TRSNode& trs = entity.Scene->EntityTransforms[tc.TransformID]; 
+    TRSNode& trs = GetScene().EntityTransforms[tc.TransformID]; 
 
     Maths::Vec3 scale = trs.Scale;
     Maths::Vec3 translation = trs.Translation; 

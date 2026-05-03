@@ -1,11 +1,24 @@
 #pragma once
 #include <entt.hpp>
-#include "SF/Contexts/SceneContext.h"
+//#include "SF/Contexts/SceneContext.h"
+#include "SF/Maths/Maths.h" 
 
 namespace SF {
 
 struct Entity;
-struct TRSNode;
+struct TRSNode;  
+
+
+
+
+
+entt::registry& GetRegistry(); // always visible, needed by templates
+#ifdef ENGINE_BUILD
+    struct SceneContext;
+    void InitEntityScene(SceneContext& scene);
+    SceneContext& GetScene();      // hidden from consumers
+#endif
+
 
 
 template<typename T, typename... Args>
@@ -17,9 +30,8 @@ concept HasOnAdd = requires(Entity& e, Args&&... args) {
 struct Entity
 {
     entt::entity  ID    { entt::null };
-    SceneContext* Scene { nullptr };
-
-    entt::registry* Registry { nullptr };
+    //SceneContext* Scene { nullptr };
+    //entt::registry* Registry = nullptr;
 
     template<typename T, typename... Args>
     T* Add(Args&&... args)
@@ -30,7 +42,7 @@ struct Entity
         }
         else
         {
-            return &Scene->Entities.emplace<T>(ID, std::forward<Args>(args)...);
+            return &GetRegistry().emplace<T>(ID, std::forward<Args>(args)...);
         }
     }  
 
@@ -46,29 +58,29 @@ struct Entity
     template<typename T>
     T& Get()
     {
-        return Scene->Entities.get<T>(ID);
+        return GetRegistry().get<T>(ID);
     }   
     
     template<typename T>
     T* TryGet()
     {
-        return Scene->Entities.try_get<T>(ID);
+        return GetRegistry().try_get<T>(ID);
     }
 
     template<typename T>
     bool Has()
     {
-        return Scene->Entities.all_of<T>(ID);
+        return GetRegistry().all_of<T>(ID);
     }
 
     template<typename T>
     void Remove()
     {
-        Scene->Entities.remove<T>(ID);
+        GetRegistry().remove<T>(ID);
     }   
 
     bool operator== (Entity& other){
-        return (ID == other.ID && Scene == other.Scene);
+        return (ID == other.ID);
     }
 
     void SetPosition(const Maths::Vec3& position);

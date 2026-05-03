@@ -1,6 +1,6 @@
 #include "SF/Core/Application.h" 
 #include "SF/Core/Platform.h"
-
+#include "SF/Core/EntryPoint.h"
 
 #include <fstream>
 #include <sstream>
@@ -345,8 +345,11 @@ void Application::AppLoop() {
     SceneData* ActiveSceneData = SceneExchange.GetProducer();
     UIData*    ActiveUIData    = UIExchange.GetProducer();
 
-    uint64_t CurrentPacketID = 3;
-    
+    uint64_t CurrentPacketID = 3;      
+
+    // Callback
+    SF::OnInit(); 
+
 
     while (bIsRunning) {
         AppTimer.Tick();
@@ -407,6 +410,8 @@ void Application::AppLoop() {
         
         Scene::Update(SceneCtx, *ActiveSceneData, PhysicsCtx, UploadCtx, AppTimer.DeltaTime);
 
+        // Callback
+        SF::OnUpdate(AppTimer.DeltaTime);
 
 
         EntityViewer::RefreshInspector(UICtx.EVModel); 
@@ -426,8 +431,10 @@ void Application::AppLoop() {
         // the most recent inputs (incase scene update takes a long time)
         Input::UpdateLocalMouseState(LocalInput, SharedInput);
         UI::Update(UICtx, ActiveUIData, LocalInput);
-        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, PhysicsCtx ,LocalInput, WindowWidth, WindowHeight); 
+        Scene::PostUIUpdate(SceneCtx, *ActiveSceneData, PhysicsCtx ,LocalInput, WindowWidth, WindowHeight);     
 
+        // Callback 
+        SF::OnPostUIUpdate(AppTimer.DeltaTime);
 
         UI::End(UICtx, UIRenderCtx, ActiveUIData);
         Scene::End(SceneCtx, *ActiveSceneData, PhysicsCtx);
@@ -446,6 +453,8 @@ void Application::AppLoop() {
 
         AppTimer.SleepUntil(AppInterval);
     }
+    // Callback
+    SF::OnShutdown();
 }
 
 

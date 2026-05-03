@@ -18,7 +18,7 @@ void RefreshEntityList(EntityViewerModel& model) {
 
     auto view = model.scene->Entities.view<entt::entity>();
     for (auto e : view) {
-        Entity entity = { e, model.scene };
+        Entity entity = { e };
         EntityEntry entry;
         entry.id       = (uint32_t)e;
         entry.selected = (e == model.selected_entity);
@@ -82,7 +82,7 @@ void RefreshInspector(EntityViewerModel& model) {
         return;
     }
 
-    Entity entity = { model.selected_entity, model.scene };
+    Entity entity = { model.selected_entity};
 
     auto it = ComponentInspectors::Get().find(model.selected_component);
     if (it != ComponentInspectors::Get().end())
@@ -227,7 +227,7 @@ void InitModel(UIContext& ctx, EntityViewerModel& model, SceneContext* scene) {
             for (auto& entry : model.all_entities) {
                 entry.selected = ((entt::entity)entry.id == model.selected_entity);  
 
-               Entity e { (entt::entity)entry.id, model.scene };
+               Entity e { (entt::entity)entry.id};
                EntityFlagsComponent* flags = e.TryAdd<EntityFlagsComponent>(); 
                if (flags) {flags->IsSelected = entry.selected;}
     
