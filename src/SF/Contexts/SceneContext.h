@@ -135,10 +135,12 @@ struct SceneData {
     uint8_t        LastFrameContextBit   = 0;
     uint64_t       SyncID      = 0;
     float          DeltaTime   = 0.0f;
-    double         TotalTime   = 0.0;
-    Maths::Mat4      ViewMatrix;
-    Maths::Mat4      ProjectionMatrix;
-    Maths::Vec3      CameraPos;    
+    double         TotalTime   = 0.0;   
+
+    
+    Maths::Mat4    ViewMatrix;
+    Maths::Mat4    ProjectionMatrix;
+    Maths::Vec3    CameraPos;    
 
 
     SceneBatches Batches;

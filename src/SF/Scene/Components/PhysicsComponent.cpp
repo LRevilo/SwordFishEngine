@@ -1,17 +1,25 @@
 #include "SF/Scene/Components/PhysicsComponent.h"
 #include "SF/Physics/Physics.h"
 #include "SF/Scene/Components/TransformComponent.h"
-#include "SF/Scene/Entity.h"
 #include "SF/Contexts/SceneContext.h"
 
 namespace SF {
 
 
-PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsShape shape, PhysicsMotionType motionType, float mass, float restitution)
+PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::on_add(
+    entt::registry& registry, 
+    entt::entity id,
+    PhysicsContext& physicsCtx, 
+    PhysicsShape shape, 
+    PhysicsMotionType motionType, 
+    float mass, 
+    float restitution)
 {
-    auto& component              = GetRegistry().emplace<PhysicsRigidBodyComponent>(entity.ID, shape, motionType, mass, restitution);
+    auto& component              = registry.emplace<PhysicsRigidBodyComponent>(id, shape, motionType, mass, restitution);
     component.BodyID             = physicsCtx.Bodies.AcquireSpan(1).Start;
     component.ValidAtSceneSyncID = GetScene().SceneSyncID;
+
+    Entity entity = {id , &registry};
 
     auto* tc = entity.TryGet<TransformComponent>();
     if (!tc) tc = entity.Add<TransformComponent>();

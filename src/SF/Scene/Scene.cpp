@@ -422,7 +422,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             if (snapshot.SceneSyncID < physics.ValidAtSceneSyncID) continue;
             if (physics.MotionType == PhysicsMotionType::Static) continue;
 
-            Entity entity = { entityID };
+            Entity entity = { entityID, &sceneCtx.Entities };
 
             auto& snap = snapshot.Bodies[physics.BodyID];
             //LOG("ApplyPhysics - body {} pos: {}, {}, {}", physics.BodySpan.Start + i, snap.Position.x, snap.Position.y, snap.Position.z);
@@ -509,7 +509,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
 
             for (int i = 0; i < 30000; i ++) {
-                FoxEntity = { sceneCtx.Entities.create()};
+                FoxEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
                 FoxEntity.Add<NameComponent>("FoxSkinEntity");
                 FoxEntity.Add<TransformComponent>();
                 FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
@@ -553,7 +553,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             // );  
 
 
-            FloorEntity = { sceneCtx.Entities.create()};
+            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
             FloorEntity.Add<TransformComponent>();
             FloorEntity.SetPosition({0,0,-10});
             FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.05f,0.f}));
@@ -564,7 +564,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 1.0f
             );  
             
-            FloorEntity = { sceneCtx.Entities.create()};
+            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
             FloorEntity.Add<TransformComponent>();
             FloorEntity.SetPosition({0,0,-10});
             FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,-0.05f,0.f}));
@@ -575,7 +575,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 1.0f
             );
              
-             FloorEntity = { sceneCtx.Entities.create()};
+             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
              FloorEntity.Add<TransformComponent>();
              FloorEntity.SetPosition({0,0,-10});
              FloorEntity.SetRotation(Maths::QuatFromEuler({-0.05f,0.f,0.f}));
@@ -587,7 +587,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
              );
              
              
-             FloorEntity = { sceneCtx.Entities.create()};
+             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
              FloorEntity.Add<TransformComponent>();
              FloorEntity.SetPosition({0,0,-10});
              FloorEntity.SetRotation(Maths::QuatFromEuler({0.05f,0.f,0.f}));
@@ -609,7 +609,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             for (int z = 0; z < N; z++)
             for (int y = 0; y < N; y++)
             for (int x = 0; x < N; x++) {
-                Entity e = { sceneCtx.Entities.create()};
+                Entity e = { sceneCtx.Entities.create(), &sceneCtx.Entities};
                 int id = z*N*N + y*N + x;
                 e.Add<NameComponent>("En" + std::to_string(id));
                 e.Add<TransformComponent>();

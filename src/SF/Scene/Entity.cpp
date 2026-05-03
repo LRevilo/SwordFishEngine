@@ -10,8 +10,6 @@ namespace SF {
 
 static SceneContext* GScene = nullptr;
 
-entt::registry& GetRegistry() { return GScene->Entities; }
-
 #ifdef ENGINE_BUILD 
 void InitEntityScene(SceneContext& scene) { GScene = &scene; }
 SceneContext& GetScene() { return *GScene; }
@@ -19,7 +17,7 @@ SceneContext& GetScene() { return *GScene; }
 
 const TRSNode* Entity::GetTransform() const
 {
-    auto* tc = GetRegistry().try_get<TransformComponent>(ID);
+    auto* tc = Registry->try_get<TransformComponent>(ID);
     if (!tc) return nullptr;
     return &GetScene().EntityTransforms[tc->TransformID];
 }
@@ -52,8 +50,8 @@ void Entity::SetTransform(const Maths::Mat4& transform)
     TRSNode& trs = GetScene().EntityTransforms[tc.TransformID];
     Maths::Vec3 skew; Maths::Vec4 perspective;
     Maths::Decompose(transform, trs.Translation, trs.Rotation, trs.Scale, skew, perspective);
-    GetRegistry().patch<TransformComponent>(ID);
-    if (auto* physics = GetRegistry().try_get<PhysicsRigidBodyComponent>(ID))
+    Registry->patch<TransformComponent>(ID);
+    if (auto* physics = Registry->try_get<PhysicsRigidBodyComponent>(ID))
         physics->UserMovedTransform = true;
 }
 
@@ -62,8 +60,8 @@ void Entity::SetTransform(const TRSNode& trs)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     GetScene().EntityTransforms[tc.TransformID] = trs;
-    GetRegistry().patch<TransformComponent>(ID);
-    if (auto* physics = GetRegistry().try_get<PhysicsRigidBodyComponent>(ID))
+    Registry->patch<TransformComponent>(ID);
+    if (auto* physics = Registry->try_get<PhysicsRigidBodyComponent>(ID))
         physics->UserMovedTransform = true;
 }
 
@@ -72,8 +70,8 @@ void Entity::SetPosition(const Maths::Vec3& position)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     GetScene().EntityTransforms[tc.TransformID].Translation = position;
-    GetRegistry().patch<TransformComponent>(ID);
-    if (auto* physics = GetRegistry().try_get<PhysicsRigidBodyComponent>(ID))
+    Registry->patch<TransformComponent>(ID);
+    if (auto* physics = Registry->try_get<PhysicsRigidBodyComponent>(ID))
         physics->UserMovedTransform = true;
 }
 
@@ -82,8 +80,8 @@ void Entity::SetRotation(const Maths::Quat& rotation)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     GetScene().EntityTransforms[tc.TransformID].Rotation = rotation;
-    GetRegistry().patch<TransformComponent>(ID);
-    if (auto* physics = GetRegistry().try_get<PhysicsRigidBodyComponent>(ID))
+    Registry->patch<TransformComponent>(ID);
+    if (auto* physics = Registry->try_get<PhysicsRigidBodyComponent>(ID))
         physics->UserMovedTransform = true;
 }
 
@@ -92,8 +90,8 @@ void Entity::SetScale(const Maths::Vec3& scale)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     GetScene().EntityTransforms[tc.TransformID].Scale = scale;
-    GetRegistry().patch<TransformComponent>(ID);
-    if (auto* physics = GetRegistry().try_get<PhysicsRigidBodyComponent>(ID))
+    Registry->patch<TransformComponent>(ID);
+    if (auto* physics = Registry->try_get<PhysicsRigidBodyComponent>(ID))
         physics->UserMovedTransform = true;
 }
 
@@ -102,8 +100,8 @@ void Entity::MovePosition(const Maths::Vec3& movement)
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
     GetScene().EntityTransforms[tc.TransformID].Translation += movement;
-    GetRegistry().patch<TransformComponent>(ID);
-    if (auto* physics = GetRegistry().try_get<PhysicsRigidBodyComponent>(ID))
+    Registry->patch<TransformComponent>(ID);
+    if (auto* physics = Registry->try_get<PhysicsRigidBodyComponent>(ID))
         physics->UserMovedTransform = true;
 }
 
@@ -113,7 +111,7 @@ void Entity::SetPhysicsResult(const Maths::Vec3& position, const Maths::Quat& ro
     auto& tc = Get<TransformComponent>();
     GetScene().EntityTransforms[tc.TransformID].Translation = position;
     GetScene().EntityTransforms[tc.TransformID].Rotation    = rotation;
-    GetRegistry().patch<TransformComponent>(ID);
+    Registry->patch<TransformComponent>(ID);
 }
 
 } // namespace SF

@@ -42,7 +42,9 @@ namespace Scene
 
         LOG("ThreadPool Size: {}", threadCount);
 
-    }  
+    }   
+
+    
     void DestroyContext(SceneContext& sceneCtx) {
         sceneCtx.Entities.on_update<TransformComponent>().disconnect(&sceneCtx.DirtyEntityTransforms); 
         sceneCtx.WorkerThreadPool.Destroy();

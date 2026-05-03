@@ -1,14 +1,15 @@
 #pragma once
 #include <cstdint>
+#include "SF/Scene/Entity.h"
 
 namespace SF {
-struct Entity;
+
 struct TRSNode;
 
 struct TransformComponent
 {
     uint32_t TransformID { UINT32_MAX };
-    static TransformComponent* OnAdd(Entity& entity);
+    static TransformComponent* on_add(entt::registry& registry, entt::entity entity);
 
 };
 

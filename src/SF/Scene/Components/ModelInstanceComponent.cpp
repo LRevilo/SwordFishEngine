@@ -8,11 +8,11 @@
 
 namespace SF {
 
-static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
+static ModelInstanceComponent* Attach(entt::registry& registry, entt::entity id, AssetHandle handle)
 {   
 
     const Asset& asset = *handle;
-    auto& instance     = GetScene().Entities.emplace<ModelInstanceComponent>(entity.ID);
+    auto& instance     = registry.emplace<ModelInstanceComponent>(id);
     instance.Asset     = handle;
 
     // One transform per hierarchy node
@@ -77,7 +77,7 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
 
     // Second pass — cascade transforms
     uint32_t entityTransformID = INVALID_ID;
-    if (auto* tc = GetScene().Entities.try_get<TransformComponent>(entity.ID))
+    if (auto* tc = registry.try_get<TransformComponent>(id))
         entityTransformID = tc->TransformID;
 
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
@@ -97,25 +97,22 @@ static ModelInstanceComponent* Attach(Entity& entity, AssetHandle handle)
 
         //Scene::MarkTransformDirty(*entity.Scene, slot, entityTransformID, node.SkinJointIndex);
     } 
-    if (auto* tc = GetScene().Entities.try_get<TransformComponent>(entity.ID))
-        GetScene().Entities.patch<TransformComponent>(entity.ID);
+    if (auto* tc = registry.try_get<TransformComponent>(id))
+        registry.patch<TransformComponent>(id);
         
     //LOG("Root InstanceTransform scale: {}", Maths::Length(Maths::Vec3(entity.Scene->InstanceTransforms[instance.TransformSpan.Start][0])));
     return &instance;
 }
 
-ModelInstanceComponent* ModelInstanceComponent::OnAdd(Entity& entity, AssetHandle handle)
+ModelInstanceComponent* ModelInstanceComponent::on_add(entt::registry& registry, entt::entity id, AssetHandle handle)
 {  
-    //LOG("ModelInstanceComponent::OnAdd - IsReady: {}", handle.IsReady());   
 
-    if (handle.IsReady()) { return Attach(entity, handle); }
-
-    //LOG("Asset not ready, adding to pending list");
+    if (handle.IsReady()) { return Attach(registry, id, handle); }  
+    entt::registry* reg = &registry;
     GetScene().PendingComponents.push_back({
         [handle]() mutable -> bool  { return !handle.IsValid() || handle.IsReady(); },
-        [entity, handle]() mutable  { Attach(entity, handle); }
+        [reg, id, handle]() mutable  { Attach(*reg, id, handle); }
     });
-
     return nullptr;
 }
 

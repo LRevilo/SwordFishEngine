@@ -12,7 +12,6 @@ struct TRSNode;
 
 
 
-entt::registry& GetRegistry(); // always visible, needed by templates
 #ifdef ENGINE_BUILD
     struct SceneContext;
     void InitEntityScene(SceneContext& scene);
@@ -22,27 +21,28 @@ entt::registry& GetRegistry(); // always visible, needed by templates
 
 
 template<typename T, typename... Args>
-concept HasOnAdd = requires(Entity& e, Args&&... args) {
-    { T::OnAdd(e, std::forward<Args>(args)...) } -> std::same_as<T*>;
+concept HasOnAdd = requires(entt::registry& r, entt::entity e, Args&&... args) {
+    { T::on_add(r, e, std::forward<Args>(args)...) } -> std::same_as<T*>;
 };
+
 
 
 struct Entity
 {
     entt::entity  ID    { entt::null };
     //SceneContext* Scene { nullptr };
-    //entt::registry* Registry = nullptr;
+    entt::registry* Registry = nullptr;
 
     template<typename T, typename... Args>
     T* Add(Args&&... args)
     {
         if constexpr (HasOnAdd<T, Args...>)
         {
-            return T::OnAdd(*this, std::forward<Args>(args)...);
+            return T::on_add(*Registry, ID, std::forward<Args>(args)...);
         }
         else
         {
-            return &GetRegistry().emplace<T>(ID, std::forward<Args>(args)...);
+            return &Registry->emplace<T>(ID, std::forward<Args>(args)...);
         }
     }  
 
@@ -58,29 +58,29 @@ struct Entity
     template<typename T>
     T& Get()
     {
-        return GetRegistry().get<T>(ID);
+        return Registry->get<T>(ID);
     }   
     
     template<typename T>
     T* TryGet()
     {
-        return GetRegistry().try_get<T>(ID);
+        return Registry->try_get<T>(ID);
     }
 
     template<typename T>
     bool Has()
     {
-        return GetRegistry().all_of<T>(ID);
+        return Registry->all_of<T>(ID);
     }
 
     template<typename T>
     void Remove()
     {
-        GetRegistry().remove<T>(ID);
+        Registry->remove<T>(ID);
     }   
 
     bool operator== (Entity& other){
-        return (ID == other.ID);
+        return (ID == other.ID && Registry == other.Registry);
     }
 
     void SetPosition(const Maths::Vec3& position);

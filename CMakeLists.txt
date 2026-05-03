@@ -163,6 +163,8 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/API.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/API.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/APIInternal.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/World.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/World.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetCommands.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetManager.h"
@@ -194,6 +196,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/Common.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/DirtyBitset.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/DirtyBitset.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/EnginePCH.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/EntryPoint.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/Log.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/MultiRingBuffer.h"
@@ -411,6 +414,8 @@ else()
 endif()
 
 
+set(ENGINE_PCH_FILE "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Core/EnginePCH.h")
+
 # Write out all the src folder paths to a cmake so that other projects can  do the same thing
 # also pass on public engine compile defs and other libs
 file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/EngineIncludes.cmake"
@@ -418,6 +423,7 @@ file(WRITE "${CMAKE_CURRENT_SOURCE_DIR}/EngineIncludes.cmake"
     "set(VULKAN_ENGINE_COMPILE_DEFS \"${ENGINE_COMPILE_DEFS}\")\n"
     "set(VULKAN_ENGINE_LIB \"${CMAKE_CURRENT_SOURCE_DIR}/build/VulkanEngineSDK.lib\")\n"
     "set(VULKAN_ENGINE_SYSTEM_LIBS \"${ENGINE_SYSTEM_LIBS}\")\n"
+    "set(VULKAN_ENGINE_PCH \"${ENGINE_PCH_FILE}\")\n"
 )
 
 

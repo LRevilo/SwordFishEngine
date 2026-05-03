@@ -6,11 +6,11 @@
 
 namespace SF {
 
-TransformComponent* TransformComponent::OnAdd(Entity& entity)
+TransformComponent* TransformComponent::on_add(entt::registry& registry, entt::entity id)
 {
-    uint32_t id = GetScene().EntityTransforms.Allocate();
-    GetScene().EntityTransforms[id] = TRSNode();
-    return &GetScene().Entities.emplace<TransformComponent>(entity.ID, id);
+    uint32_t transform_id = GetScene().EntityTransforms.Allocate();
+    GetScene().EntityTransforms[transform_id] = TRSNode();
+    return &registry.emplace<TransformComponent>(id, transform_id);
 }
 
 

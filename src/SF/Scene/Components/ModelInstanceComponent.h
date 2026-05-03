@@ -3,10 +3,11 @@
 #include "SF/Asset/AssetTypes.h"  // for AssetHandle, Material
 #include "SF/Maths/Maths.h"   
 
+#include "SF/Scene/Entity.h"
+
 namespace SF {
 
 
-struct Entity;
 struct MaterialInstance;
 
 struct ModelInstanceComponent
@@ -25,7 +26,7 @@ struct ModelInstanceComponent
     // Used to look up hierarchy, primitives, materials, skins etc
     AssetHandle                Asset;         
 
-    static ModelInstanceComponent* OnAdd(Entity& entity, AssetHandle handle);  
+    static ModelInstanceComponent* on_add(entt::registry& registry, entt::entity id, AssetHandle handle); 
 
 };
 

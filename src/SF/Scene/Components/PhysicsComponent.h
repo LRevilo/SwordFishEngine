@@ -3,13 +3,11 @@
 #include "SF/Contexts/PhysicsContext.h"
 #include "SF/Core/PoolSpan.h"
 #include "SF/Asset/AssetManager.h"
-#include <vector>     
+#include <vector>  
+
+#include "SF/Scene/Entity.h"   
 
 namespace SF {
-
-struct Entity;  // forward declare
-
-
 
 struct PhysicsRigidBodyComponent {
     PhysicsShape      Shape              {};
@@ -21,7 +19,14 @@ struct PhysicsRigidBodyComponent {
     bool              UserMovedTransform  = false;
 
     // Single body 
-    static PhysicsRigidBodyComponent* OnAdd(Entity& entity, PhysicsContext& physicsCtx, PhysicsShape shape, PhysicsMotionType motionType, float mass, float restitution);
+    static PhysicsRigidBodyComponent* on_add(
+        entt::registry& registry, 
+        entt::entity id,
+        PhysicsContext& physicsCtx, 
+        PhysicsShape shape, 
+        PhysicsMotionType motionType, 
+        float mass, 
+        float restitution);
 };
 
 } // namespace SF
