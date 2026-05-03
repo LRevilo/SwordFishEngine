@@ -1,10 +1,13 @@
 #pragma once
 #include <vector>
 #include <cstdint>
-#include "SF/Maths/Maths.h"
 #include <volk.h>
 #include <RmlUi/Core/Vertex.h> 
+#include <entt.hpp>       
+#include <filesystem>
 
+
+#include "SF/Maths/Maths.h"
 #include "SF/Renderer/RendererTypes.h"
 #include "SF/Core/PoolArray.h"
 #include "SF/Asset/AssetManager.h" 
@@ -14,11 +17,9 @@
 #include "SF/Scene/Components/PendingComponent.h"  
 #include "SF/Managers/PrimitiveManager.h"
 #include "SF/Core/PoolAllocator.h"
-#include <entt.hpp>       
 #include "SF/Core/CachedMap.h"
 #include "SF/Scene/SceneObject.h"
 
-#include <filesystem>
 
 #include "SF/Contexts/RenderContext.h"
 
@@ -125,8 +126,8 @@ struct SceneBatches
 
 
 struct DirtyMaterialSpan {
-    uint32_t BufferOffset;
-    uint32_t LocalOffset;
+    uint32_t BufferOffset; // gpu / cpu byte offset
+    uint32_t LocalOffset;  // local dirty byte buffer offset
     uint32_t Size;
 };
 
@@ -150,7 +151,6 @@ struct SceneData {
     std::vector<DirtyMaterialSpan> DirtyInstanceMaterialSpans;
     std::vector<uint8_t>           DirtyInstanceMaterialBytes;
 
-git 
     std::vector<AABBPushConstant>    DebugAABBs;
 
 }; 
@@ -209,7 +209,7 @@ struct SceneContext {
 
 
     PoolArray<MaterialInstance> InstanceMaterials    { 1'000'000 };
-    std::vector<uint8_t>        InstanceMaterialBytes;
+    std::vector<uint8_t>        InstanceMaterialBytes;     // sized the same as BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 
     PoolAllocator               MaterialInstanceAllocator  { BindlessResource::MAX_MATERIAL_BUFFER_MB * 1024 * 1024 }; 
 
 

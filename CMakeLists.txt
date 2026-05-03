@@ -111,29 +111,39 @@ add_subdirectory(vendor/fastgltf)
 # -------------------------------------------------------------------
 # libjpeg-turbo
 # -------------------------------------------------------------------
-include(ExternalProject)
+# Built ONCE with NASM
+# include(ExternalProject)
+# 
+# set(LIBJPEG_TURBO_INSTALL_DIR "${CMAKE_BINARY_DIR}/libjpeg-turbo-install")
+# 
+# ExternalProject_Add(libjpeg-turbo-ext
+#     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo"
+#     CMAKE_ARGS
+#         -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+#         -DCMAKE_INSTALL_PREFIX=${LIBJPEG_TURBO_INSTALL_DIR}
+#         -DENABLE_SHARED=OFF
+#         -DENABLE_STATIC=ON
+#         -DWITH_TURBOJPEG=OFF
+#     BUILD_BYPRODUCTS
+#         "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
+# )
+# file(MAKE_DIRECTORY "${LIBJPEG_TURBO_INSTALL_DIR}/include")
+# add_library(libjpeg-turbo-static STATIC IMPORTED GLOBAL)
+# add_dependencies(libjpeg-turbo-static libjpeg-turbo-ext)
+# set_target_properties(libjpeg-turbo-static PROPERTIES
+#     IMPORTED_LOCATION "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
+#     INTERFACE_INCLUDE_DIRECTORIES "${LIBJPEG_TURBO_INSTALL_DIR}/include"
+# )
 
-set(LIBJPEG_TURBO_INSTALL_DIR "${CMAKE_BINARY_DIR}/libjpeg-turbo-install")
-
-ExternalProject_Add(libjpeg-turbo-ext
-    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo"
-    CMAKE_ARGS
-        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
-        -DCMAKE_INSTALL_PREFIX=${LIBJPEG_TURBO_INSTALL_DIR}
-        -DENABLE_SHARED=OFF
-        -DENABLE_STATIC=ON
-        -DWITH_TURBOJPEG=OFF
-    BUILD_BYPRODUCTS
-        "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
-)
-file(MAKE_DIRECTORY "${LIBJPEG_TURBO_INSTALL_DIR}/include")
+# -------------------------------------------------------------------
+# libjpeg-turbo (prebuilt)
+# -------------------------------------------------------------------
 add_library(libjpeg-turbo-static STATIC IMPORTED GLOBAL)
-add_dependencies(libjpeg-turbo-static libjpeg-turbo-ext)
 set_target_properties(libjpeg-turbo-static PROPERTIES
-    IMPORTED_LOCATION "${LIBJPEG_TURBO_INSTALL_DIR}/lib/jpeg-static.lib"
-    INTERFACE_INCLUDE_DIRECTORIES "${LIBJPEG_TURBO_INSTALL_DIR}/include"
+    IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo/lib/jpeg-static.lib"
+    INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo/include"
 )
-
+set(LIBJPEG_TURBO_INSTALL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo/")
 
 # use avx2 for wuffs
 set_source_files_properties(
@@ -150,6 +160,8 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Animation/Animation.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Animation/Animation.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Animation/AnimationTypes.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/API.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/API/API.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetCommands.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetManager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Asset/AssetManager.h"

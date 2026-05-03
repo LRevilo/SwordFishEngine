@@ -19,6 +19,7 @@ struct Entity
     entt::entity  ID    { entt::null };
     SceneContext* Scene { nullptr };
 
+    entt::registry* Registry { nullptr };
 
     template<typename T, typename... Args>
     T* Add(Args&&... args)
