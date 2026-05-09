@@ -131,13 +131,20 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
             BeginCommandBuffer(uploadCtx);
         }
 
-        if (std::holds_alternative<AssetCommands::Load>(cmd))
+        // if (std::holds_alternative<AssetCommands::Load>(cmd))
+        // {
+        //     auto& task    = std::get<AssetCommands::Load>(cmd);
+        //     auto  ext     = task.Pending->Info.Path.extension().string();
+        // 
+        //     if      (ext == ".gltf" || ext == ".glb") {GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, task);}
+        //     else if (ext == ".png"  || ext == ".jpg") ; // ImageLoader::ProcessLoad(...)
+        //     else LOG_WARN("[Upload] No loader for extension: {}", ext);
+        // } 
+        if (std::holds_alternative<AssetCommands::LoadModel>(cmd))
         {
-            auto& task    = std::get<AssetCommands::Load>(cmd);
+            auto& task    = std::get<AssetCommands::LoadModel>(cmd);
             auto  ext     = task.Pending->Info.Path.extension().string();
-
-            if      (ext == ".gltf" || ext == ".glb") {GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, task);}
-            else if (ext == ".png"  || ext == ".jpg") ; // ImageLoader::ProcessLoad(...)
+            if (ext == ".gltf" || ext == ".glb") {GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, cmd);}
             else LOG_WARN("[Upload] No loader for extension: {}", ext);
         }
         else if (std::holds_alternative<AssetCommands::Free>(cmd))

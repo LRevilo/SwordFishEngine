@@ -72,7 +72,7 @@ namespace GltfLoader
         const std::unordered_map<uint32_t, uint32_t>& gltfToLocal,
         const std::unordered_map<uint32_t, uint32_t>& skinToMeshNode);
     
-    void   ProcessLoad  (Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx, Renderer::RenderContext& renderCtx, SceneContext& sceneCtx, AssetCommands::Load& cmd);
+    void   ProcessLoad  (Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx, Renderer::RenderContext& renderCtx, SceneContext& sceneCtx, AssetCommand& cmd);
     
     void   Inspect      (const std::filesystem::path& path);    
 

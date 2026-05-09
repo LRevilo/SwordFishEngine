@@ -506,7 +506,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             fox_node.Scale    = { 0.05f, 0.05f, 0.05f };
             fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
             foxAsset = sceneCtx.Assets.Load("Fox", "Engine/assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
-            uploadCtx.AssetTasks.push(AssetCommands::Load{ fox_pending, fox_node, std::nullopt });
+            uploadCtx.AssetTasks.push(AssetCommands::LoadModel{ fox_pending, fox_node, std::nullopt });
 
             for (int i = 0; i < 30000; i ++) {
                 FoxEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};

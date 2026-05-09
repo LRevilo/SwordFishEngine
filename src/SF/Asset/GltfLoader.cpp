@@ -707,10 +707,12 @@ void LoadAnimations(
 
     void ProcessLoad(Renderer::UploadContext& uploadCtx, Renderer::DeviceContext& devCtx,
                     Renderer::RenderContext& renderCtx, SceneContext& sceneCtx,
-                    AssetCommands::Load& cmd)
+                    AssetCommand& _cmd)
     {
-        auto& pending = cmd.Pending;
 
+        auto& cmd    = std::get<AssetCommands::LoadModel>(_cmd);
+        auto& pending = cmd.Pending;
+        auto  ext     = cmd.Pending->Info.Path.extension().string();
         // ---- Parse ----
         uint64_t tParseStart = Timer::GetGlobalTicksNS();
         auto asset = ParseGltf(pending->Info.Path);
