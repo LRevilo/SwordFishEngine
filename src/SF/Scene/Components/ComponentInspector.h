@@ -23,7 +23,7 @@ inline void InspectName(Entity& entity, std::vector<FieldGroup>& groups) {
 inline void InspectTransform(Entity& entity, std::vector<FieldGroup>& groups) {
     auto& tc = entity.Get<TransformComponent>();
     if (tc.TransformID == UINT32_MAX) return;
-    TRSNode& trs = GetScene().EntityTransforms[tc.TransformID]; 
+    TRS& trs = GetScene().EntityTransforms[tc.TransformID]; 
 
     Maths::Vec3 scale = trs.Scale;
     Maths::Vec3 translation = trs.Translation; 

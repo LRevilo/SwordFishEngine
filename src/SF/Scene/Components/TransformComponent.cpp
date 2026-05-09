@@ -2,14 +2,14 @@
 #include "SF/Scene/Entity.h"
 #include "SF/Contexts/SceneContext.h"
 #include "SF/Core/Log.h"
-#include "SF/Managers/TRSManager.h"
+#include "SF/Maths/TRS.h"
 
 namespace SF {
 
 TransformComponent* TransformComponent::on_add(entt::registry& registry, entt::entity id)
 {
     uint32_t transform_id = GetScene().EntityTransforms.Allocate();
-    GetScene().EntityTransforms[transform_id] = TRSNode();
+    GetScene().EntityTransforms[transform_id] = TRS();
     return &registry.emplace<TransformComponent>(id, transform_id);
 }
 

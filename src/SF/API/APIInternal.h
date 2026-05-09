@@ -7,5 +7,7 @@
 namespace SF::Internal {
     extern SceneContext*            Scene;
     extern PhysicsContext*          Physics;
-    extern Renderer::UploadContext* Upload;
+    extern Renderer::UploadContext* Upload; 
+
+    void InitAPI(SceneContext& scene, PhysicsContext& physics, Renderer::UploadContext& upload);
 }

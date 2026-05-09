@@ -38,6 +38,7 @@ namespace Scene
         uint32_t threadCount = std::max(1u, std::thread::hardware_concurrency() - 4);
         sceneCtx.WorkerThreadPool.Init(threadCount);
 
+        // Sets global scene context for entity functions
         InitEntityScene(sceneCtx);
 
         LOG("ThreadPool Size: {}", threadCount);

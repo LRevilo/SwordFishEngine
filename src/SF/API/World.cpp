@@ -1,20 +1,19 @@
 #include "SF/API/World.h"
-#include "SF/Contexts/SceneContext.h"
+#include "SF/API/APIInternal.h"
 #include "SF/Scene/Entity.h"
 
 namespace SF::World {
 
 Entity CreateEntity()
 {
-    //Entity e;
-    //e.ID = GetRegistry().create();
-    //return e;
+    auto id = Internal::Scene->Entities.create();
+    return Entity{ id, &Internal::Scene->Entities };
 }
 
 void DestroyEntity(Entity& entity)
 {
-    //GetRegistry().destroy(entity.ID);
-    //entity.ID = entt::null;
+    Internal::Scene->Entities.destroy(entity.ID);
+    entity.ID = entt::null;
 }
 
 } // namespace SF::World

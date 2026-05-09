@@ -3,7 +3,6 @@
 #include "SF/Scene/Scene.h"
 #include "SF/Material/MaterialTypes.h"
 #include "SF/Core/Log.h"
-#include "SF/Scene/Entity.h" 
 #include "SF/Contexts/SceneContext.h"
 
 namespace SF {
@@ -29,7 +28,7 @@ static ModelInstanceComponent* Attach(entt::registry& registry, entt::entity id,
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         const HierarchyNode& node = GetScene().AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-        const TRSNode&       trs  = GetScene().AssetTransforms.Get(asset.TRSSpan.Start + i);
+        const TRS&       trs  = GetScene().AssetTransforms.Get(asset.TRSSpan.Start + i);
 
         // Initialize transform from asset's default TRS
         //entity.Scene->InstanceTransforms[instance.TransformSpan.Start + i] = trs.ToMatrix();
@@ -83,7 +82,7 @@ static ModelInstanceComponent* Attach(entt::registry& registry, entt::entity id,
     for (uint32_t i = 0; i < asset.HierarchySpan.Count; i++)
     {
         const HierarchyNode& node = GetScene().AssetHierarchy.Get(asset.HierarchySpan.Start + i);
-        const TRSNode&       trs  = GetScene().AssetTransforms.Get(asset.TRSSpan.Start + i);
+        const TRS&       trs  = GetScene().AssetTransforms.Get(asset.TRSSpan.Start + i);
         uint32_t             slot = instance.TransformSpan.Start + i;
 
         if (node.ParentIndex == INVALID_ID)

@@ -4,7 +4,7 @@
 
 namespace SF {
 
-struct TRSNode;
+struct TRS;
 
 struct TransformComponent
 {

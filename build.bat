@@ -15,7 +15,7 @@ if %ERRORLEVEL% equ 0 (
 ) else (
     echo [LAUNCH] Starting persistent worker window...
     echo. > "%SIGNAL_FILE_PATH%"
-    start "" cmd /c "title %LOG_WINDOW_TITLE% && "%~f0" LOOP"
+    start "" /D "%~dp0" cmd /c "title %LOG_WINDOW_TITLE% && "%~f0" LOOP"
     exit /b 0
 )
 
@@ -35,7 +35,14 @@ else goto :BUILD_PROCESS
 
 :BUILD_PROCESS
 cls
-if exist "%SIGNAL_FILE_PATH%" del "%SIGNAL_FILE_PATH%"
+if exist "%SIGNAL_FILE_PATH%" del "%SIGNAL_FILE_PATH%"   
+
+:: bring build console window to front
+powershell -ExecutionPolicy Bypass -Command ^
+    "$title = '%LOG_WINDOW_TITLE%';" ^
+    "Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinUtil { [DllImport(\"user32.dll\")] public static extern bool SetForegroundWindow(IntPtr hWnd); [DllImport(\"user32.dll\")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow); }';" ^
+    "$p = Get-Process 'cmd' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -eq $title };" ^
+    "if ($p) { [void][WinUtil]::ShowWindow($p[0].MainWindowHandle, 5); [void][WinUtil]::SetForegroundWindow($p[0].MainWindowHandle); }"      
 
 echo --- UPDATING CMAKELISTS.TXT ---
 powershell -ExecutionPolicy Bypass -Command ^

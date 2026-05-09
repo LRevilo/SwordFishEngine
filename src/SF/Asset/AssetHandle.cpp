@@ -1,4 +1,5 @@
-#include "SF/Asset/AssetTypes.h"   
+#include "SF/Asset/AssetHandle.h"
+#include "SF/Asset/AssetTypes.h"
 #include "SF/Asset/AssetManager.h"
 
 namespace SF {

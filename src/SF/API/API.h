@@ -6,5 +6,5 @@ namespace SF {
     struct PhysicsContext;
     namespace Renderer { struct UploadContext; }
     
-    void InitAPI(SceneContext& scene, PhysicsContext& physics, Renderer::UploadContext& upload);
+
 }

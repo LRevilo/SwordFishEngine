@@ -1,6 +1,7 @@
 #include "SF/Core/Application.h" 
 #include "SF/Core/Platform.h"
-#include "SF/Core/EntryPoint.h"
+#include "SF/Core/EntryPoint.h"  
+#include "SF/API/APIInternal.h"
 
 #include <fstream>
 #include <sstream>
@@ -19,7 +20,9 @@
 #include "SF/Scene/Components/ComponentRegistry.h"
 
 #include "SF/Scene/Scene.h" 
-#include "SF/Physics/Physics.h"  
+#include "SF/Physics/Physics.h" 
+
+
 
 namespace SF {
 
@@ -99,7 +102,6 @@ void Application::Run() {
 // ---------------------------------------------------------------------------
 
 void Application::Initialise() {
-
 
 
     InitDLLPath(Info.AppDir);
@@ -244,8 +246,10 @@ void Application::Initialise() {
     //MeshLoader::Inspect("Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
     //MeshLoader::Load("Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");  
 
+    SF::Internal::InitAPI(SceneCtx, PhysicsCtx, UploadCtx);
 
-    // start all thread loops with bool when init is done
+    // start all thread loops with bool when init is done 
+
     bIsRunning = true;
     LOG("Application Initialised");
 } 

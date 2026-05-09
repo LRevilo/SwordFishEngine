@@ -378,11 +378,11 @@ void LoadTextures(
     void LoadHierarchy(
         const fastgltf::Asset& asset,
         std::vector<HierarchyNode>& outNodes,
-        std::vector<TRSNode>& outTRS,
+        std::vector<TRS>& outTRS,
         std::vector<SkinJoint>& outSkinJoints,
         const std::vector<std::vector<uint32_t>>& meshPrimitiveSlots,
         std::unordered_map<uint32_t, uint32_t>& outGltfToLocal,
-        std::optional<TRSNode> transformCorrection)
+        std::optional<TRS> transformCorrection)
     {
         LOG("LoadHierarchy start");
         LOG("Total gltf nodes: {}", asset.nodes.size());
@@ -427,7 +427,7 @@ void LoadTextures(
 
             // TRSNode
             // Fallback incase gltf options aren't passed in to always return trs
-            TRSNode trs;
+            TRS trs;
             std::visit([&](auto& transform)
             {
                 using T = std::decay_t<decltype(transform)>;
@@ -459,7 +459,7 @@ void LoadTextures(
                 // Apply default transform on top
                 if (transformCorrection.has_value())
                 {
-                    const TRSNode& def = transformCorrection.value();
+                    const TRS& def = transformCorrection.value();
                     trs.Translation += def.Translation;
                     trs.Rotation     = trs.Rotation * def.Rotation;
                     trs.Scale       *= def.Scale;

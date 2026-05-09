@@ -201,7 +201,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             auto& tc    = sceneCtx.Entities.get<TransformComponent>(entityID);
             if (!modelInstance.Asset) continue;     
             const Asset& asset = *modelInstance.Asset; 
-            const TRSNode& trs = sceneCtx.EntityTransforms[tc.TransformID];   
+            const TRS& trs = sceneCtx.EntityTransforms[tc.TransformID];   
             if (auto* physics = sceneCtx.Entities.try_get<PhysicsRigidBodyComponent>(entityID))  {   
                 if (physics->UserMovedTransform) {       
                     physics->ValidAtSceneSyncID = sceneCtx.SceneSyncID;
@@ -267,7 +267,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
                 auto& tc               = sceneCtx.Entities.get<TransformComponent>(entityID);
                 if (!modelInstance.Asset) continue;
                 const Asset&   asset     = *modelInstance.Asset;
-                const TRSNode& trs       = sceneCtx.EntityTransforms[tc.TransformID];
+                const TRS& trs       = sceneCtx.EntityTransforms[tc.TransformID];
                 Maths::Mat4    entityMat = trs.ToMatrix();
                 for (uint32_t i = 0; i < modelInstance.TransformSpan.Count; i++)
                 {
@@ -502,7 +502,7 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
             initialized = true;
 
             std::shared_ptr<PendingAsset> fox_pending;
-            TRSNode fox_node;
+            TRS fox_node;
             fox_node.Scale    = { 0.05f, 0.05f, 0.05f };
             fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
             foxAsset = sceneCtx.Assets.Load("Fox", "Engine/assets/examples/Fox/glTF/Fox.gltf", &fox_pending);

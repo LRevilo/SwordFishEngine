@@ -176,7 +176,7 @@ struct SceneContext {
     std::vector<uint32_t>       SpanScratchBuffer; // reusable scratch buffer for spans, etc
 
     ReactiveStorage             DirtyEntityTransforms; // entt reactive storage, using entt 'patch' system to mark a transform as dirty 
-    PoolArray<TRSNode>          EntityTransforms     { 1'000'000 };
+    PoolArray<TRS>          EntityTransforms     { 1'000'000 };
 
 
 

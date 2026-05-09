@@ -11,11 +11,13 @@
 #include "SF/Material/MaterialTypes.h"
 #include "SF/Managers/HierarchyManager.h" 
 #include "SF/Managers/PrimitiveManager.h"
-#include "SF/Managers/TRSManager.h"
+#include "SF/Maths/TRS.h"
 #include "SF/Managers/SkinJointManager.h" 
 #include "SF/Managers/BoundingSphereManager.h"
 
 #include "SF/Animation/AnimationTypes.h"
+
+#include "SF/Asset/AssetHandle.h"
 
 namespace SF {
 
@@ -59,7 +61,7 @@ struct Asset
     fs::path Path;
     // Filled in by upload thread once type is determined 
     PoolSpan<HierarchyNode>    HierarchySpan;
-    PoolSpan<TRSNode>          TRSSpan;
+    PoolSpan<TRS>              TRSSpan;
     PoolSpan<SkinJoint>        SkinJointSpan;
     PoolSpan<BoundingSphere>   BoundingSphereSpan;
     PoolSpan<Material>         MaterialSpan;
@@ -82,10 +84,10 @@ struct Asset
 struct AssetResources
 {
     std::vector<HierarchyNode>    HierarchyNodes;
-    std::vector<TRSNode>          TRSNodes;
+    std::vector<TRS>              TRSNodes;
     std::vector<SkinJoint>        SkinJoints;
     std::vector<BoundingSphere>   BoundingSpheres;
-    std::vector<Material>     Materials;
+    std::vector<Material>         Materials;
     std::vector<Primitive>        Primitives;
 
     // renderthread  
@@ -110,19 +112,6 @@ struct PendingAsset
     void DecrementPending() { PendingCount.fetch_sub(1, std::memory_order_release); }   
 };
 
-struct AssetHandle
-{
-    AssetManager* Manager    { nullptr };
-    size_t        Index      { SIZE_MAX };
-    uint32_t      Generation { 0 };
 
-    bool IsValid() const;  // generation check only, check when assigning after loading an asset.
-    bool IsReady() const;  // Ready bit, is asset done loading (doesn't check generation)
-
-    std::string Name() const; 
-    explicit operator bool() const;
-    Asset& operator*()  const;
-    Asset* operator->() const;
-};
 
 } // namespace SF

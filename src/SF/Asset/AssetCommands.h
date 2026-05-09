@@ -1,5 +1,6 @@
 #pragma once
 #include "SF/Asset/AssetTypes.h"
+#include "SF/Maths/TRS.h"
 #include <memory>
 #include <variant>
 
@@ -11,7 +12,15 @@ namespace AssetCommands
     struct Load
     {
         std::shared_ptr<PendingAsset> Pending; 
-        std::optional<TRSNode>        DefaultTransform {};
+        std::optional<TRS>        DefaultTransform {};
+        std::optional<Maths::Mat3>    VertexAxisCorrection   {};
+
+    };
+
+    struct LoadModel
+    {
+        std::shared_ptr<PendingAsset> Pending; 
+        std::optional<TRS>        DefaultTransform {};
         std::optional<Maths::Mat3>    VertexAxisCorrection   {};
 
     };
@@ -23,7 +32,8 @@ namespace AssetCommands
 }
 
 using AssetCommand = std::variant<
-    AssetCommands::Load, 
+    AssetCommands::Load,
+    AssetCommands::LoadModel, 
     AssetCommands::Free
 >;
 

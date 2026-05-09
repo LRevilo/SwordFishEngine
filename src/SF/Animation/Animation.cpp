@@ -1,6 +1,7 @@
 #include "SF/Animation/Animation.h"
 #include "SF/Managers/HierarchyManager.h"
-#include "SF/Managers/TRSManager.h"
+//#include "SF/Managers/TRSManager.h" 
+#include "SF/Maths/TRS.h"
 #include "SF/Contexts/SceneContext.h"
 #include "SF/Scene/Scene.h"
 #include "SF/Maths/Maths.h"
@@ -108,7 +109,7 @@ void SampleAnimation(
 {
     const Asset& asset = *instance.Asset;
 
-    thread_local std::vector<TRSNode> sampledTRS;
+    thread_local std::vector<TRS> sampledTRS;
     //static std::vector<bool>    animated;
 
     if (sampledTRS.size() < asset.HierarchySpan.Count)
@@ -144,7 +145,7 @@ void SampleAnimation(
         if (nextIdx != prevIdx)
             alpha = (t - channel.Times[prevIdx]) / (channel.Times[nextIdx] - channel.Times[prevIdx]);
 
-        TRSNode& trs = sampledTRS[channel.NodeLocalIndex];
+        TRS& trs = sampledTRS[channel.NodeLocalIndex];
 
         //animated[channel.NodeLocalIndex] = true;
 

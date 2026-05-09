@@ -88,7 +88,9 @@ struct Frustum
     Maths::Vec4 Planes[6]; // left, right, bottom, top, near, far
 };
 
-using BoundingSphere = Maths::Vec4; // xyz = center, w = radius
+using BoundingSphere = Maths::Vec4; // xyz = center, w = radius     
+
+
 inline Frustum BuildFrustum(const Maths::Mat4& m)
 {
     Frustum f;

@@ -6,10 +6,7 @@
 namespace SF {
 
 struct Entity;
-struct TRSNode;  
-
-
-
+struct TRS; 
 
 
 #ifdef ENGINE_BUILD
@@ -87,11 +84,11 @@ struct Entity
     void SetRotation(const Maths::Quat& rotation);
     void SetScale(const Maths::Vec3& scale);
     void SetTransform(const Maths::Mat4& transform); 
-    void SetTransform(const TRSNode& trs);
+    void SetTransform(const TRS& trs);
 
     void MovePosition(const Maths::Vec3& position);
 
-    const TRSNode*     GetTransform() const;
+    const TRS*     GetTransform() const;
     const Maths::Vec3* GetPosition()  const;
     const Maths::Quat* GetRotation()  const;
     const Maths::Vec3* GetScale()     const; 

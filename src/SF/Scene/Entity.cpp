@@ -15,7 +15,7 @@ void InitEntityScene(SceneContext& scene) { GScene = &scene; }
 SceneContext& GetScene() { return *GScene; }
 #endif
 
-const TRSNode* Entity::GetTransform() const
+const TRS* Entity::GetTransform() const
 {
     auto* tc = Registry->try_get<TransformComponent>(ID);
     if (!tc) return nullptr;
@@ -47,7 +47,7 @@ void Entity::SetTransform(const Maths::Mat4& transform)
 {
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
-    TRSNode& trs = GetScene().EntityTransforms[tc.TransformID];
+    TRS& trs = GetScene().EntityTransforms[tc.TransformID];
     Maths::Vec3 skew; Maths::Vec4 perspective;
     Maths::Decompose(transform, trs.Translation, trs.Rotation, trs.Scale, skew, perspective);
     Registry->patch<TransformComponent>(ID);
@@ -55,7 +55,7 @@ void Entity::SetTransform(const Maths::Mat4& transform)
         physics->UserMovedTransform = true;
 }
 
-void Entity::SetTransform(const TRSNode& trs)
+void Entity::SetTransform(const TRS& trs)
 {
     if (!Has<TransformComponent>()) return;
     auto& tc = Get<TransformComponent>();
