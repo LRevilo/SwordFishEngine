@@ -151,8 +151,11 @@ set_source_files_properties(
     PROPERTIES COMPILE_FLAGS "/arch:AVX2"
 )
 
+
+
 set(LIB_FILES
-    "vendor/volk/volk.c" 
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/volk/volk.c" 
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/tinyexr/miniz.c"
 )
 
 # Automatically handled by script
@@ -375,6 +378,8 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
     fastgltf
     libjpeg-turbo-static
 )  
+
+
 
 set(ALL_STATIC_LIBS
     "$<TARGET_FILE:${PROJECT_NAME}>"

@@ -6,6 +6,7 @@ namespace SF {
 
 extern AppInfo GetAppInfo();
 extern void OnInit();
+extern void OnPostInit();
 extern void OnUpdate(float deltaTime);
 extern void OnPostUIUpdate(float deltaTime);
 extern void OnShutdown();

@@ -3,16 +3,33 @@
 
 namespace SF::Assets {
 
-AssetHandle LoadModel(const char* name, const char* path, ModelLoadOptions options)
+AssetHandle LoadModel(const std::string& name, fs::path path, ModelLoadOptions options)
 {
     std::shared_ptr<PendingAsset> pending;
     AssetHandle handle = Internal::Scene->Assets.Load(name, path, &pending);
-    Internal::Upload->AssetTasks.push(AssetCommands::LoadModel{ 
-        pending, 
-        options.DefaultTransform, 
-        options.VertexAxisCorrection 
-    });
+    Internal::Upload->AssetTasks.push(
+        AssetCommands::LoadModel{ 
+            pending, 
+            options.DefaultTransform, 
+            options.VertexAxisCorrection 
+        }
+    );
     return handle;
 }
+
+
+
+AssetHandle LoadSkybox(const std::string& name, fs::path path, SkyboxLoadOptions options)
+{
+    std::shared_ptr<PendingAsset> pending;
+    AssetHandle handle = Internal::Scene->Assets.Load(name, path, &pending);
+    Internal::Upload->AssetTasks.push(
+        AssetCommands::LoadSkybox{ 
+            pending
+        }
+    );
+    return handle;
+}
+
 
 }

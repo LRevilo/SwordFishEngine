@@ -125,6 +125,10 @@ void AssetManager::Tick()
     }
 }
 
+int AssetManager::PendingAssetCount() {
+    return m_Pending.size();
+}
+
 
 
 } // namespace SF

@@ -1,8 +1,14 @@
  #pragma once
 #include "SF/Asset/AssetHandle.h"
-#include <optional> 
 #include "SF/Maths/Maths.h"
-#include "SF/Maths/TRS.h"
+#include "SF/Maths/TRS.h" 
+
+#include <optional> 
+#include <string>
+#include <filesystem>
+
+namespace fs = std::filesystem;
+
 
 namespace SF::Assets {
 
@@ -10,6 +16,11 @@ namespace SF::Assets {
         std::optional<TRS>      DefaultTransform     {};
         std::optional<Maths::Mat3>  VertexAxisCorrection {};
     };
+    AssetHandle LoadModel(const std::string& name, fs::path path, ModelLoadOptions options = {});  
 
-    AssetHandle LoadModel(const char* name, const char* path, ModelLoadOptions options = {});
+
+    struct SkyboxLoadOptions {
+        bool      SomeOption     {false} ;
+    };
+    AssetHandle LoadSkybox(const std::string& name, fs::path path, SkyboxLoadOptions options = {});
 }

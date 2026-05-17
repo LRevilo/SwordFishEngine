@@ -26,6 +26,7 @@ public:
     const Asset& GetAsset(size_t index) const;
     Asset&       GetAsset(size_t index);
     void         Tick();
+    int          PendingAssetCount();
 
 private:
     size_t AllocSlot();

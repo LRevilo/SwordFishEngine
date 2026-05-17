@@ -12,7 +12,7 @@ namespace AssetCommands
     struct Load
     {
         std::shared_ptr<PendingAsset> Pending; 
-        std::optional<TRS>        DefaultTransform {};
+        std::optional<TRS>            DefaultTransform {};
         std::optional<Maths::Mat3>    VertexAxisCorrection   {};
 
     };
@@ -20,7 +20,7 @@ namespace AssetCommands
     struct LoadModel
     {
         std::shared_ptr<PendingAsset> Pending; 
-        std::optional<TRS>        DefaultTransform {};
+        std::optional<TRS>            DefaultTransform {};
         std::optional<Maths::Mat3>    VertexAxisCorrection   {};
 
     };

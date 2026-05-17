@@ -355,7 +355,20 @@ void Application::AppLoop() {
 
     // Callback
     SF::OnInit(); 
+    // After user Init, wait until all assets are done loading before starting main loop
+    bool bDoneLoading = false;
+    while (!bDoneLoading) {
+        SF::Scene::ProcessAssetCommands(SceneCtx);
+        if (SceneCtx.Assets.PendingAssetCount() == 0) {bDoneLoading = true; }
+    }
 
+    // After user PostInit, wait until all componets are set up before starting main loop 
+    bDoneLoading = false;
+    SF::OnPostInit();
+    while (!bDoneLoading) {
+        SF::Scene::UpdatePendingComponents(SceneCtx);
+        if (SceneCtx.PendingComponents.size() == 0 ) { bDoneLoading = true;}
+    } 
 
     while (bIsRunning) {
         AppTimer.Tick();
