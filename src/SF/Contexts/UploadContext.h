@@ -79,7 +79,9 @@ void FreePendingUploads(UploadContext& ctx, DeviceContext& dev);
 
 bool ProcessAssetTasks(UploadContext& ctx, DeviceContext& dev, RenderContext& renderCtx, SceneContext& sceneCtx);
 
-GeometryResource UploadMesh(UploadContext& ctx, DeviceContext& dev, RenderContext& renderCtx, const Mesh& cpuMesh);
+GeometryResource UploadMesh(UploadContext& ctx, DeviceContext& dev, RenderContext& renderCtx, const Mesh& cpuMesh);   
+
+size_t BytesPerPixel(VkFormat format);
 TextureResource UploadTexture(UploadContext& uploadCtx, DeviceContext& devCtx,
                                const void* data, uint32_t width, uint32_t height,
                                VkFormat format); 

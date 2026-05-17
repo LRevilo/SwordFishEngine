@@ -222,6 +222,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Geometry/VertexSimple.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Geometry/VertexTangents.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Implementation/stb_impl.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Implementation/tiny_exr_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Implementation/vma_impl.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Implementation/WuffsHelper.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Implementation/WuffsHelper.h"
@@ -286,6 +287,7 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderUtils.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/ShaderUtils.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/ShaderUtils.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/Skybox.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Scene/Camera.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Scene/Components/AABBComponent.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Scene/Components/AnimationComponent.h"
@@ -343,7 +345,8 @@ set(LIB_FOLDERS
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/wuffs" 
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/libjpeg-turbo"
     "${CMAKE_CURRENT_SOURCE_DIR}/vendor/SDL/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/spdlog/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/spdlog/include"  
+    "${CMAKE_CURRENT_SOURCE_DIR}/vendor/tinyexr"
 )
 
 

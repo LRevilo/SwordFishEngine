@@ -81,28 +81,6 @@ struct UIData {
 };
 
 
-//  struct DirtyMaterialInfo
-//  {   
-//      uint32_t InstanceID;
-//      uint32_t InstanceByteOffset; 
-//      uint8_t  FrameContextBit { 0 };
-//  };
-//  
-//  struct DirtyMaterial
-//  {
-//      uint32_t InstanceByteOffset; // where to write in GPU buffer
-//      Material Data;       // variant (can get byte size from this)
-//  };
-//  
-//  
-//   
-//  
-//  
-//  struct DeferredMaterialFree
-//  {
-//      PoolSpan<uint32_t> ByteSpan;
-//      uint8_t            FrameContextBit = 0;
-//  };
 
 enum class ObjectFlags : uint32_t
 {

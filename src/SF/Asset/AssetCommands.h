@@ -25,6 +25,12 @@ namespace AssetCommands
 
     };
 
+    struct LoadSkybox
+    {
+        std::shared_ptr<PendingAsset> Pending; 
+
+    };
+
     struct Free
     {
         std::shared_ptr<PendingAsset> Pending;
@@ -33,7 +39,8 @@ namespace AssetCommands
 
 using AssetCommand = std::variant<
     AssetCommands::Load,
-    AssetCommands::LoadModel, 
+    AssetCommands::LoadModel,
+    AssetCommands::LoadSkybox, 
     AssetCommands::Free
 >;
 

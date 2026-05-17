@@ -273,7 +273,8 @@ void ProcessGeometryCommand(RenderContext& renderCtx, UploadContext& uploadCtx, 
         LOG("[Render] Geometry ready at span [{}, {}]", span.Start, span.Count);
     }
     else if (std::holds_alternative<GeometryCommands::Destroy>(cmd))
-    {
+    {   
+        // Free the geometry from the render ctx, and push to the uploadctx free queue
         auto& task = std::get<GeometryCommands::Destroy>(cmd);
         auto& span = task.Pending->Info.GeometrySpan;
         for (uint32_t i = 0; i < span.Count; i++)
@@ -417,9 +418,6 @@ void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
     DeviceContext& dev, RenderedFrameData* renderedFrame)
 {   
 
-
-
-
     uint32_t width  = ctx.TargetWidth.load(std::memory_order_acquire);
     uint32_t height = ctx.TargetHeight.load(std::memory_order_acquire);
     if (width == 0 || height == 0) return;
@@ -430,11 +428,6 @@ void ResizeRenderedFrame(RenderContext& ctx, PresentContext& present,
     bool colorNeedsResize = renderedFrame->Frame.Extent.width  != width ||
                             renderedFrame->Frame.Extent.height != height;
     if (colorNeedsResize) { 
-
-
-
-
-
 
 
         VkFormat format = renderedFrame->Frame.Format;
@@ -470,8 +463,6 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
 {   
 
     uint32_t previousFrameContextIndex = (frameContextIndex + ctx.FrameContextCount - 1) % ctx.FrameContextCount;
-
-
 
 
     vkResetFences(dev.Device, 1, &frame->Fence);
@@ -676,11 +667,6 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
     // ctx.ShadowPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
     // ctx.DepthPrePass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
 }
-
-
-
-
-
 
 
 

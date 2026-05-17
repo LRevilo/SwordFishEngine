@@ -713,6 +713,7 @@ void LoadAnimations(
         auto& cmd    = std::get<AssetCommands::LoadModel>(_cmd);
         auto& pending = cmd.Pending;
         auto  ext     = cmd.Pending->Info.Path.extension().string();
+        if (ext != ".gltf" || ext != ".glb") {LOG_WARN("No loader for model ext: {}", ext); return;};
         // ---- Parse ----
         uint64_t tParseStart = Timer::GetGlobalTicksNS();
         auto asset = ParseGltf(pending->Info.Path);

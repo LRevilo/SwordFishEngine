@@ -1,7 +1,9 @@
-#include "SF/Scene/Components/PhysicsComponent.h"
-#include "SF/Physics/Physics.h"
-#include "SF/Scene/Components/TransformComponent.h"
+#include "SF/Scene/Components/PhysicsComponent.h" 
+#include "SF/Contexts/PhysicsContext.h"
 #include "SF/Contexts/SceneContext.h"
+#include "SF/Physics/Physics.h"
+#include "SF/Core/PoolSpan.h"
+#include "SF/Scene/Components/TransformComponent.h"
 
 namespace SF {
 
@@ -9,14 +11,13 @@ namespace SF {
 PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::on_add(
     entt::registry& registry, 
     entt::entity id,
-    PhysicsContext& physicsCtx, 
     PhysicsShape shape, 
     PhysicsMotionType motionType, 
     float mass, 
     float restitution)
 {
     auto& component              = registry.emplace<PhysicsRigidBodyComponent>(id, shape, motionType, mass, restitution);
-    component.BodyID             = physicsCtx.Bodies.AcquireSpan(1).Start;
+    component.BodyID             = GetPhysics().Bodies.AcquireSpan(1).Start;
     component.ValidAtSceneSyncID = GetScene().SceneSyncID;
 
     Entity entity = {id , &registry};
@@ -31,7 +32,7 @@ PhysicsRigidBodyComponent* PhysicsRigidBodyComponent::on_add(
     body.Position    = GetScene().EntityTransforms[tc->TransformID].Translation;
     body.Rotation    = GetScene().EntityTransforms[tc->TransformID].Rotation;
 
-    physicsCtx.Bodies.AddCommand(PhysicsBodyCommands::Spawn{ {component.BodyID,1}, { body }, { component.Shape } });
+    GetPhysics().Bodies.AddCommand(PhysicsBodyCommands::Spawn{ {component.BodyID,1}, { body }, { component.Shape } });
     return &component;
 }
 

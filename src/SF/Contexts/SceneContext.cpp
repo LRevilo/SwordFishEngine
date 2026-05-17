@@ -39,8 +39,6 @@ namespace Scene
         sceneCtx.WorkerThreadPool.Init(threadCount);
 
         // Sets global scene context for entity functions
-        InitEntityScene(sceneCtx);
-
         LOG("ThreadPool Size: {}", threadCount);
 
     }   

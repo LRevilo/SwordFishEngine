@@ -142,7 +142,9 @@ void Application::Initialise() {
 
     Physics::InitContext(PhysicsCtx,DeviceCtx);
 
-
+    // entity inits
+    InitEntityScene(SceneCtx);
+    InitEntityPhysics(PhysicsCtx);
 
     PerformanceViewer::InitModel(UICtx, UICtx.PVModel);
     EntityViewer::InitModel(UICtx, UICtx.EVModel, &SceneCtx);

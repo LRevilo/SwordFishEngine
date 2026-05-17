@@ -4,14 +4,13 @@
 #include <string>
 #include <entt.hpp>  
 
-
 #include "SF/Scene/Components/NameComponent.h"
 #include "SF/Scene/Components/TransformComponent.h"
 #include "SF/Scene/Components/ModelInstanceComponent.h"
 #include "SF/Scene/Components/AABBComponent.h"
 #include "SF/Scene/Components/EntityFlagsComponent.h"
 #include "SF/Scene/Components/AnimationComponent.h"
-
+#include "SF/Scene/Components/PhysicsComponent.h"
 namespace SF {
 
 struct ComponentViewerEntry {
@@ -39,6 +38,7 @@ RegisterComponent(TransformComponent,     "Transform",      "background-color:rg
 RegisterComponent(ModelInstanceComponent, "Model Instance", "background-color:rgb(42, 157, 124);");
 RegisterComponent(AABBComponent,          "AABB",           "background-color:rgb(157, 59, 42);");
 RegisterComponent(EntityFlagsComponent,   "Entity Flags",   "background-color:rgb(255, 255, 255);");
-RegisterComponent(AnimationComponent,     "Animation",      "background-color:rgb(0, 26, 255);");
+RegisterComponent(AnimationComponent,     "Animation",      "background-color:rgb(0, 26, 255);"); 
+RegisterComponent(PhysicsRigidBodyComponent,     "PhysicsRigidBody",      "background-color:rgb(255, 94, 0);");
 
 } // namespace SF

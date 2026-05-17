@@ -85,16 +85,19 @@ void RefreshInspector(EntityViewerModel& model) {
     Entity entity = { model.selected_entity, &model.scene->Entities};
 
     auto it = ComponentInspectors::Get().find(model.selected_component);
-    if (it != ComponentInspectors::Get().end())
-        it->second(entity, model.field_groups);
+    if (it != ComponentInspectors::Get().end()) {
+           it->second(entity, model.field_groups);
+    }
 
     model.has_selected_component = true;
     model.breadcrumb_component   = model.selected_component;
 
-    if (entity.Has<NameComponent>())
-        model.breadcrumb_entity = entity.Get<NameComponent>().Name;
-    else
-        model.breadcrumb_entity = std::format("Entity {}", (uint32_t)model.selected_entity);
+    if (entity.Has<NameComponent>()) {
+        model.breadcrumb_entity = entity.Get<NameComponent>().Name; 
+    }
+    else {
+        model.breadcrumb_entity = std::format("Entity {}", (uint32_t)model.selected_entity);   
+    }
 
     model.handle.DirtyVariable("field_groups");
     model.handle.DirtyVariable("has_selected_component");

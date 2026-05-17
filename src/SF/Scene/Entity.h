@@ -12,7 +12,11 @@ struct TRS;
 #ifdef ENGINE_BUILD
     struct SceneContext;
     void InitEntityScene(SceneContext& scene);
-    SceneContext& GetScene();      // hidden from consumers
+    SceneContext& GetScene();      // hidden from consumers 
+
+    struct PhysicsContext;
+    void InitEntityPhysics(PhysicsContext& physics);
+    PhysicsContext& GetPhysics();      // hidden from consumers
 #endif
 
 

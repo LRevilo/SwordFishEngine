@@ -487,181 +487,186 @@ void BuildSceneObjects(SceneContext& scene, SceneData& sceneData)
         auto t0 = Timer::GetGlobalTicksNS();
         ApplyPhysics(sceneCtx, physicsCtx);
 
-  
-        // --- Test entities ---
-        static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
-        static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "Engine/assets/examples/Avocado/glTF-Binary/Avocado.glb");
-        static AssetHandle modelHandle3 = sceneCtx.Assets.Load("model3",         "Engine/assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
-        static AssetHandle modelHandle4 = sceneCtx.Assets.Load("model4",         "Engine/assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");
-        static AssetHandle foxAsset     {};
-        static Entity      FoxEntity    {};
-        static Entity      SponzaEntity {};
-        static Entity      FloorEntity  {};
-        static bool initialized = false;
-        if (!initialized) {
-            initialized = true;
-
-            std::shared_ptr<PendingAsset> fox_pending;
-            TRS fox_node;
-            fox_node.Scale    = { 0.05f, 0.05f, 0.05f };
-            fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
-            foxAsset = sceneCtx.Assets.Load("Fox", "Engine/assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
-            uploadCtx.AssetTasks.push(AssetCommands::LoadModel{ fox_pending, fox_node, std::nullopt });
-
-            for (int i = 0; i < 30000; i ++) {
-                FoxEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
-                FoxEntity.Add<NameComponent>("FoxSkinEntity");
-                FoxEntity.Add<TransformComponent>();
-                FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
-                FoxEntity.Add<ModelInstanceComponent>(foxAsset);
-                FoxEntity.Add<AABBComponent>();  
-                FoxEntity.Add<EntityFlagsComponent>();
-                auto fox_anim = FoxEntity.Add<AnimationComponent>();
-                fox_anim->ClipIndex = 0;
-                fox_anim->Playing   = true;  
-
-                // Dynamic sphere on the fox entity
-                PhysicsShape shape{};
-                shape.Type = PhysicsShapeType::Sphere;
-                shape.Sphere.Radius = 2.f;
-
-                FoxEntity.Add<PhysicsRigidBodyComponent>(physicsCtx, 
-                    shape, 
-                    PhysicsMotionType::Dynamic,
-                    1.0f, //abs(1.f+2.25f*sinf(64654*i)),
-                    0.85f
-                );
-
-
-            }
-             
-
-            // Static floor plane 
-            PhysicsShape plane_shape{};
-            plane_shape.Type = PhysicsShapeType::Plane;
-
-            // // flat
-            // FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
-            // FloorEntity.Add<TransformComponent>();
-            // FloorEntity.SetPosition({0,0,-10});
-            // FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.0f,0.f}));
-            // FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-            //     plane_shape,
-            //     PhysicsMotionType::Static,
-            //     1.0f,
-            //     1.0f
-            // );  
-
-
-            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
-            FloorEntity.Add<TransformComponent>();
-            FloorEntity.SetPosition({0,0,-10});
-            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.05f,0.f}));
-            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-                plane_shape,
-                PhysicsMotionType::Static,
-                1.0f,
-                1.0f
-            );  
-            
-            FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
-            FloorEntity.Add<TransformComponent>();
-            FloorEntity.SetPosition({0,0,-10});
-            FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,-0.05f,0.f}));
-            FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-                plane_shape,
-                PhysicsMotionType::Static,
-                1.0f,
-                1.0f
-            );
-             
-             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
-             FloorEntity.Add<TransformComponent>();
-             FloorEntity.SetPosition({0,0,-10});
-             FloorEntity.SetRotation(Maths::QuatFromEuler({-0.05f,0.f,0.f}));
-             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-                 plane_shape,
-                 PhysicsMotionType::Static,
-                 1.0f,
-                 1.0f
-             );
-             
-             
-             FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
-             FloorEntity.Add<TransformComponent>();
-             FloorEntity.SetPosition({0,0,-10});
-             FloorEntity.SetRotation(Maths::QuatFromEuler({0.05f,0.f,0.f}));
-             FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
-                 plane_shape,
-                 PhysicsMotionType::Static,
-                 1.0f,
-                 1.0f
-             );
-
-
-        } 
-
-        //FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });  
-        
-        static bool has_run = false;
-        if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
-            int N = 0;
-            for (int z = 0; z < N; z++)
-            for (int y = 0; y < N; y++)
-            for (int x = 0; x < N; x++) {
-                Entity e = { sceneCtx.Entities.create(), &sceneCtx.Entities};
-                int id = z*N*N + y*N + x;
-                e.Add<NameComponent>("En" + std::to_string(id));
-                e.Add<TransformComponent>();
-                e.Add<AABBComponent>();
-                e.Add<ModelInstanceComponent>(modelHandle2);
-                float s_r = std::max(0.2f, (float)std::cos(7777.32685*id + 27.f)) * 12.f;
-                float r_r = std::sin(3777.65488*id);
-                float x_r = std::sin(3.68887777*id);
-                float y_r = std::cos(4.1333333333*id + 4*N);
-                float z_r = std::sin(5.13487133*id + x + y + z*z + 3*N);
-                e.SetPosition({ 10.f*x_r, 10.f*y_r, -25.f - 25.f*z_r*z_r });
-                e.SetRotation(Maths::QuatFromEuler(Maths::Vec3(r_r, r_r*y_r, z_r + x_r)));
-                e.SetScale({ s_r, s_r, s_r });
-            }
-            has_run = true;
+        {
+        //// --- Test entities ---
+        //static AssetHandle modelHandle  = sceneCtx.Assets.Load("damaged_helmet", "Engine/assets/examples/DamagedHelmet/glTF-Binary/DamagedHelmet.glb");
+        //static AssetHandle modelHandle2 = sceneCtx.Assets.Load("model2",         "Engine/assets/examples/Avocado/glTF-Binary/Avocado.glb");
+        //static AssetHandle modelHandle3 = sceneCtx.Assets.Load("model3",         "Engine/assets/examples/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb");
+        //static AssetHandle modelHandle4 = sceneCtx.Assets.Load("model4",         "Engine/assets/examples/SciFiHelmet/glTF/SciFiHelmet.gltf");
+        //static AssetHandle foxAsset     {};
+        //static Entity      FoxEntity    {};
+        //static Entity      SponzaEntity {};
+        //static Entity      FloorEntity  {};
+        //static bool initialized = false;
+        //if (!initialized) {
+        //    initialized = true;
+        //
+        //    std::shared_ptr<PendingAsset> fox_pending;
+        //    TRS fox_node;
+        //    fox_node.Scale    = { 0.05f, 0.05f, 0.05f };
+        //    fox_node.Rotation = Maths::QuatFromEuler(Maths::Vec3(Maths::Radians(90.0f), 0.0f, 0.0f));
+        //    foxAsset = sceneCtx.Assets.Load("Fox", "Engine/assets/examples/Fox/glTF/Fox.gltf", &fox_pending);
+        //    uploadCtx.AssetTasks.push(AssetCommands::LoadModel{ fox_pending, fox_node, std::nullopt });
+        //
+        //    for (int i = 0; i < 30000; i ++) {
+        //        FoxEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
+        //        FoxEntity.Add<NameComponent>("FoxSkinEntity");
+        //        FoxEntity.Add<TransformComponent>();
+        //        FoxEntity.SetPosition({1.654f + 16.25f*sinf(64654*i),1.335f+ 16.25f*sinf(864654*i+1684.111f),15.f + 5.f*sinf(654*i+122.6546f)});
+        //        FoxEntity.Add<ModelInstanceComponent>(foxAsset);
+        //        FoxEntity.Add<AABBComponent>();  
+        //        FoxEntity.Add<EntityFlagsComponent>();
+        //        auto fox_anim = FoxEntity.Add<AnimationComponent>();
+        //        fox_anim->ClipIndex = 0;
+        //        fox_anim->Playing   = true;  
+        //
+        //        // Dynamic sphere on the fox entity
+        //        PhysicsShape shape{};
+        //        shape.Type = PhysicsShapeType::Sphere;
+        //        shape.Sphere.Radius = 2.f;
+        //
+        //        FoxEntity.Add<PhysicsRigidBodyComponent>(physicsCtx, 
+        //            shape, 
+        //            PhysicsMotionType::Dynamic,
+        //            1.0f, //abs(1.f+2.25f*sinf(64654*i)),
+        //            0.85f
+        //        );
+        //
+        //
+        //    }
+        //     
+        //
+        //    // Static floor plane 
+        //    PhysicsShape plane_shape{};
+        //    plane_shape.Type = PhysicsShapeType::Plane;
+        //
+        //    // // flat
+        //    // FloorEntity = { sceneCtx.Entities.create(), &sceneCtx };
+        //    // FloorEntity.Add<TransformComponent>();
+        //    // FloorEntity.SetPosition({0,0,-10});
+        //    // FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.0f,0.f}));
+        //    // FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+        //    //     plane_shape,
+        //    //     PhysicsMotionType::Static,
+        //    //     1.0f,
+        //    //     1.0f
+        //    // );  
+        //
+        //
+        //    FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
+        //    FloorEntity.Add<TransformComponent>();
+        //    FloorEntity.SetPosition({0,0,-10});
+        //    FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,0.05f,0.f}));
+        //    FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+        //        plane_shape,
+        //        PhysicsMotionType::Static,
+        //        1.0f,
+        //        1.0f
+        //    );  
+        //    
+        //    FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
+        //    FloorEntity.Add<TransformComponent>();
+        //    FloorEntity.SetPosition({0,0,-10});
+        //    FloorEntity.SetRotation(Maths::QuatFromEuler({0.f,-0.05f,0.f}));
+        //    FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+        //        plane_shape,
+        //        PhysicsMotionType::Static,
+        //        1.0f,
+        //        1.0f
+        //    );
+        //     
+        //     FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
+        //     FloorEntity.Add<TransformComponent>();
+        //     FloorEntity.SetPosition({0,0,-10});
+        //     FloorEntity.SetRotation(Maths::QuatFromEuler({-0.05f,0.f,0.f}));
+        //     FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+        //         plane_shape,
+        //         PhysicsMotionType::Static,
+        //         1.0f,
+        //         1.0f
+        //     );
+        //     
+        //     
+        //     FloorEntity = { sceneCtx.Entities.create(), &sceneCtx.Entities};
+        //     FloorEntity.Add<TransformComponent>();
+        //     FloorEntity.SetPosition({0,0,-10});
+        //     FloorEntity.SetRotation(Maths::QuatFromEuler({0.05f,0.f,0.f}));
+        //     FloorEntity.Add<PhysicsRigidBodyComponent>(physicsCtx,
+        //         plane_shape,
+        //         PhysicsMotionType::Static,
+        //         1.0f,
+        //         1.0f
+        //     );
+        //
+        //
+        //} 
+        //
+        ////FoxEntity.MovePosition({ sinf(currentTime) / 10.f, 0.f, 0.f });  
+        //
+        //static bool has_run = false;
+        //if (!has_run && modelHandle.IsReady() && modelHandle2.IsReady() && modelHandle3.IsReady() && modelHandle4.IsReady()) {
+        //    int N = 0;
+        //    for (int z = 0; z < N; z++)
+        //    for (int y = 0; y < N; y++)
+        //    for (int x = 0; x < N; x++) {
+        //        Entity e = { sceneCtx.Entities.create(), &sceneCtx.Entities};
+        //        int id = z*N*N + y*N + x;
+        //        e.Add<NameComponent>("En" + std::to_string(id));
+        //        e.Add<TransformComponent>();
+        //        e.Add<AABBComponent>();
+        //        e.Add<ModelInstanceComponent>(modelHandle2);
+        //        float s_r = std::max(0.2f, (float)std::cos(7777.32685*id + 27.f)) * 12.f;
+        //        float r_r = std::sin(3777.65488*id);
+        //        float x_r = std::sin(3.68887777*id);
+        //        float y_r = std::cos(4.1333333333*id + 4*N);
+        //        float z_r = std::sin(5.13487133*id + x + y + z*z + 3*N);
+        //        e.SetPosition({ 10.f*x_r, 10.f*y_r, -25.f - 25.f*z_r*z_r });
+        //        e.SetRotation(Maths::QuatFromEuler(Maths::Vec3(r_r, r_r*y_r, z_r + x_r)));
+        //        e.SetScale({ s_r, s_r, s_r });
+        //    }
+        //    has_run = true;
+        //} 
         }
 
         double currentTime = Timer::GetGlobalTicksNS() / 1000000000.0;
         
         Animation::UpdateAnimations(sceneCtx, deltaTime);
 
-        auto view        = sceneCtx.Entities.view<TransformComponent>();
-        auto entities    = std::vector<entt::entity>(view.begin(), view.end());
-        uint32_t count       = static_cast<uint32_t>(entities.size());
-        uint32_t threadCount = std::thread::hardware_concurrency();
-        uint32_t chunkSize   = (count + threadCount - 1) / threadCount;
+        {
+        // auto view        = sceneCtx.Entities.view<TransformComponent>();
+        // auto entities    = std::vector<entt::entity>(view.begin(), view.end());
+        // uint32_t count       = static_cast<uint32_t>(entities.size());
+        // uint32_t threadCount = std::thread::hardware_concurrency();
+        // uint32_t chunkSize   = (count + threadCount - 1) / threadCount;
+        // 
+        // std::vector<std::thread> threads;
+        // threads.reserve(threadCount);
+        // // for (uint32_t t = 0; t < threadCount; t++) {
+        // //     uint32_t start = t * chunkSize;
+        // //     uint32_t end   = Maths::Min(start + chunkSize, count);
+        // //     if (start >= end) break;
+        // //     threads.emplace_back([&, start, end]() {
+        // //         for (uint32_t i = start; i < end; i++) {
+        // //             auto e = entities[i];
+        // //             if (e == SponzaEntity.ID || e == FoxEntity.ID) continue;
+        // //             uint32_t id = (uint32_t)e;
+        // //             float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
+        // //             float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
+        // //             float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
+        // //             float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
+        // //             float angle = currentTime * speed;
+        // //             Entity entity = { e, &sceneCtx };
+        // //             // Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
+        // //             // entity.SetPosition(2.f * pos);
+        // //             // entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
+        // //         }
+        // //     });
+        // // }
+        // for (auto& t : threads) t.join();   
 
-        std::vector<std::thread> threads;
-        threads.reserve(threadCount);
-        // for (uint32_t t = 0; t < threadCount; t++) {
-        //     uint32_t start = t * chunkSize;
-        //     uint32_t end   = Maths::Min(start + chunkSize, count);
-        //     if (start >= end) break;
-        //     threads.emplace_back([&, start, end]() {
-        //         for (uint32_t i = start; i < end; i++) {
-        //             auto e = entities[i];
-        //             if (e == SponzaEntity.ID || e == FoxEntity.ID) continue;
-        //             uint32_t id = (uint32_t)e;
-        //             float speed = (float)(id * 2654435761u) / (float)UINT32_MAX;
-        //             float x     = (float)(id * 2246822519u) / (float)UINT32_MAX;
-        //             float y     = (float)(id * 2654435761u) / (float)UINT32_MAX;
-        //             float z     = (float)(id * 805459861u)  / (float)UINT32_MAX;
-        //             float angle = currentTime * speed;
-        //             Entity entity = { e, &sceneCtx };
-        //             // Maths::Vec3 pos = { x + 30*y*cosf(0.3f*z*currentTime), y + 30*z*sinf(0.5f*z*currentTime), -30.f + z + 30.f*(x*y)*(cosf(0.2f*x*currentTime) + sinf(0.15f*y*currentTime)) };
-        //             // entity.SetPosition(2.f * pos);
-        //             // entity.SetRotation(Maths::QuatFromAxisAngle(Maths::Normalise(Maths::Vec3(x, y, z)), angle));
-        //         }
-        //     });
-        // }
-        for (auto& t : threads) t.join();   
-
+        }
+        
+        
         auto t1 = Timer::GetGlobalTicksNS();  
         PerformanceViewer::Get()->SceneUpdateMs.Store((t1-t0)/1e6);
     }

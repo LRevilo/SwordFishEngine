@@ -4,6 +4,7 @@
 #include "SF/Renderer/RenderUtils.h"
 #include "SF/Asset/GltfLoader.h"
 #include "SF/Core/Log.h"
+#include "SF/Renderer/Skybox.h"
 
 namespace SF {
 
@@ -105,8 +106,12 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
     sceneCtx.AssetTransforms.PopRecycles();
     sceneCtx.AssetSkinJoints.PopRecycles();
     sceneCtx.AssetBoundingSpheres.PopRecycles(); 
-    sceneCtx.AssetPrimitives.PopRecycles();
+    sceneCtx.AssetPrimitives.PopRecycles();                                    
 
+
+    // freeing geo/textures/skins must also go through the upload ctx 
+    // to free on the render ctx allocator allocator 
+    // this is messy
     GeometryResource freeGeoRes;
     while (uploadCtx.GeometryFreeQueue.pop(freeGeoRes))
     {  
@@ -130,22 +135,33 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
             hasWork = true;
             BeginCommandBuffer(uploadCtx);
         }
+        if (std::holds_alternative<AssetCommands::LoadModel>(cmd)) {
+            GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, cmd);
+        }
+        else if (std::holds_alternative<AssetCommands::LoadSkybox>(cmd)){
+            //GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, cmd);
+            auto& c = std::get<AssetCommands::LoadSkybox>(cmd);
+            auto& pending = c.Pending; 
+            auto& path = pending->Info.Path;
+            auto ext = path.extension().string();
+            if (ext != ".exr" || ext != ".EXR" ) {LOG_WARN("No skybox loader for ext: {}", ext); break;};
 
-        // if (std::holds_alternative<AssetCommands::Load>(cmd))
-        // {
-        //     auto& task    = std::get<AssetCommands::Load>(cmd);
-        //     auto  ext     = task.Pending->Info.Path.extension().string();
-        // 
-        //     if      (ext == ".gltf" || ext == ".glb") {GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, task);}
-        //     else if (ext == ".png"  || ext == ".jpg") ; // ImageLoader::ProcessLoad(...)
-        //     else LOG_WARN("[Upload] No loader for extension: {}", ext);
-        // } 
-        if (std::holds_alternative<AssetCommands::LoadModel>(cmd))
-        {
-            auto& task    = std::get<AssetCommands::LoadModel>(cmd);
-            auto  ext     = task.Pending->Info.Path.extension().string();
-            if (ext == ".gltf" || ext == ".glb") {GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, cmd);}
-            else LOG_WARN("[Upload] No loader for extension: {}", ext);
+            auto skybox = SF::LoadSkyboxEXR(path);
+            
+            pending->Resources.Textures.push_back(
+                Renderer::Upload::UploadTexture(uploadCtx, devCtx, skybox.pixels.data(), skybox.width, skybox.height, VK_FORMAT_R32G32B32A32_SFLOAT)
+            );
+
+            int32_t pendingCount = 0;
+            if (!pending->Resources.Textures.empty())
+            {
+                pending->Info.TextureSpan = renderCtx.Textures.AcquireSpan(pending->Resources.Textures.size());
+                pending->Info.Type       |= (AssetType::Texture | AssetType::Skybox);
+                ++pendingCount;
+                pending->PendingCount.store(pendingCount, std::memory_order_relaxed);
+                renderCtx.Textures.AddCommand(TextureCommands::Ready{ pending });
+            }
+
         }
         else if (std::holds_alternative<AssetCommands::Free>(cmd))
         {
@@ -230,20 +246,34 @@ GeometryResource UploadMesh(UploadContext& ctx, DeviceContext& dev, RenderContex
 
 // ---------------------------------------------------------------------------
 // Textures
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------   
+
+size_t BytesPerPixel(VkFormat format) {
+    switch (format) {
+        case VK_FORMAT_R8G8B8A8_UNORM:
+        case VK_FORMAT_R8G8B8A8_SRGB:  return 4;
+        case VK_FORMAT_R16G16B16A16_SFLOAT: return 8;
+        case VK_FORMAT_R32G32B32A32_SFLOAT: return 16;
+        default: throw std::runtime_error("Unknown format in BytesPerPixel");
+    }
+}
+
+
 TextureResource UploadTexture(UploadContext& uploadCtx, DeviceContext& devCtx,
                                const void* data, uint32_t width, uint32_t height,
                                VkFormat format)
 {
     TextureResource resource;
 
-    // Allocate GPU image
+    // Allocate GPU image  
+
+
     VkExtent3D extent { width, height, 1 };
     resource.GPUImage = AllocateImage(devCtx, extent, format,
         VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
 
-    // Upload pixel data via staging buffer, keep staging alive until fence signals
-    size_t dataSize = width * height * 4; // RGBA8
+    // Upload pixel data via staging buffer, keep staging alive until fence signals 
+    size_t dataSize = width * height * BytesPerPixel(format);
     PendingUpload pending = UploadImage(devCtx, uploadCtx.CommandBuffer, resource.GPUImage, data, dataSize, true);
     uploadCtx.PendingUploads.push_back(pending);
 

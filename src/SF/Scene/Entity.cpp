@@ -9,10 +9,14 @@
 namespace SF {
 
 static SceneContext* GScene = nullptr;
+static PhysicsContext* GPhysics = nullptr;
 
 #ifdef ENGINE_BUILD 
 void InitEntityScene(SceneContext& scene) { GScene = &scene; }
 SceneContext& GetScene() { return *GScene; }
+
+void InitEntityPhysics(PhysicsContext& physics) { GPhysics = &physics; }
+PhysicsContext& GetPhysics() { return *GPhysics; }
 #endif
 
 const TRS* Entity::GetTransform() const

@@ -1,8 +1,5 @@
 #pragma once
 #include "SF/Physics/PhysicsTypes.h"
-#include "SF/Contexts/PhysicsContext.h"
-#include "SF/Core/PoolSpan.h"
-#include "SF/Asset/AssetManager.h"
 #include <vector>  
 
 #include "SF/Scene/Entity.h"   
@@ -22,7 +19,6 @@ struct PhysicsRigidBodyComponent {
     static PhysicsRigidBodyComponent* on_add(
         entt::registry& registry, 
         entt::entity id,
-        PhysicsContext& physicsCtx, 
         PhysicsShape shape, 
         PhysicsMotionType motionType, 
         float mass, 

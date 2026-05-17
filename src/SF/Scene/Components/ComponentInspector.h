@@ -60,7 +60,7 @@ inline void InspectModelInstance(Entity& entity, std::vector<FieldGroup>& groups
 
 inline std::unordered_map<std::string, std::function<void(Entity&, std::vector<FieldGroup>&)>>& Get() {
     static std::unordered_map<std::string, std::function<void(Entity&, std::vector<FieldGroup>&)>> inspectors = {
-        { "Name",          InspectName          },
+        { "Name",          InspectName           },
         { "Transform",     InspectTransform      },
         { "ModelInstance", InspectModelInstance  },
     };

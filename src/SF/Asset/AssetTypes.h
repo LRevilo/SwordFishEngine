@@ -32,11 +32,12 @@ enum class AssetType : uint32_t
     None      = 0,
     Ready     = 1 << 0,   // new
 
-    Geometry  = 1 << 1,   // was 1 << 0
-    Texture   = 1 << 2,   // was 1 << 1
-    Material  = 1 << 3,   // was 1 << 2
-    Skeleton  = 1 << 4,   // was 1 << 3
-    Animation = 1 << 5,   // was 1 << 4
+    Geometry  = 1 << 1,   
+    Texture   = 1 << 2,   
+    Material  = 1 << 3,   
+    Skeleton  = 1 << 4,   
+    Animation = 1 << 5,
+    Skybox    = 1 << 6,   
 
     Mesh         = Geometry | Texture | Material,
     SkinnedMesh  = Geometry | Texture | Material | Skeleton,
