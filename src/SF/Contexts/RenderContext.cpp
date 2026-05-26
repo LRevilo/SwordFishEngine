@@ -214,6 +214,8 @@ void InitContext(RenderContext& ctx, DeviceContext& dev, VkFormat swapchainForma
     ctx.SelectionPass.Init(ctx, dev, ctx.FrameContextCount);
     LOG("SelectionPass INIT Complete"); 
     
+    ctx.SkyboxPass.Init(ctx,dev);
+
     // Wire pass connections
     ctx.MainPass.ShadowMaps         = &ctx.ShadowPass.ShadowMaps;
     ctx.MainPass.DepthPrePassImages = nullptr;// &ctx.DepthPrePass.DepthImages;
@@ -245,7 +247,8 @@ void DestroyContext(RenderContext& ctx, DeviceContext& dev) {
 
  
     ctx.SelectionPass.Destroy(dev);
- 
+
+    ctx.SkyboxPass.Destroy(dev);
 
     FreeGeometryAndTextures_(ctx,dev);  
     ctx.Deletions.Flush();  
@@ -485,7 +488,7 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         frameData->FrameContextIndex    = frameContextIndex;
         frameData->DeltaTime            = data->DeltaTime;
         frameData->TotalTime            = (float)data->TotalTime;
-        frameData->_pad                 = 0;
+        frameData->SkyboxTextureID      = data->SkyboxTextureID;
 
         // // --- Dirty transforms ---
         Maths::Mat4* transformBuffer = (Maths::Mat4*)ctx.Bindless.TransformBuffers[frameContextIndex].pMappedData;
@@ -533,7 +536,12 @@ void Begin(RenderContext& ctx, DeviceContext& dev,
         ctx.SelectionPass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
         ctx.SelectionPass.ColorOutput      = &renderedFrame->Frame; 
        
- 
+
+        ctx.SkyboxPass.ColorOutput  = &renderedFrame->Frame;
+        ctx.SkyboxPass.DepthOutput  = &ctx.MainPass.DepthImages[frameContextIndex];
+        ctx.SkyboxPass.SkyboxTextureID = data->SkyboxTextureID;
+
+
         //ctx.DepthPrePass.InstanceIDBuffer = &ctx.Bindless.PrePassInstanceIDListBuffers[frameContextIndex];
         //ctx.DepthPrePass.IndirectBuffer   = &ctx.Bindless.IndirectDrawBuffers[frameContextIndex];
         //ctx.DepthPrePass.ColorOutput      = &renderedFrame->Frame;
@@ -658,6 +666,12 @@ void RenderSceneBatches(RenderContext& ctx, DeviceContext& dev,
     ctx.Timer.Begin(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::MainPass);
     ctx.MainPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
     ctx.Timer.End(frame->CommandBuffer,frameContextIndex, (uint32_t)GpuTimerSlot::MainPass);   
+
+    // skybox pass here?
+    ctx.SkyboxPass.Record(ctx,dev,frame,frameContextIndex,commandOffset); 
+
+    // TODO: transparency pass
+
 
     ctx.SelectionPass.Record(ctx, dev, frame, frameContextIndex, commandOffset);
 

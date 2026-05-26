@@ -144,7 +144,7 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
             auto& pending = c.Pending; 
             auto& path = pending->Info.Path;
             auto ext = path.extension().string();
-            if (ext != ".exr" || ext != ".EXR" ) {LOG_WARN("No skybox loader for ext: {}", ext); break;};
+            if (ext != ".exr" && ext != ".EXR" ) {LOG_WARN("No skybox loader for ext: {}", ext); break;};
 
             auto skybox = SF::LoadSkyboxEXR(path);
             

@@ -26,6 +26,8 @@
 #include "SF/Renderer/RenderPasses/ShadowRenderPass.h"
 #include "SF/Renderer/RenderPasses/SelectionRenderPass.h" 
 
+#include "SF/Renderer/RenderPasses/SkyboxRenderPass.h" 
+
 #include "SF/Renderer/Debug/DebugRenderer.h"
 
 namespace SF {
@@ -69,7 +71,7 @@ struct FrameData
     uint32_t   FrameContextIndex;
     float      DeltaTime;
     float      TotalTime;
-    uint32_t   _pad;
+    uint32_t   SkyboxTextureID;
 };
 
 
@@ -105,6 +107,8 @@ struct RenderContext
     DepthPreRenderPass  DepthPrePass;
     SelectionRenderPass SelectionPass;
 
+
+    SkyboxRenderPass    SkyboxPass; 
 
 
     GeometryManager  Geometry;

@@ -80,7 +80,7 @@ void MainRenderPass::Record(Renderer::RenderContext& ctx, Renderer::DeviceContex
     depthAttachment.imageView               = depth.ImageView;
     depthAttachment.imageLayout             = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
     depthAttachment.loadOp                  = hasDepthPrePass ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_CLEAR;
-    depthAttachment.storeOp                 = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+    depthAttachment.storeOp                 = VK_ATTACHMENT_STORE_OP_STORE;
     depthAttachment.clearValue.depthStencil = { 1.0f, 0 };
 
     VkRenderingInfo renderInfo{ VK_STRUCTURE_TYPE_RENDERING_INFO };
@@ -128,7 +128,7 @@ PipelineInfo MainRenderPass::BuildPipeline(Renderer::RenderContext& ctx,
     MaterialType materialType  = (MaterialType)ObjectHeader::MaterialType(pipelineID);
     uint8_t      pipelineFlags =               ObjectHeader::PipelineFlags(pipelineID);  
 
-    bool doubleSided = PipelineFlags::IsDoubleSided(pipelineFlags);
+    bool doubleSided    = PipelineFlags::IsDoubleSided(pipelineFlags);
     BlendMode blendMode = PipelineFlags::GetBlendMode(pipelineFlags);
     bool wireframe      = PipelineFlags::IsWireframe(pipelineFlags);      
 

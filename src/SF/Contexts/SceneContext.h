@@ -120,6 +120,7 @@ struct SceneData {
     Maths::Mat4    ProjectionMatrix;
     Maths::Vec3    CameraPos;    
 
+    uint32_t SkyboxTextureID = INVALID_ID;
 
     SceneBatches Batches;
 
@@ -156,7 +157,7 @@ struct SceneContext {
     ReactiveStorage             DirtyEntityTransforms; // entt reactive storage, using entt 'patch' system to mark a transform as dirty 
     PoolArray<TRS>          EntityTransforms     { 1'000'000 };
 
-
+    AssetHandle SkyboxAssetHandle;
 
     // Instance Transforms
     PoolArray<Maths::Mat4>      InstanceTransforms   { 1'000'000 }; 

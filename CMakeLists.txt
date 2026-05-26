@@ -286,6 +286,8 @@ set(SRC_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderPasses/SelectionRenderPass.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderPasses/ShadowRenderPass.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderPasses/ShadowRenderPass.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderPasses/SkyboxRenderPass.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderPasses/SkyboxRenderPass.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderUtils.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/RenderUtils.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/SF/Renderer/ShaderUtils.cpp"

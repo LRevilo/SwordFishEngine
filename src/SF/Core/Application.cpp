@@ -529,7 +529,7 @@ void Application::UIRenderLoop() {
             ActiveUIData = UIExchange.GetConsumer();
         } 
         uint64_t tFenceEnd = Timer::GetGlobalTicksNS();
-
+        //
 
         // Wait for present thread and this thread to finish before resizing or rendering
         std::vector<VkSemaphore> waitSems   = { UIRenderCtx.TimelineSemaphore,       UIFrameProducer->PresentDoneTimeline };

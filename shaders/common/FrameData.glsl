@@ -10,5 +10,5 @@ layout(set = 1, binding = 0) uniform FrameDataUBO
     uint  FrameContextIndex;
     float DeltaTime;
     float TotalTime;
-    uint  _pad;
+    uint  SkyboxTextureID;
 } frameData;
