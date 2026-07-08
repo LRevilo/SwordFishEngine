@@ -19,7 +19,11 @@ public:
     AssetHandle  Load(
         const std::string& name, 
         const std::filesystem::path& path, 
-        std::shared_ptr<PendingAsset>* outPending = nullptr);   
+        std::shared_ptr<PendingAsset>* outPending = nullptr); 
+          
+    AssetHandle Create(
+    const std::string& name, 
+    std::shared_ptr<PendingAsset>* outPending);
         
     AssetHandle  Get(const std::string& name);
     void         Free(size_t index);

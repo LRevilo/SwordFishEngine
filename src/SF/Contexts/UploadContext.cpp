@@ -4,7 +4,10 @@
 #include "SF/Renderer/RenderUtils.h"
 #include "SF/Asset/GltfLoader.h"
 #include "SF/Core/Log.h"
-#include "SF/Renderer/Skybox.h"
+#include "SF/Renderer/Skybox.h" 
+#include "SF/Terrain/TerrainGenerator.h"   
+
+#include <numeric> // for iota
 
 namespace SF {
 
@@ -137,6 +140,112 @@ bool ProcessAssetTasks(Renderer::UploadContext& uploadCtx, Renderer::DeviceConte
         }
         if (std::holds_alternative<AssetCommands::LoadModel>(cmd)) {
             GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, cmd);
+        }
+        else if (std::holds_alternative<AssetCommands::CreateModel>(cmd)) {
+            auto& c = std::get<AssetCommands::CreateModel>(cmd);
+            auto& pending = c.Pending;            
+            auto& correction = c.VertexAxisCorrection;
+            Mesh& cpuMesh = c.ModelMesh;
+            if (cpuMesh.Vertices.Size() == 0) {
+                LOG_ERROR("[CreateModel] Empty mesh '{}' created", cpuMesh.name);
+            }
+            if (cpuMesh.Indices.empty()) {
+                cpuMesh.Indices.resize(cpuMesh.Vertices.Size());
+                std::iota(cpuMesh.Indices.begin(), cpuMesh.Indices.end(), 0);
+            }
+            if (correction) {
+                std::visit([&](auto& verts) {
+                    for (auto& v : verts)
+                        ApplyAxisCorrection(v, *correction);
+                }, cpuMesh.Vertices.Data);
+            }
+
+            int pendingCount      = 0;      
+
+
+            // -----------------------------------------------------
+            // create asset resources and add them to pending asset
+            Primitive prim;
+            prim.GeometryID       = 0;       // relative index into outMeshes
+            prim.BoundingSphereID = 0;       // relative index into outBoundingSpheres
+            prim.VertexType       = (uint8_t)cpuMesh.Vertices.VertexID; // vertex type, no offset needed.
+            prim.MaterialID       = c.ModelMaterial ? 0 : INVALID_ID;
+
+
+            HierarchyNode node;
+            node.Index = 0;
+
+
+            pending->Resources.HierarchyNodes.push_back(node);
+            pending->Resources.Primitives.push_back(prim);
+            pending->Resources.BoundingSpheres.push_back(ComputeBoundingSphere(cpuMesh));
+            pending->Resources.Geometry.push_back(Renderer::Upload::UploadMesh(uploadCtx, devCtx, renderCtx, cpuMesh));
+            // -----------------------------------------------------
+
+
+
+            if (!pending->Resources.HierarchyNodes.empty())
+            {
+                pending->Info.HierarchySpan = sceneCtx.AssetHierarchy.AcquireSpan(pending->Resources.HierarchyNodes.size());
+                pending->Info.TRSSpan       = sceneCtx.AssetTransforms.AcquireSpan(pending->Resources.TRSNodes.size());
+                pendingCount += 2;
+            } 
+
+            if (!pending->Resources.Geometry.empty()) {
+                // Geometry span covers all uploaded primitives
+                pending->Info.GeometrySpan       = renderCtx.Geometry.AcquireSpan(pending->Resources.Geometry.size());
+                // Primitive span covers all primitives (including those with INVALID geometry)
+                pending->Info.PrimitiveSpan      = sceneCtx.AssetPrimitives.AcquireSpan(pending->Resources.Primitives.size());
+                // Bounding sphere span matches primitive count
+                pending->Info.BoundingSphereSpan = sceneCtx.AssetBoundingSpheres.AcquireSpan(pending->Resources.BoundingSpheres.size());
+                pending->Info.Type              |= AssetType::Geometry;
+                pendingCount += 3;
+            }   
+
+            // update node hierarchy after acquiring spans  
+            // only 1 node for now    
+            for (auto& node : pending->Resources.HierarchyNodes)
+            {
+                if (node.Index               != INVALID_ID) node.Index               += pending->Info.HierarchySpan.Start;
+                if (node.ParentIndex         != INVALID_ID) node.ParentIndex         += pending->Info.HierarchySpan.Start;
+                if (node.Children.Count       > 0)          node.Children.Start      += pending->Info.HierarchySpan.Start;
+                if (node.PrimitiveSpan.Count  > 0)          node.PrimitiveSpan.Start += pending->Info.PrimitiveSpan.Start; 
+
+                node.SkinJointIndex = INVALID_ID; // set to invalid by default.
+            }
+
+
+            // Update primitive with spans after acquiring spans
+            // only 1 primitive for now
+            for (auto& prim : pending->Resources.Primitives) {
+                if (prim.GeometryID       != INVALID_ID) prim.GeometryID       += pending->Info.GeometrySpan.Start;
+                if (prim.MaterialID       != INVALID_ID) prim.MaterialID       += pending->Info.MaterialSpan.Start;
+                if (prim.BoundingSphereID != INVALID_ID) prim.BoundingSphereID += pending->Info.BoundingSphereSpan.Start;
+            } 
+
+            // set the pending count
+            pending->PendingCount.store(pendingCount, std::memory_order_relaxed);
+
+            // dispatch commands to managers
+            if (!pending->Resources.Geometry.empty()) {
+                renderCtx.Geometry.AddCommand(GeometryCommands::Ready{ pending });
+                sceneCtx.AssetPrimitives.AddCommand(PrimitiveCommands::Ready{ pending });
+                sceneCtx.AssetBoundingSpheres.AddCommand(BoundingSphereCommands::Ready{ pending });
+            }    
+
+            if (!pending->Resources.Textures.empty()) {
+                renderCtx.Textures.AddCommand(TextureCommands::Ready{ pending });
+            } 
+
+            if (!pending->Resources.Materials.empty()){
+                sceneCtx.AssetMaterials.AddCommand(MaterialCommands::Ready{ pending });
+            }  
+
+            if (!pending->Resources.HierarchyNodes.empty())  {
+                sceneCtx.AssetHierarchy.AddCommand(HierarchyCommands::Ready{ pending });
+                sceneCtx.AssetTransforms.AddCommand(TRSCommands::Ready{ pending });
+            }
+
         }
         else if (std::holds_alternative<AssetCommands::LoadSkybox>(cmd)){
             //GltfLoader::ProcessLoad(uploadCtx, devCtx, renderCtx, sceneCtx, cmd);

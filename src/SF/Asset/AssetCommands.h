@@ -25,6 +25,16 @@ namespace AssetCommands
 
     };
 
+    struct CreateModel
+    {
+        std::shared_ptr<PendingAsset> Pending; 
+        Mesh                          ModelMesh;
+        std::optional<Material>       ModelMaterial;
+        std::optional<TRS>            DefaultTransform {};
+        std::optional<Maths::Mat3>    VertexAxisCorrection   {};
+
+    };
+
     struct LoadSkybox
     {
         std::shared_ptr<PendingAsset> Pending; 
@@ -40,7 +50,8 @@ namespace AssetCommands
 using AssetCommand = std::variant<
     AssetCommands::Load,
     AssetCommands::LoadModel,
-    AssetCommands::LoadSkybox, 
+    AssetCommands::CreateModel, 
+    AssetCommands::LoadSkybox,
     AssetCommands::Free
 >;
 

@@ -31,5 +31,20 @@ AssetHandle LoadSkybox(const std::string& name, fs::path path, SkyboxLoadOptions
     return handle;
 }
 
+AssetHandle CreateModel(const std::string& name, Mesh mesh, Material material, CreateModelOptions options)
+{
+    std::shared_ptr<PendingAsset> pending;
+    AssetHandle handle = Internal::Scene->Assets.Create(name, &pending);
 
+    Internal::Upload->AssetTasks.push(
+        AssetCommands::CreateModel{ 
+            pending,
+            mesh,
+            material,
+            options.DefaultTransform, 
+            options.VertexAxisCorrection 
+        }
+    );
+    return handle;
+}
 }

@@ -22,17 +22,29 @@ namespace SF {
 namespace Scene {
 
 
-BoundingSphere TransformBoundingSphere(const BoundingSphere& sphere, const Maths::Mat4& instanceTransform)
-{
-    float maxScaleSq = Maths::Max(
-        Maths::Dot(Maths::Vec3(instanceTransform[0]), Maths::Vec3(instanceTransform[0])),
-        Maths::Max(
-            Maths::Dot(Maths::Vec3(instanceTransform[1]), Maths::Vec3(instanceTransform[1])),
-            Maths::Dot(Maths::Vec3(instanceTransform[2]), Maths::Vec3(instanceTransform[2]))));
-    return {
-        Maths::Vec3(instanceTransform * Maths::Vec4(sphere.xyz(), 1.0f)),
-        sphere.w * sqrt(maxScaleSq)
-    };
+float ComputeMaxScale(const Maths::Mat4& transform) {
+    Maths::Vec3 col0 = Maths::Vec3(transform[0]);
+    Maths::Vec3 col1 = Maths::Vec3(transform[1]);
+    Maths::Vec3 col2 = Maths::Vec3(transform[2]);
+
+    float scaleX = Maths::Dot(col0, col0);
+    float scaleY = Maths::Dot(col1, col1);
+    float scaleZ = Maths::Dot(col2, col2);
+
+    return sqrt(Maths::Max(scaleX, Maths::Max(scaleY, scaleZ)));
+}
+
+
+BoundingSphere TransformBoundingSphere(const BoundingSphere& sphere, const Maths::Mat4& transform, float scale) {
+    Maths::Vec3 worldCenter = Maths::Vec3(transform * Maths::Vec4(sphere.xyz(), 1.0f));
+    float       worldRadius = sphere.w * scale;
+    return { worldCenter, worldRadius };
+}
+
+void TestPrimitiveVisibility(uint8_t& flags, const BoundingSphere& worldSphere, const Frustum& mainFrustum, const Frustum& shadowFrustum) {
+    RenderFlags::SetMainFrustum(flags,   SphereInFrustum(mainFrustum,   worldSphere.xyz(), worldSphere.w * worldSphere.w));
+    RenderFlags::SetShadowFrustum(flags, SphereInFrustum(shadowFrustum, worldSphere.xyz(), worldSphere.w * worldSphere.w));
+
 }
 
 

@@ -237,7 +237,7 @@ void LoadGeometry(
 }
 
 
-   MaterialType DetectMaterialType(const fastgltf::Material& gltfMat)
+MaterialType DetectMaterialType(const fastgltf::Material& gltfMat)
     {   
         bool hasTexture   = gltfMat.pbrData.baseColorTexture.has_value();
         bool hasNormal    = gltfMat.normalTexture.has_value();
@@ -1009,5 +1009,10 @@ void LoadAnimations(
         LOG("[GltfLoader] Nodes: {}", asset->nodes.size());
     }
 }
+
+
+
+
+
 
 } // namespace SF
